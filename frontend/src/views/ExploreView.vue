@@ -1,0 +1,383 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import HeartCanvas from '../features/heart3d/HeartCanvas.vue'
+import { createInitialMeshVisibility } from '../features/heart3d/modelViewConfig'
+import modelManifest from '../../../data/assets/model_asset_manifest.json'
+
+type ModelMode = 'showcase' | 'previous' | 'reference'
+type LearningLayer = { mode: ModelMode; title: string; intro: string }
+
+const learningLayers: LearningLayer[] = [
+  { mode: 'showcase', title: '整体外观', intro: '先观察心脏外形和表面血管。此模型是单一整体网格，不含切面或独立心腔。' },
+  { mode: 'previous', title: '房室分区', intro: '通过分区模型认识左右心房、心室壁与心室腔、近端大血管及部分冠脉；此模型不含瓣膜或独立点选控制。' },
+  { mode: 'reference', title: '细部定位', intro: '深入定位 51 个 HRA 源结构，包括瓣膜、乳头肌、心腔和心脏血管；模型映射仍待审核。' },
+]
+
+const route = useRoute()
+const router = useRouter()
+const viewer = ref<InstanceType<typeof HeartCanvas> | null>(null)
+const selected = ref<{ meshName: string; entityId: string | null } | null>(null)
+const entityId = computed(() => typeof route.query.entityId === 'string' ? route.query.entityId : null)
+const initialMode: ModelMode = entityId.value || route.query.mode === 'reference'
+  ? 'reference'
+  : route.query.mode === 'previous'
+    ? 'previous'
+    : 'showcase'
+const activeMode = ref<ModelMode>(initialMode)
+const activeLearningLayer = computed(() => learningLayers.findIndex((layer) => layer.mode === activeMode.value))
+const outgoingMode = ref<ModelMode | null>(null)
+const incomingReady = ref(false)
+const filterText = ref('')
+const internalView = ref(false)
+const fallbackNotice = ref('')
+const visibleMeshes = ref<Record<string, boolean>>(createInitialMeshVisibility())
+const structures = computed(() => activeMode.value === 'reference' ? modelManifest.asset.meshes : [])
+const visibleStructureCount = computed(() => Object.values(visibleMeshes.value).filter(Boolean).length)
+const filteredStructures = computed(() => {
+  const query = filterText.value.trim().toLocaleLowerCase()
+  if (!query) return structures.value
+  return structures.value.filter((item) =>
+    [item.displayNameZh, item.sourceLabel, item.name, item.sourceConceptId || '']
+      .some((value) => value.toLocaleLowerCase().includes(query)),
+  )
+})
+const selectedStructure = computed(() =>
+  modelManifest.asset.meshes.find((item) => item.name === selected.value?.meshName) || null,
+)
+const modelDescription = computed(() => {
+  if (activeMode.value === 'showcase') return '整体外观 · 单一网格 · neshallads · CC BY 4.0'
+  if (activeMode.value === 'previous') return '房室分区 · 11 个网格 · BodyParts3D · CC BY 4.0'
+  return '细部定位 · 51 个源结构 · Human Reference Atlas · CC BY 4.0'
+})
+
+watch(entityId, (id) => {
+  if (!id) {
+    selected.value = null
+    return
+  }
+  if (activeMode.value !== 'reference') {
+    activeMode.value = 'reference'
+    visibleMeshes.value = createInitialMeshVisibility()
+  }
+}, { immediate: true })
+
+function setModelMode(mode: ModelMode, animate = true) {
+  if (mode === activeMode.value) return
+  outgoingMode.value = animate ? activeMode.value : null
+  incomingReady.value = false
+  activeMode.value = mode
+  selected.value = null
+  internalView.value = false
+  filterText.value = ''
+  fallbackNotice.value = ''
+  visibleMeshes.value = createInitialMeshVisibility()
+
+  const query = { ...route.query }
+  if (mode === 'showcase') {
+    delete query.entityId
+    delete query.mode
+  } else {
+    query.mode = mode
+    if (mode !== 'reference') delete query.entityId
+  }
+  void router.replace({ query })
+}
+
+function onAssetError(value: { mode: ModelMode; message: string }) {
+  if (value.mode === 'reference') {
+    outgoingMode.value = null
+    incomingReady.value = false
+    fallbackNotice.value = `解剖定位模型载入失败（${value.message}）。可重试，或切回外观模型。`
+    return
+  }
+  const modelName = value.mode === 'showcase' ? '整体外观模型' : '房室分区模型'
+  const message = `${modelName}载入失败（${value.message}），已切换到解剖定位模型。`
+  setModelMode('reference', false)
+  fallbackNotice.value = message
+}
+
+function onAssetReady(value: { mode: ModelMode }) {
+  if (value.mode === activeMode.value && outgoingMode.value) incomingReady.value = true
+}
+
+function finishModelTransition(event: TransitionEvent) {
+  if (event.target !== event.currentTarget || event.propertyName !== 'opacity' || !incomingReady.value) return
+  outgoingMode.value = null
+  incomingReady.value = false
+}
+
+function onSelect(value: { meshName: string; entityId: string | null } | null) {
+  selected.value = value
+  const query = { ...route.query }
+  if (value?.entityId) query.entityId = value.entityId
+  else delete query.entityId
+  void router.replace({ query })
+}
+
+function clearSelection() {
+  selected.value = null
+  const query = { ...route.query }
+  delete query.entityId
+  void router.replace({ query })
+}
+
+function toggleMeshVisibility(meshName: string, event: Event) {
+  const visible = (event.currentTarget as HTMLInputElement).checked
+  visibleMeshes.value[meshName] = visible
+  viewer.value?.setMeshVisible(meshName, visible)
+}
+
+function showAllMeshes() {
+  visibleMeshes.value = Object.fromEntries(structures.value.map((item) => [item.name, true]))
+  viewer.value?.showWholeModel()
+}
+
+function resetViewer() {
+  internalView.value = false
+  visibleMeshes.value = createInitialMeshVisibility()
+  viewer.value?.reset()
+}
+
+function toggleInternalView() {
+  internalView.value = !internalView.value
+  viewer.value?.setInternalView(internalView.value)
+}
+
+function focusStructure(meshName: string) {
+  if (!visibleMeshes.value[meshName]) {
+    visibleMeshes.value[meshName] = true
+    viewer.value?.setMeshVisible(meshName, true)
+  }
+  viewer.value?.selectMesh(meshName)
+}
+
+function isolateSelectedMesh() {
+  if (!selected.value) return
+  visibleMeshes.value = Object.fromEntries(
+    structures.value.map((item) => [item.name, item.name === selected.value?.meshName]),
+  )
+  viewer.value?.isolateMesh(selected.value.meshName)
+}
+</script>
+
+<template>
+  <section class="explore-view">
+    <div class="explore-layout">
+      <aside class="structure-tree" aria-label="解剖结构浏览">
+        <div class="structure-tree-head">
+          <h1>解剖结构</h1>
+          <span>{{ activeMode === 'reference' ? `${structures.length} 个源网格` : `学习层级 · ${learningLayers[activeLearningLayer]?.title}` }}</span>
+        </div>
+
+        <div v-if="activeMode === 'reference'" class="structure-explorer">
+          <div class="structure-list-heading">
+            <div>
+              <p class="eyebrow">模型结构</p>
+              <small>显示 {{ visibleStructureCount }}/{{ structures.length }} · 点击定位</small>
+            </div>
+            <div class="structure-actions">
+              <button type="button" @click="showAllMeshes">全结构</button>
+              <button type="button" :disabled="!selected" @click="isolateSelectedMesh">只看所选</button>
+            </div>
+          </div>
+          <input
+            v-model="filterText"
+            class="structure-search"
+            type="search"
+            aria-label="搜索心脏结构"
+            placeholder="搜索中文、英文或 ID"
+          />
+          <div class="structure-list" role="list" aria-label="心脏模型结构">
+            <div
+              v-for="item in filteredStructures"
+              :key="item.name"
+              class="structure-item"
+              :class="{ 'is-selected': selected?.meshName === item.name }"
+              role="listitem"
+            >
+              <button class="structure-pick" type="button" @click="focusStructure(item.name)">
+                <span>{{ item.displayNameZh }}</span>
+                <small>{{ item.sourceLabel }}</small>
+              </button>
+              <label class="structure-visibility" :aria-label="item.displayNameZh + ' 显示'">
+                <input
+                  type="checkbox"
+                  :checked="visibleMeshes[item.name] !== false"
+                  @change="toggleMeshVisibility(item.name, $event)"
+                />
+              </label>
+            </div>
+            <p v-if="!filteredStructures.length" class="structure-empty">没有匹配的模型结构。</p>
+          </div>
+        </div>
+
+        <div v-else class="tree-placeholder">
+          <span class="tree-placeholder-icon" aria-hidden="true">✳</span>
+          <strong>{{ activeMode === 'showcase' ? '整体外观模型' : '房室分区模型' }}</strong>
+          <p>{{ activeMode === 'showcase' ? '先从外部轮廓开始观察；房室分区和细部结构可继续向内浏览。' : '该模型以 11 个网格呈现心房、心室壁与心室腔、近端血管及部分冠脉；点选与隐藏控制在下一层提供。' }}</p>
+          <button class="secondary-button" type="button" @click="setModelMode(activeMode === 'showcase' ? 'previous' : 'reference')">
+            {{ activeMode === 'showcase' ? '下一层：房室分区' : '下一层：细部定位' }}
+          </button>
+        </div>
+
+        <div class="tree-footer">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div><strong>模型映射待核验</strong><small>知识节点与实际网格分别管理</small></div>
+        </div>
+      </aside>
+
+      <section class="viewer-card" :aria-label="activeMode === 'reference' ? '心脏解剖参考模型' : '心脏外观展示模型'">
+        <div class="viewer-toolbar">
+          <div class="viewer-toolbar-main">
+            <div class="toolbar-title">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>从外部形态到细部定位 · 可旋转、缩放</span>
+            </div>
+            <div class="model-mode-switch" role="group" aria-label="从外到内逐层选择模型">
+              <button type="button" :aria-pressed="activeMode === 'showcase'" @click="setModelMode('showcase')"><small>01</small>整体外观</button>
+              <button type="button" :aria-pressed="activeMode === 'previous'" @click="setModelMode('previous')"><small>02</small>房室分区</button>
+              <button type="button" :aria-pressed="activeMode === 'reference'" @click="setModelMode('reference')"><small>03</small>细部定位</button>
+            </div>
+          </div>
+          <div class="toolbar-actions">
+            <el-button size="small" @click="viewer?.setView('front')">前向</el-button>
+            <el-button size="small" @click="viewer?.setView('back')">后向</el-button>
+            <el-button size="small" @click="viewer?.setView('left')">左侧</el-button>
+            <el-button
+              v-if="activeMode === 'reference'"
+              size="small"
+              :type="internalView ? 'primary' : 'default'"
+              @click="toggleInternalView"
+            >
+              {{ internalView ? '关闭透视' : '心内透视' }}
+            </el-button>
+            <el-button size="small" @click="resetViewer">
+              {{ activeMode !== 'reference' ? '重置视角' : '心脏聚焦' }}
+            </el-button>
+          </div>
+        </div>
+        <p v-if="fallbackNotice" class="model-fallback-notice" role="status">{{ fallbackNotice }}</p>
+        <div
+          class="heart-transition-stage"
+          :class="{ 'is-transitioning': outgoingMode, 'has-incoming': incomingReady }"
+        >
+          <div v-if="outgoingMode" :key="`out-${outgoingMode}`" class="heart-transition-layer heart-transition-outgoing" aria-hidden="true" inert>
+            <HeartCanvas :mode="outgoingMode" :entity-id="null" />
+          </div>
+          <div
+            :key="`in-${activeMode}`"
+            class="heart-transition-layer heart-transition-incoming"
+            :class="{ 'is-ready': incomingReady }"
+            @transitionend="finishModelTransition"
+          >
+            <HeartCanvas
+              ref="viewer"
+              :mode="activeMode"
+              :entity-id="entityId"
+              @select="onSelect"
+              @asset-ready="onAssetReady"
+              @asset-error="onAssetError"
+            />
+          </div>
+          <p v-if="outgoingMode && !incomingReady" class="model-transition-status" role="status">
+            正在准备{{ activeMode === 'reference' ? '解剖定位模型' : '外观模型' }}，当前模型仍可查看…
+          </p>
+        </div>
+        <div v-if="activeMode === 'showcase'" class="viewer-credit">
+          <a href="https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089" target="_blank" rel="noreferrer">Realistic Human Heart by neshallads · Sketchfab · CC BY 4.0</a>。单一整体外观网格，用于展示与入门导览。
+        </div>
+        <div v-else-if="activeMode === 'previous'" class="viewer-credit">
+          BodyParts3D，© The Database Center for Life Science，CC BY 4.0；11 个分区网格由 OrganUI Heart 分发。
+        </div>
+        <div v-else class="viewer-credit">
+          Human Reference Atlas (HuBMAP)，CC BY 4.0。模型由 CardioAtlas 合并官方男性心脏与心脏血管节点，保留源几何与源标签。
+        </div>
+      </section>
+
+      <aside class="detail-card" aria-label="模型详情">
+        <nav class="model-learning-path" aria-label="从外到内的学习层级">
+          <div class="model-learning-heading">
+            <strong>学习层级</strong>
+            <span>由外到内</span>
+          </div>
+          <ol>
+            <li v-for="(layer, index) in learningLayers" :key="layer.mode" :class="{ 'is-active': activeMode === layer.mode, 'is-complete': index < activeLearningLayer }">
+              <button type="button" :aria-current="activeMode === layer.mode ? 'step' : undefined" @click="setModelMode(layer.mode)">
+                <span>{{ String(index + 1).padStart(2, '0') }}</span>
+                <strong>{{ layer.title }}</strong>
+              </button>
+            </li>
+          </ol>
+          <p>{{ learningLayers[activeLearningLayer]?.intro }}</p>
+        </nav>
+
+        <template v-if="activeMode === 'showcase'">
+          <p class="eyebrow">01 / 03 · 外部形态</p>
+          <h2>Realistic Human Heart</h2>
+          <p class="source-label">neshallads 制作 · Sketchfab · 用户提供的 GLB 已核对文件摘要并原样纳入项目。</p>
+          <dl class="showcase-stats">
+            <div><dt>整体网格</dt><dd>1</dd></div>
+            <div><dt>顶点</dt><dd>12,013</dd></div>
+            <div><dt>三角形</dt><dd>22,562</dd></div>
+          </dl>
+          <button class="primary-button mode-cta" type="button" @click="setModelMode('previous')">
+            下一层：房室分区
+          </button>
+          <div class="model-boundary">
+            <strong>外观导览</strong>
+            <p>该文件包含一个整体网格及 2K 颜色、法线和材质贴图，可用于观察外形与表面细节；不含内切面、独立心腔、瓣膜或血流动画。要继续深入，可先进入房室分区，再定位细部结构。</p>
+          </div>
+          <p class="license-link"><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">查看 CC BY 4.0 许可</a> · <a href="https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089" target="_blank" rel="noreferrer">模型来源页</a></p>
+        </template>
+
+        <template v-else-if="activeMode === 'previous'">
+          <p class="eyebrow">02 / 03 · 房室分区</p>
+          <h2>心腔与血管分区</h2>
+          <p class="source-label">BodyParts3D 派生模型 · 11 个独立网格。用于观察心房、心室壁与心室腔、近端大血管和部分冠脉。</p>
+          <dl class="showcase-stats">
+            <div><dt>结构部件</dt><dd>11</dd></div>
+            <div><dt>顶点</dt><dd>56,404</dd></div>
+            <div><dt>三角形</dt><dd>96,724</dd></div>
+          </dl>
+          <button class="primary-button mode-cta" type="button" @click="setModelMode('reference')">
+            打开解剖结构定位
+          </button>
+          <div class="model-boundary">
+            <strong>继续深入</strong>
+            <p>当前网格不包含瓣膜，也不使用 HRA 知识映射。需要定位瓣膜、乳头肌和更多独立结构时，进入下一层细部定位。</p>
+          </div>
+          <button class="primary-button mode-cta" type="button" @click="setModelMode('reference')">进入细部定位</button>
+          <p class="license-link">BodyParts3D · © The Database Center for Life Science · CC BY 4.0 · GLB 由 OrganUI Heart 分发。</p>
+        </template>
+
+        <template v-else>
+          <p class="eyebrow">03 / 03 · 细部定位</p>
+          <h2 data-testid="selected-mesh">{{ selectedStructure?.displayNameZh || selected?.meshName || '尚未选择结构' }}</h2>
+          <p v-if="selectedStructure" class="source-label">
+            {{ selectedStructure.sourceLabel }}<br><small>{{ selectedStructure.sourceConceptId }}</small>
+          </p>
+          <p v-if="selected?.entityId" class="entity-id" data-testid="selected-entity" :data-entity-id="selected.entityId">
+            {{ selected.entityId }}
+          </p>
+          <p v-else-if="selected" class="unmapped-label">该结构尚未关联已审知识实体；名称和 ontology ID 来自 HRA 源清单。</p>
+          <p v-else class="empty-selection">点击模型中的网格，或从已映射结构列表进入。</p>
+
+          <div v-if="selected?.entityId" class="mapping-review-note">
+            <strong>映射待人工审核</strong>
+            <p>该对应关系来自模型来源清单，尚未作为已审临床解剖结论发布。</p>
+          </div>
+
+          <div class="model-boundary">
+            <strong>模型范围</strong>
+            <p>HRA 男性参考标本，静态用于解剖定位；默认聚焦心脏、冠脉与近端血管，远端血管可通过“全结构”查看。不含病灶或运动仿真。项目内网格映射仍待审核。</p>
+          </div>
+
+          <button v-if="selected" class="text-button clear-selection" type="button" @click="clearSelection">
+            清除选择
+          </button>
+        </template>
+      </aside>
+    </div>
+  </section>
+</template>

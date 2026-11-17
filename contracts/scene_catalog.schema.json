@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SceneCatalogRecord",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sceneId",
+    "kind",
+    "revision",
+    "reviewStatus",
+    "disclaimer",
+    "sourceIds",
+    "steps"
+  ],
+  "properties": {
+    "sceneId": {
+      "type": "string",
+      "pattern": "^scene\\.[a-z0-9_]+$"
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewStatus": {
+      "enum": [
+        "draft",
+        "reviewed",
+        "approved",
+        "deprecated"
+      ]
+    },
+    "disclaimer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceIds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "stepId",
+          "label",
+          "visualAction",
+          "sourceIds"
+        ],
+        "properties": {
+          "stepId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "visualAction": {
+            "$ref": "visual_action.schema.json"
+          },
+          "sourceIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

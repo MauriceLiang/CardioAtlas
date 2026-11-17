@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "timestamp": "2026-11-15T08:30:03.520Z",
+  "evidenceHtml": "docs/evidence/s1-cypher-report.html",
+  "screenshot": "docs/evidence/s1-neo4j-cypher.png",
+  "renderedRelationRows": 6,
+  "draftStatusesRendered": 6,
+  "pageErrors": []
+}

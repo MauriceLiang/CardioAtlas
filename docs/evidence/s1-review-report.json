@@ -1,0 +1,140 @@
+{
+  "result": "PASS",
+  "schemaAndReferences": "valid",
+  "seedHash": "ae7409c10d619966d200b7a2dfb616645221c5107db4ddc6a153a31253dbcc40",
+  "graphVersion": "graph-ae7409c10d61",
+  "recordCounts": {
+    "sources": 3,
+    "statements": 6,
+    "entities": 9,
+    "relations": 6
+  },
+  "reviewStatusCounts": {
+    "draft": 24
+  },
+  "unapprovedRecords": [
+    {
+      "id": "source.nhlbi_heart_blood_flow",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.nhlbi_chd_causes",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.nhlbi_chd_symptoms",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "statement.left_coronary_supply",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.right_coronary_supply",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.plaque_can_narrow_arteries",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.narrowing_can_reduce_heart_flow",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_may_include_chest_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_may_include_shortness_of_breath",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "anatomy.left_coronary_artery",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.right_coronary_artery",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.myocardium",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "condition.coronary_heart_disease",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.plaque_buildup",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.coronary_stenosis",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.reduced_myocardial_perfusion",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.chest_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.shortness_of_breath",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "rel.left_coronary_supplies_myocardium",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.right_coronary_supplies_myocardium",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.plaque_contributes_to_stenosis",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.stenosis_may_reduce_perfusion",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.chd_may_present_with_chest_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.chd_may_present_with_shortness_of_breath",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    }
+  ],
+  "publicationEligible": false,
+  "medicalReview": "pending human review; this validator does not approve content",
+  "sourceCheck": "URL syntax checked; source text and currentness require human review"
+}

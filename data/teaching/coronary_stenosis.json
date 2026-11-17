@@ -1,0 +1,46 @@
+{
+  "id": "topic.coronary_stenosis",
+  "revision": "0.1",
+  "reviewStatus": "draft",
+  "title": "斑块与冠状动脉狭窄",
+  "purpose": "用四个阶段说明斑块与管腔变化的一般原理，不模拟真实患者病变。",
+  "steps": [
+    {
+      "id": "healthy",
+      "factIds": ["statement.coronary_arteries_supply_myocardium"],
+      "professionalText": "先观察冠状动脉为心肌供血的通用结构示意。",
+      "patientText": "先看一条通畅血管的原理示意。",
+      "sourceIds": ["source.nhlbi_heart_blood_flow"],
+      "visualAction": { "type": "open_mechanism", "targetId": "mechanism.coronary_stenosis", "sceneId": "scene.coronary_stenosis", "parameters": { "step": "healthy" } }
+    },
+    {
+      "id": "plaque",
+      "factIds": ["statement.atherosclerosis_is_plaque_buildup"],
+      "professionalText": "动脉粥样硬化涉及斑块在动脉壁内累积；动画只示意概念，不表示病灶大小或位置。",
+      "patientText": "血管壁里的斑块可以逐渐累积；图中只是在讲原理，不是某位患者的影像。",
+      "sourceIds": ["source.nhlbi_chd_causes"],
+      "visualAction": { "type": "open_mechanism", "targetId": "mechanism.coronary_stenosis", "sceneId": "scene.coronary_stenosis", "parameters": { "step": "plaque" } }
+    },
+    {
+      "id": "narrowed",
+      "factIds": ["statement.plaque_can_narrow_arteries"],
+      "professionalText": "斑块累积可使动脉逐渐变硬、变窄；此处不提供狭窄百分比。",
+      "patientText": "斑块可能让血管通道逐渐变窄；这个示意不能测量真实狭窄程度。",
+      "sourceIds": ["source.nhlbi_chd_causes"],
+      "visualAction": { "type": "open_mechanism", "targetId": "mechanism.coronary_stenosis", "sceneId": "scene.coronary_stenosis", "parameters": { "step": "narrowed" } }
+    },
+    {
+      "id": "reduced-supply",
+      "factIds": ["statement.narrowing_can_reduce_heart_flow"],
+      "professionalText": "冠状动脉变窄可能降低或阻断流向心肌的血流；示意不代表定量血流仿真。",
+      "patientText": "通道变窄可能影响心肌得到的血液；图示不能判断任何人的实际血流。",
+      "sourceIds": ["source.nhlbi_chd_causes"],
+      "visualAction": { "type": "open_mechanism", "targetId": "mechanism.coronary_stenosis", "sceneId": "scene.coronary_stenosis", "parameters": { "step": "reduced_supply_concept" } }
+    }
+  ],
+  "teachBackQuestions": [
+    "这段动画说明什么一般原理？",
+    "能否用这段动画判断某位患者狭窄了多少？为什么？"
+  ],
+  "disclaimer": "待人工审核的教学候选稿。医学原理示意，不代表患者真实影像，不提供定量狭窄判断，也不是血流动力学仿真。"
+}

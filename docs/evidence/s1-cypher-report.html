@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CardioAtlas Neo4j 查询证据</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:34px;background:#f4f6f6;color:#202a2d;font:14px -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}
+main{max-width:1480px;margin:0 auto}header,.panel{background:#fff;border:1px solid #dfe5e5;border-radius:10px}
+header{padding:22px 26px;margin-bottom:16px}.eyebrow{color:#53726d;font-size:11px;font-weight:700;letter-spacing:.08em}
+h1{margin:6px 0 8px;font-size:24px}.meta{color:#637076;font-size:12px}.status{display:inline-flex;padding:5px 8px;border-radius:5px;background:#f8f1e3;color:#765b2e;font-size:11px;font-weight:700}
+.panel{padding:20px 22px;margin-bottom:14px}h2{margin:0 0 12px;font-size:15px}pre{margin:0;padding:14px;overflow:auto;border-radius:7px;background:#f5f7f7;color:#31464a;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap}
+.result-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.count{color:#59666c;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:11px}th,td{padding:10px 9px;text-align:left;vertical-align:top;border-bottom:1px solid #edf0f0}th{color:#68747a;font-weight:650;background:#fafbfb}td{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}.draft{padding:3px 6px;border-radius:4px;background:#fbf4e7;color:#775f33;font:10px -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}
+footer{padding:10px 2px;color:#748087;font-size:10px}
+</style></head><body><main>
+<header><div class="eyebrow">REAL NEO4J QUERY · SOURCE TRACE</div><h1>Neo4j 实际查询结果</h1>
+<div class="meta">服务版本 2026.10.2 · 图谱版本 graph-ae7409c10d61 · 2026-11-15T08:29:44.158544+00:00</div>
+<p><span class="status">草稿 · 未发布</span></p></header>
+<section class="panel"><h2>实际执行的 Cypher</h2><pre>MATCH (from:Entity)-[relation]-&gt;(to:Entity)
+WHERE type(relation) IN $relation_types
+MATCH (statement:Statement {id: relation.statementId})-[:SUPPORTED_BY]-&gt;(source:Source)
+RETURN from.id AS fromId,
+       relation.id AS relationId,
+       type(relation) AS relationType,
+       to.id AS toId,
+       statement.id AS statementId,
+       collect(DISTINCT source.id) AS sourceIds,
+       relation.reviewStatus AS reviewStatus
+ORDER BY fromId, relationType</pre></section>
+<section class="panel"><div class="result-head"><h2>关系、Statement 与来源追溯</h2><span class="count">Neo4j 返回 6 行</span></div>
+<table><thead><tr><th>fromId</th><th>relationId</th><th>关系类型</th><th>toId</th><th>statementId</th><th>sourceIds</th><th>reviewStatus</th></tr></thead><tbody><tr><td>anatomy.left_coronary_artery</td><td>rel.left_coronary_supplies_myocardium</td><td>SUPPLIES</td><td>anatomy.myocardium</td><td>statement.left_coronary_supply</td><td>source.nhlbi_heart_blood_flow</td><td><span class='draft'>draft</span></td></tr>
+<tr><td>anatomy.right_coronary_artery</td><td>rel.right_coronary_supplies_myocardium</td><td>SUPPLIES</td><td>anatomy.myocardium</td><td>statement.right_coronary_supply</td><td>source.nhlbi_heart_blood_flow</td><td><span class='draft'>draft</span></td></tr>
+<tr><td>condition.coronary_heart_disease</td><td>rel.chd_may_present_with_chest_discomfort</td><td>MAY_PRESENT_WITH</td><td>symptom.chest_discomfort</td><td>statement.chd_may_include_chest_discomfort</td><td>source.nhlbi_chd_symptoms</td><td><span class='draft'>draft</span></td></tr>
+<tr><td>condition.coronary_heart_disease</td><td>rel.chd_may_present_with_shortness_of_breath</td><td>MAY_PRESENT_WITH</td><td>symptom.shortness_of_breath</td><td>statement.chd_may_include_shortness_of_breath</td><td>source.nhlbi_chd_symptoms</td><td><span class='draft'>draft</span></td></tr>
+<tr><td>mechanism.coronary_stenosis</td><td>rel.stenosis_may_reduce_perfusion</td><td>MAY_CONTRIBUTE_TO</td><td>mechanism.reduced_myocardial_perfusion</td><td>statement.narrowing_can_reduce_heart_flow</td><td>source.nhlbi_chd_causes</td><td><span class='draft'>draft</span></td></tr>
+<tr><td>mechanism.plaque_buildup</td><td>rel.plaque_contributes_to_stenosis</td><td>MAY_CONTRIBUTE_TO</td><td>mechanism.coronary_stenosis</td><td>statement.plaque_can_narrow_arteries</td><td>source.nhlbi_chd_causes</td><td><span class='draft'>draft</span></td></tr></tbody></table></section>
+<footer>查询由 Neo4j Python Driver 直接执行并从本机数据库读取；本页仅展示真实结果，不是预制图谱样例。所有内容仍为 draft，等待医护审核。</footer>
+</main></body></html>

@@ -1,0 +1,3 @@
+{"id": "anatomy.left_coronary_artery", "kind": "anatomy", "zhName": "左冠状动脉", "enName": "Left coronary artery", "summary": "仅为数据格式样例，待依据来源审核", "sourceIds": ["source.nhlbi_heart_blood_flow"], "renderMode": "none", "reviewStatus": "draft", "revision": "0.1"}
+{"id": "mechanism.coronary_stenosis", "kind": "mechanism", "zhName": "冠状动脉狭窄", "summary": "课程讲解示意主题，待正式医学核对", "sourceIds": ["source.nhlbi_chd_causes"], "renderMode": "diagram", "visualSceneId": "scene.coronary_stenosis", "reviewStatus": "draft", "revision": "0.1"}
+{"id": "symptom.chest_discomfort", "kind": "symptom", "zhName": "胸部不适", "summary": "非特异表现；不能仅凭该症状确诊任何疾病", "sourceIds": ["source.nhlbi_chd_symptoms"], "renderMode": "diagram", "reviewStatus": "draft", "revision": "0.1"}

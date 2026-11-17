@@ -1,0 +1,26 @@
+{
+  "assetId": "asset.heart.reference",
+  "assetSha256": "738f4ef251728c2d52e9abb00191efa0e7d1f1b4079dc0a5451855130b49a946",
+  "mappings": [
+    {
+      "entityId": "anatomy.left_coronary_artery",
+      "meshNames": [
+        "VH_M_left_coronary_artery"
+      ],
+      "sourceConceptId": "UBERON:0001626",
+      "mappingSource": "Human Reference Atlas v1.3 official crosswalk",
+      "renderMode": "mesh",
+      "reviewStatus": "draft"
+    },
+    {
+      "entityId": "anatomy.right_coronary_artery",
+      "meshNames": [
+        "VH_M_right_coronary_artery"
+      ],
+      "sourceConceptId": "UBERON:0001625",
+      "mappingSource": "Human Reference Atlas v1.3 official crosswalk",
+      "renderMode": "mesh",
+      "reviewStatus": "draft"
+    }
+  ]
+}

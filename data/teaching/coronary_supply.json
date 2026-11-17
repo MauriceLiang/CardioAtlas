@@ -1,0 +1,38 @@
+{
+  "id": "topic.coronary_supply",
+  "revision": "0.1",
+  "reviewStatus": "draft",
+  "title": "冠状动脉与心肌供血",
+  "purpose": "认识冠状动脉如何为心肌提供血液，以及主要冠脉的基本供血关系。",
+  "steps": [
+    {
+      "id": "supply-origin",
+      "factIds": ["statement.coronary_arteries_branch_from_aorta"],
+      "professionalText": "冠状动脉从主动脉分出，为心脏肌肉输送含氧血液。",
+      "patientText": "心脏表面的冠状动脉从主动脉分出，给心肌送去血液。",
+      "sourceIds": ["source.nhlbi_heart_blood_flow"],
+      "visualAction": { "type": "none", "targetId": "anatomy.coronary_arteries" }
+    },
+    {
+      "id": "left-coronary-supply",
+      "factIds": ["statement.left_coronary_supply"],
+      "professionalText": "左冠状动脉向心脏左侧供血，包括左心房、左心室和室间隔；具体供血区域存在解剖差异。",
+      "patientText": "左冠状动脉为心脏左侧的一些区域供血，每个人的具体分支可能不同。",
+      "sourceIds": ["source.nhlbi_heart_blood_flow"],
+      "visualAction": { "type": "focus_mesh", "targetId": "anatomy.left_coronary_artery", "parameters": { "meshName": "VH_M_left_coronary_artery" } }
+    },
+    {
+      "id": "right-coronary-supply",
+      "factIds": ["statement.right_coronary_supply"],
+      "professionalText": "右冠状动脉向右心房及左右心室的部分区域供血；供血分布并非所有人完全相同。",
+      "patientText": "右冠状动脉也会为心脏的一些区域供血，具体分布会因人而异。",
+      "sourceIds": ["source.nhlbi_heart_blood_flow"],
+      "visualAction": { "type": "focus_mesh", "targetId": "anatomy.right_coronary_artery", "parameters": { "meshName": "VH_M_right_coronary_artery" } }
+    }
+  ],
+  "teachBackQuestions": [
+    "冠状动脉从哪里分出？",
+    "为什么不能把一个人的冠脉供血分布直接套用到所有人？"
+  ],
+  "disclaimer": "课程知识候选稿，尚待人工审核；不用于个人诊断或治疗。3D 网格映射仍待审核。"
+}

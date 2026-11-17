@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SourceRecord",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "url", "licenseNote", "checkedAt", "reviewStatus", "revision"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"},
+    "title": {"type": "string", "minLength": 1},
+    "url": {"type": "string", "format": "uri"},
+    "licenseNote": {"type": "string", "minLength": 1},
+    "checkedAt": {"type": "string", "format": "date"},
+    "reviewStatus": {"enum": ["draft", "reviewed", "approved", "deprecated"]},
+    "revision": {"type": "string"}
+  }
+}

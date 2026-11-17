@@ -1,0 +1,802 @@
+{
+  "schemaVersion": "1.3.0",
+  "asset": {
+    "assetId": "asset.heart.reference",
+    "assetVersion": "hra-male-heart-v1.3-cardiac-vasculature-v1.3",
+    "file": "/assets/heart.glb",
+    "sourceRepo": "https://humanatlas.io/3d-reference-library",
+    "sourceUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/v1.3/assets/3d-vh-m-heart.glb",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "3D Reference Organ for Heart, Male v1.3 and the heart vasculature subset from Blood Vasculature, Male v1.3, Human Reference Atlas (HuBMAP), Kristen Browne and Heidi Schlehlein, CC BY 4.0. Combined by CardioAtlas; node labels and ontology identifiers are retained from the source GLBs.",
+    "sha256": "738f4ef251728c2d52e9abb00191efa0e7d1f1b4079dc0a5451855130b49a946",
+    "byteLength": 6917536,
+    "glbVersion": 2,
+    "nodeCount": 70,
+    "meshCount": 51,
+    "totalVertices": 159617,
+    "totalTriangles": 317624,
+    "meshNames": [
+      "VH_M_mitral_valve",
+      "VH_M_tricuspid_valve",
+      "VH_M_aortic_valve",
+      "VH_M_pulmonary_valve",
+      "VH_M_papillary_muscle_of_heart_anterior",
+      "VH_M_papillary_muscle_of_heart_anterolateral",
+      "VH_M_papillary_muscle_of_heart_medial",
+      "VH_M_papillary_muscle_of_heart_posterior",
+      "VH_M_papillary_muscle_of_heart_posteromedial",
+      "VH_M_left_cardiac_atrium",
+      "VH_M_right_cardiac_atrium",
+      "VH_M_heart_right_ventricle",
+      "VH_M_interventricular_septum",
+      "VH_M_heart_left_ventricle",
+      "VH_M_aortic_arch",
+      "VH_M_ascending_aorta",
+      "VH_M_brachiocephalic_artery_b",
+      "VH_M_brachiocephalic_artery_a",
+      "VH_M_left_common_carotid_artery_a",
+      "VH_M_left_common_carotid_artery_b",
+      "VH_M_left_subclavian_artery_a",
+      "VH_M_left_subclavian_artery_b",
+      "VH_M_descending_aorta_a",
+      "VH_M_descending_aorta_b",
+      "VH_M_left_anterior_descending_artery",
+      "VH_M_right_marginal_artery",
+      "VH_M_right_posterior_descending_artery",
+      "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery",
+      "VH_M_left_coronary_artery",
+      "VH_M_right_coronary_artery",
+      "VH_M_diagonal_branch_of_left_anterior_descending_artery",
+      "VH_M_left_marginal_branch",
+      "VH_M_pulmonary_artery_L",
+      "VH_M_pulmonary_artery_R",
+      "VH_M_pulmonary_trunk",
+      "VH_M_great_cardiac_vein",
+      "VH_M_middle_cardiac_vein",
+      "VH_M_oblique_vein_of_left_atrium",
+      "VH_M_anterior_cardiac_vein",
+      "VH_M_coronary_sinus",
+      "VH_M_posterior_vein_of_left_ventricle",
+      "VH_M_small_cardiac_vein",
+      "VH_M_pulmonary_vein_R_inf",
+      "VH_M_pulmonary_vein_R_sup",
+      "VH_M_pulmonary_vein_L_inf",
+      "VH_M_pulmonary_vein_L_sup",
+      "VH_M_brachiocephalic_vein_L",
+      "VH_M_brachiocephalic_vein_R",
+      "VH_M_superior_vena_cava",
+      "VH_M_inferior_vena_cava_b",
+      "VH_M_inferior_vena_cava_a"
+    ],
+    "materials": [
+      "heart_mat",
+      "artery_mat",
+      "vein_mat"
+    ],
+    "meshes": [
+      {
+        "name": "VH_M_mitral_valve",
+        "sourceLabel": "mitral valve",
+        "displayNameZh": "二尖瓣",
+        "sourceConceptId": "UBERON:0002135",
+        "sourceAsset": "heart",
+        "vertices": 3234,
+        "triangles": 6468
+      },
+      {
+        "name": "VH_M_tricuspid_valve",
+        "sourceLabel": "tricuspid valve",
+        "displayNameZh": "三尖瓣",
+        "sourceConceptId": "UBERON:0002134",
+        "sourceAsset": "heart",
+        "vertices": 6245,
+        "triangles": 12490
+      },
+      {
+        "name": "VH_M_aortic_valve",
+        "sourceLabel": "aortic valve",
+        "displayNameZh": "主动脉瓣",
+        "sourceConceptId": "UBERON:0002137",
+        "sourceAsset": "heart",
+        "vertices": 1372,
+        "triangles": 2680
+      },
+      {
+        "name": "VH_M_pulmonary_valve",
+        "sourceLabel": "pulmonary valve",
+        "displayNameZh": "肺动脉瓣",
+        "sourceConceptId": "UBERON:0002146",
+        "sourceAsset": "heart",
+        "vertices": 6644,
+        "triangles": 13288
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_anterior",
+        "sourceLabel": "Anterior papillary muscle of left ventricle",
+        "displayNameZh": "左心室前乳头肌",
+        "sourceConceptId": "FMA:7264",
+        "sourceAsset": "heart",
+        "vertices": 341,
+        "triangles": 638
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_anterolateral",
+        "sourceLabel": "Anterolateral head of lateral papillary muscle of left ventricle",
+        "displayNameZh": "左心室外侧乳头肌前外侧头",
+        "sourceConceptId": "FMA:7265",
+        "sourceAsset": "heart",
+        "vertices": 261,
+        "triangles": 518
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_medial",
+        "sourceLabel": "Septal papillary muscle of right ventricle",
+        "displayNameZh": "右心室隔侧乳头肌",
+        "sourceConceptId": "FMA:7262",
+        "sourceAsset": "heart",
+        "vertices": 90,
+        "triangles": 152
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_posterior",
+        "sourceLabel": "Posterior papillary muscle of right ventricle",
+        "displayNameZh": "右心室后乳头肌",
+        "sourceConceptId": "FMA:7261",
+        "sourceAsset": "heart",
+        "vertices": 77,
+        "triangles": 131
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_posteromedial",
+        "sourceLabel": "Posteromedial head of posterior papillary muscle of left ventricle",
+        "displayNameZh": "左心室后乳头肌后内侧头",
+        "sourceConceptId": "FMA:7267",
+        "sourceAsset": "heart",
+        "vertices": 290,
+        "triangles": 576
+      },
+      {
+        "name": "VH_M_left_cardiac_atrium",
+        "sourceLabel": "left cardiac atrium",
+        "displayNameZh": "左心房",
+        "sourceConceptId": "UBERON:0002079",
+        "sourceAsset": "heart",
+        "vertices": 16967,
+        "triangles": 33946
+      },
+      {
+        "name": "VH_M_right_cardiac_atrium",
+        "sourceLabel": "right cardiac atrium",
+        "displayNameZh": "右心房",
+        "sourceConceptId": "UBERON:0002078",
+        "sourceAsset": "heart",
+        "vertices": 24068,
+        "triangles": 48186
+      },
+      {
+        "name": "VH_M_heart_right_ventricle",
+        "sourceLabel": "heart right ventricle",
+        "displayNameZh": "右心室",
+        "sourceConceptId": "UBERON:0002080",
+        "sourceAsset": "heart",
+        "vertices": 13761,
+        "triangles": 27622
+      },
+      {
+        "name": "VH_M_interventricular_septum",
+        "sourceLabel": "interventricular septum",
+        "displayNameZh": "室间隔",
+        "sourceConceptId": "UBERON:0002094",
+        "sourceAsset": "heart",
+        "vertices": 4039,
+        "triangles": 8074
+      },
+      {
+        "name": "VH_M_heart_left_ventricle",
+        "sourceLabel": "heart left ventricle",
+        "displayNameZh": "左心室",
+        "sourceConceptId": "UBERON:0002084",
+        "sourceAsset": "heart",
+        "vertices": 4677,
+        "triangles": 9350
+      },
+      {
+        "name": "VH_M_aortic_arch",
+        "sourceLabel": "arch of aorta",
+        "displayNameZh": "主动脉弓",
+        "sourceConceptId": "UBERON:0001508",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 1600,
+        "triangles": 3076
+      },
+      {
+        "name": "VH_M_ascending_aorta",
+        "sourceLabel": "ascending aorta",
+        "displayNameZh": "升主动脉",
+        "sourceConceptId": "UBERON:0001496",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 840,
+        "triangles": 1600
+      },
+      {
+        "name": "VH_M_brachiocephalic_artery_b",
+        "sourceLabel": "brachiocephalic artery",
+        "displayNameZh": "头臂动脉",
+        "sourceConceptId": "UBERON:0001529",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 1500,
+        "triangles": 2964
+      },
+      {
+        "name": "VH_M_brachiocephalic_artery_a",
+        "sourceLabel": "brachiocephalic artery",
+        "displayNameZh": "头臂动脉",
+        "sourceConceptId": "UBERON:0001529",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 243,
+        "triangles": 446
+      },
+      {
+        "name": "VH_M_left_common_carotid_artery_a",
+        "sourceLabel": "left common carotid artery plus branches",
+        "displayNameZh": "左颈总动脉及其分支",
+        "sourceConceptId": "UBERON:0001536",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 336,
+        "triangles": 630
+      },
+      {
+        "name": "VH_M_left_common_carotid_artery_b",
+        "sourceLabel": "left common carotid artery plus branches",
+        "displayNameZh": "左颈总动脉及其分支",
+        "sourceConceptId": "UBERON:0001536",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 1545,
+        "triangles": 3067
+      },
+      {
+        "name": "VH_M_left_subclavian_artery_a",
+        "sourceLabel": "left subclavian artery",
+        "displayNameZh": "左锁骨下动脉",
+        "sourceConceptId": "UBERON:0001584",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 317,
+        "triangles": 589
+      },
+      {
+        "name": "VH_M_left_subclavian_artery_b",
+        "sourceLabel": "left subclavian artery",
+        "displayNameZh": "左锁骨下动脉",
+        "sourceConceptId": "UBERON:0001584",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 1190,
+        "triangles": 2317
+      },
+      {
+        "name": "VH_M_descending_aorta_a",
+        "sourceLabel": "descending aorta",
+        "displayNameZh": "降主动脉",
+        "sourceConceptId": "UBERON:0001514",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 2546,
+        "triangles": 4984
+      },
+      {
+        "name": "VH_M_descending_aorta_b",
+        "sourceLabel": "descending aorta",
+        "displayNameZh": "降主动脉",
+        "sourceConceptId": "UBERON:0001514",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 3917,
+        "triangles": 7666
+      },
+      {
+        "name": "VH_M_left_anterior_descending_artery",
+        "sourceLabel": "Anterior descending branch of left pulmonary artery",
+        "displayNameZh": "左肺动脉前降支",
+        "sourceConceptId": "FMA:8636",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 4491,
+        "triangles": 8940
+      },
+      {
+        "name": "VH_M_right_marginal_artery",
+        "sourceLabel": "marginal branch of right coronary artery",
+        "displayNameZh": "右冠状动脉边缘支",
+        "sourceConceptId": "FMA:3818",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 1071,
+        "triangles": 2120
+      },
+      {
+        "name": "VH_M_right_posterior_descending_artery",
+        "sourceLabel": "Posterior interventricular branch of right coronary artery",
+        "displayNameZh": "右冠状动脉后室间支",
+        "sourceConceptId": "FMA:3840",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 2525,
+        "triangles": 5028
+      },
+      {
+        "name": "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery",
+        "sourceLabel": "Diagonal branch of anterior descending branch of left coronary artery",
+        "displayNameZh": "左冠状动脉前降支对角支",
+        "sourceConceptId": "FMA:3860",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 1016,
+        "triangles": 2010
+      },
+      {
+        "name": "VH_M_left_coronary_artery",
+        "sourceLabel": "left coronary artery",
+        "displayNameZh": "左冠状动脉",
+        "sourceConceptId": "UBERON:0001626",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 6306,
+        "triangles": 12240
+      },
+      {
+        "name": "VH_M_right_coronary_artery",
+        "sourceLabel": "right coronary artery",
+        "displayNameZh": "右冠状动脉",
+        "sourceConceptId": "UBERON:0001625",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 5829,
+        "triangles": 11570
+      },
+      {
+        "name": "VH_M_diagonal_branch_of_left_anterior_descending_artery",
+        "sourceLabel": "Diagonal branch of anterior descending branch of left coronary artery",
+        "displayNameZh": "左冠状动脉前降支对角支",
+        "sourceConceptId": "FMA:3860",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 1676,
+        "triangles": 3307
+      },
+      {
+        "name": "VH_M_left_marginal_branch",
+        "sourceLabel": "Left marginal artery",
+        "displayNameZh": "左缘动脉",
+        "sourceConceptId": "FMA:3902",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 984,
+        "triangles": 1948
+      },
+      {
+        "name": "VH_M_pulmonary_artery_L",
+        "sourceLabel": "left pulmonary artery",
+        "displayNameZh": "左肺动脉",
+        "sourceConceptId": "UBERON:0001652",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 3056,
+        "triangles": 6132
+      },
+      {
+        "name": "VH_M_pulmonary_artery_R",
+        "sourceLabel": "right pulmonary artery",
+        "displayNameZh": "右肺动脉",
+        "sourceConceptId": "UBERON:0001651",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 1587,
+        "triangles": 3178
+      },
+      {
+        "name": "VH_M_pulmonary_trunk",
+        "sourceLabel": "pulmonary trunk",
+        "displayNameZh": "肺动脉干",
+        "sourceConceptId": "UBERON:0002333",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 1561,
+        "triangles": 3126
+      },
+      {
+        "name": "VH_M_great_cardiac_vein",
+        "sourceLabel": "great vein of heart",
+        "displayNameZh": "心大静脉",
+        "sourceConceptId": "UBERON:0006958",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 282,
+        "triangles": 556
+      },
+      {
+        "name": "VH_M_middle_cardiac_vein",
+        "sourceLabel": "middle cardiac vein",
+        "displayNameZh": "心中静脉",
+        "sourceConceptId": "UBERON:0009687",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 327,
+        "triangles": 642
+      },
+      {
+        "name": "VH_M_oblique_vein_of_left_atrium",
+        "sourceLabel": "Oblique vein of left atrium",
+        "displayNameZh": "左心房斜静脉",
+        "sourceConceptId": "FMA:4715",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 51,
+        "triangles": 92
+      },
+      {
+        "name": "VH_M_anterior_cardiac_vein",
+        "sourceLabel": "Anterior cardiac vein",
+        "displayNameZh": "心前静脉",
+        "sourceConceptId": "FMA:76767",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 201,
+        "triangles": 375
+      },
+      {
+        "name": "VH_M_coronary_sinus",
+        "sourceLabel": "coronary sinus",
+        "displayNameZh": "冠状静脉窦",
+        "sourceConceptId": "UBERON:0005438",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 685,
+        "triangles": 1334
+      },
+      {
+        "name": "VH_M_posterior_vein_of_left_ventricle",
+        "sourceLabel": "Posterior vein of left ventricle",
+        "displayNameZh": "左心室后静脉",
+        "sourceConceptId": "FMA:4712",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 310,
+        "triangles": 608
+      },
+      {
+        "name": "VH_M_small_cardiac_vein",
+        "sourceLabel": "small cardiac vein",
+        "displayNameZh": "心小静脉",
+        "sourceConceptId": "UBERON:0035374",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 903,
+        "triangles": 1802
+      },
+      {
+        "name": "VH_M_pulmonary_vein_R_inf",
+        "sourceLabel": "right inferior pulmonary vein",
+        "displayNameZh": "右下肺静脉",
+        "sourceConceptId": "FMA:49911",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 2037,
+        "triangles": 4078
+      },
+      {
+        "name": "VH_M_pulmonary_vein_R_sup",
+        "sourceLabel": "right superior pulmonary vein",
+        "displayNameZh": "右上肺静脉",
+        "sourceConceptId": "FMA:49914",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 932,
+        "triangles": 1868
+      },
+      {
+        "name": "VH_M_pulmonary_vein_L_inf",
+        "sourceLabel": "left inferior pulmonary vein",
+        "displayNameZh": "左下肺静脉",
+        "sourceConceptId": "FMA:49913",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 1011,
+        "triangles": 2026
+      },
+      {
+        "name": "VH_M_pulmonary_vein_L_sup",
+        "sourceLabel": "left superior pulmonary vein",
+        "displayNameZh": "左上肺静脉",
+        "sourceConceptId": "FMA:49916",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 915,
+        "triangles": 1834
+      },
+      {
+        "name": "VH_M_brachiocephalic_vein_L",
+        "sourceLabel": "Left brachiocephalic vein",
+        "displayNameZh": "左头臂静脉",
+        "sourceConceptId": "FMA:4761",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 7823,
+        "triangles": 15662
+      },
+      {
+        "name": "VH_M_brachiocephalic_vein_R",
+        "sourceLabel": "Right brachiocephalic vein",
+        "displayNameZh": "右头臂静脉",
+        "sourceConceptId": "FMA:4751",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 3729,
+        "triangles": 7466
+      },
+      {
+        "name": "VH_M_superior_vena_cava",
+        "sourceLabel": "superior vena cava",
+        "displayNameZh": "上腔静脉",
+        "sourceConceptId": "FMA:4720",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 5636,
+        "triangles": 11222
+      },
+      {
+        "name": "VH_M_inferior_vena_cava_b",
+        "sourceLabel": "inferior vena cava",
+        "displayNameZh": "下腔静脉",
+        "sourceConceptId": "FMA:10951",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 5613,
+        "triangles": 11122
+      },
+      {
+        "name": "VH_M_inferior_vena_cava_a",
+        "sourceLabel": "inferior vena cava",
+        "displayNameZh": "下腔静脉",
+        "sourceConceptId": "FMA:10951",
+        "sourceAsset": "blood_vasculature",
+        "vertices": 2960,
+        "triangles": 5880
+      }
+    ],
+    "sources": [
+      {
+        "title": "3D Reference Organ for Heart, Male v1.3",
+        "creators": [
+          "Kristen Browne",
+          "Heidi Schlehlein"
+        ],
+        "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/v1.3/assets/3d-vh-m-heart.glb",
+        "doi": "https://doi.org/10.48539/HBM564.WKNG.249",
+        "license": "CC BY 4.0",
+        "sha256": "689df039c8bc264ea06a44cd926762976f0666c0ff2dc532d046409b185e6b0c",
+        "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/v1.3/assets/crosswalk.csv",
+        "crosswalkSha256": "9c8ce8f37228aaeab359ffb7c40b83904062b773bf464a7ca5d5f7f7636f9313"
+      },
+      {
+        "title": "3D Reference Organ for Blood Vasculature, Male v1.3",
+        "creators": [
+          "Kristen Browne",
+          "Heidi Schlehlein"
+        ],
+        "url": "https://cdn.humanatlas.io/digital-objects/ref-organ/blood-vasculature-male/v1.3/assets/3d-vh-m-blood-vasculature.glb",
+        "doi": "https://doi.org/10.48539/HBM473.XTPP.725",
+        "license": "CC BY 4.0",
+        "sha256": "3a9fe60549769f3a27c15a0901a055e7c4fd3a9f4a37f39a77f5047f0166d4c3",
+        "crosswalkUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/blood-vasculature-male/v1.3/assets/crosswalk.csv",
+        "crosswalkSha256": "854c93e70886689aec0791ddfab60f57d392c92cfb2650a55012879d53f16deb",
+        "selectedSubtree": "VH_M_blood_vasculature_of_heart"
+      }
+    ],
+    "conversionChain": [
+      "CardioAtlas retains all geometry and node metadata from the official HRA male heart v1.3 GLB.",
+      "CardioAtlas adds the heart vasculature subtree from the official HRA male blood vasculature v1.3 GLB; unrelated vessels are omitted.",
+      "Source geometry, source labels, ontology identifiers, coordinates, and materials are preserved; the two GLBs are repackaged into one selectable reference scene."
+    ],
+    "reviewStatus": {
+      "assetIntegrity": "verified_locally",
+      "license": "verified_against_human_reference_atlas_release_metadata",
+      "clinicalAnatomyReview": "not_performed_in_CardioAtlas"
+    },
+    "limitations": [
+      "The HRA reference represents one male Visible Human subject; it is not patient-specific and does not describe every person's anatomy.",
+      "This is static reference geometry, not a heartbeat, hemodynamic simulation, diagnostic model, or treatment-planning model.",
+      "Some source node names conflict with source label or ontology metadata; the interface displays the retained source label and ontology ID, not an inferred name.",
+      "CardioAtlas mesh-to-knowledge mappings remain draft until reviewed in this project."
+    ]
+  },
+  "previousShowcase": {
+    "assetId": "asset.heart.showcase.previous",
+    "assetVersion": "bodyparts3d-v4-showcase-legacy",
+    "role": "previous_showcase",
+    "selectableAnatomy": false,
+    "file": "/assets/heart-bodyparts3d-v4-original.glb",
+    "sourceRepo": "https://github.com/organui/heart-3d",
+    "sourceUrl": "https://raw.githubusercontent.com/organui/heart-3d/main/public/models/heart.glb",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+    "attribution": "BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International; GLB distributed by OrganUI Heart. Used unchanged as a visual showcase fallback by CardioAtlas.",
+    "sha256": "b80a727d022a4ab07ccfcf15caccc228eaccb6d69ec0e72923324946ac35a946",
+    "byteLength": 2524400,
+    "glbVersion": 2,
+    "nodeCount": 11,
+    "meshCount": 11,
+    "totalVertices": 56404,
+    "totalTriangles": 96724,
+    "meshNames": [
+      "right-atrium",
+      "left-atrium",
+      "ventricular-wall",
+      "right-ventricle",
+      "left-ventricle",
+      "ascending-aorta",
+      "aortic-arch",
+      "pulmonary-trunk",
+      "superior-vena-cava",
+      "left-coronary",
+      "right-coronary"
+    ],
+    "materials": [
+      "right-atrium",
+      "left-atrium",
+      "ventricular-wall",
+      "right-ventricle",
+      "left-ventricle",
+      "ascending-aorta",
+      "aortic-arch",
+      "pulmonary-trunk",
+      "superior-vena-cava",
+      "left-coronary",
+      "right-coronary"
+    ],
+    "meshes": [
+      {
+        "name": "right-atrium",
+        "sourceLabel": "right cardiac atrium",
+        "displayNameZh": "右心房",
+        "sourceConceptId": "FMA:9457",
+        "sourceAsset": "bodyparts3d",
+        "vertices": 9887,
+        "triangles": 17784
+      },
+      {
+        "name": "left-atrium",
+        "sourceLabel": "left cardiac atrium",
+        "displayNameZh": "左心房",
+        "sourceConceptId": "FMA:9531",
+        "sourceAsset": "bodyparts3d",
+        "vertices": 4284,
+        "triangles": 7544
+      },
+      {
+        "name": "ventricular-wall",
+        "sourceLabel": "ventricular wall",
+        "displayNameZh": "心室壁",
+        "sourceConceptId": "FMA:13884",
+        "sourceAsset": "bodyparts3d",
+        "vertices": 21053,
+        "triangles": 37442
+      },
+      {
+        "name": "right-ventricle",
+        "sourceLabel": "right ventricle",
+        "displayNameZh": "右心室腔",
+        "sourceConceptId": "FMA:9291",
+        "sourceAsset": "bodyparts3d",
+        "vertices": 973,
+        "triangles": 1918
+      },
+      {
+        "name": "left-ventricle",
+        "sourceLabel": "left ventricle",
+        "displayNameZh": "左心室腔",
+        "sourceConceptId": "FMA:9466",
+        "sourceAsset": "bodyparts3d",
+        "vertices": 879,
+        "triangles": 1722
+      },
+      {
+        "name": "ascending-aorta",
+        "sourceLabel": "ascending aorta",
+        "displayNameZh": "升主动脉",
+        "sourceConceptId": "FMA:3736",
+        "sourceAsset": "bodyparts3d",
+        "vertices": 229,
+        "triangles": 396
+      },
+      {
+        "name": "aortic-arch",
+        "sourceLabel": "aortic arch",
+        "displayNameZh": "主动脉弓",
+        "sourceConceptId": "FMA:3768",
+        "sourceAsset": "bodyparts3d",
+        "vertices": 381,
+        "triangles": 670
+      },
+      {
+        "name": "pulmonary-trunk",
+        "sourceLabel": "pulmonary trunk",
+        "displayNameZh": "肺动脉干",
+        "sourceConceptId": "FMA:8612",
+        "sourceAsset": "bodyparts3d",
+        "vertices": 871,
+        "triangles": 1302
+      },
+      {
+        "name": "superior-vena-cava",
+        "sourceLabel": "superior vena cava",
+        "displayNameZh": "上腔静脉",
+        "sourceConceptId": "FMA:4720",
+        "sourceAsset": "bodyparts3d",
+        "vertices": 318,
+        "triangles": 598
+      },
+      {
+        "name": "left-coronary",
+        "sourceLabel": "left coronary artery tree",
+        "displayNameZh": "左冠状动脉树",
+        "sourceConceptId": "FMA:50040",
+        "sourceAsset": "bodyparts3d",
+        "vertices": 8008,
+        "triangles": 12666
+      },
+      {
+        "name": "right-coronary",
+        "sourceLabel": "right coronary artery tree",
+        "displayNameZh": "右冠状动脉树",
+        "sourceConceptId": "FMA:50039",
+        "sourceAsset": "bodyparts3d",
+        "vertices": 9521,
+        "triangles": 14682
+      }
+    ],
+    "limitations": [
+      "This is the previous 11-mesh BodyParts3D-derived model used for overall visual presentation.",
+      "It does not use the current HRA mesh-to-entity map; anatomical graph selection remains in reference mode.",
+      "The model is a static adult male reference and does not contain patient-specific findings or stenosis geometry."
+    ]
+  },
+  "showcase": {
+    "assetId": "asset.heart.showcase.realistic",
+    "assetVersion": "sketchfab-3f8072336ce94d18b3d0d055a1ece089-glb-texture-2k",
+    "role": "showcase",
+    "selectableAnatomy": false,
+    "file": "/assets/heart-realistic-neshallads.glb",
+    "sourceRepo": "Sketchfab",
+    "sourceUrl": "https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089",
+    "creator": "neshallads",
+    "title": "Realistic Human Heart",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Realistic Human Heart by neshallads via Sketchfab, CC BY 4.0. CardioAtlas embeds the downloaded GLB unchanged.",
+    "sha256": "5ca211d7ced50856a70cdd0df58e38e1ba3091b2007676d62b5f393ba5629ab7",
+    "byteLength": 7555476,
+    "glbVersion": 2,
+    "nodeCount": 5,
+    "meshCount": 1,
+    "totalVertices": 12013,
+    "totalTriangles": 22562,
+    "meshNames": [
+      "hart:ZBrush_defualt_group_Heart Tex_0"
+    ],
+    "materials": [
+      "Heart_Tex"
+    ],
+    "textureMaps": [
+      {
+        "semantic": "baseColor",
+        "mimeType": "image/png",
+        "width": 2048,
+        "height": 2048,
+        "byteLength": 1997931
+      },
+      {
+        "semantic": "metallicRoughness",
+        "mimeType": "image/png",
+        "width": 2048,
+        "height": 2048,
+        "byteLength": 69273
+      },
+      {
+        "semantic": "normal",
+        "mimeType": "image/png",
+        "width": 2048,
+        "height": 2048,
+        "byteLength": 4444940
+      }
+    ],
+    "meshes": [
+      {
+        "name": "hart:ZBrush_defualt_group_Heart Tex_0",
+        "sourceLabel": "whole external heart model",
+        "displayNameZh": "心脏整体外观",
+        "sourceConceptId": null,
+        "sourceAsset": "sketchfab",
+        "vertices": 12013,
+        "triangles": 22562
+      }
+    ],
+    "limitations": [
+      "This is a single combined external appearance mesh, without independently selectable anatomical structures.",
+      "It has no built-in cutaway, valves, interventricular septum, or blood-flow animation.",
+      "CardioAtlas uses it for external display and introductory explanation; internal anatomy selection remains in the HRA reference model.",
+      "The model listing and bundled GLB do not constitute a CardioAtlas clinical anatomy review."
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "sceneId": "scene.coronary_stenosis",
+  "kind": "conceptual_coronary_stenosis",
+  "revision": "0.1",
+  "reviewStatus": "draft",
+  "disclaimer": "医学原理示意，不代表患者真实影像，不提供定量狭窄判断，也不是血流动力学仿真。当前脚本和动画仍待人工医学内容审核。",
+  "sourceIds": [
+    "source.nhlbi_heart_blood_flow",
+    "source.nhlbi_chd_causes"
+  ],
+  "steps": [
+    {
+      "stepId": "healthy",
+      "label": "通畅血管概念",
+      "visualAction": {
+        "type": "show_diagram",
+        "targetId": "mechanism.coronary_stenosis",
+        "sceneId": "scene.coronary_stenosis",
+        "parameters": { "step": "healthy" }
+      },
+      "sourceIds": ["source.nhlbi_heart_blood_flow"]
+    },
+    {
+      "stepId": "plaque",
+      "label": "斑块形成概念",
+      "visualAction": {
+        "type": "show_diagram",
+        "targetId": "mechanism.coronary_stenosis",
+        "sceneId": "scene.coronary_stenosis",
+        "parameters": { "step": "plaque" }
+      },
+      "sourceIds": ["source.nhlbi_chd_causes"]
+    },
+    {
+      "stepId": "narrowed",
+      "label": "管腔变窄概念",
+      "visualAction": {
+        "type": "show_diagram",
+        "targetId": "mechanism.coronary_stenosis",
+        "sceneId": "scene.coronary_stenosis",
+        "parameters": { "step": "narrowed" }
+      },
+      "sourceIds": ["source.nhlbi_chd_causes"]
+    },
+    {
+      "stepId": "reduced_supply_concept",
+      "label": "供血受限概念",
+      "visualAction": {
+        "type": "show_diagram",
+        "targetId": "mechanism.coronary_stenosis",
+        "sceneId": "scene.coronary_stenosis",
+        "parameters": { "step": "reduced_supply_concept" }
+      },
+      "sourceIds": ["source.nhlbi_chd_causes"]
+    }
+  ]
+}

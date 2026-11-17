@@ -1,0 +1,532 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import modelManifest from '../../../../data/assets/model_asset_manifest.json'
+import meshMap from '../../../../data/assets/mesh_map.json'
+import { heartChamberMeshNames, heartCoreMeshNames, peripheralMeshNames } from './modelViewConfig'
+
+type LoadState = 'loading' | 'ready' | 'failed'
+type ModelMode = 'showcase' | 'previous' | 'reference'
+type Selection = { meshName: string; entityId: string | null }
+type DebugWindow = Window & {
+  __cardioAtlasDebug?: {
+    pickPoint: (meshName: string) => { x: number; y: number } | null
+    stats: () => Record<string, unknown>
+  }
+}
+
+const props = defineProps<{ entityId: string | null; mode: ModelMode }>()
+const emit = defineEmits<{
+  select: [value: Selection | null]
+  assetReady: [value: { mode: ModelMode }]
+  assetError: [value: { mode: ModelMode; message: string }]
+}>()
+
+const host = ref<HTMLDivElement | null>(null)
+const state = ref<LoadState>('loading')
+const errorMessage = ref('')
+const bytesLoaded = ref(0)
+const selectedMeshName = ref('')
+const assetBytes = ref(0)
+const assetLoadMs = ref(0)
+
+let renderer: THREE.WebGLRenderer | null = null
+let scene: THREE.Scene | null = null
+let camera: THREE.PerspectiveCamera | null = null
+let controls: OrbitControls | null = null
+let modelRoot: THREE.Group | null = null
+let resizeObserver: ResizeObserver | null = null
+let abortController: AbortController | null = null
+let animationFrame = 0
+let frameCount = 0
+let fps = 0
+let lastFpsSample = performance.now()
+let lastFrameCount = 0
+let pointerStart: { x: number; y: number } | null = null
+let disposed = false
+const meshByName = new Map<string, THREE.Mesh>()
+const baseMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>()
+const ownedMaterials = new Set<THREE.Material>()
+const ownedGeometries = new Set<THREE.BufferGeometry>()
+const raycaster = new THREE.Raycaster()
+const pointer = new THREE.Vector2()
+const viewMetrics: Record<ModelMode, { displayRadius: number; distance: number }> = {
+  showcase: { displayRadius: 1.15, distance: 3.795 },
+  previous: { displayRadius: 1.15, distance: 3.795 },
+  reference: { displayRadius: 0.62, distance: 2.108 },
+}
+
+function currentAsset() {
+  if (props.mode === 'reference') return modelManifest.asset
+  return props.mode === 'previous' ? modelManifest.previousShowcase : modelManifest.showcase
+}
+
+const mapByMesh = new Map<string, string>()
+for (const mapping of meshMap.mappings) {
+  for (const meshName of mapping.meshNames) mapByMesh.set(meshName, mapping.entityId)
+}
+
+function assignSelection(meshName: string | null) {
+  restoreMaterials()
+  if (!meshName) {
+    selectedMeshName.value = ''
+    emit('select', null)
+    return
+  }
+
+  const mesh = meshByName.get(meshName)
+  if (!mesh) return
+  selectedMeshName.value = meshName
+  const highlighted = cloneMaterial(mesh.material)
+  if (Array.isArray(highlighted)) {
+    for (const material of highlighted) setHighlightColor(material)
+  } else {
+    setHighlightColor(highlighted)
+  }
+  mesh.material = highlighted
+  if (Array.isArray(highlighted)) highlighted.forEach((material) => ownedMaterials.add(material))
+  else ownedMaterials.add(highlighted)
+
+  emit('select', { meshName, entityId: mapByMesh.get(meshName) || null })
+}
+
+function cloneMaterial(material: THREE.Material | THREE.Material[]): THREE.Material | THREE.Material[] {
+  if (Array.isArray(material)) return material.map((entry) => entry.clone())
+  return material.clone()
+}
+
+function setHighlightColor(material: THREE.Material) {
+  const colorMaterial = material as THREE.Material & { color?: THREE.Color }
+  if (colorMaterial.color) colorMaterial.color.set('#eea72b')
+}
+
+function restoreMaterials() {
+  for (const [mesh, base] of baseMaterials) {
+    const baseList = Array.isArray(base) ? base : [base]
+    const currentList = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+    for (const material of currentList) {
+      if (baseList.includes(material)) continue
+      material.dispose()
+      ownedMaterials.delete(material)
+    }
+    mesh.material = base
+  }
+}
+
+function focusEntity(id: string | null) {
+  if (!id || props.mode !== 'reference') return
+  const mapping = meshMap.mappings.find((item) => item.entityId === id)
+  if (mapping?.meshNames[0]) {
+    assignSelection(mapping.meshNames[0])
+    focusMesh(mapping.meshNames[0])
+  }
+}
+
+function handlePointerDown(event: PointerEvent) {
+  pointerStart = { x: event.clientX, y: event.clientY }
+}
+
+function handlePointerUp(event: PointerEvent) {
+  if (props.mode !== 'reference' || !renderer || !camera || !modelRoot || !pointerStart) return
+  const moved = Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y)
+  pointerStart = null
+  if (moved > 6) return
+
+  const rect = renderer.domElement.getBoundingClientRect()
+  pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
+  pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
+  raycaster.setFromCamera(pointer, camera)
+  const hit = raycaster.intersectObject(modelRoot, true).find((item) => {
+    const mesh = item.object as THREE.Mesh
+    return mesh.isMesh && mesh.visible
+  })
+  if (!hit) {
+    assignSelection(null)
+    return
+  }
+  assignSelection((hit.object as THREE.Mesh).name)
+}
+
+function findVisiblePoint(meshName: string) {
+  const mesh = meshByName.get(meshName)
+  if (!mesh || !renderer || !camera || !modelRoot) return null
+
+  camera.updateMatrixWorld()
+  mesh.updateWorldMatrix(true, false)
+  const positions = mesh.geometry.getAttribute('position')
+  const stride = Math.max(1, Math.floor(positions.count / 1600))
+  const rect = renderer.domElement.getBoundingClientRect()
+
+  for (let i = 0; i < positions.count; i += stride) {
+    const world = new THREE.Vector3().fromBufferAttribute(positions, i)
+    mesh.localToWorld(world)
+    const projected = world.clone().project(camera)
+    if (projected.z < -1 || projected.z > 1 || Math.abs(projected.x) > 0.94 || Math.abs(projected.y) > 0.94) continue
+
+    raycaster.setFromCamera(new THREE.Vector2(projected.x, projected.y), camera)
+    const first = raycaster.intersectObject(modelRoot, true).find((item) => {
+      const candidate = item.object as THREE.Mesh
+      return candidate.isMesh && candidate.visible
+    })
+    if (first?.object !== mesh) continue
+    return {
+      x: rect.left + ((projected.x + 1) * rect.width) / 2,
+      y: rect.top + ((1 - projected.y) * rect.height) / 2,
+    }
+  }
+  return null
+}
+
+function updateStatusAttributes() {
+  if (!host.value || !renderer) return
+  host.value.dataset.state = state.value
+  host.value.dataset.fps = String(fps)
+  host.value.dataset.geometries = String(renderer.info.memory.geometries)
+  host.value.dataset.textures = String(renderer.info.memory.textures)
+  host.value.dataset.triangles = String(renderer.info.render.triangles)
+  host.value.dataset.assetBytes = String(assetBytes.value)
+  host.value.dataset.assetLoadMs = String(Math.round(assetLoadMs.value))
+}
+
+function animate(now: number) {
+  if (!renderer || !scene || !camera || disposed) return
+  animationFrame = requestAnimationFrame(animate)
+  controls?.update()
+  renderer.render(scene, camera)
+  frameCount += 1
+  if (now - lastFpsSample >= 1000) {
+    fps = Math.round(((frameCount - lastFrameCount) * 1000) / (now - lastFpsSample))
+    lastFrameCount = frameCount
+    lastFpsSample = now
+    updateStatusAttributes()
+  }
+}
+
+function setView(view: 'front' | 'back' | 'left') {
+  if (!camera || !controls) return
+  const { displayRadius, distance } = viewMetrics[props.mode]
+  controls.target.set(0, 0, 0)
+  if (view === 'front') camera.position.set(0, displayRadius * 0.18, distance)
+  else if (view === 'back') camera.position.set(0, displayRadius * 0.18, -distance)
+  else camera.position.set(-distance, displayRadius * 0.18, 0)
+  camera.lookAt(0, 0, 0)
+  controls.update()
+}
+
+function reset() {
+  setInternalView(false)
+  for (const [meshName, mesh] of meshByName) {
+    mesh.visible = props.mode !== 'reference' || !peripheralMeshNames.has(meshName)
+  }
+  setView('front')
+  assignSelection(null)
+}
+
+function setMeshVisible(meshName: string, visible: boolean) {
+  const mesh = meshByName.get(meshName)
+  if (!mesh) return
+  mesh.visible = visible
+  if (!visible && selectedMeshName.value === meshName) assignSelection(null)
+}
+
+function setAllMeshesVisible(visible: boolean) {
+  for (const mesh of meshByName.values()) mesh.visible = visible
+  if (!visible) assignSelection(null)
+}
+
+function isolateMesh(meshName: string) {
+  if (!meshByName.has(meshName)) return
+  for (const [name, mesh] of meshByName) mesh.visible = name === meshName
+  assignSelection(meshName)
+  focusMesh(meshName)
+}
+
+function focusMesh(meshName: string) {
+  const mesh = meshByName.get(meshName)
+  if (!mesh || !mesh.visible || !camera || !controls) return
+  const center = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3())
+  const cameraOffset = camera.position.clone().sub(controls.target)
+  controls.target.copy(center)
+  camera.position.copy(center).add(cameraOffset)
+  camera.lookAt(center)
+  controls.update()
+}
+
+function showWholeModel() {
+  if (!modelRoot || !camera || !controls) return
+  setAllMeshesVisible(true)
+  const bounds = new THREE.Box3().setFromObject(modelRoot)
+  const sphere = bounds.getBoundingSphere(new THREE.Sphere())
+  const center = sphere.center
+  const distance = sphere.radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.16
+  controls.target.copy(center)
+  camera.position.copy(center).add(new THREE.Vector3(0, 0, distance))
+  camera.lookAt(center)
+  controls.update()
+}
+
+function setInternalView(enabled: boolean) {
+  if (props.mode !== 'reference') return
+  for (const meshName of heartChamberMeshNames) {
+    const mesh = meshByName.get(meshName)
+    if (!mesh) continue
+    const base = baseMaterials.get(mesh)
+    if (!base) continue
+    const materials = Array.isArray(base) ? base : [base]
+    for (const entry of materials) {
+      entry.transparent = enabled
+      entry.opacity = enabled ? 0.2 : 1
+      entry.depthWrite = !enabled
+      entry.needsUpdate = true
+    }
+  }
+  if (selectedMeshName.value) assignSelection(selectedMeshName.value)
+}
+
+async function init() {
+  cleanup()
+  disposed = false
+  state.value = 'loading'
+  errorMessage.value = ''
+  bytesLoaded.value = 0
+  assetBytes.value = 0
+  assetLoadMs.value = 0
+  if (!host.value) return
+  const asset = currentAsset()
+  const { displayRadius, distance } = viewMetrics[props.mode]
+  const isDisplayModel = props.mode !== 'reference'
+
+  try {
+    scene = new THREE.Scene()
+    scene.background = new THREE.Color('#0a0d13')
+    camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100)
+    camera.position.set(0, 0, distance)
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    renderer.setSize(host.value.clientWidth, host.value.clientHeight)
+    renderer.outputColorSpace = THREE.SRGBColorSpace
+    renderer.toneMapping = isDisplayModel ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping
+    renderer.toneMappingExposure = 1
+    renderer.domElement.tabIndex = 0
+    renderer.domElement.setAttribute(
+      'aria-label',
+      isDisplayModel
+        ? '心脏外观展示模型，可拖动旋转和滚轮缩放；解剖定位请切换到结构参考模式'
+        : '3D 解剖参考模型，可拖动旋转、滚轮缩放并点击网格',
+    )
+    renderer.domElement.dataset.testid = 'heart-canvas'
+    host.value.appendChild(renderer.domElement)
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x6f7680, isDisplayModel ? 1.35 : 2))
+    const keyLight = new THREE.DirectionalLight(0xffffff, isDisplayModel ? 1.2 : 2.2)
+    keyLight.position.set(2.5, 3.5, 4)
+    scene.add(keyLight)
+    const fillLight = new THREE.DirectionalLight(0xffffff, isDisplayModel ? 0.55 : 1.1)
+    fillLight.position.set(-3, 1, -2)
+    scene.add(fillLight)
+
+    controls = new OrbitControls(camera, renderer.domElement)
+    controls.enableDamping = true
+    controls.dampingFactor = 0.08
+    controls.minDistance = displayRadius * 1.8
+    controls.target.set(0, 0, 0)
+    renderer.domElement.addEventListener('pointerdown', handlePointerDown)
+    renderer.domElement.addEventListener('pointerup', handlePointerUp)
+
+    resizeObserver = new ResizeObserver(() => {
+      if (!renderer || !camera || !host.value) return
+      const width = Math.max(host.value.clientWidth, 1)
+      const height = Math.max(host.value.clientHeight, 1)
+      camera.aspect = width / height
+      camera.updateProjectionMatrix()
+      renderer.setSize(width, height)
+    })
+    resizeObserver.observe(host.value)
+
+    if (!crypto.subtle) throw new Error('当前浏览器无法执行模型完整性校验')
+    abortController = new AbortController()
+    const startedAt = performance.now()
+    const response = await fetch(asset.file, { signal: abortController.signal })
+    if (!response.ok) throw new Error('模型请求失败：' + response.status)
+    const buffer = await response.arrayBuffer()
+    bytesLoaded.value = buffer.byteLength
+    assetBytes.value = buffer.byteLength
+    const digest = await crypto.subtle.digest('SHA-256', buffer)
+    const actualHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+    if (actualHash !== asset.sha256) throw new Error('模型 SHA-256 与审核清单不匹配')
+
+    const loader = new GLTFLoader()
+    const gltf = await loader.parseAsync(buffer, '/assets/')
+    modelRoot = gltf.scene
+    modelRoot.traverse((object) => {
+      if (!(object as THREE.Mesh).isMesh) return
+      const mesh = object as THREE.Mesh
+      ownedGeometries.add(mesh.geometry)
+      const original = mesh.material
+      if (Array.isArray(original)) {
+        original.forEach((material) => ownedMaterials.add(material))
+      } else {
+        ownedMaterials.add(original)
+      }
+      const base = cloneMaterial(original)
+      if (Array.isArray(base)) base.forEach((material) => ownedMaterials.add(material))
+      else ownedMaterials.add(base)
+      baseMaterials.set(mesh, base)
+      mesh.material = base
+      meshByName.set(mesh.name, mesh)
+    })
+    scene.add(modelRoot)
+    const focusBounds = new THREE.Box3()
+    for (const [meshName, mesh] of meshByName) {
+      if (!isDisplayModel && heartCoreMeshNames.has(meshName)) {
+        focusBounds.union(new THREE.Box3().setFromObject(mesh))
+      }
+      mesh.visible = isDisplayModel || !peripheralMeshNames.has(meshName)
+    }
+    const bounds = isDisplayModel ? new THREE.Box3().setFromObject(modelRoot) : focusBounds
+    const center = bounds.getCenter(new THREE.Vector3())
+    const sphere = bounds.getBoundingSphere(new THREE.Sphere())
+    const displayScale = displayRadius / Math.max(sphere.radius, 0.0001)
+    modelRoot.scale.setScalar(displayScale)
+    modelRoot.position.copy(center).multiplyScalar(-displayScale)
+    controls.minDistance = displayRadius * 1.8
+    const fullBounds = new THREE.Box3().setFromObject(modelRoot)
+    const fullSphere = fullBounds.getBoundingSphere(new THREE.Sphere())
+    controls.maxDistance = Math.max(displayRadius * 8, fullSphere.radius * 4.5)
+    camera.position.set(0, displayRadius * 0.18, distance)
+    controls.target.set(0, 0, 0)
+    camera.lookAt(0, 0, 0)
+    controls.update()
+
+    state.value = 'ready'
+    assetLoadMs.value = performance.now() - startedAt
+    updateStatusAttributes()
+    emit('assetReady', { mode: props.mode })
+    focusEntity(props.entityId)
+    if (import.meta.env.DEV) {
+      const debugWindow = window as DebugWindow
+      debugWindow.__cardioAtlasDebug = {
+        pickPoint: findVisiblePoint,
+        stats: () => ({
+          state: state.value,
+          fps,
+          frames: frameCount,
+          geometries: renderer?.info.memory.geometries ?? 0,
+          textures: renderer?.info.memory.textures ?? 0,
+          triangles: renderer?.info.render.triangles ?? 0,
+          cameraPosition: camera?.position.toArray() ?? [],
+          ownedMaterials: ownedMaterials.size,
+          assetBytes: assetBytes.value,
+          assetLoadMs: Math.round(assetLoadMs.value),
+          mode: props.mode,
+          meshNames: Array.from(meshByName.keys()),
+          selectedMeshName: selectedMeshName.value,
+        }),
+      }
+    }
+    animationFrame = requestAnimationFrame(animate)
+  } catch (cause) {
+    if (disposed) return
+    cleanup()
+    state.value = 'failed'
+    errorMessage.value = cause instanceof Error ? cause.message : '模型加载失败'
+    emit('assetError', { mode: props.mode, message: errorMessage.value })
+  }
+}
+
+function cleanup() {
+  disposed = true
+  cancelAnimationFrame(animationFrame)
+  abortController?.abort()
+  abortController = null
+  resizeObserver?.disconnect()
+  resizeObserver = null
+  if (renderer) {
+    renderer.domElement.removeEventListener('pointerdown', handlePointerDown)
+    renderer.domElement.removeEventListener('pointerup', handlePointerUp)
+  }
+  controls?.dispose()
+  controls = null
+  if (modelRoot) {
+    const geometries = new Set<THREE.BufferGeometry>()
+    modelRoot.traverse((object) => {
+      const mesh = object as THREE.Mesh
+      if (mesh.isMesh) geometries.add(mesh.geometry)
+    })
+    geometries.forEach((geometry) => geometry.dispose())
+  }
+  ownedGeometries.clear()
+  const textures = new Set<THREE.Texture>()
+  for (const material of ownedMaterials) {
+    for (const value of Object.values(material)) {
+      if ((value as THREE.Texture | undefined)?.isTexture) textures.add(value as THREE.Texture)
+    }
+    material.dispose()
+  }
+  for (const texture of textures) texture.dispose()
+  ownedMaterials.clear()
+  baseMaterials.clear()
+  meshByName.clear()
+  if (host.value && renderer?.domElement.parentElement === host.value) {
+    host.value.removeChild(renderer.domElement)
+  }
+  renderer?.dispose()
+  renderer?.forceContextLoss()
+  renderer = null
+  scene = null
+  camera = null
+  modelRoot = null
+  ;(window as DebugWindow).__cardioAtlasDebug = undefined
+}
+
+watch(() => props.entityId, (id) => {
+  if (state.value === 'ready' && props.mode === 'reference') focusEntity(id)
+})
+
+onMounted(init)
+onBeforeUnmount(cleanup)
+
+defineExpose({
+  reset,
+  setView,
+  selectEntity: (id: string) => focusEntity(id),
+  selectMesh: (name: string) => {
+    assignSelection(name)
+    focusMesh(name)
+  },
+  focusMesh,
+  showWholeModel,
+  setInternalView,
+  setMeshVisible,
+  setAllMeshesVisible,
+  isolateMesh,
+})
+</script>
+
+<template>
+  <div class="heart-canvas-wrap">
+    <div
+      ref="host"
+      class="heart-canvas-host"
+      data-testid="asset-loading"
+      :data-state="state"
+      :aria-busy="state === 'loading'"
+    >
+      <div v-if="state === 'loading'" class="canvas-overlay" role="status">
+        <strong>正在验证并载入模型</strong>
+        <span>{{ bytesLoaded ? bytesLoaded.toLocaleString() + ' bytes' : '等待模型文件' }}</span>
+      </div>
+      <div v-else-if="state === 'failed'" class="canvas-overlay canvas-error" role="alert">
+        <strong>3D 模型暂不可用</strong>
+        <span>{{ errorMessage }}</span>
+        <el-button size="small" @click="init">重试</el-button>
+      </div>
+      <span v-if="state === 'ready'" class="canvas-credit">
+        {{ props.mode === 'showcase' ? 'neshallads · CC BY 4.0 · 整体外观' : props.mode === 'previous' ? 'BodyParts3D · CC BY 4.0 · 房室分区' : 'HRA · CC BY 4.0 · 静态细部定位' }}
+      </span>
+    </div>
+  </div>
+</template>

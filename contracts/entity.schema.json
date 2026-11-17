@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Entity",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "kind",
+    "zhName",
+    "reviewStatus",
+    "sourceIds",
+    "renderMode"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"
+    },
+    "kind": {
+      "enum": [
+        "anatomy",
+        "condition",
+        "mechanism",
+        "symptom"
+      ]
+    },
+    "zhName": {
+      "type": "string"
+    },
+    "enName": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "sourceIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"
+      },
+      "minItems": 1
+    },
+    "renderMode": {
+      "enum": [
+        "mesh",
+        "diagram",
+        "none"
+      ]
+    },
+    "visualSceneId": {
+      "type": "string"
+    },
+    "reviewStatus": {
+      "enum": [
+        "draft",
+        "reviewed",
+        "approved",
+        "deprecated"
+      ]
+    },
+    "revision": {
+      "type": "string"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

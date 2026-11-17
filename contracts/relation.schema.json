@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Relation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "fromId",
+    "toId",
+    "type",
+    "statementId",
+    "sourceIds",
+    "reviewStatus"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"
+    },
+    "fromId": {
+      "type": "string",
+      "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"
+    },
+    "toId": {
+      "type": "string",
+      "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"
+    },
+    "type": {
+      "enum": [
+        "PART_OF",
+        "SUPPLIES",
+        "MAY_CONTRIBUTE_TO",
+        "MAY_PRESENT_WITH",
+        "ILLUSTRATED_BY",
+        "SUPPORTED_BY",
+        "ABOUT"
+      ]
+    },
+    "statementId": {
+      "type": "string",
+      "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"
+    },
+    "sourceIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"
+      },
+      "minItems": 1
+    },
+    "reviewStatus": {
+      "enum": [
+        "draft",
+        "reviewed",
+        "approved",
+        "deprecated"
+      ]
+    },
+    "revision": {
+      "type": "string"
+    }
+  }
+}

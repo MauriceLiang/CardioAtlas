@@ -1,0 +1,15 @@
+{
+  "result": "PASS",
+  "date": "2026-11-16",
+  "fixtureOnly": true,
+  "displayedStages": [
+    "healthy",
+    "plaque",
+    "narrowed",
+    "reduced_supply_concept"
+  ],
+  "externalRequests": 0,
+  "pageErrors": [],
+  "screenshot": "s4-mechanism-diagram-fixture.png",
+  "limitation": "Scene response was intercepted with a Playwright fixture. This verifies frontend rendering only; the official draft scene remains hidden by the API review gate."
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VisualAction",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "targetId"
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "focus_mesh",
+        "highlight_mesh",
+        "open_mechanism",
+        "show_diagram",
+        "none"
+      ]
+    },
+    "targetId": {
+      "type": "string",
+      "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"
+    },
+    "sceneId": {
+      "type": "string",
+      "pattern": "^scene\\.[a-z0-9_]+$"
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "reviewed": {
+      "type": "boolean"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StatementRecord",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "textZh", "sourceIds", "checkedAt", "reviewStatus", "revision"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"},
+    "textZh": {"type": "string", "minLength": 1},
+    "sourceIds": {"type": "array", "items": {"type": "string", "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"}, "minItems": 1},
+    "checkedAt": {"type": "string", "format": "date"},
+    "reviewStatus": {"enum": ["draft", "reviewed", "approved", "deprecated"]},
+    "revision": {"type": "string"},
+    "reviewer": {"type": ["string", "null"]}
+  }
+}

@@ -1,0 +1,1586 @@
+openapi: 3.1.0
+info:
+  title: CardioAtlas API (design contract, not deployed)
+  version: 1.3.0
+  description: Course project contract. Source data must be approved before publication. Never infer diagnosis from symptoms.
+servers:
+- url: http://127.0.0.1:8000/api/v1
+  description: local development
+tags:
+- name: Health
+- name: Catalog
+- name: Symptoms
+- name: Mechanisms
+- name: Visual
+- name: Graph
+- name: Retrieval
+- name: Assistant
+- name: Presentation
+paths:
+  /health:
+    get:
+      tags:
+      - Health
+      operationId: getHealth
+      summary: Return dependency states and content/asset versions.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetHealth'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /catalog/entities:
+    get:
+      tags:
+      - Catalog
+      operationId: listEntities
+      summary: Search approved entities.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_ListEntities'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [anatomy, condition, mechanism, symptom]
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+  /catalog/entities/{entity_id}:
+    get:
+      tags:
+      - Catalog
+      operationId: getEntity
+      summary: Get an approved entity.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetEntity'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      parameters:
+      - name: entity_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[a-z]+(\.[a-z0-9_]+)+$'
+  /catalog/sources:
+    get:
+      tags:
+      - Catalog
+      operationId: listSources
+      summary: List approved source metadata.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_ListSources'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+  /catalog/sources/{source_id}:
+    get:
+      tags:
+      - Catalog
+      operationId: getSource
+      summary: Get a source record.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetSource'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      parameters:
+      - name: source_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[a-z]+(\.[a-z0-9_]+)+$'
+  /symptoms:
+    get:
+      tags:
+      - Symptoms
+      operationId: listSymptoms
+      summary: List preset symptom EDUCATION topics, not a symptom checker.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_ListSymptoms'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Error 404
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /symptoms/{symptom_id}/associations:
+    get:
+      tags:
+      - Symptoms
+      operationId: getSymptomAssociations
+      summary: Educational, non-diagnostic association graph.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetSymptomAssociations'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Error 404
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      parameters:
+      - name: symptom_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: depth
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 2
+          default: 2
+  /mechanisms:
+    get:
+      tags:
+      - Mechanisms
+      operationId: listMechanisms
+      summary: List reviewed mechanisms.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_ListMechanisms'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Error 404
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /mechanisms/{mechanism_id}:
+    get:
+      tags:
+      - Mechanisms
+      operationId: getMechanism
+      summary: Get deterministic illustration steps.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetMechanism'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Error 404
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      parameters:
+      - name: mechanism_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /visual/manifest:
+    get:
+      tags:
+      - Visual
+      operationId: getVisualManifest
+      summary: Verified asset and mapping metadata.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetVisualManifest'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /visual/scenes/{scene_id}:
+    get:
+      tags:
+      - Visual
+      operationId: getVisualScene
+      summary: Get a reviewed nonquantitative illustration scene.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetVisualScene'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Error 404
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      parameters:
+      - name: scene_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /graph/neighborhood:
+    get:
+      tags:
+      - Graph
+      operationId: getGraphNeighborhood
+      summary: Approved neighborhood with provenance and directed semantic relations.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetGraphNeighborhood'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Error 404
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      parameters:
+      - name: entity_id
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: '^[a-z]+(\.[a-z0-9_]+)+$'
+      - name: depth
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 2
+          default: 1
+  /graph/path:
+    get:
+      tags:
+      - Graph
+      operationId: getGraphPath
+      summary: Find evidence-supported path; do not assume traversal direction implies diagnosis.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetGraphPath'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      parameters:
+      - name: from_id
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: '^[a-z]+(\.[a-z0-9_]+)+$'
+      - name: to_id
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: '^[a-z]+(\.[a-z0-9_]+)+$'
+      - name: max_depth
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 3
+          default: 3
+  /graph/stats:
+    get:
+      tags:
+      - Graph
+      operationId: getGraphStats
+      summary: Actual graph counts and graphVersion.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetGraphStats'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /retrieval/search:
+    post:
+      tags:
+      - Retrieval
+      operationId: searchEvidence
+      summary: Hybrid FTS5 + semantic evidence search.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_SearchEvidence'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RetrievalRequest'
+  /assistant/explain:
+    post:
+      tags:
+      - Assistant
+      operationId: explainMedicalKnowledge
+      summary: Educational explanation with source/action validation. Emergency intent is blocked before LLM.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_ExplainMedicalKnowledge'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExplainRequest'
+  /present/topics:
+    get:
+      tags:
+      - Presentation
+      operationId: listPresentationTopics
+      summary: List approved fixed scripts.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_ListPresentationTopics'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Error 404
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /present/topics/{topic_id}:
+    get:
+      tags:
+      - Presentation
+      operationId: getPresentationTopic
+      summary: Get deterministic audience-specific script.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetPresentationTopic'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Error 404
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      parameters:
+      - name: topic_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: audience
+        in: query
+        required: false
+        schema:
+          type: string
+          default: patient
+          enum:
+          - patient
+          - professional
+  /present/topics/{topic_id}/handout:
+    get:
+      tags:
+      - Presentation
+      operationId: getHandoutData
+      summary: Structured print-ready educational handout data, not PDF.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetHandoutData'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Error 404
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      parameters:
+      - name: topic_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: audience
+        in: query
+        required: false
+        schema:
+          type: string
+          default: patient
+          enum:
+          - patient
+          - professional
+components:
+  schemas:
+    Meta:
+      type: object
+      required:
+      - request_id
+      - schema_version
+      properties:
+        request_id: &id001
+          type: string
+        schema_version:
+          type: string
+          const: 1.3.0
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code: *id001
+        message: *id001
+        details:
+          type: object
+    Success:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: object
+          additionalProperties: true
+        meta:
+          $ref: '#/components/schemas/Meta'
+    Failure:
+      type: object
+      required:
+      - error
+      - meta
+      properties:
+        error:
+          $ref: '#/components/schemas/Error'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ExplainRequest:
+      type: object
+      required:
+      - question
+      additionalProperties: false
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 500
+        contextEntityId:
+          type: string
+        audience:
+          type: string
+          enum:
+          - student
+          - professional
+          - patient
+          default: student
+    RetrievalRequest:
+      type: object
+      required:
+      - query
+      additionalProperties: false
+      properties:
+        query:
+          type: string
+          minLength: 1
+          maxLength: 500
+        entityIds:
+          type: array
+          items: &id002
+            type: string
+            pattern: ^[a-z]+(\.[a-z0-9_]+)+$
+          maxItems: 20
+        topK:
+          type: integer
+          minimum: 1
+          maximum: 10
+          default: 6
+    VisualAction:
+      title: VisualAction
+      type: object
+      additionalProperties: false
+      required: &id003
+      - type
+      - targetId
+      properties: &id004
+        type:
+          type: string
+          enum:
+          - focus_mesh
+          - highlight_mesh
+          - open_mechanism
+          - show_diagram
+          - none
+        targetId: *id002
+        sceneId:
+          type: string
+          pattern: ^scene\.[a-z0-9_]+$
+        parameters:
+          type: object
+          additionalProperties:
+            type: string
+        reviewed:
+          type: boolean
+    ExplainResult:
+      title: ExplainResult
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - answer
+      - citations
+      - evidence
+      - queryMode
+      - indexVersion
+      - visualActions
+      - relatedEntityIds
+      - safetyNotice
+      properties:
+        status:
+          enum:
+          - ok
+          - degraded
+          - blocked
+          - insufficient_evidence
+        answer: *id001
+        citations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Citation'
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+        queryMode:
+          enum:
+          - hybrid
+          - lexical_only
+          - vector_only
+          - unavailable
+        indexVersion: *id001
+        visualActions:
+          type: array
+          items:
+            $schema: https://json-schema.org/draft/2020-12/schema
+            title: VisualAction
+            type: object
+            additionalProperties: false
+            required: *id003
+            properties: *id004
+        relatedEntityIds:
+          type: array
+          items: *id002
+        safetyNotice: *id001
+    Entity:
+      title: Entity
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - kind
+      - zhName
+      - reviewStatus
+      - sourceIds
+      - renderMode
+      properties:
+        id: *id002
+        kind:
+          enum:
+          - anatomy
+          - condition
+          - mechanism
+          - symptom
+        zhName: *id001
+        enName: *id001
+        summary: *id001
+        sourceIds:
+          type: array
+          items: *id002
+          minItems: 1
+        renderMode:
+          enum:
+          - mesh
+          - diagram
+          - none
+        visualSceneId: *id001
+        reviewStatus:
+          enum:
+          - draft
+          - reviewed
+          - approved
+          - deprecated
+        revision: *id001
+        aliases:
+          type: array
+          items: *id001
+    Relation:
+      title: Relation
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - fromId
+      - toId
+      - type
+      - statementId
+      - sourceIds
+      - reviewStatus
+      properties:
+        id: *id002
+        fromId: *id002
+        toId: *id002
+        type:
+          enum:
+          - PART_OF
+          - SUPPLIES
+          - MAY_CONTRIBUTE_TO
+          - MAY_PRESENT_WITH
+          - ILLUSTRATED_BY
+          - SUPPORTED_BY
+          - ABOUT
+        statementId: *id002
+        sourceIds:
+          type: array
+          items: *id002
+          minItems: 1
+        reviewStatus:
+          enum:
+          - draft
+          - reviewed
+          - approved
+          - deprecated
+        revision: *id001
+    Source:
+      type: object
+      properties:
+        id: &id005
+          type: string
+        title: *id005
+        url:
+          type: string
+          format: uri
+        licenseNote: *id005
+        checkedAt: *id005
+      required:
+      - id
+      - title
+      - url
+      - licenseNote
+      additionalProperties: true
+    GraphNode:
+      type: object
+      properties:
+        id: *id005
+        kind: *id005
+        label: *id005
+        renderMode:
+          enum:
+          - mesh
+          - diagram
+          - none
+      required:
+      - id
+      - kind
+      - label
+      additionalProperties: true
+    GraphEdge:
+      type: object
+      properties:
+        id: *id005
+        fromId: *id005
+        toId: *id005
+        type: *id005
+        statementId: *id005
+        sourceIds: &id006
+          type: array
+          items:
+            type: string
+      required:
+      - id
+      - fromId
+      - toId
+      - type
+      - statementId
+      - sourceIds
+      additionalProperties: false
+    GraphView:
+      type: object
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphNode'
+        edges:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphEdge'
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/Source'
+        graphVersion: *id005
+      required:
+      - nodes
+      - edges
+      - sources
+      - graphVersion
+      additionalProperties: false
+    Citation:
+      type: object
+      properties:
+        sourceId: *id005
+        chunkId: *id005
+        statementIds: *id006
+        url:
+          type: string
+          format: uri
+      required:
+      - sourceId
+      - chunkId
+      - statementIds
+      additionalProperties: false
+    Evidence:
+      type: object
+      properties:
+        chunkId: *id005
+        sourceId: *id005
+        title: *id005
+        url:
+          type: string
+          format: uri
+        passage: *id005
+        score:
+          type: number
+        matchedModes:
+          type: array
+          items:
+            enum:
+            - lexical
+            - vector
+        statementIds: *id006
+        entityIds: *id006
+      required:
+      - chunkId
+      - sourceId
+      - url
+      - passage
+      - score
+      - statementIds
+      additionalProperties: true
+    PresentationStep:
+      type: object
+      properties:
+        id: *id005
+        factIds: *id006
+        text: *id005
+        sourceIds: *id006
+        visualAction:
+          $ref: '#/components/schemas/VisualAction'
+      required:
+      - id
+      - factIds
+      - text
+      - sourceIds
+      - visualAction
+      additionalProperties: false
+    PresentationTopicData:
+      type: object
+      properties:
+        id: *id005
+        revision: *id005
+        title: *id005
+        audience:
+          enum:
+          - patient
+          - professional
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationStep'
+        teachBackQuestions:
+          type: array
+          items: *id005
+        sourceIds: *id006
+        disclaimer: *id005
+      required:
+      - id
+      - revision
+      - title
+      - audience
+      - steps
+      - teachBackQuestions
+      - sourceIds
+      - disclaimer
+      additionalProperties: false
+    SceneStep:
+      type: object
+      properties:
+        stepId: *id005
+        label: *id005
+        visualAction:
+          $ref: '#/components/schemas/VisualAction'
+        sourceIds: *id006
+      required:
+      - stepId
+      - label
+      - visualAction
+      - sourceIds
+      additionalProperties: true
+    SceneData:
+      type: object
+      properties:
+        sceneId: *id005
+        kind: *id005
+        disclaimer: *id005
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/SceneStep'
+      required:
+      - sceneId
+      - kind
+      - disclaimer
+      - steps
+      additionalProperties: false
+    HealthData:
+      type: object
+      properties:
+        status:
+          enum:
+          - ok
+          - degraded
+          - unavailable
+        services:
+          type: object
+          additionalProperties: *id005
+        versions:
+          type: object
+          additionalProperties: *id005
+      required:
+      - status
+      - services
+      - versions
+      additionalProperties: false
+    CatalogListData:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entity'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+      required:
+      - items
+      - total
+      - page
+      additionalProperties: false
+    EntityData:
+      type: object
+      properties:
+        entity:
+          $ref: '#/components/schemas/Entity'
+        sourceIds: *id006
+        visual:
+          type: object
+          additionalProperties: true
+      required:
+      - entity
+      - sourceIds
+      - visual
+      additionalProperties: false
+    SourceListData:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Source'
+      required:
+      - items
+      additionalProperties: false
+    SymptomListData:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entity'
+        safetyNotice: *id005
+      required:
+      - items
+      - safetyNotice
+      additionalProperties: false
+    SymptomAssociationData:
+      type: object
+      properties:
+        symptom:
+          $ref: '#/components/schemas/Entity'
+        graph:
+          $ref: '#/components/schemas/GraphView'
+        explanations:
+          type: array
+          items: *id005
+        nonDiagnostic:
+          type: boolean
+          const: true
+      required:
+      - symptom
+      - graph
+      - explanations
+      - nonDiagnostic
+      additionalProperties: false
+    MechanismListData:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entity'
+      required:
+      - items
+      additionalProperties: false
+    MechanismData:
+      type: object
+      properties:
+        entity:
+          $ref: '#/components/schemas/Entity'
+        scene:
+          $ref: '#/components/schemas/SceneData'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/SceneStep'
+        sourceIds: *id006
+        limitations:
+          type: array
+          items: *id005
+      required:
+      - entity
+      - scene
+      - steps
+      - sourceIds
+      - limitations
+      additionalProperties: false
+    VisualManifestData:
+      type: object
+      properties:
+        assetVersion: *id005
+        meshMappings:
+          type: array
+          items:
+            type: object
+            properties:
+              entityId: *id005
+              meshNames:
+                type: array
+                items: *id005
+              renderMode:
+                enum:
+                - mesh
+                - diagram
+                - none
+            required:
+            - entityId
+            - meshNames
+            - renderMode
+            additionalProperties: false
+        sceneIds: *id006
+        license: *id005
+      required:
+      - assetVersion
+      - meshMappings
+      - sceneIds
+      - license
+      additionalProperties: false
+    GraphPathData:
+      type: object
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphNode'
+        edges:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphEdge'
+        found:
+          type: boolean
+      required:
+      - nodes
+      - edges
+      - found
+      additionalProperties: false
+    GraphStatsData:
+      type: object
+      properties:
+        entityCount:
+          type: integer
+          minimum: 0
+        relationCount:
+          type: integer
+          minimum: 0
+        sourceCount:
+          type: integer
+          minimum: 0
+        graphVersion: *id005
+      required:
+      - entityCount
+      - relationCount
+      - sourceCount
+      - graphVersion
+      additionalProperties: false
+    EvidenceListData:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+        queryMode:
+          enum:
+          - hybrid
+          - lexical_only
+          - vector_only
+          - unavailable
+        indexVersion: *id005
+      required:
+      - items
+      - queryMode
+      - indexVersion
+      additionalProperties: false
+    TopicListData:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id005
+              title: *id005
+              revision: *id005
+              purpose: *id005
+            required:
+            - id
+            - title
+            - revision
+            additionalProperties: false
+      required:
+      - items
+      additionalProperties: false
+    HandoutData:
+      type: object
+      properties:
+        title: *id005
+        summary: *id005
+        sections:
+          type: array
+          items:
+            type: object
+            properties:
+              heading: *id005
+              body: *id005
+            required:
+            - heading
+            - body
+            additionalProperties: false
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/Source'
+        revision: *id005
+        disclaimer: *id005
+      required:
+      - title
+      - summary
+      - sections
+      - sources
+      - revision
+      - disclaimer
+      additionalProperties: false
+    ExplainData:
+      $ref: '#/components/schemas/ExplainResult'
+    Response_GetHealth:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/HealthData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_ListEntities:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/CatalogListData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_GetEntity:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/EntityData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_ListSources:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/SourceListData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_GetSource:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Source'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_ListSymptoms:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/SymptomListData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_GetSymptomAssociations:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/SymptomAssociationData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_ListMechanisms:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/MechanismListData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_GetMechanism:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/MechanismData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_GetVisualManifest:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/VisualManifestData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_GetVisualScene:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/SceneData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_GetGraphNeighborhood:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/GraphView'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_GetGraphPath:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/GraphPathData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_GetGraphStats:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/GraphStatsData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_SearchEvidence:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/EvidenceListData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_ExplainMedicalKnowledge:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ExplainData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_ListPresentationTopics:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/TopicListData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_GetPresentationTopic:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/PresentationTopicData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_GetHandoutData:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/HandoutData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false

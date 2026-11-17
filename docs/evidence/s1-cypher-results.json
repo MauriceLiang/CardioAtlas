@@ -1,0 +1,79 @@
+{
+  "result": "PASS",
+  "timestamp": "2026-11-15T08:29:44.158544+00:00",
+  "neo4jVersion": "2026.10.2",
+  "database": "neo4j",
+  "graphVersion": "graph-ae7409c10d61",
+  "query": "MATCH (from:Entity)-[relation]->(to:Entity)\nWHERE type(relation) IN $relation_types\nMATCH (statement:Statement {id: relation.statementId})-[:SUPPORTED_BY]->(source:Source)\nRETURN from.id AS fromId,\n       relation.id AS relationId,\n       type(relation) AS relationType,\n       to.id AS toId,\n       statement.id AS statementId,\n       collect(DISTINCT source.id) AS sourceIds,\n       relation.reviewStatus AS reviewStatus\nORDER BY fromId, relationType",
+  "rowCount": 6,
+  "allRowsRemainDraft": true,
+  "sourceTracePresent": true,
+  "rows": [
+    {
+      "fromId": "anatomy.left_coronary_artery",
+      "relationId": "rel.left_coronary_supplies_myocardium",
+      "relationType": "SUPPLIES",
+      "toId": "anatomy.myocardium",
+      "statementId": "statement.left_coronary_supply",
+      "sourceIds": [
+        "source.nhlbi_heart_blood_flow"
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "fromId": "anatomy.right_coronary_artery",
+      "relationId": "rel.right_coronary_supplies_myocardium",
+      "relationType": "SUPPLIES",
+      "toId": "anatomy.myocardium",
+      "statementId": "statement.right_coronary_supply",
+      "sourceIds": [
+        "source.nhlbi_heart_blood_flow"
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "fromId": "condition.coronary_heart_disease",
+      "relationId": "rel.chd_may_present_with_chest_discomfort",
+      "relationType": "MAY_PRESENT_WITH",
+      "toId": "symptom.chest_discomfort",
+      "statementId": "statement.chd_may_include_chest_discomfort",
+      "sourceIds": [
+        "source.nhlbi_chd_symptoms"
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "fromId": "condition.coronary_heart_disease",
+      "relationId": "rel.chd_may_present_with_shortness_of_breath",
+      "relationType": "MAY_PRESENT_WITH",
+      "toId": "symptom.shortness_of_breath",
+      "statementId": "statement.chd_may_include_shortness_of_breath",
+      "sourceIds": [
+        "source.nhlbi_chd_symptoms"
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "fromId": "mechanism.coronary_stenosis",
+      "relationId": "rel.stenosis_may_reduce_perfusion",
+      "relationType": "MAY_CONTRIBUTE_TO",
+      "toId": "mechanism.reduced_myocardial_perfusion",
+      "statementId": "statement.narrowing_can_reduce_heart_flow",
+      "sourceIds": [
+        "source.nhlbi_chd_causes"
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "fromId": "mechanism.plaque_buildup",
+      "relationId": "rel.plaque_contributes_to_stenosis",
+      "relationType": "MAY_CONTRIBUTE_TO",
+      "toId": "mechanism.coronary_stenosis",
+      "statementId": "statement.plaque_can_narrow_arteries",
+      "sourceIds": [
+        "source.nhlbi_chd_causes"
+      ],
+      "reviewStatus": "draft"
+    }
+  ]
+}

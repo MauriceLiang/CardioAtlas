@@ -1,0 +1,32 @@
+{
+  "result": "PASS",
+  "timestamp": "2026-11-15T07:12:29.701Z",
+  "baseUrl": "http://127.0.0.1:5174",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "modelReadyMs": 1774,
+  "selectedCoronaryMeshes": [
+    {
+      "meshName": "left-coronary",
+      "entityId": "anatomy.left_coronary_artery"
+    },
+    {
+      "meshName": "right-coronary",
+      "entityId": "anatomy.right_coronary_artery"
+    }
+  ],
+  "rotationDistance": 7.244173729358575,
+  "tenResetMaterialCountStable": true,
+  "assetBytes": 2524400,
+  "assetLoadMs": 70,
+  "measuredFps": 15,
+  "geometries": 11,
+  "textures": 0,
+  "triangles": 96724,
+  "routeSwitchReleasedCanvas": true,
+  "routeReentryLoaded": true,
+  "pageErrors": []
+}

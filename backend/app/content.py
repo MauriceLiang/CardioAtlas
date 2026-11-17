@@ -1,0 +1,277 @@
+from __future__ import annotations
+
+import json
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import ConfigDict, Field, ValidationError
+
+from app.assets import MESH_MAP_PATH, verify_model_asset
+from app.contracts import (
+    CanonicalId,
+    PublicSource,
+    ReviewStatus,
+    SceneData,
+    SceneId,
+    SceneStep,
+    StatementRecord,
+    SourceRecord,
+    StrictContract,
+    Entity,
+    VisualAction,
+    VisualActionType,
+)
+
+
+class SceneCatalogStep(StrictContract):
+    model_config = ConfigDict(extra="allow")
+
+    stepId: str = Field(min_length=1)
+    label: str = Field(min_length=1)
+    visualAction: VisualAction
+    sourceIds: list[CanonicalId] = Field(min_length=1)
+
+
+class SceneCatalogRecord(StrictContract):
+    sceneId: SceneId
+    kind: str = Field(min_length=1)
+    revision: str = Field(min_length=1)
+    reviewStatus: ReviewStatus
+    disclaimer: str = Field(min_length=1)
+    sourceIds: list[CanonicalId] = Field(min_length=1)
+    steps: list[SceneCatalogStep] = Field(min_length=1)
+
+
+class TeachingStep(StrictContract):
+    id: str = Field(min_length=1)
+    factIds: list[CanonicalId] = Field(min_length=1)
+    professionalText: str = Field(min_length=1)
+    patientText: str = Field(min_length=1)
+    sourceIds: list[CanonicalId] = Field(min_length=1)
+    visualAction: VisualAction
+
+
+class TeachingTopicRecord(StrictContract):
+    id: str = Field(pattern=r"^topic\.[a-z0-9_]+$")
+    revision: str = Field(min_length=1)
+    reviewStatus: ReviewStatus
+    title: str = Field(min_length=1)
+    purpose: str | None = None
+    steps: list[TeachingStep] = Field(min_length=1)
+    teachBackQuestions: list[str]
+    disclaimer: str = Field(min_length=1)
+
+
+def _read_json_records(directory: Path, model: type[StrictContract]) -> list[StrictContract]:
+    if not directory.exists():
+        return []
+    records: list[StrictContract] = []
+    for path in sorted(directory.glob("*.json")):
+        try:
+            records.append(model.model_validate_json(path.read_text(encoding="utf-8")))
+        except (OSError, ValidationError) as exc:
+            raise ValueError(f"{directory.name}/{path.name} 不符合内容契约") from exc
+    return records
+
+
+def _read_jsonl(path: Path, model: type[StrictContract]) -> list[StrictContract]:
+    if not path.exists():
+        return []
+    records: list[StrictContract] = []
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            records.append(model.model_validate_json(line))
+        except (OSError, ValidationError) as exc:
+            raise ValueError(f"{path.name}:{line_number} 不符合内容契约") from exc
+    return records
+
+
+class ContentCatalog:
+    """Read only reviewed scene/topic records and their approved references."""
+
+    def __init__(self, project_root: Path) -> None:
+        self.data_root = project_root / "data"
+
+    def _snapshot(self) -> dict[str, object]:
+        sources = _read_jsonl(self.data_root / "seeds" / "sources.jsonl", SourceRecord)
+        approved_sources = {
+            source.id: source for source in sources if source.reviewStatus == ReviewStatus.APPROVED
+        }
+        statements = _read_jsonl(self.data_root / "seeds" / "statements.jsonl", StatementRecord)
+        approved_statements = {
+            item.id: item
+            for item in statements
+            if item.reviewStatus == ReviewStatus.APPROVED
+            and set(item.sourceIds).issubset(approved_sources)
+        }
+        entities = _read_jsonl(self.data_root / "seeds" / "entities.jsonl", Entity)
+        approved_entities = {
+            item.id
+            for item in entities
+            if item.reviewStatus == ReviewStatus.APPROVED
+            and set(item.sourceIds).issubset(approved_sources)
+        }
+        raw_scenes = _read_json_records(self.data_root / "scenes", SceneCatalogRecord)
+        scenes = {
+            item.sceneId: item
+            for item in raw_scenes
+            if item.reviewStatus == ReviewStatus.APPROVED
+            and set(item.sourceIds).issubset(approved_sources)
+            and all(set(step.sourceIds).issubset(approved_sources) for step in item.steps)
+        }
+        mesh_names = self._approved_mesh_names()
+        while True:
+            validated_scenes = {
+                scene_id: scene
+                for scene_id, scene in scenes.items()
+                if all(
+                    self._valid_action(step.visualAction, approved_entities, scenes, mesh_names)
+                    for step in scene.steps
+                )
+            }
+            if len(validated_scenes) == len(scenes):
+                break
+            scenes = validated_scenes
+        raw_topics = _read_json_records(self.data_root / "teaching", TeachingTopicRecord)
+        topics = {
+            item.id: item
+            for item in raw_topics
+            if item.reviewStatus == ReviewStatus.APPROVED
+            and all(
+                set(step.sourceIds).issubset(approved_sources)
+                and set(step.factIds).issubset(approved_statements)
+                and set().union(*(set(approved_statements[fact_id].sourceIds) for fact_id in step.factIds)).issubset(step.sourceIds)
+                and self._valid_action(step.visualAction, approved_entities, scenes, mesh_names)
+                for step in item.steps
+            )
+        }
+        return {
+            "sources": approved_sources,
+            "scenes": scenes,
+            "topics": topics,
+            "allSceneIds": {item.sceneId for item in raw_scenes},
+            "allTopicIds": {item.id for item in raw_topics},
+        }
+
+    @staticmethod
+    @lru_cache(maxsize=1)
+    def _approved_mesh_names() -> set[str]:
+        try:
+            manifest = verify_model_asset()
+            model_mesh_names = set(manifest["meshNames"])
+            mesh_map = json.loads(MESH_MAP_PATH.read_text(encoding="utf-8"))
+        except (OSError, KeyError, ValueError, json.JSONDecodeError):
+            return set()
+        return {
+            mesh_name
+            for mapping in mesh_map["mappings"]
+            if mapping["reviewStatus"] == "approved"
+            for mesh_name in mapping["meshNames"]
+            if mesh_name in model_mesh_names
+        }
+
+    @staticmethod
+    def _valid_action(
+        action: VisualAction,
+        approved_entities: set[str],
+        scenes: dict[str, SceneCatalogRecord],
+        approved_mesh_names: set[str],
+    ) -> bool:
+        if action.targetId not in approved_entities:
+            return False
+        if action.type in {VisualActionType.FOCUS_MESH, VisualActionType.HIGHLIGHT_MESH}:
+            return action.parameters is not None and action.parameters.get("meshName") in approved_mesh_names
+        if action.type in {VisualActionType.OPEN_MECHANISM, VisualActionType.SHOW_DIAGRAM}:
+            return action.sceneId in scenes
+        return action.type == VisualActionType.NONE
+
+    def list_topics(self) -> list[dict[str, str | None]]:
+        topics = self._snapshot()["topics"]
+        assert isinstance(topics, dict)
+        return [
+            {"id": item.id, "title": item.title, "revision": item.revision, "purpose": item.purpose}
+            for item in sorted(topics.values(), key=lambda topic: topic.id)
+        ]
+
+    def topic(self, topic_id: str, audience: str) -> dict[str, object] | None:
+        snapshot = self._snapshot()
+        topics = snapshot["topics"]
+        sources = snapshot["sources"]
+        assert isinstance(topics, dict) and isinstance(sources, dict)
+        topic = topics.get(topic_id)
+        if topic is None:
+            return None
+        steps = [
+            {
+                "id": step.id,
+                "factIds": step.factIds,
+                "text": step.patientText if audience == "patient" else step.professionalText,
+                "sourceIds": step.sourceIds,
+                "visualAction": step.visualAction.model_dump(mode="json", exclude_none=True),
+            }
+            for step in topic.steps
+        ]
+        source_ids = list(dict.fromkeys(source_id for step in topic.steps for source_id in step.sourceIds))
+        return {
+            "id": topic.id,
+            "revision": topic.revision,
+            "title": topic.title,
+            "audience": audience,
+            "steps": steps,
+            "teachBackQuestions": topic.teachBackQuestions,
+            "sourceIds": source_ids,
+            "disclaimer": topic.disclaimer,
+        }
+
+    def handout(self, topic_id: str, audience: str) -> dict[str, object] | None:
+        snapshot = self._snapshot()
+        topics = snapshot["topics"]
+        sources = snapshot["sources"]
+        assert isinstance(topics, dict) and isinstance(sources, dict)
+        topic = topics.get(topic_id)
+        if topic is None:
+            return None
+        text_field = "patientText" if audience == "patient" else "professionalText"
+        source_ids = list(dict.fromkeys(source_id for step in topic.steps for source_id in step.sourceIds))
+        public_sources = [
+            PublicSource(
+                id=sources[source_id].id,
+                title=sources[source_id].title,
+                url=sources[source_id].url,
+                licenseNote=sources[source_id].licenseNote,
+                checkedAt=sources[source_id].checkedAt.isoformat(),
+            )
+            for source_id in source_ids
+        ]
+        return {
+            "title": topic.title,
+            "summary": topic.purpose or topic.title,
+            "sections": [
+                {"heading": f"讲解步骤 {index}", "body": getattr(step, text_field)}
+                for index, step in enumerate(topic.steps, 1)
+            ],
+            "sources": public_sources,
+            "revision": topic.revision,
+            "disclaimer": topic.disclaimer,
+        }
+
+    def scene(self, scene_id: str) -> dict[str, object] | None:
+        scenes = self._snapshot()["scenes"]
+        assert isinstance(scenes, dict)
+        scene = scenes.get(scene_id)
+        if scene is None:
+            return None
+        return SceneData(
+            sceneId=scene.sceneId,
+            kind=scene.kind,
+            disclaimer=scene.disclaimer,
+            steps=[SceneStep.model_validate(step.model_dump(exclude_none=True)) for step in scene.steps],
+        ).model_dump(mode="json", exclude_none=True)
+
+    def has_unapproved_topic(self, topic_id: str) -> bool:
+        return topic_id in self._snapshot()["allTopicIds"]
+
+    def has_unapproved_scene(self, scene_id: str) -> bool:
+        return scene_id in self._snapshot()["allSceneIds"]

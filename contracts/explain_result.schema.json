@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ExplainResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "answer",
+    "citations",
+    "visualActions",
+    "relatedEntityIds",
+    "safetyNotice"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "degraded",
+        "blocked",
+        "insufficient_evidence"
+      ]
+    },
+    "answer": {
+      "type": "string"
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sourceId",
+          "chunkId"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"
+          },
+          "chunkId": {
+            "type": "string",
+            "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "visualActions": {
+      "type": "array",
+      "items": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "VisualAction",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "targetId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "focus_mesh",
+              "highlight_mesh",
+              "open_mechanism",
+              "show_diagram",
+              "none"
+            ]
+          },
+          "targetId": {
+            "type": "string",
+            "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"
+          },
+          "sceneId": {
+            "type": "string",
+            "pattern": "^scene\\.[a-z0-9_]+$"
+          },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "reviewed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "relatedEntityIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]+(\\.[a-z0-9_]+)+$"
+      }
+    },
+    "safetyNotice": {
+      "type": "string"
+    }
+  }
+}
