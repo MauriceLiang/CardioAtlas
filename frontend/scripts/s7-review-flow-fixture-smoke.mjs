@@ -88,6 +88,10 @@ await page.route('**/api/v1/**', async (route) => {
   const request = route.request()
   const url = new URL(request.url())
   const path = url.pathname
+  if (path === '/api/v1/health') {
+    return route.fulfill({ status: 200, contentType: 'application/json',
+      body: JSON.stringify(envelope({ status: 'degraded', services: { content: 'awaiting_review' }, versions: {} })) })
+  }
   if (request.method() === 'GET' && path === '/api/v1/symptoms') {
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envelope({ items: [symptom], safetyNotice: 'QA fixture only. General education, not diagnosis.' })) })
   }

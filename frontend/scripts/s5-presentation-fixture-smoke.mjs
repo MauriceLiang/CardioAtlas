@@ -75,6 +75,10 @@ page.on('request', (request) => {
 })
 await page.route('**/api/v1/**', async (route) => {
   const url = new URL(route.request().url())
+  if (url.pathname === '/api/v1/health') {
+    return route.fulfill({ status: 200, contentType: 'application/json',
+      body: JSON.stringify(envelope({ status: 'degraded', services: { content: 'awaiting_review' }, versions: {} })) })
+  }
   if (url.pathname === '/api/v1/present/topics' && route.request().method() === 'GET') {
     return route.fulfill({
       status: 200,
