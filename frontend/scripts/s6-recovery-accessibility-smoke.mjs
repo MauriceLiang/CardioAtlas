@@ -162,7 +162,10 @@ assert.deepEqual(reducedMotionState, { canvasPreference: 'true', preference: tru
 routeResults.push({ route: '/', recoveredAfter: 'model asset retry', attempts: assetAttempts, reducedMotion: reducedMotionState, accessibility: await inspectBasicAccessibility('/') })
 await page.unroute(assetMatcher, assetHandler)
 await page.emulateMedia({ reducedMotion: 'no-preference' })
-await page.waitForTimeout(250)
+await page.waitForFunction(() => {
+  const stats = window.__cardioAtlasDebug?.stats?.() || {}
+  return stats.reducedMotion === false && stats.dampingEnabled === true
+}, null, { timeout: 15000 })
 const restoredMotionState = await page.evaluate(() => {
   const stats = window.__cardioAtlasDebug?.stats?.() || {}
   return { preference: stats.reducedMotion, dampingEnabled: stats.dampingEnabled }
@@ -204,7 +207,7 @@ for (const testCase of pageCases) {
 routeState = await failFirst('/api/v1/assistant/explain', 'POST')
 await page.goto(`${baseUrl}/assistant`, { waitUntil: 'domcontentloaded' })
 await page.getByLabel('输入一般知识问题').fill('冠状动脉如何供血？')
-await page.getByRole('button', { name: /检索已审核资料/ }).click()
+await page.getByRole('button', { name: /检索教学资料/ }).click()
 await page.getByRole('alert').getByRole('button', { name: '重试' }).click()
 await page.getByTestId('assistant-result').waitFor()
 assert.equal(routeState.attempts(), 2)

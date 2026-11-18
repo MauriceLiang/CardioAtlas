@@ -54,6 +54,8 @@ from app.safety import SafetyIntent, classify_question
 
 API_PREFIX = "/api/v1"
 SCHEMA_VERSION = "1.3.0"
+def _course_preview() -> bool:
+    return os.getenv("CARDIOATLAS_DEMO_MODE", "false").lower() == "true"
 logger = logging.getLogger("cardioatlas.api")
 
 
@@ -181,13 +183,13 @@ def _health_data(request: Request) -> HealthData:
             for collection in ("sources", "statements", "entities", "relations")
             for item in seed_data[collection]
         )
-        content_status = "awaiting_review" if pending_review else "loaded"
+        content_status = "course_demo" if _course_preview() else ("awaiting_review" if pending_review else "loaded")
         graph_version = seed_data["graphVersion"]
     except (OSError, ValueError):
         content_status = "invalid"
         graph_version = "unavailable"
 
-    fully_ready = graph_status == "ok" and content_status == "loaded" and asset_state == "verified"
+    fully_ready = graph_status == "ok" and content_status in {"loaded", "course_demo"} and asset_state == "verified"
     return HealthData(
         status="ok" if fully_ready else "degraded",
         services={
@@ -238,7 +240,7 @@ def _graph_call(request: Request, action: Callable[..., Any], *args: Any, **kwar
 def _retrieval_service(request: Request) -> RetrievalService:
     service = getattr(request.app.state, "retrieval_service", None)
     if service is None:
-        raise ServiceFailure(503, ErrorCode.INDEX_UNAVAILABLE, "已审核知识检索暂不可用")
+        raise ServiceFailure(503, ErrorCode.INDEX_UNAVAILABLE, "教学知识检索暂不可用")
     return service
 
 
@@ -401,8 +403,8 @@ def get_mechanism(request: Request, mechanism_id: str) -> SuccessEnvelope[Mechan
             raise ServiceFailure(404, code, "机制内容尚未审核发布或不存在")
         if data["entity"]["kind"] != EntityKind.MECHANISM.value:
             raise ServiceFailure(404, ErrorCode.NOT_FOUND, "机制主题不存在")
-        scene_id = data["entity"].get("visualSceneId")
         catalog = ContentCatalog(Path(__file__).resolve().parents[2])
+        scene_id = data["entity"].get("visualSceneId") or catalog.course_scene_for_mechanism(mechanism_id)
         scene = catalog.scene(scene_id) if scene_id else None
         if scene is None:
             raise ServiceFailure(404, ErrorCode.CONTENT_NOT_APPROVED, "该机制尚无审核通过的原理示意场景")
@@ -439,7 +441,7 @@ def search_evidence(request: Request, payload: RetrievalRequest) -> SuccessEnvel
     try:
         data = service.search(payload.query, payload.entityIds, payload.topK)
     except IndexUnavailable as exc:
-        raise ServiceFailure(503, ErrorCode.INDEX_UNAVAILABLE, "已审核知识检索暂不可用") from exc
+        raise ServiceFailure(503, ErrorCode.INDEX_UNAVAILABLE, "教学知识检索暂不可用") from exc
     return _success(request, data)
 
 
@@ -494,7 +496,7 @@ def explain_medical_knowledge(request: Request, payload: ExplainRequest) -> Succ
             {
                 "status": "degraded",
                 "answerMode": "none",
-                "answer": "已审核知识检索当前不可用，系统没有生成医学解释。",
+                "answer": "教学知识检索当前不可用，系统没有生成医学解释。",
                 "citations": [],
                 "evidence": [],
                 "queryMode": "unavailable",
@@ -524,7 +526,7 @@ def explain_medical_knowledge(request: Request, payload: ExplainRequest) -> Succ
             {
                 "status": "degraded" if index_unavailable else "insufficient_evidence",
                 "answerMode": "none",
-                "answer": "已审核资料索引当前不可用，系统没有生成医学解释。" if index_unavailable else "当前已审核资料中没有足够证据回答此问题；系统未调用大模型，也不会用模型记忆补充医学结论。",
+                "answer": "教学资料索引当前不可用，系统没有生成医学解释。" if index_unavailable else "当前教学资料中没有足够证据回答此问题；系统未调用大模型，也不会用模型记忆补充医学结论。",
                 "citations": [],
                 "evidence": [],
                 "queryMode": retrieval["queryMode"],
@@ -567,7 +569,7 @@ def explain_medical_knowledge(request: Request, payload: ExplainRequest) -> Succ
                     "indexVersion": retrieval["indexVersion"],
                     "visualActions": validated["visualActions"],
                     "relatedEntityIds": validated["relatedEntityIds"],
-                    "safetyNotice": "受控模型只整理本次已审核证据；不提供个人诊断、分诊或治疗建议。",
+                    "safetyNotice": "受控模型只整理本次检索证据；不提供个人诊断、分诊或治疗建议。",
                 },
             )
         except (ProviderError, InvalidGeneration, ValueError):
@@ -578,7 +580,7 @@ def explain_medical_knowledge(request: Request, payload: ExplainRequest) -> Succ
         {
             "status": "degraded",
             "answerMode": "excerpt",
-            "answer": "大模型未启用或当前不可用；以下仅列出本次检索命中的已审核资料摘录，系统没有生成或扩展医学结论。",
+            "answer": "大模型未启用或当前不可用；以下仅列出本次检索命中的教学资料摘录，系统没有生成或扩展医学结论。",
             "citations": excerpt_citations,
             "evidence": evidence,
             "queryMode": retrieval["queryMode"],
@@ -664,7 +666,7 @@ def get_visual_manifest(request: Request) -> SuccessEnvelope[VisualManifestData]
             "meshMappings": [
                 {"entityId": item["entityId"], "meshNames": item["meshNames"], "renderMode": item["renderMode"]}
                 for item in mesh_map["mappings"]
-                if item["reviewStatus"] == "approved"
+                if item["reviewStatus"] == "approved" or (_course_preview() and item["reviewStatus"] == "draft")
             ],
             "sceneIds": catalog.approved_scene_ids(),
             "license": asset["license"],

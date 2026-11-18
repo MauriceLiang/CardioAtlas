@@ -116,21 +116,21 @@ onBeforeUnmount(() => {
     <div class="page-heading">
       <div>
         <h1>医护通用宣教工作台</h1>
-        <p class="page-lead">审核后的固定讲解专题可用于通用知识教育；脚本使用来源可追溯的事实，不读取患者资料。</p>
+        <p class="page-lead">当前模式可用的固定讲解专题可用于知识教育；脚本使用来源可追溯的事实，不读取患者资料。</p>
       </div>
       <RouterLink class="secondary-link" to="/symptoms">症状知识</RouterLink>
     </div>
 
-    <section class="education-panel" aria-label="已审核的固定讲解专题">
+    <section class="education-panel" aria-label="教学讲解专题">
       <div class="education-panel-title-row">
         <h2 class="education-panel-title">固定讲解专题</h2>
         <span class="education-method-badge">固定脚本 · 不调用大模型</span>
       </div>
       <p v-if="error" class="inline-error" role="alert">{{ error }} <button class="text-action" type="button" @click="retry">重试</button></p>
-      <div v-if="loading && !items.length" class="education-empty" role="status">正在读取已审核的固定专题…</div>
+      <div v-if="loading && !items.length" class="education-empty" role="status">正在读取讲解专题…</div>
       <div v-else-if="!items.length" class="education-empty" data-testid="presentation-empty">
-        <strong>暂无已审核的讲解脚本</strong>
-        <p>医护审核完成后，专业版与通用版讲解会在此提供；脚本不依赖 LLM，未审核内容不会进入打印材料。</p>
+        <strong>暂无当前可用的讲解脚本</strong>
+        <p>专业版与通用版讲解会在此提供；脚本不依赖 LLM，课程模式可打印带有候选提示的讲义；正式模式保持审核门禁。</p>
       </div>
       <ul v-else class="education-list">
         <li v-for="item in items" :key="item.id">
@@ -157,7 +157,7 @@ onBeforeUnmount(() => {
           </select>
         </label>
       </div>
-      <p v-if="detailLoading" role="status" class="topic-loading">正在读取审核后的讲解内容…</p>
+      <p v-if="detailLoading" role="status" class="topic-loading">正在读取讲解内容…</p>
       <div v-else-if="topic && currentStep" class="topic-step">
         <div class="topic-step-count">第 {{ stepIndex + 1 }} / {{ topic.steps.length }} 步</div>
         <p>{{ currentStep.text }}</p>
@@ -183,7 +183,7 @@ onBeforeUnmount(() => {
       </div>
       <p v-else-if="error" class="inline-error" role="alert">{{ error }}</p>
       <div v-if="handout" class="topic-handout-actions">
-        <span>讲义版本 {{ handout.revision }} · {{ handout.sources.length }} 个审核来源</span>
+        <span>讲义版本 {{ handout.revision }} · {{ handout.sources.length }} 个引用来源</span>
         <button class="primary-button" type="button" @click="printHandout">打印 A4 讲义</button>
       </div>
     </section>

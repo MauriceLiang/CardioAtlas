@@ -94,10 +94,10 @@ onBeforeUnmount(() => {
       <RouterLink class="secondary-link" to="/explore">打开 3D 参考模型</RouterLink>
     </div>
 
-    <section class="education-panel" aria-label="已审核的机制主题">
+    <section class="education-panel" aria-label="机制教学主题">
       <h2 class="education-panel-title">机制专题</h2>
       <p v-if="error" class="inline-error" role="alert">{{ error }} <button class="text-action" type="button" @click="loadMechanisms">重试</button></p>
-      <section v-if="scene && activeStep" class="scene-step-panel" aria-label="已审核原理示意步骤">
+      <section v-if="scene && activeStep" class="scene-step-panel" aria-label="原理示意步骤">
         <div>
           <p class="eyebrow">{{ scene.kind }} · {{ stepIndex + 1 }} / {{ scene.steps.length }}</p>
           <h2>{{ activeStep.label }}</h2>
@@ -144,10 +144,10 @@ onBeforeUnmount(() => {
         <SourceList :source-ids="activeStep.sourceIds" label="查看当前步骤的来源" />
         <RouterLink class="secondary-link" :to="{ path: '/graph', query: { entityId: activeStep.visualAction.targetId } }">查看关联图谱</RouterLink>
       </section>
-      <div v-if="loading && !items.length" class="education-empty" role="status">正在读取审核后的机制专题…</div>
+      <div v-if="loading && !items.length" class="education-empty" role="status">正在读取机制专题…</div>
       <div v-else-if="!items.length && !scene" class="education-empty" data-testid="mechanism-empty">
         <strong>机制示意脚本待审核</strong>
-        <p>审核完成前不播放病理过程动画，也不在真实心脏模型上标记狭窄或斑块。</p>
+        <p>正式模式在内容审核前不播放病理过程动画，也不在真实心脏模型上标记狭窄或斑块。</p>
       </div>
       <ul v-else-if="items.length" class="education-list">
         <li v-for="item in items" :key="item.id">

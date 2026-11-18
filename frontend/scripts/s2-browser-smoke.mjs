@@ -40,13 +40,13 @@ await page.screenshot({ path: resolve(screenshotDir, 's2-symptoms.png'), fullPag
 await page.goto(`${baseUrl}/mechanism`, { waitUntil: 'domcontentloaded' })
 await page.getByRole('heading', { name: '冠脉机制原理示意' }).waitFor()
 await page.getByTestId('mechanism-empty').waitFor()
-assert.match(await page.getByTestId('mechanism-empty').innerText(), /审核完成前不播放病理过程动画/)
+assert.match(await page.getByTestId('mechanism-empty').innerText(), /正式模式在内容审核前不播放病理过程动画/)
 await page.screenshot({ path: resolve(screenshotDir, 's2-mechanism.png'), fullPage: true })
 
 await page.goto(`${baseUrl}/present`, { waitUntil: 'domcontentloaded' })
 await page.getByRole('heading', { name: '医护通用宣教工作台' }).waitFor()
 await page.getByTestId('presentation-empty').waitFor()
-assert.match(await page.getByTestId('presentation-empty').innerText(), /未审核内容不会进入打印材料/)
+assert.match(await page.getByTestId('presentation-empty').innerText(), /课程模式可打印带有候选提示的讲义/)
 await page.screenshot({ path: resolve(screenshotDir, 's2-present.png'), fullPage: true })
 
 assert.deepEqual(apiResponses, [

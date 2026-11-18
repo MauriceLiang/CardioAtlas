@@ -138,6 +138,10 @@ jobs:
           CARDIOATLAS_EVIDENCE_DIR: ${{ github.workspace }}/docs/evidence/release/2026-11-17-be4de5c
         run: |
           set -euo pipefail
+          # S1 expects draft IDs to exist in Neo4j and to be hidden by the approval gate.
+          # A fresh CI service container has no seed data until explicitly imported.
+          (cd backend && uv run --locked python -m scripts.migrate)
+          (cd backend && uv run --locked python -m scripts.seed_graph)
           (cd backend && uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8001) >/tmp/cardioatlas-backend.log 2>&1 &
           (cd frontend && npm run dev) >/tmp/cardioatlas-frontend.log 2>&1 &
           for attempt in $(seq 1 60); do
@@ -220,6 +224,82 @@ jobs:
           docker compose exec --no-TTY backend uv run --locked python -m scripts.assert_consistency
           docker compose exec --no-TTY backend uv run --locked python -m scripts.migrate
           curl --fail --silent http://127.0.0.1:8001/api/v1/graph/stats | python -c 'import json,sys; result=json.load(sys.stdin); assert result["data"]["entityCount"] == 0, result'
+      - name: Diagnose failed Compose startup
+        if: failure()
+        run: |
+          docker compose ps -a || true
+          docker compose logs --no-color --timestamps --tail=250 neo4j backend web || true
+          docker inspect cardioatlas-neo4j-1 --format '{{json .State}}' || true
       - name: Stop the temporary stack
         if: always()
         run: docker compose down --volumes --remove-orphans
+
+  course-demo-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      neo4j:
+        image: neo4j:5.26.33-community-ubi10
+        env:
+          NEO4J_AUTH: neo4j/cardioatlas-ci-password
+        ports:
+          - 7687:7687
+        options: >-
+          --health-cmd "cypher-shell -a bolt://localhost:7687 -u neo4j -p cardioatlas-ci-password 'RETURN 1' >/dev/null 2>&1 || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 30s
+    env:
+      NEO4J_URI: bolt://127.0.0.1:7687
+      NEO4J_USERNAME: neo4j
+      NEO4J_PASSWORD: cardioatlas-ci-password
+      NEO4J_DATABASE: neo4j
+      CARDIOATLAS_DEMO_MODE: "true"
+      CORS_ORIGINS: http://127.0.0.1:5174
+      LLM_ENABLED: "false"
+      VECTOR_SEARCH_ENABLED: "false"
+      UV_CACHE_DIR: /tmp/cardioatlas-course-uv-cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: 3.11.16
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies and browser
+        run: |
+          python -m pip install --disable-pip-version-check uv==0.13.8
+          npm install --global npm@11.19.1
+          (cd backend && uv sync --locked)
+          (cd frontend && npm ci && npx playwright install --with-deps chromium)
+          node -e 'const { chromium } = require("./frontend/node_modules/playwright"); console.log("CHROME_BIN=" + chromium.executablePath())' >> "$GITHUB_ENV"
+      - name: Seed local course data and check the eight-page journey
+        run: |
+          set -euo pipefail
+          (cd backend && uv run --locked python -m scripts.migrate)
+          (cd backend && uv run --locked python -m scripts.seed_graph)
+          (cd backend && uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8001) >/tmp/course-backend.log 2>&1 &
+          (cd frontend && npm run dev) >/tmp/course-frontend.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8001/api/v1/health >/dev/null && curl --fail --silent http://127.0.0.1:5174/ >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --silent http://127.0.0.1:8001/api/v1/health
+          cd frontend
+          node scripts/course-demo-browser-smoke.mjs
+      - name: Upload course demo evidence and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: course-demo-browser-evidence
+          path: |
+            docs/evidence/course-demo/**
+            /tmp/course-backend.log
+            /tmp/course-frontend.log
+          if-no-files-found: ignore

@@ -208,6 +208,11 @@ function handleMotionPreferenceChange(event: MediaQueryListEvent) {
 function animate(now: number) {
   if (!renderer || !scene || !camera || disposed) return
   animationFrame = requestAnimationFrame(animate)
+  // Some headless GPU/software renderers update matchMedia.matches before they
+  // dispatch its change event. Keep the actual controls state in sync.
+  if (motionPreference && controls && controls.enableDamping === motionPreference.matches) {
+    applyReducedMotion(motionPreference.matches)
+  }
   controls?.update()
   renderer.render(scene, camera)
   frameCount += 1
