@@ -1,0 +1,30 @@
+{
+  "result": "PASS",
+  "timestamp": "2026-11-17T13:57:28.400Z",
+  "baseUrl": "http://127.0.0.1:5174",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "graphService": "ok",
+  "approvedCatalogCount": 0,
+  "approvedGraphCounts": {
+    "entities": 0,
+    "relations": 0,
+    "sources": 0
+  },
+  "draftAccess": {
+    "status": 404,
+    "code": "CONTENT_NOT_APPROVED"
+  },
+  "invalidDepth": {
+    "status": 422,
+    "code": "INVALID_INPUT"
+  },
+  "graphDeepLink": {
+    "entityId": "anatomy.left_coronary_artery",
+    "autoQueryDraftStatus": 404
+  },
+  "pageErrors": [],
+  "serverErrors": []
+}

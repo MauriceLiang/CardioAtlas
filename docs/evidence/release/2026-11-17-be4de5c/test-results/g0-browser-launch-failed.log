@@ -1,0 +1,14 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('link', { name: '首页', exact: true })[22m
+
+    at /Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/frontend/scripts/g0-browser-smoke.mjs:135:59 {
+  log: [ "  - waiting for getByRole('link', { name: '首页', exact: true })" ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

@@ -13,7 +13,7 @@
 | BE-07 Graph Repo | `find_entity`, `neighborhood`, `path` | Neo4j | 连接失败→明确 503；无路径→found=false | 方向/source/参数化 Cypher |
 | BE-08 Graph Seed | `seed_graph`, `assert_consistency` | source/relation/statement JSONL | 引用悬空→导入失败 | 两次 seed 幂等、统计真实 |
 | BE-09 Index Build | `validate_chunks`, `build_fts`, `build_vectors` | approved 文献片段 | 向量模型下载失败→明确状态 | 索引 hash、数量、chunkId 一致 |
-| BE-10 Retrieval | `search(query, entity_ids, top_k)` | SQLite/Chroma | 单路失败仅单路降级、双路失败明确不足据 | BM25/vector/RRF、无证据 |
+| BE-10 Retrieval | `search(query, entity_ids, top_k)` | SQLite FTS5 + optional SQLite exact-vector | 单路失败仅单路降级、双路失败明确不足据 | BM25/vector/RRF、无证据 |
 | BE-11 Safety | `classify(question)` | 本地规则/语句策略 | 急症问句→blocked、跳过 LLM | 胸痛当前/科普/否定句对照 |
 | BE-12 Assistant | `explain()` | safety/graph/retrieval/llm/visual | 不足据→insufficient，LLM坏→degraded | 假引文/伪动作、拒答、超时 |
 | BE-13 LLM Adapter | `generate_json(prompt,schema)` | OpenAI-compatible provider | 429/timeout/invalid JSON →业务降级 | Fake provider mock、取消、超时 |

@@ -10,11 +10,13 @@ import { heartChamberMeshNames, heartCoreMeshNames, peripheralMeshNames } from '
 type LoadState = 'loading' | 'ready' | 'failed'
 type ModelMode = 'showcase' | 'previous' | 'reference'
 type Selection = { meshName: string; entityId: string | null }
+type DebugApi = {
+  pickPoint: (meshName: string) => { x: number; y: number } | null
+  stats: () => Record<string, unknown>
+}
 type DebugWindow = Window & {
-  __cardioAtlasDebug?: {
-    pickPoint: (meshName: string) => { x: number; y: number } | null
-    stats: () => Record<string, unknown>
-  }
+  __cardioAtlasDebug?: DebugApi
+  __cardioAtlasDebugInstances?: Partial<Record<ModelMode, DebugApi>>
 }
 
 const props = defineProps<{ entityId: string | null; mode: ModelMode }>()
@@ -36,7 +38,9 @@ let renderer: THREE.WebGLRenderer | null = null
 let scene: THREE.Scene | null = null
 let camera: THREE.PerspectiveCamera | null = null
 let controls: OrbitControls | null = null
+let motionPreference: MediaQueryList | null = null
 let modelRoot: THREE.Group | null = null
+let debugApi: NonNullable<DebugWindow['__cardioAtlasDebug']> | null = null
 let resizeObserver: ResizeObserver | null = null
 let abortController: AbortController | null = null
 let animationFrame = 0
@@ -190,6 +194,17 @@ function updateStatusAttributes() {
   host.value.dataset.assetLoadMs = String(Math.round(assetLoadMs.value))
 }
 
+function applyReducedMotion(enabled: boolean) {
+  if (!controls || !renderer) return
+  controls.enableDamping = !enabled
+  renderer.domElement.dataset.reducedMotion = String(enabled)
+  controls.update()
+}
+
+function handleMotionPreferenceChange(event: MediaQueryListEvent) {
+  applyReducedMotion(event.matches)
+}
+
 function animate(now: number) {
   if (!renderer || !scene || !camera || disposed) return
   animationFrame = requestAnimationFrame(animate)
@@ -329,7 +344,9 @@ async function init() {
     scene.add(fillLight)
 
     controls = new OrbitControls(camera, renderer.domElement)
-    controls.enableDamping = true
+    motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    motionPreference.addEventListener('change', handleMotionPreferenceChange)
+    applyReducedMotion(motionPreference.matches)
     controls.dampingFactor = 0.08
     controls.minDistance = displayRadius * 1.8
     controls.target.set(0, 0, 0)
@@ -408,7 +425,7 @@ async function init() {
     focusEntity(props.entityId)
     if (import.meta.env.DEV) {
       const debugWindow = window as DebugWindow
-      debugWindow.__cardioAtlasDebug = {
+      debugApi = {
         pickPoint: findVisiblePoint,
         stats: () => ({
           state: state.value,
@@ -417,15 +434,30 @@ async function init() {
           geometries: renderer?.info.memory.geometries ?? 0,
           textures: renderer?.info.memory.textures ?? 0,
           triangles: renderer?.info.render.triangles ?? 0,
+          webglRenderer: (() => {
+            const gl = renderer?.getContext()
+            const extension = gl?.getExtension('WEBGL_debug_renderer_info')
+            return gl
+              ? gl.getParameter(extension?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)
+              : ''
+          })(),
+          ownedGeometryCount: ownedGeometries.size,
+          visibleMeshCount: Array.from(meshByName.values()).filter((mesh) => mesh.visible).length,
           cameraPosition: camera?.position.toArray() ?? [],
           ownedMaterials: ownedMaterials.size,
           assetBytes: assetBytes.value,
           assetLoadMs: Math.round(assetLoadMs.value),
           mode: props.mode,
+          reducedMotion: motionPreference?.matches ?? false,
+          dampingEnabled: controls?.enableDamping ?? false,
           meshNames: Array.from(meshByName.keys()),
           selectedMeshName: selectedMeshName.value,
         }),
       }
+      debugWindow.__cardioAtlasDebug = debugApi
+      const instances = debugWindow.__cardioAtlasDebugInstances || {}
+      instances[props.mode] = debugApi
+      debugWindow.__cardioAtlasDebugInstances = instances
     }
     animationFrame = requestAnimationFrame(animate)
   } catch (cause) {
@@ -440,6 +472,8 @@ async function init() {
 function cleanup() {
   disposed = true
   cancelAnimationFrame(animationFrame)
+  motionPreference?.removeEventListener('change', handleMotionPreferenceChange)
+  motionPreference = null
   abortController?.abort()
   abortController = null
   resizeObserver?.disconnect()
@@ -479,7 +513,13 @@ function cleanup() {
   scene = null
   camera = null
   modelRoot = null
-  ;(window as DebugWindow).__cardioAtlasDebug = undefined
+  const debugWindow = window as DebugWindow
+  const instances = debugWindow.__cardioAtlasDebugInstances
+  if (debugApi && instances?.[props.mode] === debugApi) delete instances[props.mode]
+  if (debugApi && debugWindow.__cardioAtlasDebug === debugApi) {
+    debugWindow.__cardioAtlasDebug = instances?.reference || instances?.showcase || instances?.previous
+  }
+  debugApi = null
 }
 
 watch(() => props.entityId, (id) => {
@@ -490,6 +530,7 @@ onMounted(init)
 onBeforeUnmount(cleanup)
 
 defineExpose({
+  retry: init,
   reset,
   setView,
   selectEntity: (id: string) => focusEntity(id),
@@ -512,6 +553,7 @@ defineExpose({
       ref="host"
       class="heart-canvas-host"
       data-testid="asset-loading"
+      :data-model-mode="props.mode"
       :data-state="state"
       :aria-busy="state === 'loading'"
     >

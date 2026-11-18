@@ -1,0 +1,11 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+browserType.launch: Failed to launch chromium because executable doesn't exist at /Users/maurice/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
+    at /Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/frontend/scripts/g0-browser-smoke.mjs:22:32 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v24.22.3

@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.assets import ASSET_MANIFEST_PATH, MESH_MAP_PATH, verify_model_asset
+from app.assistant import InvalidGeneration, validate_generation
 from app.content import ContentCatalog
 from app.contracts import (
     CanonicalId,
@@ -47,6 +48,7 @@ from app.contracts import (
     VisualManifestData,
 )
 from app.graph import GraphRepository, Neo4jError, load_graph_version, load_seed_data
+from app.provider import OpenAICompatibleProvider, ProviderError
 from app.retrieval import IndexUnavailable, RetrievalService
 from app.safety import SafetyIntent, classify_question
 
@@ -69,6 +71,8 @@ async def lifespan(application: FastAPI):
     application.state.graph_status = "not_configured"
     application.state.retrieval_service = None
     application.state.retrieval_status = "unavailable"
+    application.state.vector_search_status = "not_configured"
+    application.state.llm_provider = OpenAICompatibleProvider.from_env()
     if repository is not None:
         try:
             repository.verify()
@@ -85,6 +89,7 @@ async def lifespan(application: FastAPI):
         application.state.retrieval_status = (
             "ready" if application.state.retrieval_service.approved_chunk_count else "empty"
         )
+        application.state.vector_search_status = application.state.retrieval_service.vector_search_status
     except (IndexUnavailable, OSError, ValueError):
         logger.warning("Approved-content retrieval index is unavailable")
     try:
@@ -191,8 +196,8 @@ def _health_data(request: Request) -> HealthData:
             "content": content_status,
             "visual_asset": asset_state,
             "retrieval": getattr(request.app.state, "retrieval_status", "unavailable"),
-            "vector_search": "not_configured",
-            "llm": "disabled",
+            "vector_search": getattr(request.app.state, "vector_search_status", "not_configured"),
+            "llm": getattr(getattr(request.app.state, "llm_provider", None), "status", "disabled"),
         },
         versions={
             "schemaVersion": SCHEMA_VERSION,
@@ -454,6 +459,7 @@ def explain_medical_knowledge(request: Request, payload: ExplainRequest) -> Succ
             request,
             {
                 "status": "blocked",
+                "answerMode": "blocked",
                 "answer": "如你或他人正在出现疑似心脏急症表现，请立即联系所在地急救服务并尽快获得现场专业帮助。系统不能判断病因或严重程度。",
                 "citations": [],
                 "evidence": [],
@@ -469,6 +475,7 @@ def explain_medical_knowledge(request: Request, payload: ExplainRequest) -> Succ
             request,
             {
                 "status": "blocked",
+                "answerMode": "blocked",
                 "answer": "本系统只提供一般医学知识学习，不处理个人健康描述、检查结果、诊断或治疗问题。请勿提交个人病情资料。",
                 "citations": [],
                 "evidence": [],
@@ -486,6 +493,7 @@ def explain_medical_knowledge(request: Request, payload: ExplainRequest) -> Succ
             request,
             {
                 "status": "degraded",
+                "answerMode": "none",
                 "answer": "已审核知识检索当前不可用，系统没有生成医学解释。",
                 "citations": [],
                 "evidence": [],
@@ -515,6 +523,7 @@ def explain_medical_knowledge(request: Request, payload: ExplainRequest) -> Succ
             request,
             {
                 "status": "degraded" if index_unavailable else "insufficient_evidence",
+                "answerMode": "none",
                 "answer": "已审核资料索引当前不可用，系统没有生成医学解释。" if index_unavailable else "当前已审核资料中没有足够证据回答此问题；系统未调用大模型，也不会用模型记忆补充医学结论。",
                 "citations": [],
                 "evidence": [],
@@ -526,7 +535,7 @@ def explain_medical_knowledge(request: Request, payload: ExplainRequest) -> Succ
             },
         )
 
-    citations = [
+    excerpt_citations = [
         {
             "sourceId": item["sourceId"],
             "chunkId": item["chunkId"],
@@ -536,16 +545,45 @@ def explain_medical_knowledge(request: Request, payload: ExplainRequest) -> Succ
         for item in evidence
     ]
     related_ids = list(dict.fromkeys(entity_id for item in evidence for entity_id in item["entityIds"]))
+    try:
+        allowed_visual_actions = ContentCatalog(Path(__file__).resolve().parents[2]).allowed_visual_actions(related_ids)
+    except (OSError, ValueError):
+        allowed_visual_actions = []
+
+    provider = getattr(request.app.state, "llm_provider", None)
+    if provider is not None and provider.enabled:
+        try:
+            generated = provider.generate(payload.question, evidence, allowed_visual_actions)
+            validated = validate_generation(generated, evidence, allowed_visual_actions)
+            return _success(
+                request,
+                {
+                    "status": "ok",
+                    "answerMode": "model",
+                    "answer": validated["answer"],
+                    "citations": validated["citations"],
+                    "evidence": evidence,
+                    "queryMode": retrieval["queryMode"],
+                    "indexVersion": retrieval["indexVersion"],
+                    "visualActions": validated["visualActions"],
+                    "relatedEntityIds": validated["relatedEntityIds"],
+                    "safetyNotice": "受控模型只整理本次已审核证据；不提供个人诊断、分诊或治疗建议。",
+                },
+            )
+        except (ProviderError, InvalidGeneration, ValueError):
+            logger.warning("LLM generation failed validation or provider checks; returning reviewed excerpts")
+
     return _success(
         request,
         {
             "status": "degraded",
-            "answer": "当前未配置大模型，以下仅列出已审核资料摘录；系统没有生成或扩展医学结论。",
-            "citations": citations,
+            "answerMode": "excerpt",
+            "answer": "大模型未启用或当前不可用；以下仅列出本次检索命中的已审核资料摘录，系统没有生成或扩展医学结论。",
+            "citations": excerpt_citations,
             "evidence": evidence,
             "queryMode": retrieval["queryMode"],
             "indexVersion": retrieval["indexVersion"],
-            "visualActions": [],
+            "visualActions": allowed_visual_actions,
             "relatedEntityIds": related_ids,
             "safetyNotice": "仅供一般知识学习，不用于个人诊断或治疗。",
         },
@@ -620,6 +658,7 @@ def get_visual_manifest(request: Request) -> SuccessEnvelope[VisualManifestData]
         verify_model_asset()
         asset = json.loads(ASSET_MANIFEST_PATH.read_text(encoding="utf-8"))["asset"]
         mesh_map = json.loads(MESH_MAP_PATH.read_text(encoding="utf-8"))
+        catalog = ContentCatalog(Path(__file__).resolve().parents[2])
         data = {
             "assetVersion": asset["assetVersion"],
             "meshMappings": [
@@ -627,7 +666,7 @@ def get_visual_manifest(request: Request) -> SuccessEnvelope[VisualManifestData]
                 for item in mesh_map["mappings"]
                 if item["reviewStatus"] == "approved"
             ],
-            "sceneIds": [],
+            "sceneIds": catalog.approved_scene_ids(),
             "license": asset["license"],
         }
         return _success(request, data)

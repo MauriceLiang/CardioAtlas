@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Error: strict mode violation: locator('.structure-list').getByRole('button', { name: /左冠状动脉/ }) resolved to 3 elements:
+    1) <button type="button" class="structure-pick">…</button> aka getByRole('button', { name: '左冠状动脉前降支对角支 Diagonal branch' }).first()
+    2) <button type="button" class="structure-pick">…</button> aka getByRole('button', { name: '左冠状动脉 left coronary artery' })
+    3) <button type="button" class="structure-pick">…</button> aka getByRole('button', { name: '左冠状动脉前降支对角支 Diagonal branch' }).nth(1)
+
+Call log:
+[2m  - waiting for locator('.structure-list').getByRole('button', { name: /左冠状动脉/ })[22m
+
+    at clickCoronary (/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/frontend/scripts/g0-browser-smoke.mjs:85:103)
+    at async file:///Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_%E4%BA%A4%E4%BB%98%E5%8C%85/frontend/scripts/g0-browser-smoke.mjs:97:3 {
+  log: [
+    "  - waiting for locator('.structure-list').getByRole('button', { name: /左冠状动脉/ })"
+  ]
+}
+
+Node.js v24.22.3

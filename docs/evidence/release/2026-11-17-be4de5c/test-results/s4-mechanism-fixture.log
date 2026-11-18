@@ -1,0 +1,14 @@
+{
+  "result": "PASS",
+  "fixtureOnly": true,
+  "timestamp": "2026-11-17T14:20:39.141Z",
+  "displayedStages": [
+    "healthy",
+    "plaque",
+    "narrowed",
+    "reduced_supply_concept"
+  ],
+  "externalRequests": 0,
+  "pageErrors": [],
+  "screenshot": "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/docs/evidence/release/2026-11-17-be4de5c/screenshots/mechanism-fixture.png"
+}

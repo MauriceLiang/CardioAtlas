@@ -1,0 +1,54 @@
+{
+  "result": "PASS",
+  "timestamp": "2026-11-17T13:59:13.170Z",
+  "baseUrl": "http://127.0.0.1:5174",
+  "desktopViewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "pages": [
+    "/symptoms",
+    "/mechanism",
+    "/present"
+  ],
+  "approvedContentCounts": {
+    "symptoms": 0,
+    "mechanisms": 0,
+    "presentationTopics": 0
+  },
+  "apiResponses": [
+    {
+      "path": "/api/v1/symptoms",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/mechanisms",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/present/topics",
+      "status": 200
+    }
+  ],
+  "apiCallCount": 5,
+  "mobileWidths": [
+    {
+      "path": "/symptoms",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/mechanism",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/present",
+      "viewport": 390,
+      "document": 390
+    }
+  ],
+  "personalHealthInputFields": 0,
+  "emergencyNotice": "generic local emergency services prompt shown on symptom page",
+  "pageErrors": []
+}

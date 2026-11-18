@@ -797,6 +797,7 @@ components:
       additionalProperties: false
       required:
       - status
+      - answerMode
       - answer
       - citations
       - evidence
@@ -812,6 +813,12 @@ components:
           - degraded
           - blocked
           - insufficient_evidence
+        answerMode:
+          enum:
+          - model
+          - excerpt
+          - blocked
+          - none
         answer: *id001
         citations:
           type: array

@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: 未找到可见网格表面点：VH_M_left_coronary_artery
+    at clickCoronary (file:///Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_%E4%BA%A4%E4%BB%98%E5%8C%85/frontend/scripts/g0-browser-smoke.mjs:80:10)
+    at async file:///Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_%E4%BA%A4%E4%BB%98%E5%8C%85/frontend/scripts/g0-browser-smoke.mjs:92:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: null,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

@@ -1,0 +1,20 @@
+{
+  "result": "PASS",
+  "fixtureOnly": true,
+  "checkedAt": "2026-11-17T14:00:59.242Z",
+  "deepLink": "/present?topicId=topic.fixture&audience=patient",
+  "audienceRouteValues": [
+    "patient",
+    "professional",
+    "professional"
+  ],
+  "sourceCard": "fixture title, URL, license note, and check date rendered",
+  "print": {
+    "format": "A4",
+    "pdfInfo": "Title:           CardioAtlas · 冠心病知识学习\nCreator:         Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36\nProducer:        Skia/PDF m157\nCreationDate:    Tue Nov 17 22:00:59 2026 CST\nModDate:         Tue Nov 17 22:00:59 2026 CST\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           1\nEncrypted:       no\nPage size:       594.96 x 841.92 pts (A4)\nPage rot:        0\nFile size:       178003 bytes\nOptimized:       no\nPDF version:     1.4",
+    "path": "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/docs/evidence/release/2026-11-17-be4de5c/print/presentation-fixture-a4.pdf"
+  },
+  "errors": [],
+  "externalRequests": 0,
+  "screenshot": "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/docs/evidence/release/2026-11-17-be4de5c/screenshots/presentation-fixture.png"
+}

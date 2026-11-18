@@ -1,0 +1,11 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 30000ms exceeded.
+    at /Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/frontend/scripts/g0-browser-smoke.mjs:57:12 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

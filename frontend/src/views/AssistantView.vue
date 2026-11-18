@@ -1,22 +1,54 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { explainQuestion } from '../api/graph'
+import SourceList from '../components/SourceList.vue'
+import { explainQuestion, getVisualManifest, listEntities } from '../api/graph'
 import type { ExplainResult } from '../api/graph'
+import { createMeshEntityIds, createVisualActionLinks } from '../lib/visualTargets.mjs'
 
 const question = ref('')
 const result = ref<ExplainResult | null>(null)
 const error = ref('')
 const loading = ref(false)
 const controller = new AbortController()
+const approvedEntityIds = ref(new Set<string>())
+const approvedMeshIds = ref(new Set<string>())
+const approvedSceneIds = ref(new Set<string>())
 const suggestedQuestions = [
-  '血液从左心室出来后先经过哪里？',
-  '三尖瓣的作用是什么？',
-  '主动脉和左心室是什么关系？',
-  '为什么瓣膜能防止血液倒流？',
-  '肺循环和体循环有什么区别？',
-  '模型里为什么没有瓣膜网格？',
+  '冠状动脉与心肌供血有什么关系？',
+  '冠状动脉狭窄原理示意有哪些限制？',
+  '为什么胸部不适不能单独作为确诊依据？',
 ]
+
+const modeLabel = computed(() => {
+  if (!result.value) return '等待检索'
+  if (result.value.status === 'blocked') return '安全拦截'
+  if (result.value.status === 'insufficient_evidence') return '无足够已审证据'
+  if (result.value.answerMode === 'model') return '受控模型解释'
+  if (result.value.answerMode === 'excerpt' && result.value.evidence.length) return '已审核资料摘录'
+  if (result.value.queryMode === 'hybrid') return '混合检索'
+  if (result.value.queryMode === 'lexical_only') return 'FTS5 关键词检索'
+  return '服务降级'
+})
+
+const validRelatedEntityIds = computed(() => (result.value?.relatedEntityIds ?? []).filter((id) => approvedEntityIds.value.has(id)))
+const validVisualActions = computed(() => createVisualActionLinks(result.value?.visualActions ?? [], {
+  entityIds: approvedEntityIds.value,
+  meshEntityIds: approvedMeshIds.value,
+  sceneIds: approvedSceneIds.value,
+}))
+
+async function loadAllowedDestinations() {
+  const [entities, visual] = await Promise.allSettled([
+    listEntities({ page: 1, size: 100 }, controller.signal),
+    getVisualManifest(controller.signal),
+  ])
+  if (entities.status === 'fulfilled') approvedEntityIds.value = new Set(entities.value.data.items.map((entity) => entity.id))
+  if (visual.status === 'fulfilled') {
+    approvedMeshIds.value = createMeshEntityIds(visual.value.data.meshMappings)
+    approvedSceneIds.value = new Set(visual.value.data.sceneIds)
+  }
+}
 
 async function submitQuestion() {
   if (!question.value.trim() || loading.value) return
@@ -34,6 +66,7 @@ async function submitQuestion() {
   }
 }
 
+onMounted(loadAllowedDestinations)
 onBeforeUnmount(() => controller.abort())
 </script>
 
@@ -42,8 +75,8 @@ onBeforeUnmount(() => controller.abort())
     <aside class="assistant-context-rail">
       <section class="assistant-context-card">
         <span class="context-label">当前模式</span>
-        <strong>通用知识检索</strong>
-        <p>回答仅依据已审核、可追溯的资料；当前不调用大语言模型。</p>
+          <strong>证据约束检索</strong>
+          <p>页面按服务实际返回的检索与生成状态显示结果；无已审核证据时不会补写医学结论。</p>
         <RouterLink to="/explore">前往 3D 探索 <span aria-hidden="true">↗</span></RouterLink>
       </section>
 
@@ -91,6 +124,7 @@ onBeforeUnmount(() => controller.abort())
       <section v-if="error" class="assistant-result assistant-error" role="alert">
         <strong>暂时无法完成检索</strong>
         <p>{{ error }}</p>
+        <button class="text-action" type="button" :disabled="loading" @click="submitQuestion">重试</button>
       </section>
 
       <section v-if="result" class="assistant-result" aria-live="polite" data-testid="assistant-result">
@@ -99,10 +133,17 @@ onBeforeUnmount(() => controller.abort())
             <p class="eyebrow">{{ result.status === 'blocked' ? '安全提示' : result.status === 'insufficient_evidence' ? '证据不足' : '检索状态' }}</p>
             <h2>{{ result.status === 'blocked' ? '请先查看安全说明' : result.status === 'insufficient_evidence' ? '暂无足够的已审核资料' : '本次检索结果' }}</h2>
           </div>
-          <span class="status-pill">{{ result.status }} · {{ result.queryMode === 'lexical_only' ? 'FTS5 关键词检索' : result.queryMode }}</span>
+          <span class="status-pill">{{ result.status }} · {{ modeLabel }}</span>
         </div>
         <p>{{ result.answer }}</p>
         <p class="privacy-note">{{ result.safetyNotice }}</p>
+        <div v-if="validRelatedEntityIds.length" class="assistant-related-links">
+          <strong>相关已审核实体</strong>
+          <RouterLink v-for="entityId in validRelatedEntityIds" :key="entityId" :to="{ path: '/atlas', query: { entityId } }">{{ entityId }}</RouterLink>
+        </div>
+        <div v-if="validVisualActions.length" class="assistant-visual-actions">
+          <RouterLink v-for="(action, index) in validVisualActions" :key="`${action.label}-${index}`" class="secondary-link" :to="action.to">{{ action.label }}</RouterLink>
+        </div>
       </section>
 
       <aside class="assistant-boundary" role="note">
@@ -128,6 +169,7 @@ onBeforeUnmount(() => controller.abort())
             <span v-else>{{ citation.sourceId }} · {{ citation.chunkId }}</span>
           </li>
         </ul>
+        <SourceList v-if="result.citations.length" :source-ids="[...new Set(result.citations.map((citation) => citation.sourceId))]" label="查看本次引用来源" />
         <p v-if="!result.evidence.length && !result.citations.length" class="evidence-empty">本次检索没有返回可引用的已审核资料。</p>
       </template>
       <div v-else class="evidence-empty">

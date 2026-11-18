@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import SourceList from '../components/SourceList.vue'
 import { getHandout, getPresentationTopic, listPresentationTopics } from '../api/graph'
 import type { Handout, PresentationTopic, PresentationTopicSummary } from '../api/graph'
 
+const route = useRoute()
+const router = useRouter()
 const items = ref<PresentationTopicSummary[]>([])
 const selectedId = ref('')
 const audience = ref<'patient' | 'professional'>('patient')
@@ -13,30 +16,46 @@ const stepIndex = ref(0)
 const loading = ref(false)
 const detailLoading = ref(false)
 const error = ref('')
-const controller = new AbortController()
+let listController: AbortController | null = null
+let topicController: AbortController | null = null
+let listGeneration = 0
+let topicGeneration = 0
 const currentStep = computed(() => topic.value?.steps[stepIndex.value] || null)
 
 async function loadTopics() {
+  listController?.abort()
+  const controller = new AbortController()
+  listController = controller
+  const generation = ++listGeneration
   loading.value = true
   error.value = ''
   try {
-    items.value = (await listPresentationTopics(controller.signal)).data.items
+    const response = await listPresentationTopics(controller.signal)
+    if (generation !== listGeneration) return
+    items.value = response.data.items
   } catch (cause) {
-    if (!(cause instanceof DOMException && cause.name === 'AbortError')) {
+    if (!(cause instanceof DOMException && cause.name === 'AbortError') && generation === listGeneration) {
       error.value = cause instanceof Error ? cause.message : '讲解专题暂不可用'
     }
   } finally {
-    loading.value = false
+    if (generation === listGeneration) loading.value = false
   }
 }
 
 async function openTopic(id: string) {
-  selectedId.value = id
-  await loadTopic()
+  if (route.query.topicId === id) {
+    void loadTopic(id, audience.value)
+    return
+  }
+  await router.push({ path: '/present', query: { topicId: id, audience: audience.value } })
 }
 
-async function loadTopic() {
-  if (!selectedId.value) return
+async function loadTopic(topicId = selectedId.value, requestedAudience = audience.value) {
+  if (!topicId) return
+  topicController?.abort()
+  const controller = new AbortController()
+  topicController = controller
+  const generation = ++topicGeneration
   detailLoading.value = true
   error.value = ''
   topic.value = null
@@ -44,18 +63,29 @@ async function loadTopic() {
   stepIndex.value = 0
   try {
     const [topicResponse, handoutResponse] = await Promise.all([
-      getPresentationTopic(selectedId.value, audience.value, controller.signal),
-      getHandout(selectedId.value, audience.value, controller.signal),
+      getPresentationTopic(topicId, requestedAudience, controller.signal),
+      getHandout(topicId, requestedAudience, controller.signal),
     ])
+    if (generation !== topicGeneration) return
     topic.value = topicResponse.data
     handout.value = handoutResponse.data
   } catch (cause) {
-    if (!(cause instanceof DOMException && cause.name === 'AbortError')) {
+    if (!(cause instanceof DOMException && cause.name === 'AbortError') && generation === topicGeneration) {
       error.value = cause instanceof Error ? cause.message : '讲解专题暂不可用'
     }
   } finally {
-    detailLoading.value = false
+    if (generation === topicGeneration) detailLoading.value = false
   }
+}
+
+function changeAudience() {
+  if (!selectedId.value) return
+  void router.replace({ path: '/present', query: { topicId: selectedId.value, audience: audience.value } })
+}
+
+function retry() {
+  if (selectedId.value) void loadTopic()
+  else void loadTopics()
 }
 
 function printHandout() {
@@ -63,7 +93,22 @@ function printHandout() {
 }
 
 onMounted(loadTopics)
-onBeforeUnmount(() => controller.abort())
+watch(() => [route.query.topicId, route.query.audience], ([topicId, requestedAudience]) => {
+  selectedId.value = typeof topicId === 'string' ? topicId : ''
+  audience.value = requestedAudience === 'professional' ? 'professional' : 'patient'
+  if (selectedId.value) void loadTopic(selectedId.value, audience.value)
+  else {
+    topicController?.abort()
+    topicGeneration += 1
+    detailLoading.value = false
+    topic.value = null
+    handout.value = null
+  }
+}, { immediate: true })
+onBeforeUnmount(() => {
+  listController?.abort()
+  topicController?.abort()
+})
 </script>
 
 <template>
@@ -81,7 +126,7 @@ onBeforeUnmount(() => controller.abort())
         <h2 class="education-panel-title">固定讲解专题</h2>
         <span class="education-method-badge">固定脚本 · 不调用大模型</span>
       </div>
-      <p v-if="error" class="inline-error" role="alert">{{ error }}</p>
+      <p v-if="error" class="inline-error" role="alert">{{ error }} <button class="text-action" type="button" @click="retry">重试</button></p>
       <div v-if="loading && !items.length" class="education-empty" role="status">正在读取已审核的固定专题…</div>
       <div v-else-if="!items.length" class="education-empty" data-testid="presentation-empty">
         <strong>暂无已审核的讲解脚本</strong>
@@ -106,7 +151,7 @@ onBeforeUnmount(() => controller.abort())
         </div>
         <label class="audience-select">
           讲解版本
-          <select v-model="audience" :disabled="detailLoading" @change="loadTopic">
+          <select v-model="audience" :disabled="detailLoading" @change="changeAudience">
             <option value="patient">通用版</option>
             <option value="professional">专业版</option>
           </select>
@@ -120,6 +165,7 @@ onBeforeUnmount(() => controller.abort())
           <div><dt>事实 ID</dt><dd>{{ currentStep.factIds.join('、') }}</dd></div>
           <div><dt>来源 ID</dt><dd>{{ currentStep.sourceIds.join('、') }}</dd></div>
         </dl>
+        <SourceList :source-ids="topic.sourceIds" label="查看专题引用来源" />
         <RouterLink
           v-if="currentStep.visualAction.sceneId"
           class="secondary-link"

@@ -323,6 +323,7 @@ class ExplainCitation(StrictContract):
 
 class ExplainResult(StrictContract):
     status: Literal["ok", "degraded", "blocked", "insufficient_evidence"]
+    answerMode: Literal["model", "excerpt", "blocked", "none"]
     answer: str
     citations: list[ExplainCitation]
     evidence: list[Evidence]

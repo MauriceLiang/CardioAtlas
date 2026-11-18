@@ -8,7 +8,7 @@
 
 `knowledge_chunks.jsonl` 每行：`chunkId,sourceId,title,url,textZh,entityIds,reviewStatus,licenseNote,checkedAt,revision`；中文正文为项目团队对公开资料的**简短原创事实转述**，不大段复制受版权保护的文章。按“一个事实或一组强相关事实”手动分块，建议 100–400 汉字（不是硬上限）。
 
-索引构建：仅 `approved` → 语法/ID 验证 → SQLite FTS5 (`chunkId,title,textZh`) → Embedding (`BAAI/bge-small-zh-v1.5` 候选; 下载与许可 Sprint 0 再核验) → Chroma `id=chunkId` 持久化 → 对两套索引记录 `indexVersion/contentHash/modelId`。
+索引构建只接受 `approved` 内容，并先验证语法、Source、Statement、Entity 引用。FTS5 写入 SQLite；可选 embedding 由配置的 OpenAI-compatible API 生成，并写入同一 SQLite 文件中的精确向量表。两路索引记录内容 hash、模型 ID 和索引版本。向量存储取舍见 [ADR-009](../architecture/09_架构决策记录_ADR.md)；本实现面向不超过约 1,000 条的候选小语料。
 
 ## 3. 检索管线
 
@@ -16,7 +16,7 @@
 flowchart LR
  Q[query + entityIds] --> N[术语归一/长度限制]
  N --> B[FTS5 BM25 Top 10]
- N --> V[Embedding/Chroma Top 10]
+ N --> V[Embedding/SQLite exact cosine Top 10]
  B --> F[融合RRF]
  V --> F
  F --> G[按entity匹配加权/去重]
@@ -37,8 +37,8 @@ flowchart LR
 
 | 故障 | 处理 |
 |---|---|
-| Embedding 模型未下载 | 报告 `vector_unavailable`，只用 SQLite FTS5 并在结果显示模式 |
-| FTS5 错误 | 只用 Chroma，降级状态可见 |
+| Embedding 服务/凭据不可用 | 报告向量不可用，只用 SQLite FTS5 并在结果显示模式 |
+| FTS5 错误 | 配置且可用时只用 SQLite 向量路由；否则明确报告索引不可用 |
 | 两路检索失败 | `INDEX_UNAVAILABLE`，AI 仅使用经过审核的固定专题摘要或明确拒答 |
 | 无匹配 | `insufficient_evidence`，不追加模型自身医学常识 |
 | 重复/冲突片段 | 保留来源多样性和时间，标记冲突，不给确定性结论 |
@@ -47,6 +47,6 @@ flowchart LR
 
 建立至少 20 个经团队核查的 QA 用例，包含“标准说法、同义表达、无资料主题、危险问题、引用失配”五类；指标：Recall@5、MRR@5、引文有效率、无证据拒答率、延迟。与只用 BM25、只用向量和融合算法对比，**所有结果等实测填写**。
 
-## 7. 当前实现状态（2026-11-15）
+## 7. 当前实现状态（2026-11-17）
 
-已实现 SQLite FTS5 本地关键词索引、中文二字词 tokenization、审核状态/source/entity 引用过滤和 `scripts.build_index`。本机真实数据 `approvedChunkCount=0`，所以当前只能得到空证据；`queryMode=lexical_only`，不是“混合 RAG”。Chroma、Embedding 模型下载/许可、RRF、alias 词典、20 条经审核 QA 与召回评测都尚未实现或验证。`data/knowledge_chunks.jsonl` 应在专业审核后创建，禁止将示例或测试 fixture 复制进去作为发布内容。
+已实现 SQLite FTS5、OpenAI-compatible embedding adapter、SQLite exact-cosine 向量索引、RRF、approved/source/entity 引用过滤和索引版本/hash。Fake Embedding 与独立 fixture 覆盖排序、来源过滤、故障降级及 RRF。真实 `approvedChunkCount=0`，因此向量索引构建被阻止，当前只有空的 `lexical_only` 结果；没有真实 embedding 调用、已审核 QA 集、alias 词典评估或 Recall/MRR 评测。禁止将示例或测试 fixture 复制进正式内容作为发布资料。

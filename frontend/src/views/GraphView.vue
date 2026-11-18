@@ -1,13 +1,19 @@
 <script setup lang="ts">
 import cytoscape from 'cytoscape'
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { getGraphPath, getGraphStats, getNeighborhood } from '../api/graph'
-import type { GraphEdge, GraphNode, GraphStats, GraphView as GraphViewData } from '../api/graph'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import SourceList from '../components/SourceList.vue'
+import { getEntity, getGraphPath, getGraphStats, getNeighborhood, getVisualManifest, listEntities } from '../api/graph'
+import type { Entity, GraphEdge, GraphNode, GraphStats, GraphView as GraphViewData } from '../api/graph'
+import { createMeshEntityIds } from '../lib/visualTargets.mjs'
 
 const route = useRoute()
+const router = useRouter()
 const startId = ref(typeof route.query.entityId === 'string' ? route.query.entityId : '')
 const targetId = ref('')
+const entitySearch = ref('')
+const entityOptions = ref<Entity[]>([])
+const meshEntityIds = ref(new Set<string>())
 const graph = ref<GraphViewData | null>(null)
 const pathNodes = ref<GraphNode[]>([])
 const pathEdges = ref<GraphEdge[]>([])
@@ -15,9 +21,24 @@ const stats = ref<GraphStats | null>(null)
 const loading = ref(false)
 const error = ref('')
 const selectedEdge = ref<GraphEdge | null>(null)
+const selectedNode = ref<GraphNode | null>(null)
+const selectedEntity = ref<Entity | null>(null)
+const nodeLoading = ref(false)
+const nodeError = ref('')
 const cyHost = ref<HTMLDivElement | null>(null)
-const controller = new AbortController()
+const lifecycleController = new AbortController()
+const queryMode = ref<'neighborhood' | 'path' | null>(null)
+let queryController: AbortController | null = null
+let detailController: AbortController | null = null
 let cy: cytoscape.Core | null = null
+
+const filteredEntityOptions = computed(() => {
+  const query = entitySearch.value.trim().toLocaleLowerCase()
+  if (!query) return entityOptions.value
+  return entityOptions.value.filter((entity) => `${entity.zhName} ${entity.enName || ''} ${entity.id}`.toLocaleLowerCase().includes(query))
+})
+const visibleNodes = computed(() => graph.value?.nodes ?? pathNodes.value)
+const visibleEdges = computed(() => graph.value?.edges ?? pathEdges.value)
 
 const nodeLabel: Record<GraphNode['kind'], string> = {
   anatomy: '解剖',
@@ -28,12 +49,46 @@ const nodeLabel: Record<GraphNode['kind'], string> = {
 
 async function loadStats() {
   try {
-    stats.value = (await getGraphStats(controller.signal)).data
+    stats.value = (await getGraphStats(lifecycleController.signal)).data
   } catch (cause) {
     if (!(cause instanceof DOMException && cause.name === 'AbortError')) {
       error.value = cause instanceof Error ? cause.message : '图谱统计暂不可用'
     }
   }
+}
+
+async function loadEntityOptions() {
+  const [entities, visual] = await Promise.allSettled([
+    listEntities({ page: 1, size: 100 }, lifecycleController.signal),
+    getVisualManifest(lifecycleController.signal),
+  ])
+  if (entities.status === 'fulfilled') entityOptions.value = entities.value.data.items
+  else if (!(entities.reason instanceof DOMException && entities.reason.name === 'AbortError')) {
+    error.value = '已审核实体列表暂不可用。'
+  }
+  if (visual.status === 'fulfilled') {
+    meshEntityIds.value = createMeshEntityIds(visual.value.data.meshMappings)
+  }
+}
+
+function retry() {
+  error.value = ''
+  if (queryMode.value === 'path') {
+    void findPath()
+    return
+  }
+  if (queryMode.value === 'neighborhood' || startId.value.trim()) {
+    void loadNeighborhood()
+    return
+  }
+  void loadStats()
+  void loadEntityOptions()
+}
+
+function beginQuery() {
+  queryController?.abort()
+  queryController = new AbortController()
+  return queryController
 }
 
 async function loadNeighborhood() {
@@ -42,12 +97,18 @@ async function loadNeighborhood() {
     error.value = '请输入已审核实体 ID。请勿输入个人健康信息。'
     return
   }
+  queryMode.value = 'neighborhood'
   loading.value = true
   error.value = ''
   graph.value = null
   pathNodes.value = []
   pathEdges.value = []
   selectedEdge.value = null
+  selectedNode.value = null
+  selectedEntity.value = null
+  const query = entityId ? { entityId } : {}
+  if (route.query.entityId !== entityId) await router.replace({ path: '/graph', query })
+  const controller = beginQuery()
   try {
     graph.value = (await getNeighborhood(entityId, 2, controller.signal)).data
   } catch (cause) {
@@ -66,10 +127,14 @@ async function findPath() {
     error.value = '请输入起点和终点实体 ID。请勿输入个人健康信息。'
     return
   }
+  queryMode.value = 'path'
   loading.value = true
   error.value = ''
   graph.value = null
   selectedEdge.value = null
+  selectedNode.value = null
+  selectedEntity.value = null
+  const controller = beginQuery()
   try {
     const data = (await getGraphPath(fromId, toId, 3, controller.signal)).data
     pathNodes.value = data.nodes
@@ -81,6 +146,25 @@ async function findPath() {
     }
   } finally {
     loading.value = false
+  }
+}
+
+async function loadNodeDetails(node: GraphNode) {
+  detailController?.abort()
+  const controller = new AbortController()
+  detailController = controller
+  selectedNode.value = node
+  selectedEdge.value = null
+  selectedEntity.value = null
+  nodeError.value = ''
+  nodeLoading.value = true
+  try {
+    selectedEntity.value = (await getEntity(node.id, controller.signal)).data.entity
+  } catch (cause) {
+    if (cause instanceof DOMException && cause.name === 'AbortError') return
+    nodeError.value = cause instanceof Error ? cause.message : '实体详情暂不可用'
+  } finally {
+    if (detailController === controller) nodeLoading.value = false
   }
 }
 
@@ -100,6 +184,12 @@ function renderGraph() {
   cy.layout({ name: 'breadthfirst', directed: true, padding: 32, spacingFactor: 1.2 }).run()
 }
 
+function selectEdge(edge: GraphEdge) {
+  selectedEdge.value = edge
+  selectedNode.value = null
+  selectedEntity.value = null
+}
+
 onMounted(() => {
   if (!cyHost.value) return
   cy = cytoscape({
@@ -116,25 +206,38 @@ onMounted(() => {
   })
   cy.on('tap', 'edge', (event) => {
     selectedEdge.value = event.target.data('relation') as GraphEdge
+    selectedNode.value = null
+    selectedEntity.value = null
+  })
+  cy.on('tap', 'node', (event) => {
+    const id = event.target.id()
+    const node = [...(graph.value?.nodes ?? pathNodes.value)].find((item) => item.id === id)
+    if (node) void loadNodeDetails(node)
   })
   void loadStats()
+  void loadEntityOptions()
   if (startId.value) void loadNeighborhood()
 })
 
 watch([graph, pathNodes, pathEdges], renderGraph, { deep: true })
 watch(() => route.query.entityId, (value) => {
-  startId.value = typeof value === 'string' ? value : ''
-  if (startId.value) {
-    void loadNeighborhood()
-  } else {
-    graph.value = null
-    pathNodes.value = []
-    pathEdges.value = []
-    error.value = ''
+  const nextId = typeof value === 'string' ? value : ''
+  if (nextId !== startId.value) {
+    startId.value = nextId
+    if (nextId) {
+      void loadNeighborhood()
+    } else {
+      graph.value = null
+      pathNodes.value = []
+      pathEdges.value = []
+      error.value = ''
+    }
   }
 })
 onBeforeUnmount(() => {
-  controller.abort()
+  lifecycleController.abort()
+  queryController?.abort()
+  detailController?.abort()
   cy?.destroy()
   cy = null
 })
@@ -151,17 +254,33 @@ onBeforeUnmount(() => {
       <section class="graph-search-panel" aria-label="关系查询">
         <p class="graph-section-label">起始结构</p>
         <div class="graph-input-group graph-input-stacked">
-          <label><span>中心实体 ID</span><input v-model="startId" maxlength="100" placeholder="anatomy.left_coronary_artery" autocomplete="off" /></label>
+          <label>
+            <span>搜索已审核实体</span>
+            <input v-model="entitySearch" maxlength="100" placeholder="按名称或 ID 筛选" autocomplete="off" />
+          </label>
+          <label>
+            <span>中心实体</span>
+            <select v-model="startId">
+              <option value="">选择已审核实体</option>
+              <option v-for="entity in filteredEntityOptions" :key="entity.id" :value="entity.id">{{ entity.zhName }} · {{ entity.id }}</option>
+            </select>
+          </label>
           <button class="primary-button" type="button" :disabled="loading" @click="loadNeighborhood">{{ loading ? '查询中…' : '查询 2 跳邻域' }}</button>
         </div>
 
         <p class="graph-section-label graph-section-gap">有向路径</p>
         <div class="graph-input-group graph-input-stacked">
-          <label><span>终点实体 ID</span><input v-model="targetId" maxlength="100" placeholder="mechanism.coronary_stenosis" autocomplete="off" /></label>
+          <label>
+            <span>终点实体</span>
+            <select v-model="targetId">
+              <option value="">选择已审核终点</option>
+              <option v-for="entity in entityOptions" :key="entity.id" :value="entity.id">{{ entity.zhName }} · {{ entity.id }}</option>
+            </select>
+          </label>
           <button class="secondary-button" type="button" :disabled="loading" @click="findPath">查找最多 3 跳路径</button>
         </div>
 
-        <p class="field-note">仅输入目录中的知识实体 ID。请勿输入个人健康描述、病历或正在发生的症状。</p>
+        <p class="field-note">仅可选择已审核目录中的知识实体。请勿输入个人健康描述、病历或正在发生的症状。</p>
       </section>
 
       <section class="graph-rail-stats" aria-label="已发布图谱统计">
@@ -171,7 +290,9 @@ onBeforeUnmount(() => {
         <div><span>来源</span><strong>{{ stats?.sourceCount ?? '—' }}</strong></div>
       </section>
 
-      <p v-if="error" class="inline-error graph-error" role="status">{{ error }}</p>
+      <p v-if="error" class="inline-error graph-error" role="alert">
+        {{ error }} <button class="text-action" type="button" @click="retry">重试</button>
+      </p>
       <p class="graph-rail-note">箭头表示来源中的关系方向，不代表诊断或必然因果。</p>
     </aside>
 
@@ -196,17 +317,47 @@ onBeforeUnmount(() => {
           <p v-else>正在读取实际图谱统计；连接失败时不会回退到预绘制的示例数据。</p>
         </div>
       </section>
+      <nav v-if="visibleNodes.length || visibleEdges.length" class="graph-accessible-index" aria-label="键盘可操作的图谱内容">
+        <div v-if="visibleNodes.length" class="graph-accessible-group">
+          <span>节点</span>
+          <button v-for="node in visibleNodes" :key="node.id" type="button" @click="loadNodeDetails(node)">{{ node.label }}</button>
+        </div>
+        <div v-if="visibleEdges.length" class="graph-accessible-group">
+          <span>关系</span>
+          <button v-for="edge in visibleEdges" :key="edge.id" type="button" @click="selectEdge(edge)">{{ edge.type }} · {{ edge.fromId }} → {{ edge.toId }}</button>
+        </div>
+      </nav>
       <footer class="graph-network-footer">
-        <span>关系类型 · 血流方向 / 解剖相连 / 组成关系</span>
+          <span>关系仅按已审核资料绘制</span>
         <span>拖动画布以调整视图</span>
       </footer>
     </main>
 
     <aside class="graph-relation-rail" aria-label="关系详情与来源">
       <header class="graph-rail-heading relation-rail-heading">
-        <h2>关系详情</h2>
+        <h2>{{ selectedNode ? '实体详情' : '关系详情' }}</h2>
       </header>
-      <template v-if="selectedEdge">
+      <template v-if="selectedNode">
+        <div v-if="nodeLoading" class="graph-relation-empty" role="status">正在读取实体详情…</div>
+        <p v-else-if="nodeError" class="inline-error" role="alert">
+          {{ nodeError }} <button class="text-action" type="button" @click="loadNodeDetails(selectedNode!)">重试</button>
+        </p>
+        <template v-else-if="selectedEntity">
+          <div class="graph-selected-relation">
+            <span class="relation-kind">{{ nodeLabel[selectedEntity.kind] }}</span>
+            <strong>{{ selectedEntity.zhName }}</strong>
+            <small>{{ selectedEntity.id }}</small>
+          </div>
+          <p class="graph-node-summary">{{ selectedEntity.summary }}</p>
+          <div class="detail-links">
+            <RouterLink :to="{ path: '/atlas', query: { entityId: selectedEntity.id } }">打开百科详情</RouterLink>
+            <RouterLink v-if="meshEntityIds.has(selectedEntity.id)" :to="{ path: '/explore', query: { entityId: selectedEntity.id } }">在 3D 中定位</RouterLink>
+            <span v-else class="not-modeled-note">暂无已审核的独立 3D 映射</span>
+          </div>
+          <SourceList :source-ids="selectedEntity.sourceIds" label="查看该实体的来源" />
+        </template>
+      </template>
+      <template v-else-if="selectedEdge">
         <div class="graph-selected-relation">
           <span class="relation-kind">{{ selectedEdge.type }}</span>
           <strong>{{ selectedEdge.fromId }}</strong>
@@ -215,8 +366,9 @@ onBeforeUnmount(() => {
         </div>
         <dl class="graph-relation-meta">
           <div><dt>Statement</dt><dd>{{ selectedEdge.statementId }}</dd></div>
-          <div><dt>Source IDs</dt><dd>{{ selectedEdge.sourceIds.join('、') }}</dd></div>
+          <div><dt>来源</dt><dd>{{ selectedEdge.sourceIds.join('、') }}</dd></div>
         </dl>
+        <SourceList :source-ids="selectedEdge.sourceIds" label="查看关系来源" />
         <p class="graph-relation-note">关系方向和语义依据实际审核资料；结构相邻不表示血液会直接流过。</p>
       </template>
       <div v-else class="graph-relation-empty">

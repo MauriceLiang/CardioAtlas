@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { dirname } from 'node:path'
@@ -7,8 +7,12 @@ import { chromium } from 'playwright'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const projectRoot = resolve(scriptDir, '../..')
-const evidenceDir = resolve(projectRoot, 'docs/evidence')
+const releaseEvidence = Boolean(process.env.CARDIOATLAS_EVIDENCE_DIR)
+const evidenceDir = resolve(projectRoot, process.env.CARDIOATLAS_EVIDENCE_DIR || 'docs/evidence')
+const screenshotDir = releaseEvidence ? resolve(evidenceDir, 'screenshots') : evidenceDir
+const resultsDir = releaseEvidence ? resolve(evidenceDir, 'test-results') : evidenceDir
 const baseUrl = process.env.CARDIOATLAS_BASE_URL || 'http://127.0.0.1:5174'
+await Promise.all([mkdir(screenshotDir, { recursive: true }), mkdir(resultsDir, { recursive: true })])
 const browser = await chromium.launch({
   headless: true,
   executablePath: process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -26,26 +30,24 @@ page.on('response', (response) => {
   if (response.status() >= 400) pageErrors.push(`${response.status()} ${response.url()}`)
 })
 
-await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' })
-await page.getByRole('heading', { name: /把冠心病相关知识/ }).waitFor()
-
-await page.getByRole('link', { name: '症状学习' }).click()
-await page.waitForURL('**/symptoms')
+await page.goto(`${baseUrl}/symptoms`, { waitUntil: 'domcontentloaded' })
+await page.getByRole('heading', { name: '症状与表现学习' }).waitFor()
 await page.getByTestId('symptoms-empty').waitFor()
 assert.match(await page.locator('.education-notice').innerText(), /若急症正在发生，请联系当地急救服务/)
 assert.equal(await page.locator('main input, main textarea').count(), 0)
-await page.screenshot({ path: resolve(evidenceDir, 's2-symptoms.png'), fullPage: true })
+await page.screenshot({ path: resolve(screenshotDir, 's2-symptoms.png'), fullPage: true })
 
-await page.getByRole('link', { name: '供血机制' }).click()
-await page.waitForURL('**/mechanism')
+await page.goto(`${baseUrl}/mechanism`, { waitUntil: 'domcontentloaded' })
+await page.getByRole('heading', { name: '冠脉机制原理示意' }).waitFor()
 await page.getByTestId('mechanism-empty').waitFor()
-await page.screenshot({ path: resolve(evidenceDir, 's2-mechanism.png'), fullPage: true })
+assert.match(await page.getByTestId('mechanism-empty').innerText(), /审核完成前不播放病理过程动画/)
+await page.screenshot({ path: resolve(screenshotDir, 's2-mechanism.png'), fullPage: true })
 
-await page.getByRole('link', { name: '宣教讲解' }).click()
-await page.waitForURL('**/present')
+await page.goto(`${baseUrl}/present`, { waitUntil: 'domcontentloaded' })
+await page.getByRole('heading', { name: '医护通用宣教工作台' }).waitFor()
 await page.getByTestId('presentation-empty').waitFor()
-assert.match(await page.getByTestId('presentation-empty').innerText(), /不依赖 LLM/)
-await page.screenshot({ path: resolve(evidenceDir, 's2-present.png'), fullPage: true })
+assert.match(await page.getByTestId('presentation-empty').innerText(), /未审核内容不会进入打印材料/)
+await page.screenshot({ path: resolve(screenshotDir, 's2-present.png'), fullPage: true })
 
 assert.deepEqual(apiResponses, [
   { path: '/api/v1/symptoms', status: 200 },
@@ -57,7 +59,7 @@ const mobileWidths = []
 for (const path of ['/symptoms', '/mechanism', '/present']) {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${baseUrl}${path}`, { waitUntil: 'domcontentloaded' })
-  await page.locator('.education-panel').waitFor()
+  await page.locator('.education-panel').first().waitFor()
   const width = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth }))
   assert.ok(width.document <= width.viewport, `${path} 横向溢出：${JSON.stringify(width)}`)
   mobileWidths.push({ path, ...width })
@@ -84,6 +86,6 @@ const result = {
   emergencyNotice: 'generic local emergency services prompt shown on symptom page',
   pageErrors,
 }
-await writeFile(resolve(evidenceDir, 's2-browser-results.json'), `${JSON.stringify(result, null, 2)}\n`)
+await writeFile(resolve(resultsDir, 's2-browser-results.json'), `${JSON.stringify(result, null, 2)}\n`)
 await browser.close()
 console.log(JSON.stringify(result, null, 2))

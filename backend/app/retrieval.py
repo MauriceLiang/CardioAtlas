@@ -8,6 +8,13 @@ from pathlib import Path
 from typing import Any
 
 from app.contracts import Entity, KnowledgeChunk, ReviewStatus, SourceRecord, StatementRecord
+from app.vector import (
+    EmbeddingUnavailable,
+    OpenAICompatibleEmbeddingClient,
+    SQLiteVectorIndex,
+    embedding_settings_from_env,
+    reciprocal_rank_fusion,
+)
 
 
 class IndexUnavailable(RuntimeError):
@@ -48,7 +55,14 @@ class RetrievalService:
         self.database_path = database_path
         self.index_version = "unavailable"
         self.approved_chunk_count = 0
-        self._build_index()
+        self.approved_chunks = self._approved_chunks()
+        self._build_index(self.approved_chunks)
+        self.vector_index = SQLiteVectorIndex(
+            self.database_path,
+            self.index_version,
+            OpenAICompatibleEmbeddingClient(embedding_settings_from_env()),
+        )
+        self.vector_search_status = self.vector_index.status
 
     @classmethod
     def from_project_root(cls, project_root: Path) -> "RetrievalService":
@@ -87,8 +101,7 @@ class RetrievalService:
             and all(chunk.sourceId in approved_statements[item].sourceIds for item in chunk.statementIds)
         ]
 
-    def _build_index(self) -> None:
-        approved = self._approved_chunks()
+    def _build_index(self, approved: list[KnowledgeChunk]) -> None:
         digest_input = {
             "chunks": [chunk.model_dump(mode="json") for chunk in approved],
             "sources": {
@@ -153,10 +166,17 @@ class RetrievalService:
         except sqlite3.Error as exc:
             raise IndexUnavailable("FTS5 索引初始化失败") from exc
 
-    def search(self, query: str, entity_ids: list[str] | None = None, top_k: int = 6) -> dict[str, Any]:
+    def build_vector_index(self) -> dict[str, Any]:
+        if not self.approved_chunks:
+            raise EmbeddingUnavailable("there are no approved KnowledgeChunk records to index")
+        report = self.vector_index.rebuild(self.approved_chunks)
+        self.vector_search_status = self.vector_index.status
+        return report
+
+    def _search_lexical(self, query: str, entity_ids: list[str] | None, top_k: int) -> list[dict[str, Any]]:
         tokens = _fts_tokens(query)
         if not tokens:
-            return {"items": [], "queryMode": "lexical_only", "indexVersion": self.index_version}
+            return []
         expression = "tokens : (" + " OR ".join('"' + token.replace('"', '""') + '"' for token in tokens[:128]) + ")"
         ids = entity_ids or []
         entity_filter = "".join(" AND instr(entity_ids, ?) > 0" for _ in ids)
@@ -175,7 +195,7 @@ class RetrievalService:
                 ).fetchall()
         except sqlite3.Error as exc:
             raise IndexUnavailable("FTS5 检索暂不可用") from exc
-        items = [
+        return [
             {
                 "chunkId": row["chunk_id"],
                 "sourceId": row["source_id"],
@@ -189,4 +209,47 @@ class RetrievalService:
             }
             for row in rows
         ]
-        return {"items": items, "queryMode": "lexical_only", "indexVersion": self.index_version}
+    def search(self, query: str, entity_ids: list[str] | None = None, top_k: int = 6) -> dict[str, Any]:
+        lexical_error: IndexUnavailable | None = None
+        try:
+            lexical_items = self._search_lexical(query, entity_ids, top_k)
+        except IndexUnavailable as exc:
+            lexical_items = []
+            lexical_error = exc
+
+        vector_items: list[dict[str, Any]] = []
+        vector_error: EmbeddingUnavailable | None = None
+        if self.vector_index.status == "ready":
+            try:
+                vector_items = self.vector_index.search(query, top_k, entity_ids)
+            except EmbeddingUnavailable as exc:
+                vector_error = exc
+
+        if lexical_items and vector_items:
+            items = reciprocal_rank_fusion(lexical_items, vector_items)[:top_k]
+            query_mode = "hybrid"
+        elif vector_items:
+            items = vector_items
+            query_mode = "vector_only"
+        elif lexical_error is None:
+            items = lexical_items
+            query_mode = "lexical_only"
+        elif vector_error is None:
+            raise lexical_error
+        else:
+            raise IndexUnavailable("关键词与向量检索均不可用") from lexical_error
+
+        if vector_error is not None:
+            self.vector_search_status = "degraded"
+        index_version = self.index_version
+        if query_mode in {"hybrid", "vector_only"}:
+            try:
+                with sqlite3.connect(self.database_path) as connection:
+                    vector_build = connection.execute(
+                        "SELECT value FROM index_metadata WHERE key='vector_build_id'"
+                    ).fetchone()
+                if vector_build:
+                    index_version = f"{self.index_version}+{vector_build[0]}"
+            except sqlite3.Error:
+                pass
+        return {"items": items, "queryMode": query_mode, "indexVersion": index_version}

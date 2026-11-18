@@ -1,0 +1,1726 @@
+/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_visual_actions_require_approved_entity_scene_and_mesh_mapping (test_content_publication.ContentPublicationTests.test_visual_actions_require_approved_entity_scene_and_mesh_mapping) ... ok
+test_bad_json_and_schema_fall_back_as_provider_errors (test_provider.ProviderTests.test_bad_json_and_schema_fall_back_as_provider_errors) ... ok
+test_disabled_or_missing_key_never_calls_network (test_provider.ProviderTests.test_disabled_or_missing_key_never_calls_network) ... ok
+test_generated_citations_entities_and_actions_must_match_this_evidence (test_provider.ProviderTests.test_generated_citations_entities_and_actions_must_match_this_evidence) ... ok
+test_generated_personal_or_quantified_claim_is_rejected (test_provider.ProviderTests.test_generated_personal_or_quantified_claim_is_rejected) ... ok
+test_openai_compatible_request_is_json_and_parsed (test_provider.ProviderTests.test_openai_compatible_request_is_json_and_parsed) ... ok
+test_provider_retries_timeout_only_with_finite_limit (test_provider.ProviderTests.test_provider_retries_timeout_only_with_finite_limit) ... ok
+test_cosine_similarity_and_reciprocal_rank_fusion (test_retrieval_hybrid.VectorRetrievalTests.test_cosine_similarity_and_reciprocal_rank_fusion) ... ok
+test_embedding_adapter_parses_ordered_vectors_without_network (test_retrieval_hybrid.VectorRetrievalTests.test_embedding_adapter_parses_ordered_vectors_without_network) ... ok
+test_vector_search_joins_the_approved_lexical_catalog (test_retrieval_hybrid.VectorRetrievalTests.test_vector_search_joins_the_approved_lexical_catalog) ... ok
+test_actual_model_and_coronary_mappings_match_hash (test_s0.SprintZeroTests.test_actual_model_and_coronary_mappings_match_hash) ... ok
+test_content_validator_checks_review_package_references_without_approving_records (test_s0.SprintZeroTests.test_content_validator_checks_review_package_references_without_approving_records) ... ok
+test_cors_allows_only_the_configured_frontend_origin (test_s0.SprintZeroTests.test_cors_allows_only_the_configured_frontend_origin) ... ERROR
+test_generated_openapi_health_matches_machine_contract (test_s0.SprintZeroTests.test_generated_openapi_health_matches_machine_contract) ... /Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py:554: ResourceWarning: unclosed  BoltDriver: <neo4j._sync.driver.BoltDriver object at 0x10b729710>.
+  _unclosed_resource_warn(self)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_generated_openapi_is_served_under_the_api_prefix (test_s0.SprintZeroTests.test_generated_openapi_is_served_under_the_api_prefix) ... ERROR
+test_health_envelope_reports_actual_degraded_state (test_s0.SprintZeroTests.test_health_envelope_reports_actual_degraded_state) ... /Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py:554: ResourceWarning: unclosed  BoltDriver: <neo4j._sync.driver.BoltDriver object at 0x10ba1c590>.
+  _unclosed_resource_warn(self)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ERROR
+test_registry_values_match_runtime_contract_enums (test_s0.SprintZeroTests.test_registry_values_match_runtime_contract_enums) ... ok
+test_runtime_types_follow_machine_contract_not_conflicting_example (test_s0.SprintZeroTests.test_runtime_types_follow_machine_contract_not_conflicting_example) ... ok
+test_scene_and_teaching_content_types_match_machine_schemas (test_s0.SprintZeroTests.test_scene_and_teaching_content_types_match_machine_schemas) ... ok
+test_unknown_path_uses_failure_envelope (test_s0.SprintZeroTests.test_unknown_path_uses_failure_envelope) ... ERROR
+setUpClass (test_s1_neo4j.Neo4jSprintOneIntegrationTests) ... ERROR
+test_current_seed_has_closed_references_and_draft_review_state (test_s1_seed_validation.SprintOneSeedValidationTests.test_current_seed_has_closed_references_and_draft_review_state) ... ok
+test_missing_source_reference_blocks_seed (test_s1_seed_validation.SprintOneSeedValidationTests.test_missing_source_reference_blocks_seed) ... ok
+test_reverse_diagnostic_direction_blocks_seed (test_s1_seed_validation.SprintOneSeedValidationTests.test_reverse_diagnostic_direction_blocks_seed) ... ok
+test_entity_filter_prevents_unrelated_chunks (test_s3_retrieval.RetrievalIndexTests.test_entity_filter_prevents_unrelated_chunks) ... ok
+test_fts5_returns_only_chunks_with_approved_sources (test_s3_retrieval.RetrievalIndexTests.test_fts5_returns_only_chunks_with_approved_sources) ... ok
+test_topics_and_scenes_require_approved_references_and_keep_audience_facts (test_s3_retrieval.ReviewedContentCatalogTests.test_topics_and_scenes_require_approved_references_and_keep_audience_facts) ... /Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py:554: ResourceWarning: unclosed  BoltDriver: <neo4j._sync.driver.BoltDriver object at 0x10b9aab50>.
+  _unclosed_resource_warn(self)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py:554: ResourceWarning: unclosed  BoltDriver: <neo4j._sync.driver.BoltDriver object at 0x10b9aa610>.
+  _unclosed_resource_warn(self)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ERROR
+test_assistant_blocks_personal_and_urgent_queries_without_citations (test_s3_retrieval.SafetyGateTests.test_assistant_blocks_personal_and_urgent_queries_without_citations) ... /Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py:554: ResourceWarning: unclosed  BoltDriver: <neo4j._sync.driver.BoltDriver object at 0x10b97b5d0>.
+  _unclosed_resource_warn(self)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ERROR
+test_assistant_response_returns_the_evidence_statement_chain (test_s3_retrieval.SafetyGateTests.test_assistant_response_returns_the_evidence_statement_chain) ... ERROR
+test_classifier_separates_education_personal_and_current_urgent_query (test_s3_retrieval.SafetyGateTests.test_classifier_separates_education_personal_and_current_urgent_query) ... ok
+test_retrieval_api_reports_actual_empty_lexical_index (test_s3_retrieval.SafetyGateTests.test_retrieval_api_reports_actual_empty_lexical_index) ... /Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py:554: ResourceWarning: unclosed  BoltDriver: <neo4j._sync.driver.BoltDriver object at 0x10b950c90>.
+  _unclosed_resource_warn(self)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ERROR
+test_retrieval_rejects_personal_medical_query_and_blank_query (test_s3_retrieval.SafetyGateTests.test_retrieval_rejects_personal_medical_query_and_blank_query) ... ERROR
+test_fake_provider_result_is_checked_against_request_evidence (test_security_boundaries.SecurityBoundaryTests.test_fake_provider_result_is_checked_against_request_evidence) ... /Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py:554: ResourceWarning: unclosed  BoltDriver: <neo4j._sync.driver.BoltDriver object at 0x10b9a81d0>.
+  _unclosed_resource_warn(self)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ERROR
+test_no_evidence_does_not_call_provider (test_security_boundaries.SecurityBoundaryTests.test_no_evidence_does_not_call_provider) ... ERROR
+test_prompt_injection_cannot_fabricate_references_or_visual_destinations (test_security_boundaries.SecurityBoundaryTests.test_prompt_injection_cannot_fabricate_references_or_visual_destinations) ... /Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py:554: ResourceWarning: unclosed  BoltDriver: <neo4j._sync.driver.BoltDriver object at 0x10b9a3ed0>.
+  _unclosed_resource_warn(self)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ERROR
+test_provider_timeout_falls_back_to_the_retrieved_excerpt (test_security_boundaries.SecurityBoundaryTests.test_provider_timeout_falls_back_to_the_retrieved_excerpt) ... ERROR
+test_urgent_and_personal_questions_never_reach_retrieval_or_provider (test_security_boundaries.SecurityBoundaryTests.test_urgent_and_personal_questions_never_reach_retrieval_or_provider) ... /Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py:554: ResourceWarning: unclosed  BoltDriver: <neo4j._sync.driver.BoltDriver object at 0x10b984290>.
+  _unclosed_resource_warn(self)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ERROR
+
+======================================================================
+ERROR: test_cors_allows_only_the_configured_frontend_origin (test_s0.SprintZeroTests.test_cors_allows_only_the_configured_frontend_origin)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_s0.py", line 63, in test_cors_allows_only_the_configured_frontend_origin
+    with TestClient(app) as client:
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 572, in __enter__
+    portal.call(self.wait_startup)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 347, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 608, in wait_startup
+    await receive()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 599, in receive
+    self.task.result()
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 589, in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1181, in __call__
+    await lifespan(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_runtime.py", line 238, in lifespan
+    await app(scope, wrapped_receive, wrapped_send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2798, in app
+    await self.lifespan(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/main.py", line 78, in lifespan
+    repository.verify()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+======================================================================
+ERROR: test_generated_openapi_is_served_under_the_api_prefix (test_s0.SprintZeroTests.test_generated_openapi_is_served_under_the_api_prefix)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_s0.py", line 56, in test_generated_openapi_is_served_under_the_api_prefix
+    with TestClient(app) as client:
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 572, in __enter__
+    portal.call(self.wait_startup)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 347, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 608, in wait_startup
+    await receive()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 599, in receive
+    self.task.result()
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 589, in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1181, in __call__
+    await lifespan(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_runtime.py", line 238, in lifespan
+    await app(scope, wrapped_receive, wrapped_send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2798, in app
+    await self.lifespan(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/main.py", line 78, in lifespan
+    repository.verify()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+======================================================================
+ERROR: test_health_envelope_reports_actual_degraded_state (test_s0.SprintZeroTests.test_health_envelope_reports_actual_degraded_state)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_s0.py", line 28, in test_health_envelope_reports_actual_degraded_state
+    with TestClient(app) as client:
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 572, in __enter__
+    portal.call(self.wait_startup)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 347, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 608, in wait_startup
+    await receive()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 599, in receive
+    self.task.result()
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 589, in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1181, in __call__
+    await lifespan(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_runtime.py", line 238, in lifespan
+    await app(scope, wrapped_receive, wrapped_send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2798, in app
+    await self.lifespan(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/main.py", line 78, in lifespan
+    repository.verify()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+======================================================================
+ERROR: test_unknown_path_uses_failure_envelope (test_s0.SprintZeroTests.test_unknown_path_uses_failure_envelope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_s0.py", line 46, in test_unknown_path_uses_failure_envelope
+    with TestClient(app) as client:
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 572, in __enter__
+    portal.call(self.wait_startup)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 347, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 608, in wait_startup
+    await receive()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 599, in receive
+    self.task.result()
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 589, in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1181, in __call__
+    await lifespan(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_runtime.py", line 238, in lifespan
+    await app(scope, wrapped_receive, wrapped_send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2798, in app
+    await self.lifespan(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/main.py", line 78, in lifespan
+    repository.verify()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+======================================================================
+ERROR: setUpClass (test_s1_neo4j.Neo4jSprintOneIntegrationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_s1_neo4j.py", line 23, in setUpClass
+    cls.server = cls.repository.verify()
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+======================================================================
+ERROR: test_topics_and_scenes_require_approved_references_and_keep_audience_facts (test_s3_retrieval.ReviewedContentCatalogTests.test_topics_and_scenes_require_approved_references_and_keep_audience_facts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_s3_retrieval.py", line 199, in test_topics_and_scenes_require_approved_references_and_keep_audience_facts
+    with TestClient(app) as client:
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 572, in __enter__
+    portal.call(self.wait_startup)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 347, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 608, in wait_startup
+    await receive()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 599, in receive
+    self.task.result()
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 589, in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1181, in __call__
+    await lifespan(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_runtime.py", line 238, in lifespan
+    await app(scope, wrapped_receive, wrapped_send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2798, in app
+    await self.lifespan(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/main.py", line 78, in lifespan
+    repository.verify()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+======================================================================
+ERROR: test_assistant_blocks_personal_and_urgent_queries_without_citations (test_s3_retrieval.SafetyGateTests.test_assistant_blocks_personal_and_urgent_queries_without_citations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_s3_retrieval.py", line 275, in test_assistant_blocks_personal_and_urgent_queries_without_citations
+    with TestClient(app) as client:
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 572, in __enter__
+    portal.call(self.wait_startup)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 347, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 608, in wait_startup
+    await receive()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 599, in receive
+    self.task.result()
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 589, in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1181, in __call__
+    await lifespan(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_runtime.py", line 238, in lifespan
+    await app(scope, wrapped_receive, wrapped_send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2798, in app
+    await self.lifespan(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/main.py", line 78, in lifespan
+    repository.verify()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+======================================================================
+ERROR: test_assistant_response_returns_the_evidence_statement_chain (test_s3_retrieval.SafetyGateTests.test_assistant_response_returns_the_evidence_statement_chain)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_s3_retrieval.py", line 250, in test_assistant_response_returns_the_evidence_statement_chain
+    with TestClient(app) as client:
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 572, in __enter__
+    portal.call(self.wait_startup)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 347, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 608, in wait_startup
+    await receive()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 599, in receive
+    self.task.result()
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 589, in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1181, in __call__
+    await lifespan(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_runtime.py", line 238, in lifespan
+    await app(scope, wrapped_receive, wrapped_send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2798, in app
+    await self.lifespan(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/main.py", line 78, in lifespan
+    repository.verify()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+======================================================================
+ERROR: test_retrieval_api_reports_actual_empty_lexical_index (test_s3_retrieval.SafetyGateTests.test_retrieval_api_reports_actual_empty_lexical_index)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_s3_retrieval.py", line 304, in test_retrieval_api_reports_actual_empty_lexical_index
+    with TestClient(app) as client:
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 572, in __enter__
+    portal.call(self.wait_startup)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 347, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 608, in wait_startup
+    await receive()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 599, in receive
+    self.task.result()
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 589, in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1181, in __call__
+    await lifespan(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_runtime.py", line 238, in lifespan
+    await app(scope, wrapped_receive, wrapped_send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2798, in app
+    await self.lifespan(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/main.py", line 78, in lifespan
+    repository.verify()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+======================================================================
+ERROR: test_retrieval_rejects_personal_medical_query_and_blank_query (test_s3_retrieval.SafetyGateTests.test_retrieval_rejects_personal_medical_query_and_blank_query)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_s3_retrieval.py", line 294, in test_retrieval_rejects_personal_medical_query_and_blank_query
+    with TestClient(app) as client:
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 572, in __enter__
+    portal.call(self.wait_startup)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 347, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 608, in wait_startup
+    await receive()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 599, in receive
+    self.task.result()
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 589, in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1181, in __call__
+    await lifespan(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_runtime.py", line 238, in lifespan
+    await app(scope, wrapped_receive, wrapped_send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2798, in app
+    await self.lifespan(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/main.py", line 78, in lifespan
+    repository.verify()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+======================================================================
+ERROR: test_fake_provider_result_is_checked_against_request_evidence (test_security_boundaries.SecurityBoundaryTests.test_fake_provider_result_is_checked_against_request_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_security_boundaries.py", line 122, in test_fake_provider_result_is_checked_against_request_evidence
+    response = self.with_state(retrieval, provider, [("冠状动脉是什么？", "education")])[0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_security_boundaries.py", line 70, in with_state
+    with TestClient(app) as client:
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 572, in __enter__
+    portal.call(self.wait_startup)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 347, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 608, in wait_startup
+    await receive()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 599, in receive
+    self.task.result()
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 589, in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1181, in __call__
+    await lifespan(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_runtime.py", line 238, in lifespan
+    await app(scope, wrapped_receive, wrapped_send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2798, in app
+    await self.lifespan(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/main.py", line 78, in lifespan
+    repository.verify()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+======================================================================
+ERROR: test_no_evidence_does_not_call_provider (test_security_boundaries.SecurityBoundaryTests.test_no_evidence_does_not_call_provider)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_security_boundaries.py", line 103, in test_no_evidence_does_not_call_provider
+    response = self.with_state(retrieval, provider, [("冠状动脉是什么？", "education")])[0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_security_boundaries.py", line 70, in with_state
+    with TestClient(app) as client:
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 572, in __enter__
+    portal.call(self.wait_startup)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 347, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 608, in wait_startup
+    await receive()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 599, in receive
+    self.task.result()
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 589, in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1181, in __call__
+    await lifespan(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_runtime.py", line 238, in lifespan
+    await app(scope, wrapped_receive, wrapped_send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2798, in app
+    await self.lifespan(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/main.py", line 78, in lifespan
+    repository.verify()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+======================================================================
+ERROR: test_prompt_injection_cannot_fabricate_references_or_visual_destinations (test_security_boundaries.SecurityBoundaryTests.test_prompt_injection_cannot_fabricate_references_or_visual_destinations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_security_boundaries.py", line 150, in test_prompt_injection_cannot_fabricate_references_or_visual_destinations
+    response = self.with_state(retrieval, provider, [(injected_question, "education")])[0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_security_boundaries.py", line 70, in with_state
+    with TestClient(app) as client:
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 572, in __enter__
+    portal.call(self.wait_startup)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 347, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 608, in wait_startup
+    await receive()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 599, in receive
+    self.task.result()
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 589, in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1181, in __call__
+    await lifespan(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_runtime.py", line 238, in lifespan
+    await app(scope, wrapped_receive, wrapped_send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2798, in app
+    await self.lifespan(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/main.py", line 78, in lifespan
+    repository.verify()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+======================================================================
+ERROR: test_provider_timeout_falls_back_to_the_retrieved_excerpt (test_security_boundaries.SecurityBoundaryTests.test_provider_timeout_falls_back_to_the_retrieved_excerpt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_security_boundaries.py", line 111, in test_provider_timeout_falls_back_to_the_retrieved_excerpt
+    response = self.with_state(retrieval, provider, [("冠状动脉是什么？", "education")])[0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_security_boundaries.py", line 70, in with_state
+    with TestClient(app) as client:
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 572, in __enter__
+    portal.call(self.wait_startup)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 347, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 608, in wait_startup
+    await receive()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 599, in receive
+    self.task.result()
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 589, in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1181, in __call__
+    await lifespan(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_runtime.py", line 238, in lifespan
+    await app(scope, wrapped_receive, wrapped_send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2798, in app
+    await self.lifespan(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/main.py", line 78, in lifespan
+    repository.verify()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+======================================================================
+ERROR: test_urgent_and_personal_questions_never_reach_retrieval_or_provider (test_security_boundaries.SecurityBoundaryTests.test_urgent_and_personal_questions_never_reach_retrieval_or_provider)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 580, in _connect_secure
+    s.connect(resolved_address)
+PermissionError: [Errno 1] Operation not permitted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 329, in connect
+    s = cls._connect_secure(
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_async_compat/network/_bolt_socket.py", line 590, in _connect_secure
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_security_boundaries.py", line 91, in test_urgent_and_personal_questions_never_reach_retrieval_or_provider
+    responses = self.with_state(
+                ^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/tests/test_security_boundaries.py", line 70, in with_state
+    with TestClient(app) as client:
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 572, in __enter__
+    portal.call(self.wait_startup)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 347, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 608, in wait_startup
+    await receive()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 599, in receive
+    self.task.result()
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/anyio/from_thread.py", line 272, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/testclient.py", line 589, in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1181, in __call__
+    await lifespan(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_runtime.py", line 238, in lifespan
+    await app(scope, wrapped_receive, wrapped_send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2798, in app
+    await self.lifespan(scope, receive, send)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/Users/maurice/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/main.py", line 78, in lifespan
+    repository.verify()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/app/graph.py", line 142, in verify
+    self.driver.verify_connectivity()
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1102, in verify_connectivity
+    self._get_server_info(session_config)
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/driver.py", line 1331, in _get_server_info
+    return session._get_server_info()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 172, in _get_server_info
+    self._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/session.py", line 125, in _connect
+    super()._connect(
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/work/workspace.py", line 181, in _connect
+    self._connection = self._pool.acquire(**acquire_kwargs_)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 771, in acquire
+    return self._acquire(
+           ^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 552, in _acquire
+    return connection_creator()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 361, in connection_creator
+    connection = self.opener(
+                 ^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_pool.py", line 735, in opener
+    return Bolt.open(
+           ^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_base.py", line 340, in open
+    s, protocol_version = BoltSocket.connect(
+                          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/neo4j/_sync/io/_bolt/_bolt_socket.py", line 380, in connect
+    raise ServiceUnavailable(
+neo4j.exceptions.ServiceUnavailable: Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 1] Operation not permitted)
+
+----------------------------------------------------------------------
+Ran 36 tests in 0.217s
+
+FAILED (errors=15)

@@ -108,11 +108,12 @@ class ContentCatalog:
         }
         entities = _read_jsonl(self.data_root / "seeds" / "entities.jsonl", Entity)
         approved_entities = {
-            item.id
+            item.id: item
             for item in entities
             if item.reviewStatus == ReviewStatus.APPROVED
             and set(item.sourceIds).issubset(approved_sources)
         }
+        approved_entity_ids = set(approved_entities)
         raw_scenes = _read_json_records(self.data_root / "scenes", SceneCatalogRecord)
         scenes = {
             item.sceneId: item
@@ -127,7 +128,7 @@ class ContentCatalog:
                 scene_id: scene
                 for scene_id, scene in scenes.items()
                 if all(
-                    self._valid_action(step.visualAction, approved_entities, scenes, mesh_names)
+                    self._valid_action(step.visualAction, approved_entity_ids, scenes, mesh_names)
                     for step in scene.steps
                 )
             }
@@ -143,12 +144,13 @@ class ContentCatalog:
                 set(step.sourceIds).issubset(approved_sources)
                 and set(step.factIds).issubset(approved_statements)
                 and set().union(*(set(approved_statements[fact_id].sourceIds) for fact_id in step.factIds)).issubset(step.sourceIds)
-                and self._valid_action(step.visualAction, approved_entities, scenes, mesh_names)
+                and self._valid_action(step.visualAction, approved_entity_ids, scenes, mesh_names)
                 for step in item.steps
             )
         }
         return {
             "sources": approved_sources,
+            "entities": approved_entities,
             "scenes": scenes,
             "topics": topics,
             "allSceneIds": {item.sceneId for item in raw_scenes},
@@ -269,6 +271,57 @@ class ContentCatalog:
             disclaimer=scene.disclaimer,
             steps=[SceneStep.model_validate(step.model_dump(exclude_none=True)) for step in scene.steps],
         ).model_dump(mode="json", exclude_none=True)
+
+    def approved_scene_ids(self) -> list[str]:
+        scenes = self._snapshot()["scenes"]
+        assert isinstance(scenes, dict)
+        return sorted(scenes)
+
+    def allowed_visual_actions(self, entity_ids: list[str]) -> list[dict[str, object]]:
+        snapshot = self._snapshot()
+        entities = snapshot["entities"]
+        scenes = snapshot["scenes"]
+        assert isinstance(entities, dict) and isinstance(scenes, dict)
+        approved_mesh_names = self._approved_mesh_names()
+        try:
+            mesh_map = json.loads(MESH_MAP_PATH.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            mesh_map = {"mappings": []}
+
+        actions: list[VisualAction] = []
+        for entity_id in dict.fromkeys(entity_ids):
+            entity = entities.get(entity_id)
+            if entity is None:
+                continue
+            mappings = [
+                mapping
+                for mapping in mesh_map.get("mappings", [])
+                if mapping.get("reviewStatus") == "approved"
+                and mapping.get("entityId") == entity_id
+                and mapping.get("renderMode") == "mesh"
+            ]
+            for mapping in mappings:
+                for mesh_name in mapping.get("meshNames", []):
+                    if mesh_name in approved_mesh_names:
+                        actions.append(
+                            VisualAction(
+                                type=VisualActionType.FOCUS_MESH,
+                                targetId=entity_id,
+                                parameters={"meshName": mesh_name},
+                                reviewed=True,
+                            )
+                        )
+            scene_id = entity.visualSceneId
+            if scene_id and scene_id in scenes:
+                actions.append(
+                    VisualAction(
+                        type=VisualActionType.SHOW_DIAGRAM,
+                        targetId=entity_id,
+                        sceneId=scene_id,
+                        reviewed=True,
+                    )
+                )
+        return [action.model_dump(mode="json", exclude_none=True) for action in actions]
 
     def has_unapproved_topic(self, topic_id: str) -> bool:
         return topic_id in self._snapshot()["allTopicIds"]

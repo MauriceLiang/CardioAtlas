@@ -51,6 +51,20 @@ export interface GraphPath {
   found: boolean
 }
 
+export interface SymptomAssociations {
+  symptom: Entity
+  graph: GraphView
+  explanations: string[]
+  nonDiagnostic: true
+}
+
+export interface VisualManifest {
+  assetVersion: string
+  meshMappings: { entityId: string; meshNames: string[]; renderMode: 'mesh' | 'diagram' | 'none' }[]
+  sceneIds: string[]
+  license: string
+}
+
 export interface GraphStats {
   entityCount: number
   relationCount: number
@@ -115,6 +129,7 @@ export interface Mechanism {
 
 export interface ExplainResult {
   status: 'ok' | 'degraded' | 'blocked' | 'insufficient_evidence'
+  answerMode: 'model' | 'excerpt' | 'blocked' | 'none'
   answer: string
   citations: { sourceId: string; chunkId: string; statementIds: string[]; url?: string }[]
   evidence: RetrievalEvidence[]
@@ -178,6 +193,16 @@ export function getEntity(id: string, signal?: AbortSignal) {
   )
 }
 
+export function listSources(q?: string, signal?: AbortSignal) {
+  const params = new URLSearchParams()
+  if (q) params.set('q', q)
+  return get<{ items: Source[] }>(`/catalog/sources?${params}`, signal)
+}
+
+export function getSource(id: string, signal?: AbortSignal) {
+  return get<Source>(`/catalog/sources/${encodeURIComponent(id)}`, signal)
+}
+
 export function getNeighborhood(id: string, depth = 2, signal?: AbortSignal) {
   const params = new URLSearchParams({ entity_id: id, depth: String(depth) })
   return get<GraphView>(`/graph/neighborhood?${params}`, signal)
@@ -190,6 +215,15 @@ export function getGraphPath(fromId: string, toId: string, maxDepth = 3, signal?
 
 export function getGraphStats(signal?: AbortSignal) {
   return get<GraphStats>('/graph/stats', signal)
+}
+
+export function getSymptomAssociations(id: string, depth = 2, signal?: AbortSignal) {
+  const params = new URLSearchParams({ depth: String(depth) })
+  return get<SymptomAssociations>(`/symptoms/${encodeURIComponent(id)}/associations?${params}`, signal)
+}
+
+export function getVisualManifest(signal?: AbortSignal) {
+  return get<VisualManifest>('/visual/manifest', signal)
 }
 
 export function listSymptoms(signal?: AbortSignal) {

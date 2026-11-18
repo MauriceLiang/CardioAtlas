@@ -1,0 +1,43 @@
+# Canonical commands and outcomes (2026-11-17)
+
+## Backend
+
+`cd backend && UV_CACHE_DIR=/tmp/cardioatlas-uv-cache uv run --env-file .env --locked python -m unittest discover -s tests -v` — PASS, 42/42; includes the four schema migration plan tests and local Neo4j integration. See `test-results/backend-unittest-after-migrations.log`. Sandbox and seed-collision attempts are preserved separately and are not canonical results.
+
+`cd backend && UV_CACHE_DIR=/tmp/cardioatlas-uv-cache uv run --env-file .env --locked python -m scripts.assert_consistency` — PASS; 23 entities, 7 sources, 23 statements, 20 relations; no missing source/evidence references; Neo4j 2026.10.2. See `test-results/neo4j-consistency-final.log`.
+
+`cd backend && uv run --locked python -m scripts.verify_openapi_contract` — PASS, 19/19 operations; see `test-results/openapi-contract-final.log`.
+
+`cd backend && uv run --locked python -m scripts.validate_content` — PASS schema/references; 100 records remain draft; see `test-results/content-validation-final.log`.
+
+`cd backend && uv run --locked python -m scripts.verify_asset` — PASS asset hashes and mesh inventory; see `test-results/asset-verification-final.log`.
+
+`cd backend && UV_CACHE_DIR=/tmp/cardioatlas-uv-cache uv run --locked python -m scripts.build_index` — PASS, FTS5 index has 0 approved chunks; see `test-results/fts-index-final.log`.
+
+`cd backend && uv run --locked python -m scripts.build_vector_index` — BLOCKED, exit 2, because there are no approved `KnowledgeChunk` records; see `test-results/vector-index-blocked.log`.
+
+## Frontend and browser
+
+`cd frontend && npm run typecheck` — PASS; see `test-results/frontend-typecheck-final.log`.
+
+`cd frontend && npm run test:unit` — PASS, 3/3 approved mesh filtering and visual-action allowlist/deep-link helper tests; after the reduced-motion change, see `test-results/frontend-unit-after-motion.log`.
+
+`cd frontend && npm run build -- --outDir /private/tmp/cardioatlas-delivery-release-dist-motion --emptyOutDir` — PASS typecheck + 1,635-module production build after the reduced-motion change; Vite reports HeartCanvas (614.87 kB) and GraphView (447.07 kB) chunks. See `test-results/frontend-build-after-reduced-motion.log`.
+
+`cd frontend && CHROME_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' CARDIOATLAS_WEBGL_BACKEND=metal CARDIOATLAS_EVIDENCE_DIR='docs/evidence/release/2026-11-17-be4de5c' node scripts/g0-browser-smoke.mjs` — PASS, Apple M1 Pro / ANGLE Metal / 60 FPS; see `test-results/g0-browser-metal.log`, `test-results/g0-browser-results.json`, `screenshots/`, and `traces/g0-demo.webm`.
+
+After adding runtime reduced-motion behavior, G0 and S1 were rerun and passed; see `test-results/g0-browser-after-motion.log` (60 FPS, interaction/resource-release checks) and `test-results/s1-browser-after-motion.log` (draft access and invalid-depth checks).
+
+The same `CHROME_BIN` and `CARDIOATLAS_EVIDENCE_DIR` environment were used with `node scripts/s1-browser-smoke.mjs`, `s2-browser-smoke.mjs`, `s3-browser-smoke.mjs`, `s4-mechanism-diagram-smoke.mjs`, `s5-presentation-fixture-smoke.mjs`, `s6-recovery-accessibility-smoke.mjs`, and `s7-review-flow-fixture-smoke.mjs` — all final runs PASS. S4/S5/S7 use isolated fixtures; S6 injects one 503 per route, refreshes all eight routes, verifies Tab focus traversal through all detected visible controls, checks Home↔Explore back/forward, and confirms reduced-motion toggling disables/restores 3D inertia. After the reduced-motion change, S6 and S7 passed again; see `s6-recovery-accessibility-reduced-motion.log` and `s7-review-flow-after-reduced-motion.log`.
+
+`pdfinfo docs/evidence/release/2026-11-17-be4de5c/print/presentation-fixture-a4.pdf` — PASS, one A4 page. `pdftoppm -png -r 110 -singlefile ...` rendered the PDF to `print/presentation-fixture-a4.png`; the rendered page was inspected visually.
+
+`bash -n scripts/backup-compose-data.sh scripts/restore-compose-data.sh` — PASS; backup-inside-repository and missing restore confirmation were refused as expected. See `test-results/deployment-script-preflight.log`. No actual Docker backup/restore was run.
+
+`git diff --check` — PASS after removing an extra trailing blank line from the ADR.
+
+`docker compose up --build`, database migration ledger against a fresh container, and backup/restore drill — NOT RUN locally; Docker CLI is unavailable. GitHub Actions workflow now includes migration idempotency and Compose backup/restore checks, but no remote CI run was initiated.
+
+## Diagnostic attempts
+
+Earlier browser attempts exposed stale selectors and sandbox/browser launch restrictions. The corrected final scripts above passed. Earlier raw G0 logs remain in `test-results/` for diagnosis; `test-results/README.md` identifies canonical outputs.

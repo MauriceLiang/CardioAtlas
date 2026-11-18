@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import SourceList from '../components/SourceList.vue'
 import { getMechanism, getVisualScene, listMechanisms } from '../api/graph'
 import type { Entity, Scene } from '../api/graph'
 
@@ -9,40 +10,78 @@ const items = ref<Entity[]>([])
 const scene = ref<Scene | null>(null)
 const stepIndex = ref(0)
 const loading = ref(false)
+const isPlaying = ref(false)
 const error = ref('')
-const controller = new AbortController()
+let controller: AbortController | null = null
+let requestGeneration = 0
+let playbackTimer: ReturnType<typeof setInterval> | null = null
 const activeStep = computed(() => scene.value?.steps[stepIndex.value] || null)
 const diagramStage = computed(() => activeStep.value?.visualAction.parameters?.step || '')
 const showsStenosisDiagram = computed(() => scene.value?.sceneId === 'scene.coronary_stenosis')
 
 async function loadMechanisms() {
+  controller?.abort()
+  const currentController = new AbortController()
+  controller = currentController
+  const generation = ++requestGeneration
+  pausePlayback()
   loading.value = true
   error.value = ''
   scene.value = null
   stepIndex.value = 0
   try {
-    items.value = (await listMechanisms(controller.signal)).data.items
+    items.value = (await listMechanisms(currentController.signal)).data.items
     const sceneId = typeof route.query.sceneId === 'string' ? route.query.sceneId : ''
     const mechanismId = typeof route.query.mechanismId === 'string' ? route.query.mechanismId : ''
     if (sceneId) {
-      scene.value = (await getVisualScene(sceneId, controller.signal)).data
+      scene.value = (await getVisualScene(sceneId, currentController.signal)).data
     } else if (mechanismId) {
-      scene.value = (await getMechanism(mechanismId, controller.signal)).data.scene
+      scene.value = (await getMechanism(mechanismId, currentController.signal)).data.scene
     }
     const requestedStep = typeof route.query.step === 'string' ? route.query.step : ''
     const requestedIndex = scene.value?.steps.findIndex((item) => item.stepId === requestedStep) ?? -1
     if (requestedIndex >= 0) stepIndex.value = requestedIndex
   } catch (cause) {
-    if (!(cause instanceof DOMException && cause.name === 'AbortError')) {
+    if (!(cause instanceof DOMException && cause.name === 'AbortError') && generation === requestGeneration) {
       error.value = cause instanceof Error ? cause.message : '机制知识暂不可用'
     }
   } finally {
-    loading.value = false
+    if (generation === requestGeneration) loading.value = false
   }
 }
 
+function pausePlayback() {
+  if (playbackTimer) clearInterval(playbackTimer)
+  playbackTimer = null
+  isPlaying.value = false
+}
+
+function togglePlayback() {
+  if (!scene.value || isPlaying.value) {
+    pausePlayback()
+    return
+  }
+  if (stepIndex.value >= scene.value.steps.length - 1) stepIndex.value = 0
+  isPlaying.value = true
+  playbackTimer = setInterval(() => {
+    if (!scene.value || stepIndex.value + 1 >= scene.value.steps.length) {
+      pausePlayback()
+      return
+    }
+    stepIndex.value += 1
+  }, 1800)
+}
+
+function resetScene() {
+  pausePlayback()
+  stepIndex.value = 0
+}
+
 watch(() => route.fullPath, loadMechanisms, { immediate: true })
-onBeforeUnmount(() => controller.abort())
+onBeforeUnmount(() => {
+  pausePlayback()
+  controller?.abort()
+})
 </script>
 
 <template>
@@ -57,7 +96,7 @@ onBeforeUnmount(() => controller.abort())
 
     <section class="education-panel" aria-label="已审核的机制主题">
       <h2 class="education-panel-title">机制专题</h2>
-      <p v-if="error" class="inline-error" role="alert">{{ error }}</p>
+      <p v-if="error" class="inline-error" role="alert">{{ error }} <button class="text-action" type="button" @click="loadMechanisms">重试</button></p>
       <section v-if="scene && activeStep" class="scene-step-panel" aria-label="已审核原理示意步骤">
         <div>
           <p class="eyebrow">{{ scene.kind }} · {{ stepIndex + 1 }} / {{ scene.steps.length }}</p>
@@ -92,14 +131,18 @@ onBeforeUnmount(() => controller.abort())
         </figure>
         <ol class="scene-step-list" aria-label="场景步骤">
           <li v-for="(step, index) in scene.steps" :key="step.stepId">
-            <button type="button" :aria-current="index === stepIndex ? 'step' : undefined" @click="stepIndex = index">{{ step.label }}</button>
+            <button type="button" :aria-current="index === stepIndex ? 'step' : undefined" @click="pausePlayback(); stepIndex = index">{{ step.label }}</button>
           </li>
         </ol>
         <div class="topic-step-controls">
-          <button class="secondary-button" type="button" :disabled="stepIndex === 0" @click="stepIndex -= 1">上一步</button>
-          <button class="secondary-button" type="button" :disabled="stepIndex + 1 >= scene.steps.length" @click="stepIndex += 1">下一步</button>
+          <button class="secondary-button" type="button" :disabled="stepIndex === 0" @click="pausePlayback(); stepIndex -= 1">上一步</button>
+          <button class="secondary-button" type="button" :disabled="stepIndex + 1 >= scene.steps.length" @click="pausePlayback(); stepIndex += 1">下一步</button>
+          <button class="secondary-button" type="button" :aria-pressed="isPlaying" @click="togglePlayback">{{ isPlaying ? '暂停' : '播放' }}</button>
+          <button class="secondary-button" type="button" @click="resetScene">重置</button>
         </div>
-        <p class="topic-evidence">来源：{{ activeStep.sourceIds.join('、') }}</p>
+        <p v-if="isPlaying" class="playback-status" role="status">正在按步骤播放原理示意，每步约 1.8 秒。</p>
+        <SourceList :source-ids="activeStep.sourceIds" label="查看当前步骤的来源" />
+        <RouterLink class="secondary-link" :to="{ path: '/graph', query: { entityId: activeStep.visualAction.targetId } }">查看关联图谱</RouterLink>
       </section>
       <div v-if="loading && !items.length" class="education-empty" role="status">正在读取审核后的机制专题…</div>
       <div v-else-if="!items.length && !scene" class="education-empty" data-testid="mechanism-empty">

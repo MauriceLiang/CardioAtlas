@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(Math.abs(finalStats.cameraPosition[1]) < 0.01)
+
+    at file:///Users/maurice/Documents/code/CardioAtlas/CardioAtlas_v1.3_Agent_%E4%BA%A4%E4%BB%98%E5%8C%85/frontend/scripts/g0-browser-smoke.mjs:127:8 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

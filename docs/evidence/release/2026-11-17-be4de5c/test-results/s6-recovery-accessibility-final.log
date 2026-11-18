@@ -1,0 +1,245 @@
+{
+  "result": "PASS",
+  "timestamp": "2026-11-17T14:39:03.930Z",
+  "baseUrl": "http://127.0.0.1:5174",
+  "routeResults": [
+    {
+      "route": "/",
+      "recoveredAfter": "model asset retry",
+      "attempts": 2,
+      "accessibility": {
+        "h1Count": 1,
+        "visibleControlCount": 11,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "CardioAtlas 首页",
+          "isBody": false
+        }
+      }
+    },
+    {
+      "route": "/explore",
+      "recoveredAfter": "visual manifest retry",
+      "attempts": 2,
+      "accessibility": {
+        "h1Count": 1,
+        "visibleControlCount": 24,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "CardioAtlas 首页",
+          "isBody": false
+        }
+      }
+    },
+    {
+      "route": "/symptoms",
+      "recoveredAfter": "/api/v1/symptoms retry",
+      "attempts": 2,
+      "accessibility": {
+        "h1Count": 1,
+        "visibleControlCount": 9,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "CardioAtlas 首页",
+          "isBody": false
+        }
+      }
+    },
+    {
+      "route": "/mechanism",
+      "recoveredAfter": "/api/v1/mechanisms retry",
+      "attempts": 2,
+      "accessibility": {
+        "h1Count": 1,
+        "visibleControlCount": 9,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "CardioAtlas 首页",
+          "isBody": false
+        }
+      }
+    },
+    {
+      "route": "/atlas",
+      "recoveredAfter": "/api/v1/catalog/entities retry",
+      "attempts": 2,
+      "accessibility": {
+        "h1Count": 1,
+        "visibleControlCount": 12,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "CardioAtlas 首页",
+          "isBody": false
+        }
+      }
+    },
+    {
+      "route": "/graph",
+      "recoveredAfter": "/api/v1/graph/stats retry",
+      "attempts": 2,
+      "accessibility": {
+        "h1Count": 1,
+        "visibleControlCount": 13,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "CardioAtlas 首页",
+          "isBody": false
+        }
+      }
+    },
+    {
+      "route": "/present",
+      "recoveredAfter": "/api/v1/present/topics retry",
+      "attempts": 2,
+      "accessibility": {
+        "h1Count": 1,
+        "visibleControlCount": 9,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "CardioAtlas 首页",
+          "isBody": false
+        }
+      }
+    },
+    {
+      "route": "/assistant",
+      "recoveredAfter": "explain retry",
+      "attempts": 2,
+      "accessibility": {
+        "h1Count": 1,
+        "visibleControlCount": 15,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "CardioAtlas 首页",
+          "isBody": false
+        }
+      }
+    }
+  ],
+  "refreshedRoutes": [
+    "/",
+    "/explore",
+    "/symptoms",
+    "/mechanism",
+    "/atlas",
+    "/graph",
+    "/assistant",
+    "/present"
+  ],
+  "historyNavigation": [
+    "home → explore",
+    "back → home",
+    "forward → explore"
+  ],
+  "expectedTransientFailures": [
+    {
+      "path": "/assets/heart-realistic-neshallads.glb",
+      "status": 503
+    },
+    {
+      "path": "/api/v1/visual/manifest",
+      "status": 503
+    },
+    {
+      "path": "/api/v1/symptoms",
+      "status": 503
+    },
+    {
+      "path": "/api/v1/mechanisms",
+      "status": 503
+    },
+    {
+      "path": "/api/v1/catalog/entities",
+      "status": 503
+    },
+    {
+      "path": "/api/v1/graph/stats",
+      "status": 503
+    },
+    {
+      "path": "/api/v1/present/topics",
+      "status": 503
+    },
+    {
+      "path": "/api/v1/assistant/explain",
+      "status": 503
+    }
+  ],
+  "mobileWidths": [
+    {
+      "path": "/",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/explore",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/symptoms",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/mechanism",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/atlas",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/graph",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/assistant",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/present",
+      "viewport": 390,
+      "document": 390
+    }
+  ],
+  "uncaughtErrors": [],
+  "externalRequests": 0,
+  "scope": "basic accessible-name/heading/alt/first-tab checks; not a full WCAG audit"
+}

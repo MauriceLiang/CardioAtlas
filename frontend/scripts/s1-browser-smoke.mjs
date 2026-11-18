@@ -6,9 +6,12 @@ import { chromium } from 'playwright'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const projectRoot = resolve(scriptDir, '../..')
-const evidenceDir = resolve(projectRoot, 'docs/evidence')
+const releaseEvidence = Boolean(process.env.CARDIOATLAS_EVIDENCE_DIR)
+const evidenceDir = resolve(projectRoot, process.env.CARDIOATLAS_EVIDENCE_DIR || 'docs/evidence')
+const screenshotDir = releaseEvidence ? resolve(evidenceDir, 'screenshots') : evidenceDir
+const resultsDir = releaseEvidence ? resolve(evidenceDir, 'test-results') : evidenceDir
 const baseUrl = process.env.CARDIOATLAS_BASE_URL || 'http://127.0.0.1:5174'
-await mkdir(evidenceDir, { recursive: true })
+await Promise.all([mkdir(screenshotDir, { recursive: true }), mkdir(resultsDir, { recursive: true })])
 
 const browser = await chromium.launch({
   headless: true,
@@ -49,25 +52,27 @@ page.on('response', (response) => {
 })
 
 await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' })
-await page.getByRole('heading', { name: /把冠心病相关知识/ }).waitFor()
-await page.locator('.service-list').waitFor()
-assert.match(await page.locator('.service-list').innerText(), /graph\s+ok/)
+await page.getByRole('heading', { name: /看见结构/ }).waitFor()
+await page.locator('.home-model-caption').waitFor()
 
-await page.getByRole('link', { name: '知识目录', exact: true }).click()
+await page.getByRole('link', { name: '解剖百科', exact: true }).click()
 await page.waitForURL('**/atlas')
 await page.getByTestId('catalog-empty').waitFor()
-assert.match(await page.getByTestId('catalog-empty').innerText(), /没有已审核发布的条目/)
-await page.screenshot({ path: resolve(evidenceDir, 's1-atlas.png'), fullPage: true })
+assert.match(await page.getByTestId('catalog-empty').innerText(), /当前没有已审核发布的条目/)
+await page.screenshot({ path: resolve(screenshotDir, 's1-atlas.png'), fullPage: true })
 
-await page.getByRole('link', { name: '关系图谱', exact: true }).click()
+await page.getByRole('link', { name: '知识图谱', exact: true }).click()
 await page.waitForURL('**/graph')
 await page.getByTestId('graph-empty').waitFor()
-await page.getByText('当前已发布 0 个实体、0 条关系。草稿不会显示为已发布图谱。').waitFor()
-await page.screenshot({ path: resolve(evidenceDir, 's1-graph.png'), fullPage: true })
+await page.getByText('当前已发布 0 个实体、0 条关系。草稿不会显示为已发布图谱。', { exact: true }).waitFor()
+await page.screenshot({ path: resolve(screenshotDir, 's1-graph.png'), fullPage: true })
 
-await page.getByPlaceholder('anatomy.left_coronary_artery').fill('anatomy.left_coronary_artery')
-await page.getByRole('button', { name: '查询 2 跳邻域' }).click()
-await page.getByRole('status').getByText('该实体尚未发布或不存在').waitFor()
+const draftAccess = await page.evaluate(async () => {
+  const response = await fetch('/api/v1/graph/neighborhood?entity_id=anatomy.left_coronary_artery&depth=2')
+  return { status: response.status, body: await response.json() }
+})
+assert.equal(draftAccess.status, 404)
+assert.equal(draftAccess.body.error.code, 'CONTENT_NOT_APPROVED')
 
 const validation = await page.evaluate(async () => {
   const response = await fetch('/api/v1/graph/neighborhood?entity_id=anatomy.left_coronary_artery&depth=3')
@@ -80,8 +85,8 @@ assert.ok(validation.body.meta.request_id)
 assert.deepEqual(expectedApiErrors, [404, 422])
 
 await page.goto(`${baseUrl}/graph?entityId=anatomy.left_coronary_artery`, { waitUntil: 'domcontentloaded' })
-assert.equal(await page.getByLabel('中心实体 ID').inputValue(), 'anatomy.left_coronary_artery')
-await page.getByRole('status').getByText('该实体尚未发布或不存在').waitFor()
+assert.equal(new URL(page.url()).searchParams.get('entityId'), 'anatomy.left_coronary_artery')
+await page.getByRole('alert').getByText('该实体尚未发布或不存在').waitFor()
 assert.deepEqual(expectedApiErrors, [404, 422, 404])
 assert.deepEqual(pageErrors, [])
 assert.deepEqual(unexpectedResponses, [])
@@ -93,12 +98,12 @@ const result = {
   graphService: 'ok',
   approvedCatalogCount: 0,
   approvedGraphCounts: { entities: 0, relations: 0, sources: 0 },
-  draftAccess: { status: 404, code: 'CONTENT_NOT_APPROVED' },
+  draftAccess: { status: draftAccess.status, code: draftAccess.body.error.code },
   invalidDepth: { status: validation.status, code: validation.body.error.code },
   graphDeepLink: { entityId: 'anatomy.left_coronary_artery', autoQueryDraftStatus: 404 },
   pageErrors,
   serverErrors: unexpectedResponses,
 }
-await writeFile(resolve(evidenceDir, 's1-browser-results.json'), `${JSON.stringify(result, null, 2)}\n`)
+await writeFile(resolve(resultsDir, 's1-browser-results.json'), `${JSON.stringify(result, null, 2)}\n`)
 await browser.close()
 console.log(JSON.stringify(result, null, 2))

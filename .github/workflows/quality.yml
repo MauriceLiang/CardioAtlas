@@ -1,0 +1,225 @@
+name: quality
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-and-frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      neo4j:
+        image: neo4j:5.26.33-community-ubi10
+        env:
+          NEO4J_AUTH: neo4j/cardioatlas-ci-password
+        ports:
+          - 7687:7687
+        options: >-
+          --health-cmd "cypher-shell -a bolt://localhost:7687 -u neo4j -p cardioatlas-ci-password 'RETURN 1' >/dev/null 2>&1 || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 30s
+    env:
+      NEO4J_URI: bolt://127.0.0.1:7687
+      NEO4J_USERNAME: neo4j
+      NEO4J_PASSWORD: cardioatlas-ci-password
+      NEO4J_DATABASE: neo4j
+      CORS_ORIGINS: http://127.0.0.1:5174
+      LLM_ENABLED: "false"
+      VECTOR_SEARCH_ENABLED: "false"
+      UV_CACHE_DIR: /tmp/cardioatlas-uv-cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: 3.11.16
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install locked toolchain
+        run: |
+          python -m pip install --disable-pip-version-check uv==0.13.8
+          npm install --global npm@11.19.1
+      - name: Install backend dependencies
+        working-directory: backend
+        run: uv sync --locked
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Apply schema migration and verify idempotency
+        working-directory: backend
+        run: |
+          uv run --locked python -m scripts.migrate
+          uv run --locked python -m scripts.migrate
+      - name: Backend tests and release checks
+        working-directory: backend
+        run: |
+          set -o pipefail
+          uv run --locked python -m unittest discover -s tests -v 2>&1 | tee /tmp/backend-tests.log
+          uv run --locked python -m scripts.assert_consistency
+          uv run --locked python -m scripts.verify_openapi_contract
+          uv run --locked python -m scripts.validate_content
+          uv run --locked python -m scripts.build_index
+          uv run --locked python -m scripts.verify_asset
+      - name: Frontend typecheck and production build
+        working-directory: frontend
+        run: npm run build
+      - name: Frontend unit checks
+        working-directory: frontend
+        run: npm run test:unit
+      - name: Upload backend log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-log
+          path: /tmp/backend-tests.log
+          if-no-files-found: ignore
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      neo4j:
+        image: neo4j:5.26.33-community-ubi10
+        env:
+          NEO4J_AUTH: neo4j/cardioatlas-ci-password
+        ports:
+          - 7687:7687
+        options: >-
+          --health-cmd "cypher-shell -a bolt://localhost:7687 -u neo4j -p cardioatlas-ci-password 'RETURN 1' >/dev/null 2>&1 || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 30s
+    env:
+      NEO4J_URI: bolt://127.0.0.1:7687
+      NEO4J_USERNAME: neo4j
+      NEO4J_PASSWORD: cardioatlas-ci-password
+      NEO4J_DATABASE: neo4j
+      CORS_ORIGINS: http://127.0.0.1:5174
+      LLM_ENABLED: "false"
+      VECTOR_SEARCH_ENABLED: "false"
+      UV_CACHE_DIR: /tmp/cardioatlas-uv-cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: 3.11.16
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install locked toolchain
+        run: |
+          python -m pip install --disable-pip-version-check uv==0.13.8
+          npm install --global npm@11.19.1
+      - name: Install dependencies
+        run: |
+          (cd backend && uv sync --locked)
+          (cd frontend && npm ci)
+      - name: Install browser and PDF tools
+        run: |
+          (cd frontend && npx playwright install --with-deps chromium)
+          sudo apt-get update
+          sudo apt-get install --yes poppler-utils
+          node -e 'const { chromium } = require("./frontend/node_modules/playwright"); console.log("CHROME_BIN=" + chromium.executablePath())' >> "$GITHUB_ENV"
+      - name: Start app and run browser smoke suite
+        env:
+          CARDIOATLAS_EVIDENCE_DIR: ${{ github.workspace }}/docs/evidence/release/2026-11-17-be4de5c
+        run: |
+          set -euo pipefail
+          (cd backend && uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8001) >/tmp/cardioatlas-backend.log 2>&1 &
+          (cd frontend && npm run dev) >/tmp/cardioatlas-frontend.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8001/api/v1/health >/dev/null && curl --fail --silent http://127.0.0.1:5174/ >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --silent http://127.0.0.1:8001/api/v1/health >/dev/null
+          curl --fail --silent http://127.0.0.1:5174/ >/dev/null
+          cd frontend
+          node scripts/g0-browser-smoke.mjs
+          node scripts/s1-browser-smoke.mjs
+          node scripts/s2-browser-smoke.mjs
+          node scripts/s3-browser-smoke.mjs
+          node scripts/s4-mechanism-diagram-smoke.mjs
+          node scripts/s5-presentation-fixture-smoke.mjs
+          node scripts/s6-recovery-accessibility-smoke.mjs
+          node scripts/s7-review-flow-fixture-smoke.mjs
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-smoke-evidence
+          path: |
+            docs/evidence/g0-browser-results.json
+            docs/evidence/s1-browser-results.json
+            docs/evidence/s2-browser-results.json
+            docs/evidence/s3-browser-results.json
+            docs/evidence/g0-home.png
+            docs/evidence/g0-heart-explorer.png
+            docs/evidence/g0-demo.webm
+            docs/evidence/release/**/test-results/**
+            docs/evidence/release/**/screenshots/**
+            docs/evidence/release/**/print/**
+            /tmp/cardioatlas-backend.log
+            /tmp/cardioatlas-frontend.log
+          if-no-files-found: ignore
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Prepare local Compose configuration
+        run: |
+          cp .env.example .env
+          sed -i 's/replace-this-with-a-strong-local-password/cardioatlas-ci-password/' .env
+          docker compose config --quiet
+      - name: Build and start the complete stack
+        run: docker compose up --build --detach --wait
+      - name: Check health and the public web route
+        run: |
+          curl --fail --silent http://127.0.0.1:8001/api/v1/health
+          curl --fail --silent http://127.0.0.1:8080/ >/dev/null
+          curl --fail --silent http://127.0.0.1:8080/api/v1/health
+      - name: Exercise named-volume backup and restore
+        env:
+          CARDIOATLAS_BACKUP_DIR: /tmp/cardioatlas-ci-backups
+          CARDIOATLAS_BACKUP_SET: ci-smoke
+          CARDIOATLAS_RESTORE_CONFIRM: YES
+        run: |
+          mkdir -p "$CARDIOATLAS_BACKUP_DIR"
+          docker compose exec --no-TTY backend uv run --locked python -m scripts.migrate
+          docker compose exec --no-TTY backend uv run --locked python -m scripts.migrate
+          docker compose exec --no-TTY backend uv run --locked python -m scripts.seed_graph
+          scripts/backup-compose-data.sh
+          scripts/restore-compose-data.sh
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8001/api/v1/health >/dev/null && curl --fail --silent http://127.0.0.1:8080/api/v1/health >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          docker compose exec --no-TTY backend uv run --locked python -m scripts.assert_consistency
+          docker compose exec --no-TTY backend uv run --locked python -m scripts.migrate
+          curl --fail --silent http://127.0.0.1:8001/api/v1/graph/stats | python -c 'import json,sys; result=json.load(sys.stdin); assert result["data"]["entityCount"] == 0, result'
+      - name: Stop the temporary stack
+        if: always()
+        run: docker compose down --volumes --remove-orphans

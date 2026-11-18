@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import HeartCanvas from '../features/heart3d/HeartCanvas.vue'
 import { createInitialMeshVisibility } from '../features/heart3d/modelViewConfig'
+import { getVisualManifest } from '../api/graph'
 import modelManifest from '../../../data/assets/model_asset_manifest.json'
 
 type ModelMode = 'showcase' | 'previous' | 'reference'
@@ -18,8 +19,11 @@ const route = useRoute()
 const router = useRouter()
 const viewer = ref<InstanceType<typeof HeartCanvas> | null>(null)
 const selected = ref<{ meshName: string; entityId: string | null } | null>(null)
-const entityId = computed(() => typeof route.query.entityId === 'string' ? route.query.entityId : null)
-const initialMode: ModelMode = entityId.value || route.query.mode === 'reference'
+const requestedEntityId = computed(() => typeof route.query.entityId === 'string' ? route.query.entityId : null)
+const approvedEntityByMesh = ref(new Map<string, string>())
+const approvedEntityIds = computed(() => new Set(approvedEntityByMesh.value.values()))
+const entityId = computed(() => requestedEntityId.value && approvedEntityIds.value.has(requestedEntityId.value) ? requestedEntityId.value : null)
+const initialMode: ModelMode = requestedEntityId.value || route.query.mode === 'reference'
   ? 'reference'
   : route.query.mode === 'previous'
     ? 'previous'
@@ -31,6 +35,8 @@ const incomingReady = ref(false)
 const filterText = ref('')
 const internalView = ref(false)
 const fallbackNotice = ref('')
+const manifestError = ref('')
+const assetFailedMode = ref<ModelMode | null>(null)
 const visibleMeshes = ref<Record<string, boolean>>(createInitialMeshVisibility())
 const structures = computed(() => activeMode.value === 'reference' ? modelManifest.asset.meshes : [])
 const visibleStructureCount = computed(() => Object.values(visibleMeshes.value).filter(Boolean).length)
@@ -51,7 +57,7 @@ const modelDescription = computed(() => {
   return '细部定位 · 51 个源结构 · Human Reference Atlas · CC BY 4.0'
 })
 
-watch(entityId, (id) => {
+watch(requestedEntityId, (id) => {
   if (!id) {
     selected.value = null
     return
@@ -61,6 +67,31 @@ watch(entityId, (id) => {
     visibleMeshes.value = createInitialMeshVisibility()
   }
 }, { immediate: true })
+
+let manifestController: AbortController | null = null
+let manifestGeneration = 0
+async function loadApprovedMappings() {
+  manifestController?.abort()
+  const controller = new AbortController()
+  manifestController = controller
+  const generation = ++manifestGeneration
+  manifestError.value = ''
+  try {
+    const response = await getVisualManifest(controller.signal)
+    if (generation !== manifestGeneration) return
+    const mappings = response.data.meshMappings.filter((mapping) => mapping.renderMode === 'mesh' && mapping.meshNames.length)
+    approvedEntityByMesh.value = new Map(mappings.flatMap((mapping) => mapping.meshNames.map((meshName) => [meshName, mapping.entityId] as const)))
+    if (requestedEntityId.value && !approvedEntityIds.value.has(requestedEntityId.value)) {
+      fallbackNotice.value = '该实体尚无已审核的三维网格映射；页面不会按草稿映射定位模型。可在百科中查看已发布条目。'
+    }
+  } catch {
+    if (generation === manifestGeneration && !(controller.signal.aborted)) {
+      manifestError.value = '已审核的三维映射清单暂不可用；模型仍可浏览，但不会按实体 ID 定位。'
+    }
+  }
+}
+onMounted(() => void loadApprovedMappings())
+onBeforeUnmount(() => manifestController?.abort())
 
 function setModelMode(mode: ModelMode, animate = true) {
   if (mode === activeMode.value) return
@@ -72,6 +103,7 @@ function setModelMode(mode: ModelMode, animate = true) {
   filterText.value = ''
   fallbackNotice.value = ''
   visibleMeshes.value = createInitialMeshVisibility()
+  assetFailedMode.value = null
 
   const query = { ...route.query }
   if (mode === 'showcase') {
@@ -85,6 +117,7 @@ function setModelMode(mode: ModelMode, animate = true) {
 }
 
 function onAssetError(value: { mode: ModelMode; message: string }) {
+  assetFailedMode.value = value.mode
   if (value.mode === 'reference') {
     outgoingMode.value = null
     incomingReady.value = false
@@ -98,6 +131,7 @@ function onAssetError(value: { mode: ModelMode; message: string }) {
 }
 
 function onAssetReady(value: { mode: ModelMode }) {
+  if (value.mode === activeMode.value) assetFailedMode.value = null
   if (value.mode === activeMode.value && outgoingMode.value) incomingReady.value = true
 }
 
@@ -108,9 +142,9 @@ function finishModelTransition(event: TransitionEvent) {
 }
 
 function onSelect(value: { meshName: string; entityId: string | null } | null) {
-  selected.value = value
+  selected.value = value ? { meshName: value.meshName, entityId: approvedEntityByMesh.value.get(value.meshName) || null } : null
   const query = { ...route.query }
-  if (value?.entityId) query.entityId = value.entityId
+  if (selected.value?.entityId) query.entityId = selected.value.entityId
   else delete query.entityId
   void router.replace({ query })
 }
@@ -257,7 +291,15 @@ function isolateSelectedMesh() {
             </el-button>
           </div>
         </div>
-        <p v-if="fallbackNotice" class="model-fallback-notice" role="status">{{ fallbackNotice }}</p>
+        <div class="model-notice-stack" aria-live="polite">
+          <p v-if="manifestError" class="model-fallback-notice" role="alert">
+            {{ manifestError }} <button class="text-action" type="button" @click="loadApprovedMappings">重试映射清单</button>
+          </p>
+          <p v-if="fallbackNotice" class="model-fallback-notice" role="status">
+            {{ fallbackNotice }}
+            <button v-if="assetFailedMode === activeMode" class="text-action" type="button" @click="viewer?.retry()">重试模型</button>
+          </p>
+        </div>
         <div
           class="heart-transition-stage"
           :class="{ 'is-transitioning': outgoingMode, 'has-incoming': incomingReady }"

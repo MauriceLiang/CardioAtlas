@@ -1,0 +1,37 @@
+{
+  "result": "PASS",
+  "timestamp": "2026-11-17T13:54:50.732Z",
+  "baseUrl": "http://127.0.0.1:5174",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "homeModelReadyMs": 2916,
+  "modelReadyMs": 4365,
+  "selectedCoronaryMeshes": [
+    {
+      "meshName": "VH_M_left_coronary_artery",
+      "displayName": "左冠状动脉",
+      "selectionMethod": "structure-list",
+      "publishedEntityLink": false
+    },
+    {
+      "meshName": "VH_M_right_coronary_artery",
+      "displayName": "右冠状动脉",
+      "selectionMethod": "canvas-pick",
+      "publishedEntityLink": false
+    }
+  ],
+  "rotationDistance": 1.6206713499307663,
+  "tenResetMaterialCountStable": true,
+  "assetBytes": 6917536,
+  "assetLoadMs": 69,
+  "measuredFps": 7,
+  "geometries": 41,
+  "textures": 0,
+  "triangles": 265695,
+  "routeSwitchReleasedCanvas": true,
+  "routeReentryLoaded": true,
+  "pageErrors": []
+}

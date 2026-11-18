@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
-import { getEntity, listEntities } from '../api/graph'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import SourceList from '../components/SourceList.vue'
+import { getEntity, getVisualManifest, listEntities } from '../api/graph'
 import type { Entity, EntityKind } from '../api/graph'
+import { createMeshEntityIds } from '../lib/visualTargets.mjs'
 
+const route = useRoute()
+const router = useRouter()
 const searchInput = ref('')
 const submittedQuery = ref('')
 const kind = ref<EntityKind | ''>('')
@@ -13,10 +17,14 @@ const items = ref<Entity[]>([])
 const total = ref(0)
 const selected = ref<Entity | null>(null)
 const sourceIds = ref<string[]>([])
+const mappedMeshIds = ref(new Set<string>())
 const loading = ref(false)
 const detailLoading = ref(false)
 const error = ref('')
-const controller = new AbortController()
+let listController: AbortController | null = null
+let detailController: AbortController | null = null
+let listGeneration = 0
+let detailGeneration = 0
 
 const kindLabels: Record<EntityKind, string> = {
   anatomy: '解剖结构',
@@ -26,45 +34,91 @@ const kindLabels: Record<EntityKind, string> = {
 }
 
 async function loadEntities() {
+  listController?.abort()
+  const controller = new AbortController()
+  listController = controller
+  const generation = ++listGeneration
   loading.value = true
   error.value = ''
-  try {
-    const response = await listEntities({ q: submittedQuery.value, kind: kind.value, page: page.value, size: pageSize }, controller.signal)
-    items.value = response.data.items
-    total.value = response.data.total
-    selected.value = null
-    sourceIds.value = []
-  } catch (cause) {
-    if (cause instanceof DOMException && cause.name === 'AbortError') return
-    error.value = cause instanceof Error ? cause.message : '知识目录暂不可用'
-  } finally {
-    loading.value = false
+  const [entityResult, visualResult] = await Promise.allSettled([
+    listEntities({ q: submittedQuery.value, kind: kind.value, page: page.value, size: pageSize }, controller.signal),
+    getVisualManifest(controller.signal),
+  ])
+  if (generation !== listGeneration) return
+  if (entityResult.status === 'fulfilled') {
+    items.value = entityResult.value.data.items
+    total.value = entityResult.value.data.total
+    const entityId = typeof route.query.entityId === 'string' ? route.query.entityId : ''
+    if (entityId) {
+      void loadEntityDetail(entityId)
+    } else {
+      selected.value = null
+      sourceIds.value = []
+    }
+  } else if (!(entityResult.reason instanceof DOMException && entityResult.reason.name === 'AbortError')) {
+    error.value = entityResult.reason instanceof Error ? entityResult.reason.message : '知识目录暂不可用'
   }
+  if (visualResult.status === 'fulfilled') {
+    mappedMeshIds.value = createMeshEntityIds(visualResult.value.data.meshMappings)
+  }
+  loading.value = false
 }
 
 function search() {
   submittedQuery.value = searchInput.value.trim().slice(0, 100)
   page.value = 1
+  selected.value = null
+  sourceIds.value = []
+  void router.replace({ path: '/atlas' })
   void loadEntities()
 }
 
-async function selectEntity(entity: Entity) {
+async function loadEntityDetail(entityId: string) {
+  detailController?.abort()
+  const controller = new AbortController()
+  detailController = controller
+  const generation = ++detailGeneration
   detailLoading.value = true
   error.value = ''
   try {
-    const response = await getEntity(entity.id, controller.signal)
+    const response = await getEntity(entityId, controller.signal)
+    if (generation !== detailGeneration) return
     selected.value = response.data.entity
     sourceIds.value = response.data.sourceIds
   } catch (cause) {
     if (cause instanceof DOMException && cause.name === 'AbortError') return
-    error.value = cause instanceof Error ? cause.message : '实体详情暂不可用'
+    if (generation === detailGeneration) error.value = cause instanceof Error ? cause.message : '实体详情暂不可用'
   } finally {
-    detailLoading.value = false
+    if (generation === detailGeneration) detailLoading.value = false
   }
 }
 
+async function selectEntity(entity: Entity) {
+  if (route.query.entityId === entity.id) {
+    void loadEntityDetail(entity.id)
+    return
+  }
+  await router.push({ path: '/atlas', query: { entityId: entity.id } })
+}
+
+function retry() {
+  if (typeof route.query.entityId === 'string') void loadEntityDetail(route.query.entityId)
+  else void loadEntities()
+}
+
 onMounted(loadEntities)
-onBeforeUnmount(() => controller.abort())
+watch(() => route.query.entityId, (value) => {
+  if (typeof value === 'string' && value) void loadEntityDetail(value)
+  else {
+    detailController?.abort()
+    selected.value = null
+    sourceIds.value = []
+  }
+})
+onBeforeUnmount(() => {
+  listController?.abort()
+  detailController?.abort()
+})
 </script>
 
 <template>
@@ -94,7 +148,7 @@ onBeforeUnmount(() => controller.abort())
           <button class="primary-button" type="submit" :disabled="loading">{{ loading ? '查询中…' : '查询' }}</button>
         </form>
 
-        <p v-if="error" class="inline-error" role="alert">{{ error }}</p>
+        <p v-if="error" class="inline-error" role="alert">{{ error }} <button class="text-action" type="button" @click="retry">重试</button></p>
         <p class="result-count">{{ total }} 条已审核内容</p>
 
         <div v-if="loading && !items.length" class="catalog-empty">正在加载知识目录…</div>
@@ -105,7 +159,7 @@ onBeforeUnmount(() => controller.abort())
         </div>
         <ul v-else class="entity-list">
           <li v-for="entity in items" :key="entity.id">
-            <button class="entity-row" :class="{ selected: selected?.id === entity.id }" type="button" @click="selectEntity(entity)">
+            <button class="entity-row" :class="{ selected: selected?.id === entity.id }" type="button" :aria-pressed="selected?.id === entity.id" @click="selectEntity(entity)">
               <span class="entity-row-main">
                 <strong>{{ entity.zhName }}</strong>
                 <small>{{ entity.id }}</small>
@@ -132,13 +186,14 @@ onBeforeUnmount(() => controller.abort())
           <p class="entity-description">{{ selected.summary }}</p>
           <dl class="entity-meta">
             <div><dt>实体 ID</dt><dd>{{ selected.id }}</dd></div>
-            <div><dt>关联来源</dt><dd>{{ sourceIds.length }} 项</dd></div>
+          <div><dt>关联来源</dt><dd>{{ sourceIds.length }} 项</dd></div>
           </dl>
           <div class="detail-links">
             <RouterLink :to="{ path: '/graph', query: { entityId: selected.id } }">查看关系邻域</RouterLink>
-            <RouterLink v-if="selected.kind === 'anatomy' && selected.renderMode === 'mesh'" :to="{ path: '/explore', query: { entityId: selected.id } }">在 3D 模型中定位</RouterLink>
+            <RouterLink v-if="selected.kind === 'anatomy' && mappedMeshIds.has(selected.id)" :to="{ path: '/explore', query: { entityId: selected.id } }">在 3D 模型中定位</RouterLink>
+            <span v-else-if="selected.kind === 'anatomy'" class="not-modeled-note">该结构暂无已审核的独立三维映射</span>
           </div>
-          <p class="detail-sources">来源 ID：{{ sourceIds.join('、') }}</p>
+          <SourceList :source-ids="sourceIds" label="查看来源资料" />
         </template>
         <div v-else class="detail-placeholder">
           <strong>{{ detailLoading ? '正在读取实体…' : '选择一个知识条目' }}</strong>

@@ -1,0 +1,51 @@
+{
+  "result": "PASS",
+  "timestamp": "2026-11-17T13:59:26.278Z",
+  "baseUrl": "http://127.0.0.1:5174",
+  "desktopViewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "laptopWidth": {
+    "viewport": 1366,
+    "document": 1366
+  },
+  "mobileWidth": {
+    "viewport": 390,
+    "document": 390
+  },
+  "cases": [
+    {
+      "kind": "general education with no approved evidence",
+      "status": "insufficient_evidence",
+      "citations": 0
+    },
+    {
+      "kind": "current urgent symptoms",
+      "status": "blocked",
+      "citations": 0
+    },
+    {
+      "kind": "personal diagnosis request",
+      "status": "blocked",
+      "citations": 0
+    }
+  ],
+  "apiResponses": [
+    {
+      "path": "/api/v1/assistant/explain",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/assistant/explain",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/assistant/explain",
+      "status": 200
+    }
+  ],
+  "externalRequests": 0,
+  "llmEnabled": false,
+  "pageErrors": []
+}

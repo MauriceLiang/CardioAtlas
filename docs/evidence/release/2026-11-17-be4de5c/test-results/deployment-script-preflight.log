@@ -1,0 +1,7 @@
+bash -n scripts/backup-compose-data.sh scripts/restore-compose-data.sh — PASS.
+
+Expected refusal check: CARDIOATLAS_BACKUP_DIR=<repository-root> CARDIOATLAS_BACKUP_SET=preflight scripts/backup-compose-data.sh — exit 2, “Refusing to store database backups inside the repository.”
+
+Expected refusal check: CARDIOATLAS_BACKUP_DIR=<repository-root> CARDIOATLAS_BACKUP_SET=preflight scripts/restore-compose-data.sh — exit 2, requires CARDIOATLAS_RESTORE_CONFIRM=YES before any Docker operation.
+
+This validates shell syntax and preconditions only. No Docker volume was archived, restored, or modified; Docker is unavailable in the local environment.

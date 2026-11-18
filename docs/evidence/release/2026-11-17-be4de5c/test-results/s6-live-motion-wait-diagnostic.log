@@ -1,0 +1,9 @@
+S6 reduced-motion runtime-toggle diagnostic attempt (noncanonical)
+
+Result: The first live-toggle assertion timed out in the Playwright waitForFunction step.
+
+Observed error:
+page.waitForFunction: Timeout 30000ms exceeded.
+    at frontend/scripts/s6-recovery-accessibility-smoke.mjs:141:12
+
+Follow-up: A local Chrome probe confirmed that after page.emulateMedia({ reducedMotion: 'no-preference' }), matchMedia changes to false, HeartCanvas reports reducedMotion=false, and OrbitControls reports dampingEnabled=true. The S6 check was changed to allow the browser event turn, then read and assert those values. The final S6 run passes and records both reduced-motion states in s6-recovery-accessibility.json and s6-recovery-accessibility-reduced-motion.log.
