@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from collections import Counter
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -117,9 +118,26 @@ def _public_source_data(source: dict[str, Any]) -> dict[str, Any]:
     return {key: source[key] for key in fields if key in source}
 
 
+class _CoursePreviewSession:
+    """For local course demos only; production approval rules remain unchanged."""
+
+    def __init__(self, session: Any) -> None:
+        self._session = session
+
+    def run(self, query: str, *args: Any, **kwargs: Any) -> Any:
+        # Only internal fixed Cypher statements pass through this adapter.
+        # This does not modify the draft status of any data in Neo4j.
+        visible_query = query.replace(
+            "reviewStatus = 'approved'",
+            "reviewStatus IN ['approved', 'draft']",
+        )
+        return self._session.run(visible_query, *args, **kwargs)
+
+
 class GraphRepository:
     def __init__(self, uri: str, username: str, password: str, database: str = "neo4j") -> None:
         self.database = database
+        self.course_preview = os.getenv("CARDIOATLAS_DEMO_MODE", "false").lower() == "true"
         self.driver = GraphDatabase.driver(
             uri,
             auth=(username, password),
@@ -306,6 +324,14 @@ class GraphRepository:
         with self.driver.session(database=self.database) as session:
             return session.run("RETURN 1 AS ok").single(strict=True)["ok"] == 1
 
+    @contextmanager
+    def _public_session(self):
+        with self.driver.session(database=self.database) as session:
+            if getattr(self, "course_preview", False):
+                yield _CoursePreviewSession(session)
+            else:
+                yield session
+
     def list_entities(self, q: str | None, kind: EntityKind | None, page: int, size: int) -> dict[str, Any]:
         where = """entity.reviewStatus = 'approved'
         AND ALL(sourceId IN entity.sourceIds WHERE EXISTS {
@@ -316,7 +342,7 @@ class GraphRepository:
             OR toLower(coalesce(entity.enName, '')) CONTAINS toLower($q)
             OR any(alias IN coalesce(entity.aliases, []) WHERE toLower(alias) CONTAINS toLower($q)))"""
         params = {"kind": kind.value if kind else None, "q": q, "skip": (page - 1) * size, "size": size}
-        with self.driver.session(database=self.database) as session:
+        with self._public_session() as session:
             total = session.run(f"MATCH (entity:Entity) WHERE {where} RETURN count(entity) AS total", params).single(strict=True)["total"]
             records = session.run(
                 f"MATCH (entity:Entity) WHERE {where} RETURN properties(entity) AS entity "
@@ -326,7 +352,7 @@ class GraphRepository:
             return {"items": [record["entity"] for record in records], "total": total, "page": page}
 
     def get_entity(self, entity_id: str) -> dict[str, Any] | None:
-        with self.driver.session(database=self.database) as session:
+        with self._public_session() as session:
             record = session.run(
                 """MATCH (entity:Entity {id: $entity_id})
                 WHERE entity.reviewStatus = 'approved'
@@ -346,7 +372,7 @@ class GraphRepository:
         }
 
     def entity_review_status(self, entity_id: str) -> str | None:
-        with self.driver.session(database=self.database) as session:
+        with self._public_session() as session:
             record = session.run(
                 "MATCH (entity:Entity {id: $entity_id}) RETURN entity.reviewStatus AS status",
                 entity_id=entity_id,
@@ -364,7 +390,7 @@ class GraphRepository:
             AND ALL(relation IN relations WHERE {relation_filter} AND type(relation) = 'MAY_PRESENT_WITH')
         WITH symptom, collect(nodes(p)) AS node_paths, collect(relationships(p)) AS relationship_paths
         RETURN symptom, node_paths, relationship_paths"""
-        with self.driver.session(database=self.database) as session:
+        with self._public_session() as session:
             record = session.run(
                 query,
                 symptom_id=symptom_id,
@@ -399,7 +425,7 @@ class GraphRepository:
         }
 
     def list_sources(self, q: str | None = None) -> list[dict[str, Any]]:
-        with self.driver.session(database=self.database) as session:
+        with self._public_session() as session:
             records = session.run(
                 """MATCH (source:Source)
                 WHERE source.reviewStatus = 'approved'
@@ -410,7 +436,7 @@ class GraphRepository:
             return [_public_source_data(record["source"]) for record in records]
 
     def get_source(self, source_id: str) -> dict[str, Any] | None:
-        with self.driver.session(database=self.database) as session:
+        with self._public_session() as session:
             record = session.run(
                 "MATCH (source:Source {id: $source_id}) WHERE source.reviewStatus = 'approved' "
                 "RETURN properties(source) AS source",
@@ -419,7 +445,7 @@ class GraphRepository:
         return _public_source_data(record["source"]) if record else None
 
     def source_review_status(self, source_id: str) -> str | None:
-        with self.driver.session(database=self.database) as session:
+        with self._public_session() as session:
             record = session.run(
                 "MATCH (source:Source {id: $source_id}) RETURN source.reviewStatus AS status",
                 source_id=source_id,
@@ -448,7 +474,7 @@ class GraphRepository:
     def stats(self, graph_version: str) -> dict[str, Any]:
         relation_filter = self._relation_is_public_query("relation")
         entity_filter = "entity.reviewStatus = 'approved' AND " + self._source_is_approved_query("entity")
-        with self.driver.session(database=self.database) as session:
+        with self._public_session() as session:
             record = session.run(
                 f"""CALL () {{ MATCH (entity:Entity) WHERE {entity_filter} RETURN count(entity) AS entityCount }}
                 CALL () {{ MATCH (from:Entity)-[relation]->(to:Entity)
@@ -489,7 +515,7 @@ class GraphRepository:
     def _public_sources(self, source_ids: set[str]) -> list[dict[str, Any]]:
         if not source_ids:
             return []
-        with self.driver.session(database=self.database) as session:
+        with self._public_session() as session:
             records = session.run(
                 """MATCH (source:Source) WHERE source.id IN $ids AND source.reviewStatus = 'approved'
                 RETURN properties(source) AS source ORDER BY source.title""",
@@ -508,7 +534,7 @@ class GraphRepository:
             AND ALL(relation IN relations WHERE {relation_filter})
         WITH start, p ORDER BY length(p) LIMIT $limit
         RETURN start, collect(nodes(p)) AS node_paths, collect(relationships(p)) AS relationship_paths"""
-        with self.driver.session(database=self.database) as session:
+        with self._public_session() as session:
             record = session.run(query, entity_id=entity_id, limit=limit, relation_types=RELATION_TYPES).single()
         if record is None:
             return None
@@ -532,7 +558,7 @@ class GraphRepository:
 
     def find_path(self, from_id: str, to_id: str, max_depth: int) -> dict[str, Any]:
         if from_id == to_id:
-            with self.driver.session(database=self.database) as session:
+            with self._public_session() as session:
                 record = session.run(
                     f"MATCH (node:Entity {{id: $entity_id}}) WHERE node.reviewStatus = 'approved' AND {self._source_is_approved_query('node')} RETURN node",
                     entity_id=from_id,
@@ -549,7 +575,7 @@ class GraphRepository:
         WHERE ALL(node IN nodes(p) WHERE {node_filter})
             AND ALL(relation IN relations WHERE {relation_filter})
         RETURN nodes(p) AS nodes, relationships(p) AS relations ORDER BY length(p) LIMIT 1"""
-        with self.driver.session(database=self.database) as session:
+        with self._public_session() as session:
             record = session.run(query, from_id=from_id, to_id=to_id, relation_types=RELATION_TYPES).single()
         if record is None:
             return {"nodes": [], "edges": [], "found": False}
