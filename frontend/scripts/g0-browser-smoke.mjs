@@ -13,6 +13,9 @@ const resultsDir = releaseEvidence ? resolve(evidenceDir, 'test-results') : evid
 const videoDir = releaseEvidence ? resolve(evidenceDir, 'traces') : resolve(evidenceDir, '.g0-video')
 const baseUrl = process.env.CARDIOATLAS_BASE_URL || 'http://127.0.0.1:5174'
 const useMetal = process.env.CARDIOATLAS_WEBGL_BACKEND === 'metal'
+// CI uses SwiftShader: exercise both coronary selectors via the structure list there.
+// Canvas ray picking remains an explicit assertion in GPU-backed local G0 runs.
+const ciSoftwareRenderer = process.env.CI === 'true' && !useMetal
 
 await Promise.all([
   mkdir(screenshotDir, { recursive: true }),
@@ -75,7 +78,7 @@ assert.equal(initialStats.meshNames.length, 51)
 
 const coronaryMeshes = [
   { mesh: 'VH_M_left_coronary_artery', displayName: '左冠状动脉', accessibleName: '左冠状动脉 left coronary artery', interaction: 'structure-list' },
-  { mesh: 'VH_M_right_coronary_artery', displayName: '右冠状动脉', interaction: 'canvas-pick' },
+  { mesh: 'VH_M_right_coronary_artery', displayName: '右冠状动脉', accessibleName: '右冠状动脉 right coronary artery', interaction: ciSoftwareRenderer ? 'structure-list' : 'canvas-pick' },
 ]
 const picked = []
 async function clickCoronary(item) {
@@ -90,7 +93,7 @@ async function clickCoronary(item) {
   await page.waitForFunction(
     (displayName) => document.querySelector('[data-testid="selected-mesh"]')?.textContent?.trim() === displayName,
     item.displayName,
-    { timeout: 5000 },
+    { timeout: 15000 },
   )
   assert.equal(await page.locator('[data-testid="selected-entity"]').count(), 0, '草稿网格映射不能显示为已审核实体')
   assert.match(await page.locator('.unmapped-label').innerText(), /尚未关联已审知识实体/)
@@ -157,6 +160,8 @@ const results = {
   homeModelReadyMs,
   modelReadyMs,
   selectedCoronaryMeshes: picked,
+  canvasPickCovered: picked.some((item) => item.selectionMethod === 'canvas-pick'),
+  reasonCanvasPickNotCovered: ciSoftwareRenderer ? 'SwiftShader CI verifies the structure-list path; GPU canvas picking requires a separate Metal browser run.' : null,
   rotationDistance,
   tenResetMaterialCountStable: finalStats.ownedMaterials === initialStats.ownedMaterials,
   assetBytes: finalStats.assetBytes,
