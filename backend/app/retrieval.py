@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import sqlite3
 from pathlib import Path
@@ -53,6 +54,7 @@ class RetrievalService:
         self.chunks_path = chunks_path
         self.sources_path = sources_path
         self.database_path = database_path
+        self.course_preview = os.getenv("CARDIOATLAS_DEMO_MODE", "false").lower() == "true"
         self.index_version = "unavailable"
         self.approved_chunk_count = 0
         self.approved_chunks = self._approved_chunks()
@@ -70,30 +72,32 @@ class RetrievalService:
         return cls(
             data_root / "knowledge_chunks.jsonl",
             data_root / "seeds" / "sources.jsonl",
-            data_root / "index" / "cardioatlas.sqlite3",
+            data_root / "index" / ("cardioatlas-demo.sqlite3" if os.getenv("CARDIOATLAS_DEMO_MODE", "false").lower() == "true" else "cardioatlas.sqlite3"),
         )
 
     def _approved_chunks(self) -> list[KnowledgeChunk]:
         sources = _load_jsonl(self.sources_path, SourceRecord)
+        def visible(status: ReviewStatus) -> bool:
+            return status == ReviewStatus.APPROVED or (self.course_preview and status == ReviewStatus.DRAFT)
         self.approved_sources = {
-            source.id: source for source in sources if source.reviewStatus == ReviewStatus.APPROVED
+            source.id: source for source in sources if visible(source.reviewStatus)
         }
         entities_path = self.sources_path.parent / "entities.jsonl"
         entities = _load_jsonl(entities_path, Entity)
-        approved_entities = {entity.id for entity in entities if entity.reviewStatus == ReviewStatus.APPROVED}
+        approved_entities = {entity.id for entity in entities if visible(entity.reviewStatus)}
         statements_path = self.sources_path.parent / "statements.jsonl"
         statements = _load_jsonl(statements_path, StatementRecord)
         approved_statements = {
             statement.id: statement
             for statement in statements
-            if statement.reviewStatus == ReviewStatus.APPROVED
+            if visible(statement.reviewStatus)
             and set(statement.sourceIds).issubset(self.approved_sources)
         }
         chunks = _load_jsonl(self.chunks_path, KnowledgeChunk)
         return [
             chunk
             for chunk in chunks
-            if chunk.reviewStatus == ReviewStatus.APPROVED
+            if visible(chunk.reviewStatus)
             and chunk.sourceId in self.approved_sources
             and str(chunk.url) == str(self.approved_sources[chunk.sourceId].url)
             and set(chunk.entityIds).issubset(approved_entities)
