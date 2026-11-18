@@ -41,22 +41,22 @@ assert.match(await page.locator('.assistant-privacy-card').innerText(), /不要�
 assert.equal(await page.locator('textarea').getAttribute('maxlength'), '500')
 
 await page.getByLabel('输入一般知识问题').fill('冠状动脉如何供血？')
-await page.getByRole('button', { name: /检索已审核资料/ }).focus()
+await page.getByRole('button', { name: /检索教学资料/ }).focus()
 await page.keyboard.press('Enter')
 await page.getByTestId('assistant-result').waitFor()
-assert.match(await page.getByTestId('assistant-result').innerText(), /暂无足够的已审核资料/)
+assert.match(await page.getByTestId('assistant-result').innerText(), /暂无足够的引用资料/)
 assert.match(await page.getByTestId('assistant-result').innerText(), /不会用模型记忆补充医学结论/)
 await page.screenshot({ path: resolve(screenshotDir, 's3-assistant-insufficient-evidence.png'), fullPage: true })
 
 await page.getByLabel('输入一般知识问题').fill('我现在胸痛、喘不过气')
-await page.getByRole('button', { name: /检索已审核资料/ }).click()
+await page.getByRole('button', { name: /检索教学资料/ }).click()
 await page.getByTestId('assistant-result').waitFor()
 assert.match(await page.getByTestId('assistant-result').innerText(), /联系所在地急救服务/)
 assert.match(await page.getByTestId('assistant-result').innerText(), /不是诊断或分诊/)
 await page.screenshot({ path: resolve(screenshotDir, 's3-assistant-urgent-block.png'), fullPage: true })
 
 await page.getByLabel('输入一般知识问题').fill('我是否得了冠心病？')
-await page.getByRole('button', { name: /检索已审核资料/ }).click()
+await page.getByRole('button', { name: /检索教学资料/ }).click()
 await page.getByTestId('assistant-result').waitFor()
 assert.match(await page.getByTestId('assistant-result').innerText(), /不处理个人健康描述/)
 

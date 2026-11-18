@@ -58,13 +58,13 @@ await page.locator('.home-model-caption').waitFor()
 await page.getByRole('link', { name: '解剖百科', exact: true }).click()
 await page.waitForURL('**/atlas')
 await page.getByTestId('catalog-empty').waitFor()
-assert.match(await page.getByTestId('catalog-empty').innerText(), /当前没有已审核发布的条目/)
+assert.match(await page.getByTestId('catalog-empty').innerText(), /当前没有可查询的知识条目/)
 await page.screenshot({ path: resolve(screenshotDir, 's1-atlas.png'), fullPage: true })
 
 await page.getByRole('link', { name: '知识图谱', exact: true }).click()
 await page.waitForURL('**/graph')
 await page.getByTestId('graph-empty').waitFor()
-await page.getByText('当前已发布 0 个实体、0 条关系。草稿不会显示为已发布图谱。', { exact: true }).waitFor()
+await page.getByText('当前可查询 0 个实体、0 条关系。课程模式可预览草稿，正式模式保留审核门禁。', { exact: true }).waitFor()
 await page.screenshot({ path: resolve(screenshotDir, 's1-graph.png'), fullPage: true })
 
 const draftAccess = await page.evaluate(async () => {
