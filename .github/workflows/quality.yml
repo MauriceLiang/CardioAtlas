@@ -191,13 +191,8 @@ jobs:
           node-version-file: frontend/.nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Prepare local Compose configuration
-        run: |
-          cp .env.example .env
-          sed -i 's/replace-this-with-a-strong-local-password/cardioatlas-ci-password/' .env
-          docker compose config --quiet
-      - name: Build and start the complete stack
-        run: docker compose up --build --detach --wait
+      - name: Start the complete stack through the course launcher
+        run: scripts/start-course-demo.sh
       - name: Check health and the public web route
         run: |
           curl --fail --silent http://127.0.0.1:8001/api/v1/health
@@ -232,7 +227,9 @@ jobs:
           docker inspect cardioatlas-neo4j-1 --format '{{json .State}}' || true
       - name: Stop the temporary stack
         if: always()
-        run: docker compose down --volumes --remove-orphans
+        run: |
+          scripts/stop-course-demo.sh
+          docker compose down --volumes --remove-orphans
 
   course-demo-browser:
     runs-on: ubuntu-latest
