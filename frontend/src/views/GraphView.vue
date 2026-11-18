@@ -248,20 +248,20 @@ onBeforeUnmount(() => {
     <aside class="graph-filter-rail" aria-label="图谱查询条件">
       <header class="graph-rail-heading">
         <h1>知识图谱</h1>
-        <p>查看已审核结构与来源关系。</p>
+        <p>查看当前模式允许查询的结构与来源关系。</p>
       </header>
 
       <section class="graph-search-panel" aria-label="关系查询">
         <p class="graph-section-label">起始结构</p>
         <div class="graph-input-group graph-input-stacked">
           <label>
-            <span>搜索已审核实体</span>
+            <span>搜索知识实体</span>
             <input v-model="entitySearch" maxlength="100" placeholder="按名称或 ID 筛选" autocomplete="off" />
           </label>
           <label>
             <span>中心实体</span>
             <select v-model="startId">
-              <option value="">选择已审核实体</option>
+              <option value="">选择知识实体</option>
               <option v-for="entity in filteredEntityOptions" :key="entity.id" :value="entity.id">{{ entity.zhName }} · {{ entity.id }}</option>
             </select>
           </label>
@@ -273,17 +273,17 @@ onBeforeUnmount(() => {
           <label>
             <span>终点实体</span>
             <select v-model="targetId">
-              <option value="">选择已审核终点</option>
+              <option value="">选择终点实体</option>
               <option v-for="entity in entityOptions" :key="entity.id" :value="entity.id">{{ entity.zhName }} · {{ entity.id }}</option>
             </select>
           </label>
           <button class="secondary-button" type="button" :disabled="loading" @click="findPath">查找最多 3 跳路径</button>
         </div>
 
-        <p class="field-note">仅可选择已审核目录中的知识实体。请勿输入个人健康描述、病历或正在发生的症状。</p>
+        <p class="field-note">仅可选择当前模式提供的知识实体。请勿输入个人健康描述、病历或正在发生的症状。</p>
       </section>
 
-      <section class="graph-rail-stats" aria-label="已发布图谱统计">
+      <section class="graph-rail-stats" aria-label="知识图谱统计">
         <p class="graph-section-label">发布统计</p>
         <div><span>实体</span><strong>{{ stats?.entityCount ?? '—' }}</strong></div>
         <div><span>关系</span><strong>{{ stats?.relationCount ?? '—' }}</strong></div>
@@ -300,7 +300,7 @@ onBeforeUnmount(() => {
       <header class="graph-network-heading">
         <div>
           <strong>{{ graph?.nodes.length ? '查询结果' : '关系网络' }}</strong>
-          <span>{{ loading ? '正在查询…' : graph?.graphVersion ? `图谱版本 ${graph.graphVersion}` : '仅显示审核后发布的关系' }}</span>
+          <span>{{ loading ? '正在查询…' : graph?.graphVersion ? `图谱版本 ${graph.graphVersion}` : '仅显示当前模式可查询的关系' }}</span>
         </div>
         <div v-if="graph || pathNodes.length" class="graph-result-counts">
           <span>{{ graph?.nodes.length ?? pathNodes.length }} 个节点</span>
@@ -313,7 +313,7 @@ onBeforeUnmount(() => {
         <div v-if="(graph?.nodes.length ?? pathNodes.length) === 0" class="graph-empty" data-testid="graph-empty">
           <span class="graph-empty-mark" aria-hidden="true">↗</span>
           <strong>{{ loading ? '正在读取 Neo4j 图谱…' : '图谱内容等待审核后发布' }}</strong>
-          <p v-if="stats">当前已发布 {{ stats.entityCount }} 个实体、{{ stats.relationCount }} 条关系。草稿不会显示为已发布图谱。</p>
+          <p v-if="stats">当前可查询 {{ stats.entityCount }} 个实体、{{ stats.relationCount }} 条关系。课程模式可预览草稿，正式模式保留审核门禁。</p>
           <p v-else>正在读取实际图谱统计；连接失败时不会回退到预绘制的示例数据。</p>
         </div>
       </section>

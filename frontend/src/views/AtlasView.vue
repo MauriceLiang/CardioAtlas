@@ -126,7 +126,7 @@ onBeforeUnmount(() => {
     <div class="page-heading atlas-heading">
       <div>
         <h1>知识目录</h1>
-        <p class="page-lead">浏览已审核的冠心病通用教育实体与资料。这里不是症状自测入口。</p>
+        <p class="page-lead">浏览当前模式可用的冠心病通用教育实体与资料。这里不是症状自测入口。</p>
       </div>
       <RouterLink class="secondary-link" to="/explore">打开 3D 参考模型</RouterLink>
     </div>
@@ -149,13 +149,13 @@ onBeforeUnmount(() => {
         </form>
 
         <p v-if="error" class="inline-error" role="alert">{{ error }} <button class="text-action" type="button" @click="retry">重试</button></p>
-        <p class="result-count">{{ total }} 条已审核内容</p>
+        <p class="result-count">{{ total }} 条知识条目</p>
 
         <div v-if="loading && !items.length" class="catalog-empty">正在加载知识目录…</div>
         <div v-else-if="!items.length" class="catalog-empty" data-testid="catalog-empty">
           <span class="empty-icon" aria-hidden="true">i</span>
-          <strong>当前没有已审核发布的条目</strong>
-          <p>知识关系、来源和医学表述完成审核后会显示在这里。目录不会用示例数据填充。</p>
+          <strong>当前没有可查询的知识条目</strong>
+          <p>知识关系和来源完成整理后会显示在这里。课程模式可预览标识为候选的教学资料，正式模式保留审核门禁。</p>
         </div>
         <ul v-else class="entity-list">
           <li v-for="entity in items" :key="entity.id">
@@ -180,7 +180,7 @@ onBeforeUnmount(() => {
 
       <aside class="entity-detail-panel" aria-label="实体详情">
         <template v-if="selected">
-          <p class="eyebrow">{{ kindLabels[selected.kind] }} · 已审核</p>
+          <p class="eyebrow">{{ kindLabels[selected.kind] }} · 教学资料</p>
           <h2>{{ selected.zhName }}</h2>
           <p v-if="selected.enName" class="english-name">{{ selected.enName }}</p>
           <p class="entity-description">{{ selected.summary }}</p>
@@ -191,13 +191,13 @@ onBeforeUnmount(() => {
           <div class="detail-links">
             <RouterLink :to="{ path: '/graph', query: { entityId: selected.id } }">查看关系邻域</RouterLink>
             <RouterLink v-if="selected.kind === 'anatomy' && mappedMeshIds.has(selected.id)" :to="{ path: '/explore', query: { entityId: selected.id } }">在 3D 模型中定位</RouterLink>
-            <span v-else-if="selected.kind === 'anatomy'" class="not-modeled-note">该结构暂无已审核的独立三维映射</span>
+            <span v-else-if="selected.kind === 'anatomy'" class="not-modeled-note">该结构暂无可定位的独立三维映射</span>
           </div>
           <SourceList :source-ids="sourceIds" label="查看来源资料" />
         </template>
         <div v-else class="detail-placeholder">
           <strong>{{ detailLoading ? '正在读取实体…' : '选择一个知识条目' }}</strong>
-          <p>详情只会展示通过审核的实体、定义和来源。</p>
+          <p>详情展示当前模式可用的实体、定义和来源。</p>
         </div>
       </aside>
     </div>

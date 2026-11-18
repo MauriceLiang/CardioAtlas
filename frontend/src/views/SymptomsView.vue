@@ -104,7 +104,7 @@ onBeforeUnmount(() => {
     <div class="page-heading">
       <div>
         <h1>症状与表现学习</h1>
-        <p class="page-lead">查看已审核的一般性知识关联。系统不收集个人健康描述，也不会从表现推断病因。</p>
+        <p class="page-lead">查看当前可用的一般性教学关联。系统不收集个人健康描述，也不会从表现推断病因。</p>
       </div>
       <RouterLink class="secondary-link" to="/atlas">浏览知识目录</RouterLink>
     </div>
@@ -118,18 +118,18 @@ onBeforeUnmount(() => {
       {{ error }} <button class="text-action" type="button" @click="loadSymptoms">重试</button>
     </p>
     <div class="symptom-layout">
-      <section class="education-panel" aria-label="已审核的症状教育主题">
-        <h2 class="education-panel-title">已审核主题</h2>
-        <div v-if="loading && !items.length" class="education-empty" role="status">正在读取审核后的教育主题…</div>
+      <section class="education-panel" aria-label="症状教学主题">
+        <h2 class="education-panel-title">教学主题</h2>
+        <div v-if="loading && !items.length" class="education-empty" role="status">正在读取症状教育主题…</div>
         <div v-else-if="!items.length" class="education-empty" data-testid="symptoms-empty">
-          <strong>暂无已审核发布的症状主题</strong>
+          <strong>暂无当前模式可用的症状主题</strong>
           <p>主题及其来源关系完成真实审核后会显示在这里。这里不会提供症状自测或个人风险判断。</p>
         </div>
         <ul v-else class="education-list symptom-list">
           <li v-for="item in items" :key="item.id">
             <button class="topic-choice" :class="{ 'topic-choice-active': selected?.id === item.id }" type="button" :aria-pressed="selected?.id === item.id" @click="selectSymptom(item)">
               <strong>{{ item.zhName }}</strong>
-              <span>{{ item.summary || '查看已审核的通用知识关联' }}</span>
+              <span>{{ item.summary || '查看通用知识关联' }}</span>
               <small>{{ item.id }}</small>
             </button>
           </li>
@@ -145,7 +145,7 @@ onBeforeUnmount(() => {
             </div>
             <button class="text-action" type="button" @click="router.push({ path: '/symptoms' })">清除选择</button>
           </div>
-          <p v-if="associationLoading" class="education-empty" role="status">正在读取已审核关联与来源…</p>
+          <p v-if="associationLoading" class="education-empty" role="status">正在读取关联与来源…</p>
           <p v-else-if="associationError" class="inline-error" role="alert">
             {{ associationError }} <button class="text-action" type="button" @click="loadAssociations(selected!)">重试</button>
           </p>
@@ -175,14 +175,14 @@ onBeforeUnmount(() => {
               </article>
             </div>
             <p v-else class="education-empty">
-              <strong>该主题暂时没有已审核的关联</strong>
-              <span>仅展示已经通过审核并带有来源的关系。</span>
+              <strong>该主题暂时没有可查询的关联</strong>
+              <span>仅展示当前模式允许且带有来源的关系。</span>
             </p>
             <SourceList :sources="associations.graph.sources" label="查看本主题的全部来源" />
           </template>
         </template>
         <div v-else class="detail-placeholder">
-          <strong>选择一个已审核主题</strong>
+          <strong>选择一个教学主题</strong>
           <p>关联关系会在当前页展开；每条关系都提供原始来源和可继续查看的实体入口。</p>
         </div>
       </section>

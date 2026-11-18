@@ -23,9 +23,9 @@ const suggestedQuestions = [
 const modeLabel = computed(() => {
   if (!result.value) return '等待检索'
   if (result.value.status === 'blocked') return '安全拦截'
-  if (result.value.status === 'insufficient_evidence') return '无足够已审证据'
+  if (result.value.status === 'insufficient_evidence') return '证据不足'
   if (result.value.answerMode === 'model') return '受控模型解释'
-  if (result.value.answerMode === 'excerpt' && result.value.evidence.length) return '已审核资料摘录'
+  if (result.value.answerMode === 'excerpt' && result.value.evidence.length) return '检索资料摘录'
   if (result.value.queryMode === 'hybrid') return '混合检索'
   if (result.value.queryMode === 'lexical_only') return 'FTS5 关键词检索'
   return '服务降级'
@@ -76,7 +76,7 @@ onBeforeUnmount(() => controller.abort())
       <section class="assistant-context-card">
         <span class="context-label">当前模式</span>
           <strong>证据约束检索</strong>
-          <p>页面按服务实际返回的检索与生成状态显示结果；无已审核证据时不会补写医学结论。</p>
+          <p>页面按服务实际返回的检索与生成状态显示结果；无可引用证据时不会补写医学结论。</p>
         <RouterLink to="/explore">前往 3D 探索 <span aria-hidden="true">↗</span></RouterLink>
       </section>
 
@@ -115,7 +115,7 @@ onBeforeUnmount(() => controller.abort())
           <div class="assistant-controls">
             <span>{{ question.length }}/500 · 仅本次检索，不保存</span>
             <button type="submit" :disabled="loading || !question.trim()">
-              {{ loading ? '正在检索…' : '检索已审核资料' }} <span aria-hidden="true">→</span>
+              {{ loading ? '正在检索…' : '检索教学资料' }} <span aria-hidden="true">→</span>
             </button>
           </div>
         </form>
@@ -131,14 +131,14 @@ onBeforeUnmount(() => controller.abort())
         <div class="result-heading">
           <div>
             <p class="eyebrow">{{ result.status === 'blocked' ? '安全提示' : result.status === 'insufficient_evidence' ? '证据不足' : '检索状态' }}</p>
-            <h2>{{ result.status === 'blocked' ? '请先查看安全说明' : result.status === 'insufficient_evidence' ? '暂无足够的已审核资料' : '本次检索结果' }}</h2>
+            <h2>{{ result.status === 'blocked' ? '请先查看安全说明' : result.status === 'insufficient_evidence' ? '暂无足够的引用资料' : '本次检索结果' }}</h2>
           </div>
           <span class="status-pill">{{ result.status }} · {{ modeLabel }}</span>
         </div>
         <p>{{ result.answer }}</p>
         <p class="privacy-note">{{ result.safetyNotice }}</p>
         <div v-if="validRelatedEntityIds.length" class="assistant-related-links">
-          <strong>相关已审核实体</strong>
+          <strong>相关知识实体</strong>
           <RouterLink v-for="entityId in validRelatedEntityIds" :key="entityId" :to="{ path: '/atlas', query: { entityId } }">{{ entityId }}</RouterLink>
         </div>
         <div v-if="validVisualActions.length" class="assistant-visual-actions">
@@ -170,7 +170,7 @@ onBeforeUnmount(() => controller.abort())
           </li>
         </ul>
         <SourceList v-if="result.citations.length" :source-ids="[...new Set(result.citations.map((citation) => citation.sourceId))]" label="查看本次引用来源" />
-        <p v-if="!result.evidence.length && !result.citations.length" class="evidence-empty">本次检索没有返回可引用的已审核资料。</p>
+        <p v-if="!result.evidence.length && !result.citations.length" class="evidence-empty">本次检索没有返回可引用的教学资料。</p>
       </template>
       <div v-else class="evidence-empty">
         <span aria-hidden="true">↗</span>
