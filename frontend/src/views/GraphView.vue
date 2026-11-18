@@ -313,7 +313,7 @@ onBeforeUnmount(() => {
         <div v-if="(graph?.nodes.length ?? pathNodes.length) === 0" class="graph-empty" data-testid="graph-empty">
           <span class="graph-empty-mark" aria-hidden="true">↗</span>
           <strong>{{ loading ? '正在读取 Neo4j 图谱…' : '当前没有可展示的图谱关系' }}</strong>
-          <p v-if="stats">当前课程数据包含 {{ stats.entityCount }} 个实体、{{ stats.relationCount }} 条关系。</p>
+          <p v-if="stats">当前可查询数据包含 {{ stats.entityCount }} 个实体、{{ stats.relationCount }} 条关系。</p>
           <p v-else>正在读取实际图谱统计；连接失败时不会回退到预绘制的示例数据。</p>
         </div>
       </section>
