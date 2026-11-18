@@ -54,7 +54,8 @@ from app.safety import SafetyIntent, classify_question
 
 API_PREFIX = "/api/v1"
 SCHEMA_VERSION = "1.3.0"
-COURSE_PREVIEW = os.getenv("CARDIOATLAS_DEMO_MODE", "false").lower() == "true"
+def _course_preview() -> bool:
+    return os.getenv("CARDIOATLAS_DEMO_MODE", "false").lower() == "true"
 logger = logging.getLogger("cardioatlas.api")
 
 
@@ -182,7 +183,7 @@ def _health_data(request: Request) -> HealthData:
             for collection in ("sources", "statements", "entities", "relations")
             for item in seed_data[collection]
         )
-        content_status = "course_demo" if COURSE_PREVIEW else ("awaiting_review" if pending_review else "loaded")
+        content_status = "course_demo" if _course_preview() else ("awaiting_review" if pending_review else "loaded")
         graph_version = seed_data["graphVersion"]
     except (OSError, ValueError):
         content_status = "invalid"
@@ -665,7 +666,7 @@ def get_visual_manifest(request: Request) -> SuccessEnvelope[VisualManifestData]
             "meshMappings": [
                 {"entityId": item["entityId"], "meshNames": item["meshNames"], "renderMode": item["renderMode"]}
                 for item in mesh_map["mappings"]
-                if item["reviewStatus"] == "approved" or (COURSE_PREVIEW and item["reviewStatus"] == "draft")
+                if item["reviewStatus"] == "approved" or (_course_preview() and item["reviewStatus"] == "draft")
             ],
             "sceneIds": catalog.approved_scene_ids(),
             "license": asset["license"],
