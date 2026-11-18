@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -93,24 +94,28 @@ class ContentCatalog:
 
     def __init__(self, project_root: Path) -> None:
         self.data_root = project_root / "data"
+        self.course_preview = os.getenv("CARDIOATLAS_DEMO_MODE", "false").lower() == "true"
+
+    def _is_visible(self, status: ReviewStatus) -> bool:
+        return status == ReviewStatus.APPROVED or (self.course_preview and status == ReviewStatus.DRAFT)
 
     def _snapshot(self) -> dict[str, object]:
         sources = _read_jsonl(self.data_root / "seeds" / "sources.jsonl", SourceRecord)
         approved_sources = {
-            source.id: source for source in sources if source.reviewStatus == ReviewStatus.APPROVED
+            source.id: source for source in sources if self._is_visible(source.reviewStatus)
         }
         statements = _read_jsonl(self.data_root / "seeds" / "statements.jsonl", StatementRecord)
         approved_statements = {
             item.id: item
             for item in statements
-            if item.reviewStatus == ReviewStatus.APPROVED
+            if self._is_visible(item.reviewStatus)
             and set(item.sourceIds).issubset(approved_sources)
         }
         entities = _read_jsonl(self.data_root / "seeds" / "entities.jsonl", Entity)
         approved_entities = {
             item.id: item
             for item in entities
-            if item.reviewStatus == ReviewStatus.APPROVED
+            if self._is_visible(item.reviewStatus)
             and set(item.sourceIds).issubset(approved_sources)
         }
         approved_entity_ids = set(approved_entities)
@@ -118,11 +123,11 @@ class ContentCatalog:
         scenes = {
             item.sceneId: item
             for item in raw_scenes
-            if item.reviewStatus == ReviewStatus.APPROVED
+            if self._is_visible(item.reviewStatus)
             and set(item.sourceIds).issubset(approved_sources)
             and all(set(step.sourceIds).issubset(approved_sources) for step in item.steps)
         }
-        mesh_names = self._approved_mesh_names()
+        mesh_names = self._approved_mesh_names(self.course_preview)
         while True:
             validated_scenes = {
                 scene_id: scene
@@ -139,7 +144,7 @@ class ContentCatalog:
         topics = {
             item.id: item
             for item in raw_topics
-            if item.reviewStatus == ReviewStatus.APPROVED
+            if self._is_visible(item.reviewStatus)
             and all(
                 set(step.sourceIds).issubset(approved_sources)
                 and set(step.factIds).issubset(approved_statements)
@@ -158,8 +163,8 @@ class ContentCatalog:
         }
 
     @staticmethod
-    @lru_cache(maxsize=1)
-    def _approved_mesh_names() -> set[str]:
+    @lru_cache(maxsize=2)
+    def _approved_mesh_names(include_draft: bool = False) -> set[str]:
         try:
             manifest = verify_model_asset()
             model_mesh_names = set(manifest["meshNames"])
@@ -169,7 +174,7 @@ class ContentCatalog:
         return {
             mesh_name
             for mapping in mesh_map["mappings"]
-            if mapping["reviewStatus"] == "approved"
+            if mapping["reviewStatus"] == "approved" or (include_draft and mapping["reviewStatus"] == "draft")
             for mesh_name in mapping["meshNames"]
             if mesh_name in model_mesh_names
         }
@@ -282,7 +287,7 @@ class ContentCatalog:
         entities = snapshot["entities"]
         scenes = snapshot["scenes"]
         assert isinstance(entities, dict) and isinstance(scenes, dict)
-        approved_mesh_names = self._approved_mesh_names()
+        approved_mesh_names = self._approved_mesh_names(self.course_preview)
         try:
             mesh_map = json.loads(MESH_MAP_PATH.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -296,7 +301,7 @@ class ContentCatalog:
             mappings = [
                 mapping
                 for mapping in mesh_map.get("mappings", [])
-                if mapping.get("reviewStatus") == "approved"
+                if (mapping.get("reviewStatus") == "approved" or (self.course_preview and mapping.get("reviewStatus") == "draft"))
                 and mapping.get("entityId") == entity_id
                 and mapping.get("renderMode") == "mesh"
             ]
@@ -308,7 +313,7 @@ class ContentCatalog:
                                 type=VisualActionType.FOCUS_MESH,
                                 targetId=entity_id,
                                 parameters={"meshName": mesh_name},
-                                reviewed=True,
+                                reviewed=not self.course_preview,
                             )
                         )
             scene_id = entity.visualSceneId
