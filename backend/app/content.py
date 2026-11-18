@@ -277,6 +277,18 @@ class ContentCatalog:
             steps=[SceneStep.model_validate(step.model_dump(exclude_none=True)) for step in scene.steps],
         ).model_dump(mode="json", exclude_none=True)
 
+    def course_scene_for_mechanism(self, mechanism_id: str) -> str | None:
+        """Resolve a unique candidate scene for local course preview without mutating seed data."""
+        if not self.course_preview:
+            return None
+        scenes = self._snapshot()["scenes"]
+        assert isinstance(scenes, dict)
+        matching = [
+            scene_id for scene_id, scene in scenes.items()
+            if any(step.visualAction.targetId == mechanism_id for step in scene.steps)
+        ]
+        return matching[0] if len(matching) == 1 else None
+
     def approved_scene_ids(self) -> list[str]:
         scenes = self._snapshot()["scenes"]
         assert isinstance(scenes, dict)
