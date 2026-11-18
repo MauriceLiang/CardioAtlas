@@ -228,7 +228,9 @@ jobs:
       - name: Stop the temporary stack
         if: always()
         run: |
-          scripts/stop-course-demo.sh
+          if [[ -f .env ]]; then
+            scripts/stop-course-demo.sh
+          fi
           docker compose down --volumes --remove-orphans
 
   course-demo-browser:
