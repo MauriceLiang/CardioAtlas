@@ -403,8 +403,8 @@ def get_mechanism(request: Request, mechanism_id: str) -> SuccessEnvelope[Mechan
             raise ServiceFailure(404, code, "机制内容尚未审核发布或不存在")
         if data["entity"]["kind"] != EntityKind.MECHANISM.value:
             raise ServiceFailure(404, ErrorCode.NOT_FOUND, "机制主题不存在")
-        scene_id = data["entity"].get("visualSceneId")
         catalog = ContentCatalog(Path(__file__).resolve().parents[2])
+        scene_id = data["entity"].get("visualSceneId") or catalog.course_scene_for_mechanism(mechanism_id)
         scene = catalog.scene(scene_id) if scene_id else None
         if scene is None:
             raise ServiceFailure(404, ErrorCode.CONTENT_NOT_APPROVED, "该机制尚无审核通过的原理示意场景")
