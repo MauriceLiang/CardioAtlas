@@ -115,8 +115,8 @@ onBeforeUnmount(() => {
   <section class="education-page">
     <div class="page-heading">
       <div>
-        <h1>医护通用宣教工作台</h1>
-        <p class="page-lead">当前模式可用的固定讲解专题可用于知识教育；脚本使用来源可追溯的事实，不读取患者资料。</p>
+        <h1>专题讲解与讲义</h1>
+        <p class="page-lead">固定讲解专题使用可追溯来源，支持通用版和专业版切换；不读取个人健康资料。</p>
       </div>
       <RouterLink class="secondary-link" to="/symptoms">症状知识</RouterLink>
     </div>
@@ -130,7 +130,7 @@ onBeforeUnmount(() => {
       <div v-if="loading && !items.length" class="education-empty" role="status">正在读取讲解专题…</div>
       <div v-else-if="!items.length" class="education-empty" data-testid="presentation-empty">
         <strong>暂无当前可用的讲解脚本</strong>
-        <p>专业版与通用版讲解会在此提供；脚本不依赖 LLM，课程模式可打印带有候选提示的讲义；正式模式保持审核门禁。</p>
+        <p>固定脚本支持通用版与专业版讲解，可离线查看来源并打印 A4 讲义。若列表为空，请检查 API 与课程演示数据。</p>
       </div>
       <ul v-else class="education-list">
         <li v-for="item in items" :key="item.id">

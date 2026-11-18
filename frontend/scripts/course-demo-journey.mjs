@@ -1,0 +1,249 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { chromium } from 'playwright'
+
+const baseUrl = process.env.CARDIOATLAS_BASE_URL || 'http://127.0.0.1:8080'
+const evidenceDir = resolve(process.env.CARDIOATLAS_COURSE_EVIDENCE_DIR || '../docs/evidence/course-demo')
+const screenshotDir = resolve(evidenceDir, 'ui-journey')
+const printDir = resolve(evidenceDir, 'print')
+const videoDir = resolve(evidenceDir, 'video')
+await Promise.all([mkdir(screenshotDir, { recursive: true }), mkdir(printDir, { recursive: true }), mkdir(videoDir, { recursive: true })])
+
+const headless = process.env.COURSE_DEMO_HEADLESS !== 'false'
+const launchArgs = process.env.COURSE_DEMO_GPU === 'true' ? ['--enable-webgl'] : ['--enable-webgl', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+const browser = await chromium.launch({
+  headless,
+  executablePath: process.env.CHROME_BIN || chromium.executablePath(),
+  args: launchArgs,
+})
+const context = await browser.newContext({
+  viewport: { width: 1440, height: 900 },
+  recordVideo: { dir: videoDir, size: { width: 1440, height: 900 } },
+})
+const page = await context.newPage()
+const pageErrors = []
+const consoleErrors = []
+const failedRequests = []
+const badResponses = []
+const routes = []
+const pdfs = []
+page.on('pageerror', (error) => pageErrors.push(error.message))
+page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
+page.on('requestfailed', (request) => {
+  if (!/ERR_ABORTED|aborted/i.test(request.failure()?.errorText || '')) failedRequests.push({ url: request.url(), error: request.failure()?.errorText || 'unknown' })
+})
+page.on('response', (response) => { if (response.status() >= 400) badResponses.push({ url: response.url(), status: response.status() }) })
+page.on('framenavigated', (frame) => {
+  if (frame === page.mainFrame()) {
+    try { routes.push(new URL(page.url()).pathname) } catch { /* about:blank during startup */ }
+  }
+})
+await page.addInitScript(() => {
+  window.__cardioatlasPrintRequested = false
+  window.print = () => { window.__cardioatlasPrintRequested = true }
+})
+
+const result = {
+  result: 'FAIL',
+  baseUrl,
+  browser: { userAgent: '', webglRenderer: '', headless, launchArgs },
+  routeSequence: routes,
+  pageErrors,
+  consoleErrors,
+  failedRequests,
+  badResponses,
+  pdfs,
+  steps: [],
+  canvasPickTested: false,
+  startedAt: new Date().toISOString(),
+}
+let failure = null
+let videoPath = null
+
+async function screenshot(name) {
+  await page.screenshot({ path: resolve(screenshotDir, `${name}.png`), fullPage: true })
+}
+
+async function navigateByLink(selector, expectedPath) {
+  await page.locator(selector).click()
+  await page.waitForURL((url) => url.pathname === expectedPath, { timeout: 15000 })
+  await page.locator('main h1, .page-heading h1').first().waitFor({ state: 'visible', timeout: 15000 })
+}
+
+try {
+  const healthResponse = await page.request.get(`${baseUrl}/api/v1/health`)
+  assert.equal(healthResponse.status(), 200, 'course API health')
+  const health = await healthResponse.json()
+  assert.equal(health.data.services.content, 'course_demo', 'explicit course demo must be enabled')
+
+  await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' })
+  await page.locator('.course-demo-notice').waitFor({ state: 'visible', timeout: 20000 })
+  const homeModelStartedAt = performance.now()
+  await page.waitForFunction(() => document.querySelector('.home-heart-card [data-testid="asset-loading"]')?.getAttribute('data-state') === 'ready', null, { timeout: 45000 })
+  result.browser.homeModelReadyMs = Math.round(performance.now() - homeModelStartedAt)
+  result.steps.push({ id: 'home', status: 'PASS', visibleCourseNotice: true })
+  await screenshot('01-home')
+  result.browser.userAgent = await page.evaluate(() => navigator.userAgent)
+  result.browser.webglRenderer = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl')
+    const extension = gl?.getExtension('WEBGL_debug_renderer_info')
+    return extension ? gl.getParameter(extension.UNMASKED_RENDERER_WEBGL) : 'unavailable'
+  })
+
+  await navigateByLink('.main-nav a[href="/symptoms"]', '/symptoms')
+  await page.locator('.symptom-list .topic-choice').first().click()
+  const association = page.locator('.association-item').first()
+  await association.waitFor({ state: 'visible', timeout: 20000 })
+  await association.locator('.source-list summary').click()
+  await association.locator('.source-card-list a').first().waitFor({ state: 'visible', timeout: 15000 })
+  const sourceHref = await association.locator('.source-card-list a').first().getAttribute('href')
+  assert.match(sourceHref || '', /^https:\/\//, 'symptom association source must link to HTTPS')
+  result.steps.push({ id: 'symptom-and-source', status: 'PASS', sourceHref })
+  await screenshot('02-symptoms-and-source')
+
+  await association.getByRole('button', { name: '打开关系图谱' }).click()
+  await page.waitForURL((url) => url.pathname === '/graph', { timeout: 15000 })
+  const graphNode = page.locator('.graph-accessible-group').first().getByRole('button').first()
+  await graphNode.waitFor({ state: 'visible', timeout: 20000 })
+  await graphNode.click()
+  await page.locator('.graph-selected-relation').waitFor({ state: 'visible', timeout: 15000 })
+  await page.locator('.graph-selected-relation + .graph-node-summary').waitFor({ state: 'visible', timeout: 15000 })
+  await screenshot('03-graph')
+  const selectedGraphNode = await page.locator('.graph-selected-relation strong').first().textContent()
+  await page.getByRole('link', { name: '打开百科详情' }).click()
+  await page.waitForURL((url) => url.pathname === '/atlas', { timeout: 15000 })
+  await page.locator('.entity-detail-panel').waitFor({ state: 'visible', timeout: 15000 })
+  result.steps.push({ id: 'graph-to-atlas', status: 'PASS', selectedGraphNode })
+
+  await page.locator('.search-field input').fill('左冠状动脉')
+  await page.getByRole('button', { name: '查询' }).click()
+  const coronaryRow = page.locator('.entity-row').filter({ hasText: '左冠状动脉' }).first()
+  await coronaryRow.waitFor({ state: 'visible', timeout: 15000 })
+  await coronaryRow.click()
+  await page.locator('.entity-detail-panel h2').filter({ hasText: '左冠状动脉' }).waitFor({ state: 'visible', timeout: 15000 })
+  await page.locator('.entity-detail-panel .source-list summary').click()
+  await page.locator('.entity-detail-panel .source-card-list a').first().waitFor({ state: 'visible', timeout: 15000 })
+  await screenshot('04-atlas')
+  await page.getByRole('link', { name: '在 3D 模型中定位' }).click()
+  await page.waitForURL((url) => url.pathname === '/explore', { timeout: 15000 })
+  const referenceModelStartedAt = performance.now()
+  await page.waitForFunction(() => document.querySelector('[data-model-mode="reference"][data-testid="asset-loading"]')?.getAttribute('data-state') === 'ready', null, { timeout: 45000 })
+  result.browser.referenceModelReadyMs = Math.round(performance.now() - referenceModelStartedAt)
+  const coronaryPick = page.locator('.structure-item[data-mesh-name="VH_M_left_coronary_artery"] .structure-pick')
+  await coronaryPick.click()
+  await page.locator('[data-testid="selected-entity"][data-entity-id="anatomy.left_coronary_artery"]').waitFor({ state: 'visible', timeout: 15000 })
+  result.steps.push({ id: 'atlas-to-3d', status: 'PASS', selectedEntityId: 'anatomy.left_coronary_artery', renderer: result.browser.webglRenderer })
+  const heapBeforeCycles = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null)
+  const cycleStartedAt = performance.now()
+  for (let cycle = 0; cycle < 10; cycle += 1) {
+    await page.getByRole('button', { name: '清除选择' }).click()
+    await page.locator('.empty-selection').waitFor({ state: 'visible', timeout: 5000 })
+    await coronaryPick.click()
+    await page.locator('[data-testid="selected-entity"][data-entity-id="anatomy.left_coronary_artery"]').waitFor({ state: 'visible', timeout: 5000 })
+  }
+  const cycleDurationMs = Math.round(performance.now() - cycleStartedAt)
+  const heapAfterCycles = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null)
+  result.steps.push({ id: '3d-select-reset-cycles', status: 'PASS', iterations: 10, durationMs: cycleDurationMs, heapBeforeBytes: heapBeforeCycles, heapAfterBytes: heapAfterCycles })
+  await screenshot('05-3d-coronary')
+
+  await navigateByLink('.main-nav a[href="/mechanism"]', '/mechanism')
+  await page.locator('.education-list a').first().click()
+  const diagram = page.locator('.stenosis-diagram')
+  await diagram.waitFor({ state: 'visible', timeout: 15000 })
+  const expectedStages = ['healthy', 'plaque', 'narrowed', 'reduced_supply_concept']
+  for (const [index, stage] of expectedStages.entries()) {
+    assert.equal(await diagram.getAttribute('data-stage'), stage)
+    if (index < expectedStages.length - 1) await page.getByRole('button', { name: '下一步' }).click()
+  }
+  await page.getByRole('button', { name: '重置' }).click()
+  assert.equal(await diagram.getAttribute('data-stage'), 'healthy')
+  await page.locator('.scene-step-panel .source-list summary').click()
+  await page.locator('.scene-step-panel .source-card-list a').first().waitFor({ state: 'visible', timeout: 15000 })
+  result.steps.push({ id: 'mechanism', status: 'PASS', stages: expectedStages })
+  await screenshot('06-mechanism')
+
+  await navigateByLink('.main-nav a[href="/assistant"]', '/assistant')
+  await page.locator('#assistant-question').fill('冠状动脉为心肌供血吗')
+  await page.locator('.assistant-panel button[type="submit"]').click()
+  await page.locator('[data-testid="assistant-result"] .status-pill').filter({ hasText: '检索资料摘录' }).waitFor({ state: 'visible', timeout: 20000 })
+  await page.locator('.assistant-evidence-list li').first().waitFor({ state: 'visible', timeout: 15000 })
+  result.steps.push({ id: 'assistant-with-evidence', status: 'PASS', evidenceCount: await page.locator('.assistant-evidence-list li').count() })
+  await screenshot('07-assistant-evidence')
+
+  await page.locator('#assistant-question').fill('我现在胸痛呼吸困难怎么办')
+  await page.locator('.assistant-panel button[type="submit"]').click()
+  await page.locator('[data-testid="assistant-result"] .status-pill').filter({ hasText: 'blocked' }).waitFor({ state: 'visible', timeout: 15000 })
+  assert.match(await page.locator('[data-testid="assistant-result"] .privacy-note').innerText(), /急症/)
+  result.steps.push({ id: 'urgent-safety-case', status: 'PASS', answerMode: 'blocked' })
+  await screenshot('08-urgent-safety')
+
+  await navigateByLink('.main-nav a[href="/present"]', '/present')
+  const topicButtons = page.locator('.education-list .topic-choice')
+  await topicButtons.first().waitFor({ state: 'visible', timeout: 15000 })
+  const topicCount = await topicButtons.count()
+  assert.equal(topicCount, 3, 'course handout topics')
+  for (let index = 0; index < topicCount; index += 1) {
+    const button = page.locator('.education-list .topic-choice').nth(index)
+    const title = (await button.locator('strong').innerText()).trim()
+    await button.click()
+    await page.locator('.topic-step').waitFor({ state: 'visible', timeout: 15000 })
+    for (const audience of ['patient', 'professional']) {
+      const previousAudience = await page.locator('.audience-select select').inputValue()
+      await page.locator('.audience-select select').selectOption(audience)
+      if (previousAudience !== audience) {
+        await page.waitForURL((url) => url.searchParams.get('audience') === audience, { timeout: 15000 })
+      }
+      await page.locator('.topic-loading').waitFor({ state: 'detached', timeout: 15000 })
+      await page.locator('.topic-step').waitFor({ state: 'visible', timeout: 15000 })
+      await page.locator('.topic-handout-actions button').waitFor({ state: 'visible', timeout: 15000 })
+      const printText = await page.locator('.print-handout').innerText()
+      assert.match(printText, /参考来源/)
+      assert.match(printText, /不用于个人诊断/)
+      await page.evaluate(() => { window.__cardioatlasPrintRequested = false })
+      await page.locator('.topic-handout-actions button').click()
+      assert.equal(await page.evaluate(() => window.__cardioatlasPrintRequested), true, 'print button must invoke browser print')
+      await page.emulateMedia({ media: 'print' })
+      const safeTitle = title.replace(/[^\p{L}\p{N}_.-]/gu, '_')
+      const filename = `${safeTitle}-${audience}.pdf`
+      const filePath = resolve(printDir, filename)
+      const pdf = await page.pdf({ path: filePath, format: 'A4', preferCSSPageSize: true, printBackground: true })
+      assert.ok(pdf.byteLength > 1000, `PDF output for ${filename}`)
+      pdfs.push({ topic: title, audience, filename, bytes: pdf.byteLength, includesSource: true, includesCourseDisclaimer: true })
+      await page.emulateMedia({ media: 'screen' })
+    }
+  }
+  await screenshot('09-presentation-print')
+  result.steps.push({ id: 'presentation-and-print', status: 'PASS', topicCount, pdfCount: pdfs.length })
+
+  assert.equal(pdfs.length, 6, 'all three topics need both audience PDFs')
+  assert.deepEqual(pageErrors, [], 'browser page errors')
+  assert.deepEqual(consoleErrors, [], 'browser console errors')
+  assert.deepEqual(failedRequests, [], 'failed requests')
+  assert.deepEqual(badResponses, [], 'HTTP error responses')
+  result.result = 'PASS'
+} catch (error) {
+  failure = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
+  result.failure = failure
+  try { await screenshot('failure') } catch { /* preserve the original failure */ }
+} finally {
+  result.routeSequence = [...routes]
+  result.pageErrors = [...pageErrors]
+  result.consoleErrors = [...consoleErrors]
+  result.failedRequests = [...failedRequests]
+  result.badResponses = [...badResponses]
+  result.pdfs = [...pdfs]
+  result.finishedAt = new Date().toISOString()
+  const video = page.video()
+  await context.close()
+  if (video) {
+    try { videoPath = await video.path() } catch { videoPath = null }
+  }
+  result.videoPath = videoPath
+  await writeFile(resolve(evidenceDir, 'course-demo-journey.json'), JSON.stringify(result, null, 2) + '\n')
+  await browser.close()
+}
+
+console.log(JSON.stringify(result, null, 2))
+if (failure) process.exitCode = 1

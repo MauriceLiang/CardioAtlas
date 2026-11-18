@@ -17,6 +17,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.assets import ASSET_MANIFEST_PATH, MESH_MAP_PATH, verify_model_asset
 from app.assistant import InvalidGeneration, validate_generation
 from app.content import ContentCatalog
+from app.course_manifest import load_course_manifest
 from app.contracts import (
     CanonicalId,
     CatalogListData,
@@ -177,6 +178,8 @@ def _health_data(request: Request) -> HealthData:
 
     graph_status = getattr(request.app.state, "graph_status", "not_configured")
     try:
+        if _course_preview():
+            load_course_manifest()
         seed_data = load_seed_data()
         pending_review = any(
             item.reviewStatus.value != "approved"

@@ -13,7 +13,7 @@ const homeShowcaseMode = 'showcase' as const
         <p class="lead">围绕结构定位、血流导览与可追溯来源，构建同一知识底座。</p>
         <div class="home-actions">
           <RouterLink class="primary-link" to="/explore">开始探索 <span aria-hidden="true">→</span></RouterLink>
-          <RouterLink class="secondary-link" to="/present">医护讲解</RouterLink>
+          <RouterLink class="secondary-link" to="/present">专题讲解</RouterLink>
         </div>
       </div>
 

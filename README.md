@@ -1,6 +1,6 @@
 # CardioAtlas v1.3 — 冠心病症状交互可视化与知识图谱智能问答系统
 
-> **交付类型**：规格与实现并行的开发仓库。当前 Sprint 0 基线已实现并通过 G0 素材审计；后续 Sprint 仍在开发中。规格冻结日期：2026-11-14。
+> **交付类型**：CardioAtlas v1.3 课程展示包。课程版以 2026-11-18 的 C1–C6 验收记录为准；生产版仍保留正式审核门禁和后续风险项。规格冻结日期：2026-11-14。
 >
 > **课程定位**：医学垂直领域；3D 可视化 + 知识图谱 + 关键词/向量混合 RAG + 受控大模型；不训练临床诊断模型，不采集患者数据。
 
@@ -51,7 +51,7 @@
 
 课程展示版的功能验收标准见 [44_课程展示版完整功能修复与Agent验收任务](docs/delivery/44_课程展示版完整功能修复与Agent验收任务.md)。
 
-**默认行为不变**：正式 API 只能展示 `approved` 资料，全部 100 条候选记录仍是 `draft`。为了课堂上能够展示真实 Neo4j 关系、检索、专题和机制，新增一个**手动开启的本地预览模式**。预览直接读取当前候选种子、场景与专题（无需篡改其状态），不等于医学审核通过；本模式**不得对外提供医疗服务**。
+**正式模式**仍只展示 `approved` 资料，当前课程演示记录保持 `draft`。课堂演示通过显式开关启用；仅 `data/demo/course_content_manifest.json` 列出的来源链完整资料可以展示，未经 allowlist 的数据不会因状态或数据库中存在而自动进入课程页面。课程展示不改变正式审核状态，也不提供医疗服务。
 
 启用步骤：在前后端运行前，在 `backend/.env`（本地启动）或仓库根目录 `.env`（Docker Compose）添加：
 
@@ -59,15 +59,15 @@
 CARDIOATLAS_DEMO_MODE=true
 ```
 
-本地 Neo4j 数据库需正常启动并按下面的命令执行 `scripts.migrate`、`scripts.seed_graph`。重新启动后端进程后，`/api/v1/health` 中 `services.content` 应为 `course_demo`，前端全站显示“课程演示模式”提示。Neo4j 中候选记录仍为 `draft`，课程预览的 SQLite FTS5 索引单独存放于 `data/index/cardioatlas-demo.sqlite3`；关闭该开关并重启后恢复原审核门禁。
+课程 API 会校验课程 manifest；校验失败时健康状态为 `invalid`。重新启动后端进程后，`/api/v1/health` 中 `services.content` 应为 `course_demo`，前端显示课程教学演示用途提示。Neo4j 中演示记录仍为 `draft`，课程 SQLite FTS5 索引单独存放于 `data/index/cardioatlas-demo.sqlite3`；关闭该开关并重启后恢复正式审核门禁。
 
-演示模式可在本地预览既有的知识关系、专题和冠脉网格定位，但这些内容仍属于待专业审查的候选资料：来源措辞、授权、解剖映射和客观准确性不可宣称已被医学专家验证。问答可使用检索证据/摘录，不配置 LLM 也能使用；模型调用必须真实成功才能标记为生成回答。
+演示模式可展示 manifest 内的知识关系、专题和实际冠脉网格定位。课程页面使用官方来源链接及项目原创概述，不复制第三方整页内容、图像或 PDF。演示数据与正式发布内容隔离，问答无 LLM 时使用明确标注的检索摘录，不冒称大模型生成。医学安全边界、来源追踪和模型许可证要求仍适用。
 
 ## 6. 当前实现与本地启动
 
-截至 2026-11-17，项目有 8 个 P0 路由、Neo4j 图谱接入、审核内容目录、固定专题/讲义 API、FTS5 关键词检索、急症/个人诊疗拦截和 `/assistant` 页面。本轮补齐症状关联、图谱节点与来源、百科来源详情、跨页深链、请求取消/过期保护、机制播放控制、LLM/Embedding adapter 与安全校验、可选 SQLite 向量检索，以及完整 Web/API/Neo4j Compose 和 GitHub Actions 门禁。**当前 100 条候选内容、3 个专题、1 个场景和 2 个冠脉 mesh 映射仍待真实人员审核**；LLM/Embedding 没有凭据、向量索引未真实构建。八路由 503 重试 smoke 和一个合成跨页流程已通过；Metal/M1 Pro 浏览器运行报告 60 FPS，但目标设备/门槛及长时内存仍待验收。Docker 命令在本轮环境不可用，完整 Compose 和干净环境复现尚未在本机验证。真实 approved 内容主流程与目标用户任务仍阻塞发布；各门项与本轮日志见 [`docs/evidence/release/2026-11-17-be4de5c/`](docs/evidence/release/2026-11-17-be4de5c/) 和 [`docs/delivery/41_当前开发进度.md`](docs/delivery/41_当前开发进度.md)。
+截至 2026-11-18，课程版提供 8 个路由、Neo4j 图谱、独立课程 FTS5 索引、固定专题和讲义 API、急症输入拦截及来源摘录。课程展示范围集中记录于 `data/demo/course_content_manifest.json`，100 条底层候选仍全部为 `draft`。本次 M1 Pro/Chrome 实测完成 Metal WebGL、G0 画布拾取、60 FPS、10 轮资源复位、连续课程旅程和六份 A4 PDF 检查；具体结果见 `docs/delivery/45_课程展示交付阻塞与完成清单.md` 和 `docs/evidence/course-demo/`。本机没有 Docker CLI，Compose 冷启动/停止和 Windows PowerShell 仍未测；当前分支 CI 需以提交后的实际 workflow 为准。旧的 G1/生产发布风险记录仅用于未来正式产品评估，不是课程演示的签收门槛。
 
-本地工具版本固定为 Node `24.22.1`（[`frontend/.nvmrc`](frontend/.nvmrc)）、npm `11.19.1`、Python `3.11.16`、uv `0.13.8`；前后端依赖通过 `frontend/package-lock.json` 和 `backend/uv.lock` 锁定。Compose Neo4j 镜像固定为 `neo4j:5.26.33-community-ubi10`。本机 Neo4j `2026.10.2 Community` 集成测试通过；Compose 版本路径需等 Docker 可用后复核。
+本地工具版本固定为 Node `24.22.1`（[`frontend/.nvmrc`](frontend/.nvmrc)）、npm `11.19.1`、Python `3.11.16`、uv `0.13.8`；前后端依赖通过 `frontend/package-lock.json` 和 `backend/uv.lock` 锁定。本次实测使用 Node `24.22.3`、npm `11.19.1`、Python `3.11.16`、uv `0.13.9`、Neo4j `2026.10.2 Community` 与 Chrome 158。Compose Neo4j 镜像固定为 `neo4j:5.26.33-community-ubi10`，本机因缺少 Docker CLI 未验证该容器版本路径。
 
 本地 Neo4j 连接配置存放于 `backend/.env`。已有 `.env` 时不要覆盖；首次安装按以下步骤准备环境、校验并导入草稿种子，然后启动后端：
 
@@ -103,19 +103,16 @@ uv run --locked python -m scripts.validate_content
 uv run --locked python -m scripts.build_index
 ```
 
-前端纯函数单元检查：`cd frontend && npm run test:unit`；类型与生产构建：`npm run build`。浏览器回归需前后端服务已启动：`g0-browser-smoke.mjs`、`s1-browser-smoke.mjs`、`s2-browser-smoke.mjs`、`s3-browser-smoke.mjs`、`s4-mechanism-diagram-smoke.mjs`、`s5-presentation-fixture-smoke.mjs`、`s6-recovery-accessibility-smoke.mjs`、`s7-review-flow-fixture-smoke.mjs`。s4/s5/s7 使用隔离 fixture；s6 对八个路由注入一次临时失败并检查页面重试、首个键盘焦点、可访问名称与窄屏溢出，不是完整 WCAG 审计。s7 用合成关联、实体和来源检查症状→百科→图谱→HRA 的 UI 路由，不是医学内容验收。打印 PDF 不能替代真实审核专题的打印验收。当前 `build_index` 会构建空 FTS5 索引，因为所有 23 个 KnowledgeChunk 均为 draft；可选向量索引与 LLM Provider adapter 已有代码和 Fake 测试，缺少真实服务凭据，因此没有真实 Embedding/LLM 调用证据。真实 Neo4j 查询证据：`cd backend && uv run --env-file .env --locked python -m scripts.export_cypher_evidence`；结果与截图保存在 `docs/evidence/`。
+前端纯函数单元检查：`cd frontend && npm run test:unit`；类型与生产构建：`npm run build`。浏览器回归需服务已启动，脚本列于 `frontend/package.json`，包括 G0–S7 smoke 和连续课程旅程。隔离 fixture 的成功结果不等于医学资料或目标设备验收。正式索引仅包含已发布资料；显式课程演示使用单独的 `data/index/cardioatlas-demo.sqlite3`，由 manifest 中的 KnowledgeChunk 构建。没有真实 Provider 凭据时问答使用带来源的检索摘录，不声称完成真实 LLM/Embedding 调用。Neo4j 查询证据使用 `cd backend && uv run --env-file .env --locked python -m scripts.export_cypher_evidence`，结果应保存在本次课程证据目录。
 
-完整 Compose 启动 Web、API 和 Neo4j。首次使用时从仓库根目录复制示例配置并替换本地 Neo4j 密码：
+### 课程演示一键启动
+
+需要 Docker Desktop（含 Compose）。在仓库根目录运行：
 
 ```bash
-cp .env.example .env
-# 编辑 .env，设置强 NEO4J_PASSWORD；LLM/Embedding 默认关闭
-docker compose config --quiet
-docker compose up --build --detach --wait
-docker compose exec --no-TTY backend uv run --locked python -m scripts.migrate
-docker compose exec --no-TTY backend uv run --locked python -m scripts.seed_graph
-curl --fail http://127.0.0.1:8001/api/v1/health
-curl --fail http://127.0.0.1:8080/api/v1/health
+./scripts/start-course-demo.sh
 ```
 
-Web 入口为 `http://127.0.0.1:8080/`。本机 `.env` 不要提交。停止服务使用 `docker compose down`（保留数据卷）；不要加 `--volumes`，除非明确要删除图谱和本地索引。仓库提供 `scripts/backup-compose-data.sh` 和 `scripts/restore-compose-data.sh`，需先启动过 Compose stack，且备份目录必须在仓库外；恢复前要核对校验值并显式确认。完整命令与状态见 [`docs/delivery/32_从零复现与部署运维.md`](docs/delivery/32_从零复现与部署运维.md)。GitHub Actions 工作流位于 [quality.yml](.github/workflows/quality.yml)。医学内容和冠脉映射审核前，后端只发布 `approved` 内容；不得把 fixture 当作审核数据或真实临床数据。
+Web 入口为 `http://127.0.0.1:8080/`，API 健康接口为 `http://127.0.0.1:8001/api/v1/health`。停止服务运行 `./scripts/stop-course-demo.sh`，该命令保留数据卷。数据重置运行 `./scripts/reset-course-demo.sh` 并按提示输入完整确认词；不要把重置当作普通停止步骤。已有 `.env` 不会被覆盖，密钥和个人配置不要提交。
+
+本地开发可按下列说明手动运行前后端；Compose 入口不要求老师安装 Node 或 Python。本机启动状态与运行证据以 [`docs/delivery/course-demo/QUICK_START.md`](docs/delivery/course-demo/QUICK_START.md) 和 [`docs/evidence/course-demo/`](docs/evidence/course-demo/) 为准。GitHub Actions 工作流位于 [quality.yml](.github/workflows/quality.yml)。正式模式只展示 `approved` 内容；课程模式仅展示 manifest allowlist 中有来源链的数据，不得把 fixture 当作审核数据或真实临床数据。

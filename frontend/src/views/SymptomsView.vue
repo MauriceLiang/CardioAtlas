@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
         <div v-if="loading && !items.length" class="education-empty" role="status">正在读取症状教育主题…</div>
         <div v-else-if="!items.length" class="education-empty" data-testid="symptoms-empty">
           <strong>暂无当前模式可用的症状主题</strong>
-          <p>主题及其来源关系完成真实审核后会显示在这里。这里不会提供症状自测或个人风险判断。</p>
+          <p>请选择页面提供的教学示例，查看一般知识关联及其来源。这里不提供症状自测或个人风险判断。</p>
         </div>
         <ul v-else class="education-list symptom-list">
           <li v-for="item in items" :key="item.id">

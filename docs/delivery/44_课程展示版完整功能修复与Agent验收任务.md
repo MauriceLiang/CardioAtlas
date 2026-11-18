@@ -1,5 +1,7 @@
 # CardioAtlas v1.3 课程展示版：完整功能修复与 Agent 验收任务
 
+> **范围说明（2026-11-18）**：本文件的 C1–C6 仍是课程验收准则。最终交付实施和逐项结果以 `docs/delivery/45_课程展示交付阻塞与完成清单.md` 及课程证据目录为准。课程内容可在 Agent 核实公开来源、保留原创概述并通过 manifest 校验后用于课堂演示；不要求医生/医学生签字，且不得将记录 `draft` 改成 `approved`。本文件中“正式审核/批准”描述只适用于正式模式，不得作为课程展示的空态或阻塞条件。
+
 > 制定日期：2026-11-18  
 > 目标仓库：`MauriceLiang/CardioAtlas`  
 > 开发起点：`feature/cardioatlas-delivery-hardening`，基线 HEAD `11b583e37b9efdc57649fb2e5a131d567445c5b4`  

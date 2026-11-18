@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from app.contracts import Entity, KnowledgeChunk, ReviewStatus, SourceRecord, StatementRecord
+from app.course_manifest import course_id_set, load_course_manifest
 from app.vector import (
     EmbeddingUnavailable,
     OpenAICompatibleEmbeddingClient,
@@ -55,6 +56,9 @@ class RetrievalService:
         self.sources_path = sources_path
         self.database_path = database_path
         self.course_preview = os.getenv("CARDIOATLAS_DEMO_MODE", "false").lower() == "true"
+        self.course_manifest = (
+            load_course_manifest(sources_path.parents[2]) if self.course_preview else None
+        )
         self.index_version = "unavailable"
         self.approved_chunk_count = 0
         self.approved_chunks = self._approved_chunks()
@@ -77,14 +81,22 @@ class RetrievalService:
 
     def _approved_chunks(self) -> list[KnowledgeChunk]:
         sources = _load_jsonl(self.sources_path, SourceRecord)
+        manifest = self.course_manifest
         def visible(status: ReviewStatus) -> bool:
             return status == ReviewStatus.APPROVED or (self.course_preview and status == ReviewStatus.DRAFT)
         self.approved_sources = {
-            source.id: source for source in sources if visible(source.reviewStatus)
+            source.id: source
+            for source in sources
+            if visible(source.reviewStatus)
+            and (manifest is None or source.id in course_id_set(manifest, "sourceIds"))
         }
         entities_path = self.sources_path.parent / "entities.jsonl"
         entities = _load_jsonl(entities_path, Entity)
-        approved_entities = {entity.id for entity in entities if visible(entity.reviewStatus)}
+        approved_entities = {
+            entity.id for entity in entities
+            if visible(entity.reviewStatus)
+            and (manifest is None or entity.id in course_id_set(manifest, "entityIds"))
+        }
         statements_path = self.sources_path.parent / "statements.jsonl"
         statements = _load_jsonl(statements_path, StatementRecord)
         approved_statements = {
@@ -92,12 +104,14 @@ class RetrievalService:
             for statement in statements
             if visible(statement.reviewStatus)
             and set(statement.sourceIds).issubset(self.approved_sources)
+            and (manifest is None or statement.id in course_id_set(manifest, "statementIds"))
         }
         chunks = _load_jsonl(self.chunks_path, KnowledgeChunk)
         return [
             chunk
             for chunk in chunks
             if visible(chunk.reviewStatus)
+            and (manifest is None or chunk.chunkId in course_id_set(manifest, "chunkIds"))
             and chunk.sourceId in self.approved_sources
             and str(chunk.url) == str(self.approved_sources[chunk.sourceId].url)
             and set(chunk.entityIds).issubset(approved_entities)

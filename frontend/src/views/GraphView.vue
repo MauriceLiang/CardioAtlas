@@ -64,7 +64,7 @@ async function loadEntityOptions() {
   ])
   if (entities.status === 'fulfilled') entityOptions.value = entities.value.data.items
   else if (!(entities.reason instanceof DOMException && entities.reason.name === 'AbortError')) {
-    error.value = '已审核实体列表暂不可用。'
+    error.value = '实体列表暂不可用。'
   }
   if (visual.status === 'fulfilled') {
     meshEntityIds.value = createMeshEntityIds(visual.value.data.meshMappings)
@@ -94,7 +94,7 @@ function beginQuery() {
 async function loadNeighborhood() {
   const entityId = startId.value.trim()
   if (!entityId) {
-    error.value = '请输入已审核实体 ID。请勿输入个人健康信息。'
+    error.value = '请输入图谱实体 ID。请勿输入个人健康信息。'
     return
   }
   queryMode.value = 'neighborhood'
@@ -139,7 +139,7 @@ async function findPath() {
     const data = (await getGraphPath(fromId, toId, 3, controller.signal)).data
     pathNodes.value = data.nodes
     pathEdges.value = data.edges
-    if (!data.found) error.value = '没有找到符合审核与来源条件的有向关系路径。'
+    if (!data.found) error.value = '没有找到带有来源链的有向关系路径。'
   } catch (cause) {
     if (!(cause instanceof DOMException && cause.name === 'AbortError')) {
       error.value = cause instanceof Error ? cause.message : '关系路径暂不可用'
@@ -284,7 +284,7 @@ onBeforeUnmount(() => {
       </section>
 
       <section class="graph-rail-stats" aria-label="知识图谱统计">
-        <p class="graph-section-label">发布统计</p>
+        <p class="graph-section-label">图谱统计</p>
         <div><span>实体</span><strong>{{ stats?.entityCount ?? '—' }}</strong></div>
         <div><span>关系</span><strong>{{ stats?.relationCount ?? '—' }}</strong></div>
         <div><span>来源</span><strong>{{ stats?.sourceCount ?? '—' }}</strong></div>
@@ -312,8 +312,8 @@ onBeforeUnmount(() => {
         <div class="cytoscape-canvas" ref="cyHost" data-testid="graph-canvas"></div>
         <div v-if="(graph?.nodes.length ?? pathNodes.length) === 0" class="graph-empty" data-testid="graph-empty">
           <span class="graph-empty-mark" aria-hidden="true">↗</span>
-          <strong>{{ loading ? '正在读取 Neo4j 图谱…' : '图谱内容等待审核后发布' }}</strong>
-          <p v-if="stats">当前可查询 {{ stats.entityCount }} 个实体、{{ stats.relationCount }} 条关系。课程模式可预览草稿，正式模式保留审核门禁。</p>
+          <strong>{{ loading ? '正在读取 Neo4j 图谱…' : '当前没有可展示的图谱关系' }}</strong>
+          <p v-if="stats">当前课程数据包含 {{ stats.entityCount }} 个实体、{{ stats.relationCount }} 条关系。</p>
           <p v-else>正在读取实际图谱统计；连接失败时不会回退到预绘制的示例数据。</p>
         </div>
       </section>
@@ -328,7 +328,7 @@ onBeforeUnmount(() => {
         </div>
       </nav>
       <footer class="graph-network-footer">
-          <span>关系仅按已审核资料绘制</span>
+          <span>关系依据来源引用链绘制</span>
         <span>拖动画布以调整视图</span>
       </footer>
     </main>
@@ -352,7 +352,7 @@ onBeforeUnmount(() => {
           <div class="detail-links">
             <RouterLink :to="{ path: '/atlas', query: { entityId: selectedEntity.id } }">打开百科详情</RouterLink>
             <RouterLink v-if="meshEntityIds.has(selectedEntity.id)" :to="{ path: '/explore', query: { entityId: selectedEntity.id } }">在 3D 中定位</RouterLink>
-            <span v-else class="not-modeled-note">暂无已审核的独立 3D 映射</span>
+            <span v-else class="not-modeled-note">参考模型没有此实体的独立网格映射</span>
           </div>
           <SourceList :source-ids="selectedEntity.sourceIds" label="查看该实体的来源" />
         </template>
@@ -369,7 +369,7 @@ onBeforeUnmount(() => {
           <div><dt>来源</dt><dd>{{ selectedEdge.sourceIds.join('、') }}</dd></div>
         </dl>
         <SourceList :source-ids="selectedEdge.sourceIds" label="查看关系来源" />
-        <p class="graph-relation-note">关系方向和语义依据实际审核资料；结构相邻不表示血液会直接流过。</p>
+        <p class="graph-relation-note">关系方向和语义可通过来源条目追踪；结构相邻不表示血液会直接流过。</p>
       </template>
       <div v-else class="graph-relation-empty">
         <span aria-hidden="true">⌁</span>
@@ -379,7 +379,7 @@ onBeforeUnmount(() => {
       <div class="graph-relation-legend">
         <p class="graph-section-label">阅读图谱</p>
         <div><i class="legend-node" aria-hidden="true"></i><span>实体节点</span></div>
-        <div><i class="legend-edge" aria-hidden="true"></i><span>已审核关系</span></div>
+        <div><i class="legend-edge" aria-hidden="true"></i><span>有来源关系</span></div>
         <small>画布仅绘制服务返回的实体和关系。</small>
       </div>
     </aside>

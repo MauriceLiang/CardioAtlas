@@ -1,5 +1,5 @@
 # 原理示意场景
 
-将经审核的场景 JSON 放在此目录。记录必须有 `sceneId`、`kind`、`revision`、`reviewStatus`、`disclaimer`、`sourceIds` 和 `steps`；每一步必须包含可执行的 `visualAction` 与审核来源。运行时仅发布 `approved` 内容，且动作目标、场景 ID 与参考模型网格映射必须已审核、可验证。
+场景 JSON 需包含 `sceneId`、`kind`、`revision`、`reviewStatus`、`disclaimer`、`sourceIds` 和 `steps`；每一步必须包含可执行的 `visualAction` 与来源。正式模式仅发布 `approved` 内容；课程演示模式仅展示 manifest 中列出的来源链完整场景，底层审核状态保持不变。网格动作必须对应当前 GLB 实际存在的网格。
 
-当前有 `coronary_stenosis.json` 一份待审候选。不得在参考心脏模型中添加患者病灶或将示意动画称为患者影像/定量模拟；此候选未通过人工审核前不会由公开 API 发布。
+当前有 `coronary_stenosis.json` 一份课程原理示意。不得在参考心脏模型中添加患者病灶或将示意动画称为患者影像/定量模拟。课程演示仅用于一般知识学习，不表示临床审核通过。

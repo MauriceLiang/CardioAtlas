@@ -227,9 +227,9 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
 .detail-links a { min-height: 34px; padding: 0 10px; font-size: 11px; }
 .detail-sources { margin: 15px 0 0; color: #737e84; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; }
 .inline-error { margin: 12px 0; padding: 10px 12px; border-radius: 6px; color: #804039; background: #fcf3f1; font-size: 12px; }
-.mapping-review-note { margin: 14px 0; padding: 10px; border: 1px solid #e6d7b8; border-radius: 6px; color: #735c36; background: #fcf8ed; }
-.mapping-review-note strong { font-size: 11px; }
-.mapping-review-note p { margin: 5px 0 0; font-size: 10px; line-height: 1.55; }
+.mapping-source-note { margin: 14px 0; padding: 10px; border: 1px solid #c9dcd6; border-radius: 6px; color: #385c53; background: #f1f8f6; }
+.mapping-source-note strong { font-size: 11px; }
+.mapping-source-note p { margin: 5px 0 0; font-size: 10px; line-height: 1.55; }
 .graph-counts { display: flex; gap: 20px; color: #68747a; font-size: 11px; }
 .graph-counts span { display: grid; gap: 2px; text-align: center; }
 .graph-counts strong { color: #2c504b; font-size: 18px; font-weight: 650; }
@@ -748,8 +748,8 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .model-boundary strong { color: #d4dbe6; }
   .model-boundary p { color: #a9b1c0; font-size: 11px; line-height: 1.7; }
   .license-link { color: #8e97a6; font-size: 10px; }
-  .mapping-review-note { border-color: #554224; color: #e4c07f; background: #2a1f12; }
-  .mapping-review-note p { color: #b89b68; }
+  .mapping-source-note { border-color: #285248; color: #9fd5c7; background: #11231f; }
+  .mapping-source-note p { color: #a0bbb4; }
   .clear-selection { color: #9db0ff; }
 
   /* Knowledge pages use the same ink, line and stage surfaces */
@@ -779,7 +779,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .entity-meta div { border-color: #232a36; }
   .detail-links a { min-height: 35px; }
   .inline-error { border: 1px solid #613b3a; color: #ffb4a7; background: #281718; }
-  .mapping-review-note { border-color: #554224; color: #e4c07f; background: #2a1f12; }
+  .mapping-source-note { border-color: #285248; color: #9fd5c7; background: #11231f; }
   .graph-counts { color: #8e97a6; }
   .graph-counts strong { color: #e2e8f2; }
   .graph-search-panel { padding: 16px; }
