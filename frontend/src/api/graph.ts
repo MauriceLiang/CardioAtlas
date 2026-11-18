@@ -9,7 +9,7 @@ export interface Entity {
   sourceIds: string[]
   renderMode: 'mesh' | 'diagram' | 'none'
   visualSceneId?: string
-  reviewStatus: 'approved'
+  reviewStatus: 'approved' | 'draft'
   revision?: string
   aliases?: string[]
 }
