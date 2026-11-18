@@ -189,7 +189,7 @@ const pageCases = [
   { path: '/mechanism', endpoint: '/api/v1/mechanisms', heading: '冠脉机制原理示意', ready: () => page.getByTestId('mechanism-empty').waitFor() },
   { path: '/atlas', endpoint: '/api/v1/catalog/entities', heading: '知识目录', ready: () => page.getByTestId('catalog-empty').waitFor() },
   { path: '/graph', endpoint: '/api/v1/graph/stats', heading: '知识图谱', ready: () => page.getByTestId('graph-empty').waitFor() },
-  { path: '/present', endpoint: '/api/v1/present/topics', heading: '医护通用宣教工作台', ready: () => page.getByTestId('presentation-empty').waitFor() },
+  { path: '/present', endpoint: '/api/v1/present/topics', heading: '专题讲解与讲义', ready: () => page.getByTestId('presentation-empty').waitFor() },
 ]
 
 for (const testCase of pageCases) {
