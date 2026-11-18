@@ -68,6 +68,30 @@ try {
   await page.locator('.topic-step').waitFor({ state: 'visible', timeout: 15000 })
   await page.locator('.topic-handout-actions button').waitFor({ state: 'visible' })
 
+  // Render all three actual candidate teaching topics in both educational voices.
+  // A successful PDF is not clinical approval or a full manual pagination audit.
+  const topicResponse = await page.request.get(baseUrl + '/api/v1/present/topics')
+  assert.equal(topicResponse.status(), 200)
+  const availableTopics = (await topicResponse.json()).data.items
+  assert.equal(availableTopics.length, 3)
+  const printedTopics = []
+  for (const topic of availableTopics) {
+    for (const audience of ['patient', 'professional']) {
+      await visit('/present?topicId=' + encodeURIComponent(topic.id) + '&audience=' + audience)
+      await page.locator('.topic-step').waitFor({ state: 'visible', timeout: 15000 })
+      await page.locator('.topic-handout-actions button').waitFor({ state: 'visible', timeout: 15000 })
+      await page.emulateMedia({ media: 'print' })
+      const filename = topic.id.replace(/[^a-z0-9_.-]/g, '_') + '-' + audience + '.pdf'
+      const pdf = await page.pdf({
+        path: resolve(evidenceDir, filename), format: 'A4',
+        preferCSSPageSize: true, printBackground: true,
+      })
+      assert.ok(pdf.byteLength > 1000, 'PDF generation failed for ' + filename)
+      printedTopics.push({ topicId: topic.id, audience, bytes: pdf.byteLength, filename })
+      await page.emulateMedia({ media: 'screen' })
+    }
+  }
+
   await visit('/explore?mode=reference&entityId=anatomy.left_coronary_artery')
   await page.waitForFunction(
     () => document.querySelector('[data-model-mode="reference"][data-testid="asset-loading"]')?.getAttribute('data-state') === 'ready',
@@ -77,7 +101,7 @@ try {
   await page.screenshot({ path: resolve(evidenceDir, 'explore.png') })
 
   assert.deepEqual(errors, [], 'browser runtime errors')
-  const output = { result: 'PASS', routes: [...new Set(passed)], pageErrors: errors, testedContentMode: status.data.services.content, time: new Date().toISOString() }
+  const output = { result: 'PASS', routes: [...new Set(passed)], pageErrors: errors, testedContentMode: status.data.services.content, printedTopics, time: new Date().toISOString() }
   await writeFile(resolve(evidenceDir, 'course-demo-browser-results.json'), JSON.stringify(output, null, 2) + '\n')
   console.log(JSON.stringify(output, null, 2))
 } finally {
