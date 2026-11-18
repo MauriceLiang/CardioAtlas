@@ -138,6 +138,10 @@ jobs:
           CARDIOATLAS_EVIDENCE_DIR: ${{ github.workspace }}/docs/evidence/release/2026-11-17-be4de5c
         run: |
           set -euo pipefail
+          # S1 expects draft IDs to exist in Neo4j and to be hidden by the approval gate.
+          # A fresh CI service container has no seed data until explicitly imported.
+          (cd backend && uv run --locked python -m scripts.migrate)
+          (cd backend && uv run --locked python -m scripts.seed_graph)
           (cd backend && uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8001) >/tmp/cardioatlas-backend.log 2>&1 &
           (cd frontend && npm run dev) >/tmp/cardioatlas-frontend.log 2>&1 &
           for attempt in $(seq 1 60); do
