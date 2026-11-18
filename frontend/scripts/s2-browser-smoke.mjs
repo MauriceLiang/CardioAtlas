@@ -46,7 +46,7 @@ assert.doesNotMatch(mechanismEmptyText, /draft|审核|批准|待审/i)
 await page.screenshot({ path: resolve(screenshotDir, 's2-mechanism.png'), fullPage: true })
 
 await page.goto(`${baseUrl}/present`, { waitUntil: 'domcontentloaded' })
-await page.getByRole('heading', { name: '医护通用宣教工作台' }).waitFor()
+await page.getByRole('heading', { name: '专题讲解与讲义' }).waitFor()
 await page.getByTestId('presentation-empty').waitFor()
 const presentationEmptyText = await page.getByTestId('presentation-empty').innerText()
 assert.match(presentationEmptyText, /暂无当前可用的讲解脚本/)
