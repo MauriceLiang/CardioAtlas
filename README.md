@@ -47,6 +47,22 @@
 - **运行不需要 GPU**；LLM 可配置远端或本地兼容接口。离线时 **P0 的 3D、图谱、症状关联、机制动画、专题讲解应继续可用**；AI 问答明确降级为来源摘录/固定 FAQ，不能伪装成 LLM 已回答。
 - Python、Node/npm、前后端依赖与 Neo4j Compose tag 已固定；Docker Compose 的本机运行仍需在具备 Docker 的机器上实测。
 
+## 5.1 课程展示模式（非医疗应用）
+
+课程展示版的功能验收标准见 [44_课程展示版完整功能修复与Agent验收任务](docs/delivery/44_课程展示版完整功能修复与Agent验收任务.md)。
+
+**默认行为不变**：正式 API 只能展示 `approved` 资料，全部 100 条候选记录仍是 `draft`。为了课堂上能够展示真实 Neo4j 关系、检索、专题和机制，新增一个**手动开启的本地预览模式**。预览直接读取当前候选种子、场景与专题（无需篡改其状态），不等于医学审核通过；本模式**不得对外提供医疗服务**。
+
+启用步骤：在前后端运行前，在 `backend/.env`（本地启动）或仓库根目录 `.env`（Docker Compose）添加：
+
+```env
+CARDIOATLAS_DEMO_MODE=true
+```
+
+本地 Neo4j 数据库需正常启动并按下面的命令执行 `scripts.migrate`、`scripts.seed_graph`。重新启动后端进程后，`/api/v1/health` 中 `services.content` 应为 `course_demo`，前端全站显示“课程演示模式”提示。Neo4j 中候选记录仍为 `draft`，课程预览的 SQLite FTS5 索引单独存放于 `data/index/cardioatlas-demo.sqlite3`；关闭该开关并重启后恢复原审核门禁。
+
+演示模式可在本地预览既有的知识关系、专题和冠脉网格定位，但这些内容仍属于待专业审查的候选资料：来源措辞、授权、解剖映射和客观准确性不可宣称已被医学专家验证。问答可使用检索证据/摘录，不配置 LLM 也能使用；模型调用必须真实成功才能标记为生成回答。
+
 ## 6. 当前实现与本地启动
 
 截至 2026-11-17，项目有 8 个 P0 路由、Neo4j 图谱接入、审核内容目录、固定专题/讲义 API、FTS5 关键词检索、急症/个人诊疗拦截和 `/assistant` 页面。本轮补齐症状关联、图谱节点与来源、百科来源详情、跨页深链、请求取消/过期保护、机制播放控制、LLM/Embedding adapter 与安全校验、可选 SQLite 向量检索，以及完整 Web/API/Neo4j Compose 和 GitHub Actions 门禁。**当前 100 条候选内容、3 个专题、1 个场景和 2 个冠脉 mesh 映射仍待真实人员审核**；LLM/Embedding 没有凭据、向量索引未真实构建。八路由 503 重试 smoke 和一个合成跨页流程已通过；Metal/M1 Pro 浏览器运行报告 60 FPS，但目标设备/门槛及长时内存仍待验收。Docker 命令在本轮环境不可用，完整 Compose 和干净环境复现尚未在本机验证。真实 approved 内容主流程与目标用户任务仍阻塞发布；各门项与本轮日志见 [`docs/evidence/release/2026-11-17-be4de5c/`](docs/evidence/release/2026-11-17-be4de5c/) 和 [`docs/delivery/41_当前开发进度.md`](docs/delivery/41_当前开发进度.md)。
