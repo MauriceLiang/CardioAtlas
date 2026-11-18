@@ -162,7 +162,10 @@ assert.deepEqual(reducedMotionState, { canvasPreference: 'true', preference: tru
 routeResults.push({ route: '/', recoveredAfter: 'model asset retry', attempts: assetAttempts, reducedMotion: reducedMotionState, accessibility: await inspectBasicAccessibility('/') })
 await page.unroute(assetMatcher, assetHandler)
 await page.emulateMedia({ reducedMotion: 'no-preference' })
-await page.waitForTimeout(250)
+await page.waitForFunction(() => {
+  const stats = window.__cardioAtlasDebug?.stats?.() || {}
+  return stats.reducedMotion === false && stats.dampingEnabled === true
+}, null, { timeout: 15000 })
 const restoredMotionState = await page.evaluate(() => {
   const stats = window.__cardioAtlasDebug?.stats?.() || {}
   return { preference: stats.reducedMotion, dampingEnabled: stats.dampingEnabled }
