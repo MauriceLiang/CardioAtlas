@@ -45,11 +45,11 @@ onMounted(async () => {
     </main>
 
     <p v-if="isCourseDemo" class="course-demo-notice" role="note">
-      课程教学演示内容依据公开机构资料整理，用于一般知识学习和软件交互展示；不用于个人诊断、分诊或治疗决策。
+      本内容依据公开机构资料整理，仅用于医学知识学习与讲解，不构成个人诊断、分诊或治疗建议，也不能替代专业医疗评估。
     </p>
 
     <footer class="site-footer">
-      <span>内容用于医学知识学习，不提供个人诊断或治疗建议。</span>
+      <span v-if="!isCourseDemo">内容用于医学知识学习，不提供个人诊断或治疗建议。</span>
       <span>{{ isCourseDemo ? 'CardioAtlas v1.3 · 课程演示' : 'CardioAtlas v1.3 · 开发基线' }}</span>
     </footer>
   </div>
