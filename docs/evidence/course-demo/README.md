@@ -16,11 +16,13 @@
 | 前端 | Node 24.22.3、npm 11.19.1；项目 `.nvmrc` 为 24.22.1 |
 | 后端 | Python 3.11.16、uv 0.13.9；项目锁定 Python 3.11.16 |
 | 图数据库 | 临时隔离 Neo4j Community 2026.10.2；监听回环临时端口，数据目录只在 `/private/tmp/cardioatlas-course-neo4j-20261118` |
-| Compose | **未测**：本机无 Docker CLI；未连接或改动任何其他 Neo4j 数据库 |
+| Compose | 本机无 Docker CLI；GitHub Actions [quality #33](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44341089707) 在干净 Ubuntu 环境运行课程启停脚本、Compose 健康和命名卷备份恢复通过；未运行 Windows PowerShell |
 
 ## 结果摘要
 
 - 后端 unittest：**45/45 通过**，包括隔离 Neo4j 正式模式 draft 门禁和课程预览集成测试；见 [`backend-tests.log`](backend-tests.log)。
+- 当前分支 GitHub Actions：[quality #33](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44341089707)，提交 `037c936`，4/4 Job 通过：后端/前端、课程启停脚本与 Compose 备份恢复、课程浏览器旅程、G0–S7 浏览器回归。
+- 一键启动实测：CI 执行 `start-course-demo.sh` 生成演示环境、启动 Compose、迁移/导入/校验/建索引并检查 API/Web 健康；执行 `stop-course-demo.sh` 停止服务。恢复后 23 个课程实体、20 条关系、7 个来源均可查询。
 - OpenAPI 契约检查：**PASS**，核对 19 个 API operation，0 个未实现契约路径；见 [`openapi-contract.json`](openapi-contract.json)。
 - 数据迁移、幂等种子导入、课程校验、FTS5 建索引均通过；课程索引 23/23 chunks；见 [`data-pipeline.log`](data-pipeline.log)、[`content-validation.json`](content-validation.json)。
 - 前端单元测试：**3/3 通过**；Vue 类型检查与 Vite 生产构建通过；见 [`frontend-tests.log`](frontend-tests.log)。构建有 `HeartCanvas` 分包超过 500 KB 的性能提示。
@@ -53,4 +55,4 @@ CHROME_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' CARDIO
 CHROME_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' CARDIOATLAS_BASE_URL=http://127.0.0.1:5174 CARDIOATLAS_COURSE_EVIDENCE_DIR=../docs/evidence/course-demo COURSE_DEMO_HEADLESS=false COURSE_DEMO_GPU=true npm run test:course-demo-journey
 ```
 
-当前机器没有 Docker，不能用本地运行结果替代 Compose 冷启动或 Windows PowerShell 验收。当前分支 CI 结果要在推送后追加，不把历史 workflow #25 写成当前分支结论。
+当前机器没有 Docker CLI，因此未在 macOS 本机运行 Compose；Windows PowerShell start/stop 也未执行。GitHub Actions #33 已在干净 Ubuntu 环境实际运行 Shell 启停脚本和 Compose。它不替代 Windows PowerShell 验收，也不把 SwiftShader 结果当作目标 Mac 的 GPU 结果。
