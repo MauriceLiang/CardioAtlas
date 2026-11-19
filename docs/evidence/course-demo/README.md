@@ -8,7 +8,7 @@
 
 ## 2026-11-19 最新实测
 
-本轮在隔离 Neo4j 上实际跑通 C2–C4 课程功能旅程、G0 Metal 模型验收、故障恢复/基础可访问性和 6 份 A4 讲义；本地向量检索也完成离线 smoke。C1 一键启动仍受本机无 Docker CLI 与当前 `.env` 课程开关关闭影响，C5 等待当前提交 CI。逐项结果、截图、录像、PDF 和脱敏 DeepSeek 配置诊断见[本轮复测证据](./2026-11-19-live-revalidation/README.md)。用户提供的本机 `.env` 未修改；其 DeepSeek `LLM_BASE_URL` 与 `LLM_PROVIDER` 不匹配，具体修正建议见复测记录。
+本轮在隔离 Neo4j 上实际跑通 C2–C4 课程功能旅程、G0 Metal 模型验收、故障恢复/基础可访问性和 6 份 A4 讲义；本地向量检索也完成离线 smoke。当前分支质量工作流 [quality #44537934785](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44537934785) 在提交 `dc6daf3` 上 4/4 Job 通过，包含 CI 干净环境启动/Compose、八页旅程和浏览器回归；该运行有 Node.js 20 弃用提示。本机一键启动仍受无 Docker CLI 与当前 `.env` 课程开关关闭影响。逐项结果、截图、录像、PDF 和脱敏 DeepSeek 配置诊断见[本轮复测证据](./2026-11-19-live-revalidation/README.md)。用户提供的本机 `.env` 未修改；其 DeepSeek `LLM_BASE_URL` 与 `LLM_PROVIDER` 不匹配，具体修正建议见复测记录。
 
 ## 实测环境
 

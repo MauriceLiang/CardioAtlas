@@ -26,11 +26,11 @@
 
 | Gate | 本轮状态 | 依据 / 待办 |
 |---|---|---|
-| C1 从零启动、健康检查、八页可访问 | **部分通过，仍阻塞** | 手动启动的本机 API/Vite 健康检查通过，八页深链、刷新与可访问性检查通过；没有运行 Compose 一键启动。当前机器没有 Docker CLI，且用户提供的 `.env` 中 `CARDIOATLAS_DEMO_MODE=false`，启动脚本会拒绝课程模式。 |
+| C1 从零启动、健康检查、八页可访问 | **干净 Ubuntu CI 通过；本机 Mac 一键启动待处理** | 当前质量工作流的 `compose-smoke` 通过课程启停脚本、健康检查和命名卷备份恢复，`course-demo-browser` 通过八页旅程。此 Mac 没有 Docker CLI，且用户 `.env` 的 `CARDIOATLAS_DEMO_MODE=false`，所以本机无法按当前配置一键进入课程模式。 |
 | C2 演示数据、Neo4j、FTS5、引用链和正式 draft 隔离 | **通过** | 使用隔离 Neo4j、真实迁移/seed、course preview 集成和 formal draft 门禁测试。 |
 | C3 3D、症状、机制、百科、图谱、问答、专题可操作 | **通过** | 浏览器功能旅程、G0 Metal 验收和恢复/可访问性测试均通过。 |
 | C4 预设旅程从选症状到打印 | **通过** | 实际 course journey 生成并视觉检查 6 份 A4 PDF。 |
-| C5 当前分支 CI 与已知问题 | **待当前提交 CI** | 本轮修改后的当前分支 GitHub Actions 尚未完成；推送后需记录最新 workflow 结果。 |
+| C5 当前分支 CI 与已知问题 | **通过（4/4 Job）** | [quality #44537934785](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44537934785)，提交 `dc6daf3`：`backend-and-frontend`、`compose-smoke`、`course-demo-browser`、`browser-smoke` 全部通过。工作流有 Node.js 20 弃用提示，不影响结果。 |
 | C6 报告、话术、证据和署名 | **材料已归档** | 现有 `docs/delivery/course-demo/` 文档和本目录实际运行证据可复核；不代表教师演练或临床审核。 |
 
 ## DeepSeek 配置核对
