@@ -146,8 +146,8 @@ onBeforeUnmount(() => {
       </section>
       <div v-if="loading && !items.length" class="education-empty" role="status">正在读取机制专题…</div>
       <div v-else-if="!items.length && !scene" class="education-empty" data-testid="mechanism-empty">
-        <strong>机制示意脚本待审核</strong>
-        <p>正式模式在内容审核前不播放病理过程动画，也不在真实心脏模型上标记狭窄或斑块。</p>
+        <strong>当前没有可展示的机制示意脚本</strong>
+        <p>斑块和管腔变化只在独立的原理示意图中展示，不在真实参考心脏模型上标记病灶。</p>
       </div>
       <ul v-else-if="items.length" class="education-list">
         <li v-for="item in items" :key="item.id">

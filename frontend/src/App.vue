@@ -31,7 +31,7 @@ onMounted(async () => {
         <RouterLink to="/atlas" active-class="active">解剖百科</RouterLink>
         <RouterLink to="/graph" active-class="active">知识图谱</RouterLink>
         <RouterLink to="/assistant" active-class="active">AI 讲解</RouterLink>
-        <RouterLink to="/present" active-class="active">医护讲解</RouterLink>
+        <RouterLink to="/present" active-class="active">专题讲解</RouterLink>
       </nav>
 
       <RouterLink class="nav-search" to="/atlas" aria-label="搜索解剖结构">
@@ -41,7 +41,7 @@ onMounted(async () => {
     </header>
 
     <p v-if="isCourseDemo" class="course-demo-notice" role="note">
-      课程演示模式 · 当前展示未经临床审核的候选教学材料，仅用于课堂知识讲解，不构成医学诊断或治疗建议。
+      课程教学演示内容依据公开机构资料整理，用于一般知识学习和软件交互展示；不用于个人诊断、分诊或治疗决策。
     </p>
 
     <main class="main-content">

@@ -1,8 +1,10 @@
 # CardioAtlas v1.3 课程展示版：完整功能修复与 Agent 验收任务
 
+> **范围说明（2026-11-18）**：本文件的 C1–C6 仍是课程验收准则。最终交付实施和逐项结果以 `docs/delivery/45_课程展示交付阻塞与完成清单.md` 及课程证据目录为准。课程内容可在 Agent 核实公开来源、保留原创概述并通过 manifest 校验后用于课堂演示；不要求医生/医学生签字，且不得将记录 `draft` 改成 `approved`。本文件中“正式审核/批准”描述只适用于正式模式，不得作为课程展示的空态或阻塞条件。
+
 > 制定日期：2026-11-18  
 > 目标仓库：`MauriceLiang/CardioAtlas`  
-> 开发起点：`feature/cardioatlas-delivery-hardening`，基线 HEAD `11b583e37b9efdc57649fb2e5a131d567445c5b4`  
+> 开发起点：`feature/cardioatlas-delivery-hardening`，课程实施基线 HEAD `1cc8c2062214255785be2e2fbf21f9d124a70af1`
 > 用途：软件工程课程最终展示，不部署临床环境、不面向患者提供服务。  
 > 状态：**开发任务和验收标准，非已完成报告**。对每项任务须填写实际测试证据才能关闭。
 
@@ -45,15 +47,16 @@ CardioAtlas 是一个可在教师面前当场操作的**心脏结构与冠心病
 
 ### P0-1 修复真实 CI（不接受跳过整个 workflow）
 
-最新推送分支 HEAD 为 `11b583e`，2026-11-18 workflow `44213099751` 的实际状态：
+早期工作流 `44213099751` 和 HEAD `11b583e` 是课程 Demo 整合前的历史失败记录：当时浏览器脚本仍期待旧审核提示，Compose 健康问题也尚未修复。该历史状态不代表当前验收结论。
 
-- `backend-and-frontend` 成功：Python 依赖、迁移、测试、API 契约、资产检查、前端类型检查/构建通过。
-- `browser-smoke` 失败：`frontend/scripts/g0-browser-smoke.mjs` 的 `clickCoronary` 在 `page.waitForFunction` 超时；CI 是 SwiftShader 软件渲染，不可冒称其包含 Metal/Canvas GPU 验收。
-- `compose-smoke` 失败：`docker compose up --build --detach --wait` 返回 `neo4j unhealthy`。原工作流在清理前没有输出容器日志，根因尚未查明。
+**当前课程交付分支验收：**[quality workflow #34](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44425913187) 对提交 `f35b844` 的四个 Job 全部实际通过：
 
-行动：检查新分支中改进的软渲染 G0 测试；保证 GPU 上 Canvas 点击仍在独立 G0 中验收，结果明确记录 `canvasPickCovered`。Compose CI 在失败时记录 `docker compose ps -a`、`docker compose logs neo4j backend web`、`docker inspect ...State`。**根据新日志修复实际 Neo4j 启动/健康检查原因，不能通过禁用健康检查宣告成功**。
+- `backend-and-frontend`：迁移幂等、45 项后端测试、OpenAPI/API 契约、内容/资产检查、前端类型检查/构建和 3 项单测通过。
+- `compose-smoke`：CI 使用 `scripts/start-course-demo.sh` / `scripts/stop-course-demo.sh`，实际验证 `.env` 初始化、Compose 干净启动、迁移、课程种子、内容校验、FTS5、API/Web 健康和命名卷备份恢复；恢复后 23 Entity、20 Relation、7 Source 可查询。
+- `course-demo-browser`：八页课程旅程通过。
+- `browser-smoke`：G0–S7 回归通过。CI 使用 SwiftShader，`canvasPickCovered=false`；真实画布拾取另由当前 M1 Pro 的 Apple Metal 实测验证，未用软件渲染冒充 GPU 结果。
 
-完成标准：同一修复提交关联的 CI 三个 job 真实 PASS，且保留日志链接；未跑过的本机设备测试标为未测。
+完整证据与仍未测环境见 [课程交付清单](45_课程展示交付阻塞与完成清单.md) 和 [课程证据索引](../evidence/course-demo/README.md)。本机 Mac Docker Desktop 和 Windows PowerShell 尚未运行；这两项保留为环境限制，不影响当前 Linux Compose CI 与 M1 Pro 浏览器实测结论。
 
 ### P0-2 课程 Demo 内容主链
 

@@ -16,7 +16,8 @@
     "test:mechanism-fixture": "node scripts/s4-mechanism-diagram-smoke.mjs",
     "test:print-fixture": "node scripts/s5-presentation-fixture-smoke.mjs",
     "test:recovery": "node scripts/s6-recovery-accessibility-smoke.mjs",
-    "test:journey-fixture": "node scripts/s7-review-flow-fixture-smoke.mjs"
+    "test:journey-fixture": "node scripts/s7-review-flow-fixture-smoke.mjs",
+    "test:course-demo-journey": "node scripts/course-demo-journey.mjs"
   },
   "dependencies": {
     "@element-plus/icons-vue": "2.3.2",

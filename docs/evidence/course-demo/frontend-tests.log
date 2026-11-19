@@ -1,0 +1,50 @@
+
+> cardioatlas-v1.3-frontend@1.3.0 test:unit
+> node --test tests/unit/*.test.mjs
+
+✔ only non-empty approved mesh mappings become 3D destinations (0.806625ms)
+✔ visual action links require approved entities and matching visual destinations (0.170583ms)
+✔ a mechanism link preserves an allowed scene and safely defaults an absent step (0.08825ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.817459
+
+> cardioatlas-v1.3-frontend@1.3.0 build
+> npm run typecheck && vite build
+
+
+> cardioatlas-v1.3-frontend@1.3.0 typecheck
+> vue-tsc --noEmit
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 1638 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                             0.65 kB │ gzip:   0.43 kB
+dist/assets/index-CXfRNwCt.css             90.59 kB │ gzip:  16.03 kB
+dist/assets/visualTargets-D_GvSo-7.js       0.75 kB │ gzip:   0.46 kB
+dist/assets/HomeView-Dhs_ygpC.js            1.25 kB │ gzip:   0.78 kB
+dist/assets/graph-CPhX7H7Z.js               1.76 kB │ gzip:   0.72 kB
+dist/assets/SourceList-CDD3y140.js          2.39 kB │ gzip:   1.24 kB
+dist/assets/AtlasView-CwptbOeL.js           6.22 kB │ gzip:   3.01 kB
+dist/assets/SymptomsView-DN8tPDdp.js        6.31 kB │ gzip:   2.83 kB
+dist/assets/MechanismView-D3_7Z4Md.js       6.94 kB │ gzip:   3.33 kB
+dist/assets/PresentationView-iAUgtAg2.js    6.96 kB │ gzip:   3.04 kB
+dist/assets/AssistantView-cE2IAdhv.js       7.17 kB │ gzip:   3.35 kB
+dist/assets/ExploreView-DXYALCQK.js        15.21 kB │ gzip:   6.11 kB
+dist/assets/index-ConOFQK3.js             128.21 kB │ gzip:  49.41 kB
+dist/assets/GraphView-gRhEnCzX.js         447.05 kB │ gzip: 142.55 kB
+dist/assets/HeartCanvas-CyEGO8Bz.js       614.91 kB │ gzip: 156.10 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 326ms

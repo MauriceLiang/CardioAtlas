@@ -64,7 +64,7 @@ await page.screenshot({ path: resolve(screenshotDir, 's1-atlas.png'), fullPage: 
 await page.getByRole('link', { name: '知识图谱', exact: true }).click()
 await page.waitForURL('**/graph')
 await page.getByTestId('graph-empty').waitFor()
-await page.getByText('当前可查询 0 个实体、0 条关系。课程模式可预览草稿，正式模式保留审核门禁。', { exact: true }).waitFor()
+await page.getByText('当前可查询数据包含 0 个实体、0 条关系。', { exact: true }).waitFor()
 await page.screenshot({ path: resolve(screenshotDir, 's1-graph.png'), fullPage: true })
 
 const draftAccess = await page.evaluate(async () => {

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.3.0",
+  "appliedMigrations": [],
+  "result": "PASS",
+  "neo4jVersion": "2026.10.2"
+}
+{
+  "result": "PASS",
+  "seedHash": "6ab8292e537684631e5b8b0b16bf3311eec9838911cb6152b7a005825615d752",
+  "graphVersion": "graph-6ab8292e5376",
+  "sourceCount": 7,
+  "statementCount": 23,
+  "entityCount": 23,
+  "relationCount": 20,
+  "reviewStatusCounts": {
+    "draft": 73
+  },
+  "mode": "seed",
+  "neo4jVersion": "2026.10.2"
+}
+{
+  "result": "PASS",
+  "errors": [],
+  "manifest": "data/demo/course_content_manifest.json",
+  "manifestCounts": {
+    "sourceIds": 7,
+    "statementIds": 23,
+    "entityIds": 23,
+    "relationIds": 20,
+    "supportRelationIds": 23,
+    "chunkIds": 23,
+    "sceneIds": 1,
+    "topicIds": 3
+  },
+  "courseMode": "course_demo",
+  "reviewStatusMutationAllowed": false,
+  "reviewStatusCounts": {
+    "draft": 100
+  },
+  "seedHash": "6ab8292e537684631e5b8b0b16bf3311eec9838911cb6152b7a005825615d752",
+  "meshAssetSha256": "738f4ef251728c2d52e9abb00191efa0e7d1f1b4079dc0a5451855130b49a946",
+  "sourceDomains": [
+    "www.ahrq.gov",
+    "www.heart.org",
+    "www.nhlbi.nih.gov"
+  ],
+  "sourceCheck": "HTTPS、域名 allowlist、引用链、实际 GLB 网格及已知文案风险已由脚本检查；医学内容仍为 draft，不代表临床审核。"
+}
+{
+  "result": "PASS",
+  "indexPath": "index/cardioatlas-demo.sqlite3",
+  "indexVersion": "fts5-7369802e74277f4b",
+  "chunkCount": 23,
+  "manifestChunkCount": 23,
+  "reviewStatusMutationAllowed": false
+}

@@ -1,0 +1,186 @@
+{
+  "result": "PASS",
+  "baseUrl": "http://127.0.0.1:5174",
+  "browser": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+    "headless": false,
+    "launchArgs": [
+      "--enable-webgl"
+    ],
+    "homeModelReadyMs": 2298,
+    "referenceModelReadyMs": 52
+  },
+  "routeSequence": [
+    "/",
+    "/",
+    "/",
+    "/",
+    "/symptoms",
+    "/symptoms",
+    "/symptoms",
+    "/symptoms",
+    "/graph",
+    "/graph",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/mechanism",
+    "/mechanism",
+    "/mechanism",
+    "/mechanism",
+    "/assistant",
+    "/assistant",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "badResponses": [],
+  "pdfs": [
+    {
+      "topic": "斑块与冠状动脉狭窄",
+      "audience": "patient",
+      "filename": "斑块与冠状动脉狭窄-patient.pdf",
+      "bytes": 248922,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "斑块与冠状动脉狭窄",
+      "audience": "professional",
+      "filename": "斑块与冠状动脉狭窄-professional.pdf",
+      "bytes": 259153,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "冠状动脉与心肌供血",
+      "audience": "patient",
+      "filename": "冠状动脉与心肌供血-patient.pdf",
+      "bytes": 227686,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "冠状动脉与心肌供血",
+      "audience": "professional",
+      "filename": "冠状动脉与心肌供血-professional.pdf",
+      "bytes": 250902,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "相关症状不等于确诊",
+      "audience": "patient",
+      "filename": "相关症状不等于确诊-patient.pdf",
+      "bytes": 269243,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "相关症状不等于确诊",
+      "audience": "professional",
+      "filename": "相关症状不等于确诊-professional.pdf",
+      "bytes": 281569,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "home",
+      "status": "PASS",
+      "visibleCourseNotice": true
+    },
+    {
+      "id": "symptom-and-source",
+      "status": "PASS",
+      "sourceHref": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/symptoms"
+    },
+    {
+      "id": "graph-to-atlas",
+      "status": "PASS",
+      "selectedGraphNode": "冠心病"
+    },
+    {
+      "id": "atlas-to-3d",
+      "status": "PASS",
+      "selectedEntityId": "anatomy.left_coronary_artery",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)"
+    },
+    {
+      "id": "3d-select-reset-cycles",
+      "status": "PASS",
+      "iterations": 10,
+      "durationMs": 580,
+      "heapBeforeBytes": 55132745,
+      "heapAfterBytes": 58059436
+    },
+    {
+      "id": "mechanism",
+      "status": "PASS",
+      "stages": [
+        "healthy",
+        "plaque",
+        "narrowed",
+        "reduced_supply_concept"
+      ]
+    },
+    {
+      "id": "assistant-with-evidence",
+      "status": "PASS",
+      "evidenceCount": 6
+    },
+    {
+      "id": "urgent-safety-case",
+      "status": "PASS",
+      "answerMode": "blocked"
+    },
+    {
+      "id": "presentation-and-print",
+      "status": "PASS",
+      "topicCount": 3,
+      "pdfCount": 6
+    }
+  ],
+  "canvasPickTested": false,
+  "startedAt": "2026-11-18T14:46:34.857Z",
+  "finishedAt": "2026-11-18T14:46:42.189Z",
+  "videoPath": "/Users/maurice/.codex/worktrees/course-demo-final-delivery/CardioAtlas_v1.3_Agent_交付包/docs/evidence/course-demo/video/page@02475bd33fa1e4ceb626ea49f2986434.webm"
+}

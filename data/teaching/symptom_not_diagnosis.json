@@ -8,8 +8,8 @@
     {
       "id": "symptom-context",
       "factIds": ["statement.chd_may_include_chest_discomfort", "statement.chd_may_include_shortness_of_breath"],
-      "professionalText": "胸部不适和气促可见于冠心病相关表现，但单凭这些表现不能判断病因。",
-      "patientText": "胸部不适或气促可能有很多原因，不能只凭症状判断是不是冠心病。",
+      "professionalText": "NHLBI 资料将胸部不适和气促列为冠心病可能相关表现。",
+      "patientText": "胸部不适和气促可能出现在冠心病相关表现中。",
       "sourceIds": ["source.nhlbi_chd_symptoms"],
       "visualAction": { "type": "none", "targetId": "symptom.chest_discomfort" }
     },
@@ -34,5 +34,5 @@
     "仅凭胸部不适可以确定病因吗？",
     "如果眼下出现疑似急症表现，应该先做什么？"
   ],
-  "disclaimer": "待人工审核的通用知识讲解候选稿，不提供诊断、分诊或治疗建议；急症提示应适配所在地。"
+  "disclaimer": "课程教学演示内容，依据公开机构资料整理；症状示例不是自测或诊断工具，不用于个人分诊或治疗决策。若正在出现疑似急症警讯，请立即联系所在地急救服务。"
 }

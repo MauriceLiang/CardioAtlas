@@ -22,6 +22,7 @@ from app.contracts import (
     VisualAction,
     VisualActionType,
 )
+from app.course_manifest import course_id_set, load_course_manifest
 
 
 class SceneCatalogStep(StrictContract):
@@ -95,14 +96,19 @@ class ContentCatalog:
     def __init__(self, project_root: Path) -> None:
         self.data_root = project_root / "data"
         self.course_preview = os.getenv("CARDIOATLAS_DEMO_MODE", "false").lower() == "true"
+        self.course_manifest = load_course_manifest(project_root) if self.course_preview else None
 
     def _is_visible(self, status: ReviewStatus) -> bool:
         return status == ReviewStatus.APPROVED or (self.course_preview and status == ReviewStatus.DRAFT)
 
     def _snapshot(self) -> dict[str, object]:
+        manifest = self.course_manifest
         sources = _read_jsonl(self.data_root / "seeds" / "sources.jsonl", SourceRecord)
         approved_sources = {
-            source.id: source for source in sources if self._is_visible(source.reviewStatus)
+            source.id: source
+            for source in sources
+            if self._is_visible(source.reviewStatus)
+            and (manifest is None or source.id in course_id_set(manifest, "sourceIds"))
         }
         statements = _read_jsonl(self.data_root / "seeds" / "statements.jsonl", StatementRecord)
         approved_statements = {
@@ -110,6 +116,7 @@ class ContentCatalog:
             for item in statements
             if self._is_visible(item.reviewStatus)
             and set(item.sourceIds).issubset(approved_sources)
+            and (manifest is None or item.id in course_id_set(manifest, "statementIds"))
         }
         entities = _read_jsonl(self.data_root / "seeds" / "entities.jsonl", Entity)
         approved_entities = {
@@ -117,6 +124,7 @@ class ContentCatalog:
             for item in entities
             if self._is_visible(item.reviewStatus)
             and set(item.sourceIds).issubset(approved_sources)
+            and (manifest is None or item.id in course_id_set(manifest, "entityIds"))
         }
         approved_entity_ids = set(approved_entities)
         raw_scenes = _read_json_records(self.data_root / "scenes", SceneCatalogRecord)
@@ -126,8 +134,16 @@ class ContentCatalog:
             if self._is_visible(item.reviewStatus)
             and set(item.sourceIds).issubset(approved_sources)
             and all(set(step.sourceIds).issubset(approved_sources) for step in item.steps)
+            and (manifest is None or item.sceneId in course_id_set(manifest, "sceneIds"))
         }
         mesh_names = self._approved_mesh_names(self.course_preview)
+        if manifest is not None:
+            mesh_names &= {
+                mesh_name
+                for mapping in manifest["meshMappings"]
+                if mapping.get("entityId") in approved_entity_ids
+                for mesh_name in mapping.get("meshNames", [])
+            }
         while True:
             validated_scenes = {
                 scene_id: scene
@@ -145,6 +161,7 @@ class ContentCatalog:
             item.id: item
             for item in raw_topics
             if self._is_visible(item.reviewStatus)
+            and (manifest is None or item.id in course_id_set(manifest, "topicIds"))
             and all(
                 set(step.sourceIds).issubset(approved_sources)
                 and set(step.factIds).issubset(approved_statements)
@@ -300,6 +317,14 @@ class ContentCatalog:
         scenes = snapshot["scenes"]
         assert isinstance(entities, dict) and isinstance(scenes, dict)
         approved_mesh_names = self._approved_mesh_names(self.course_preview)
+        manifest_mappings = None
+        if self.course_manifest is not None:
+            manifest_mappings = {
+                (mapping.get("entityId"), mesh_name)
+                for mapping in self.course_manifest["meshMappings"]
+                for mesh_name in mapping.get("meshNames", [])
+            }
+            approved_mesh_names &= {mesh_name for _, mesh_name in manifest_mappings}
         try:
             mesh_map = json.loads(MESH_MAP_PATH.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -315,6 +340,7 @@ class ContentCatalog:
                 for mapping in mesh_map.get("mappings", [])
                 if (mapping.get("reviewStatus") == "approved" or (self.course_preview and mapping.get("reviewStatus") == "draft"))
                 and mapping.get("entityId") == entity_id
+                and (manifest_mappings is None or all((entity_id, name) in manifest_mappings for name in mapping.get("meshNames", [])))
                 and mapping.get("renderMode") == "mesh"
             ]
             for mapping in mappings:

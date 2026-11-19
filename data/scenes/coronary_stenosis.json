@@ -3,7 +3,7 @@
   "kind": "conceptual_coronary_stenosis",
   "revision": "0.1",
   "reviewStatus": "draft",
-  "disclaimer": "医学原理示意，不代表患者真实影像，不提供定量狭窄判断，也不是血流动力学仿真。当前脚本和动画仍待人工医学内容审核。",
+  "disclaimer": "课程教学原理示意，不代表患者真实影像，不提供定量狭窄判断，也不是血流动力学仿真。",
   "sourceIds": [
     "source.nhlbi_heart_blood_flow",
     "source.nhlbi_chd_causes"

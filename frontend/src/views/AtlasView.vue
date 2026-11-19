@@ -155,7 +155,7 @@ onBeforeUnmount(() => {
         <div v-else-if="!items.length" class="catalog-empty" data-testid="catalog-empty">
           <span class="empty-icon" aria-hidden="true">i</span>
           <strong>当前没有可查询的知识条目</strong>
-          <p>知识关系和来源完成整理后会显示在这里。课程模式可预览标识为候选的教学资料，正式模式保留审核门禁。</p>
+          <p>课程演示条目通过来源 ID 关联公开机构资料。若列表为空，请检查课程数据服务和来源索引。</p>
         </div>
         <ul v-else class="entity-list">
           <li v-for="entity in items" :key="entity.id">

@@ -1,5 +1,7 @@
 # Source URL and reuse boundary check
 
+> **课程范围说明（2026-11-18）**：下文的人工临床/法律审核结论用于未来正式医疗产品或广泛分发的风险记录，不构成课程演示阻塞项。课程版仅使用公开权威来源链接和项目原创中文概述，不复制第三方长文本、图像、Logo 或 PDF；课程模式通过 `data/demo/course_content_manifest.json` 限定展示范围。所有底层内容仍保持 `draft`，本说明不代表医疗或法律批准。课程界面急救提示使用“联系所在地急救服务”的地区中性表达。
+
 **Checked:** 2026-11-17. This is an automated-source/metadata review by the development agent, not a medical, copyright, or legal approval. The source JSONL was left unchanged because the live Neo4j seed is protected against metadata collisions; its existing `checkedAt` values were not overwritten. Every source remains `draft`.
 
 ## Source records

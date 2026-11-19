@@ -12,7 +12,7 @@ type LearningLayer = { mode: ModelMode; title: string; intro: string }
 const learningLayers: LearningLayer[] = [
   { mode: 'showcase', title: '整体外观', intro: '先观察心脏外形和表面血管。此模型是单一整体网格，不含切面或独立心腔。' },
   { mode: 'previous', title: '房室分区', intro: '通过分区模型认识左右心房、心室壁与心室腔、近端大血管及部分冠脉；此模型不含瓣膜或独立点选控制。' },
-  { mode: 'reference', title: '细部定位', intro: '深入定位 51 个 HRA 源结构，包括瓣膜、乳头肌、心腔和心脏血管；模型映射仍待审核。' },
+  { mode: 'reference', title: '细部定位', intro: '定位 51 个 HRA 源结构，包括瓣膜、乳头肌、心腔和心脏血管；位置来自参考模型的实际网格。' },
 ]
 
 const route = useRoute()
@@ -82,11 +82,11 @@ async function loadApprovedMappings() {
     const mappings = response.data.meshMappings.filter((mapping) => mapping.renderMode === 'mesh' && mapping.meshNames.length)
     approvedEntityByMesh.value = new Map(mappings.flatMap((mapping) => mapping.meshNames.map((meshName) => [meshName, mapping.entityId] as const)))
     if (requestedEntityId.value && !approvedEntityIds.value.has(requestedEntityId.value)) {
-      fallbackNotice.value = '该实体尚无已审核的三维网格映射；页面不会按草稿映射定位模型。可在百科中查看已发布条目。'
+      fallbackNotice.value = '参考模型没有该实体的独立网格映射；页面不会用其他结构代替。可在百科中查看该条目的来源信息。'
     }
   } catch {
     if (generation === manifestGeneration && !(controller.signal.aborted)) {
-      manifestError.value = '已审核的三维映射清单暂不可用；模型仍可浏览，但不会按实体 ID 定位。'
+      manifestError.value = '三维映射清单暂不可用；模型仍可浏览，但不会按实体 ID 定位。'
     }
   }
 }
@@ -228,6 +228,7 @@ function isolateSelectedMesh() {
               :key="item.name"
               class="structure-item"
               :class="{ 'is-selected': selected?.meshName === item.name }"
+              :data-mesh-name="item.name"
               role="listitem"
             >
               <button class="structure-pick" type="button" @click="focusStructure(item.name)">
@@ -255,9 +256,9 @@ function isolateSelectedMesh() {
           </button>
         </div>
 
-        <div class="tree-footer">
+          <div class="tree-footer">
           <span class="status-dot" aria-hidden="true"></span>
-          <div><strong>模型映射待核验</strong><small>知识节点与实际网格分别管理</small></div>
+          <div><strong>结构与知识分开管理</strong><small>仅定位清单中实际存在的网格</small></div>
         </div>
       </aside>
 
@@ -405,14 +406,14 @@ function isolateSelectedMesh() {
           <p v-else-if="selected" class="unmapped-label">该结构尚未关联已审知识实体；名称和 ontology ID 来自 HRA 源清单。</p>
           <p v-else class="empty-selection">点击模型中的网格，或从已映射结构列表进入。</p>
 
-          <div v-if="selected?.entityId" class="mapping-review-note">
-            <strong>映射待人工审核</strong>
-            <p>该对应关系来自模型来源清单，尚未作为已审临床解剖结论发布。</p>
+          <div v-if="selected?.entityId" class="mapping-source-note">
+            <strong>模型实体映射</strong>
+            <p>实体 ID 与参考模型的实际网格名称关联，用于交互定位和来源追踪。</p>
           </div>
 
           <div class="model-boundary">
             <strong>模型范围</strong>
-            <p>HRA 男性参考标本，静态用于解剖定位；默认聚焦心脏、冠脉与近端血管，远端血管可通过“全结构”查看。不含病灶或运动仿真。项目内网格映射仍待审核。</p>
+            <p>HRA 男性参考标本，静态用于解剖定位；默认聚焦心脏、冠脉与近端血管，远端血管可通过“全结构”查看。不含病灶或运动仿真。</p>
           </div>
 
           <button v-if="selected" class="text-button clear-selection" type="button" @click="clearSelection">
