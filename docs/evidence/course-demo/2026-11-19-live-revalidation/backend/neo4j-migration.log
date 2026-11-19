@@ -1,0 +1,6 @@
+{
+  "schemaVersion": "1.3.0",
+  "appliedMigrations": [],
+  "result": "PASS",
+  "neo4jVersion": "2026.10.2"
+}

@@ -1,0 +1,9 @@
+/Users/maurice/.codex/worktrees/course-demo-final-delivery/CardioAtlas_v1.3_Agent_交付包/backend/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_live_api_reports_review_gate_without_publishing_drafts (test_s1_neo4j.Neo4jSprintOneIntegrationTests.test_live_api_reports_review_gate_without_publishing_drafts) ... ok
+test_real_schema_seed_is_idempotent_and_evidence_is_traceable (test_s1_neo4j.Neo4jSprintOneIntegrationTests.test_real_schema_seed_is_idempotent_and_evidence_is_traceable) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.302s
+
+OK

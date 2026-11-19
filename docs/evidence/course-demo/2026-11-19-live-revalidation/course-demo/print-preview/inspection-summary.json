@@ -1,0 +1,55 @@
+{
+  "result": "PASS",
+  "pdfCount": 6,
+  "allOnePageA4": true,
+  "items": [
+    {
+      "file": "冠状动脉与心肌供血-patient.pdf",
+      "pages": 1,
+      "pageSize": "594.96 x 841.92 pts (A4)",
+      "a4": true,
+      "bytes": 227694,
+      "render": "/private/tmp/cardioatlas-functional-smokes/course-demo/pdf-preview/冠状动脉与心肌供血-patient-1.png"
+    },
+    {
+      "file": "冠状动脉与心肌供血-professional.pdf",
+      "pages": 1,
+      "pageSize": "594.96 x 841.92 pts (A4)",
+      "a4": true,
+      "bytes": 250910,
+      "render": "/private/tmp/cardioatlas-functional-smokes/course-demo/pdf-preview/冠状动脉与心肌供血-professional-1.png"
+    },
+    {
+      "file": "斑块与冠状动脉狭窄-patient.pdf",
+      "pages": 1,
+      "pageSize": "594.96 x 841.92 pts (A4)",
+      "a4": true,
+      "bytes": 248930,
+      "render": "/private/tmp/cardioatlas-functional-smokes/course-demo/pdf-preview/斑块与冠状动脉狭窄-patient-1.png"
+    },
+    {
+      "file": "斑块与冠状动脉狭窄-professional.pdf",
+      "pages": 1,
+      "pageSize": "594.96 x 841.92 pts (A4)",
+      "a4": true,
+      "bytes": 259161,
+      "render": "/private/tmp/cardioatlas-functional-smokes/course-demo/pdf-preview/斑块与冠状动脉狭窄-professional-1.png"
+    },
+    {
+      "file": "相关症状不等于确诊-patient.pdf",
+      "pages": 1,
+      "pageSize": "594.96 x 841.92 pts (A4)",
+      "a4": true,
+      "bytes": 269251,
+      "render": "/private/tmp/cardioatlas-functional-smokes/course-demo/pdf-preview/相关症状不等于确诊-patient-1.png"
+    },
+    {
+      "file": "相关症状不等于确诊-professional.pdf",
+      "pages": 1,
+      "pageSize": "594.96 x 841.92 pts (A4)",
+      "a4": true,
+      "bytes": 281577,
+      "render": "/private/tmp/cardioatlas-functional-smokes/course-demo/pdf-preview/相关症状不等于确诊-professional-1.png"
+    }
+  ]
+}

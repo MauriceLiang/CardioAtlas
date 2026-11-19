@@ -1,0 +1,26 @@
+{
+  "result": "PASS",
+  "courseManifestChunkCount": 23,
+  "reviewStatusMutationAllowed": false,
+  "vectorReport": {
+    "vectorVersion": "sqlite-vector-791db6e8bab232c9",
+    "model": "BAAI/bge-small-zh-v1.5@46fbe35fd437+qzh1",
+    "indexedChunkCount": 23
+  },
+  "queryMode": "hybrid",
+  "resultCount": 5,
+  "matchedModes": [
+    "lexical",
+    "vector"
+  ],
+  "topChunkIds": [
+    "chunk.coronary_supply_myocardium",
+    "chunk.stenosis_flow",
+    "chunk.left_coronary_supply",
+    "chunk.myocardium_layer",
+    "chunk.coronary_vessel_response"
+  ],
+  "onnxRuntimeTelemetry": "disabled",
+  "embeddingApiRequests": 0,
+  "database": "temporary isolated SQLite"
+}

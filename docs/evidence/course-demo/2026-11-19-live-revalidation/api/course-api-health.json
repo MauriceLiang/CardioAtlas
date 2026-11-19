@@ -1,0 +1,230 @@
+{
+  "/api/v1/health": {
+    "data": {
+      "status": "ok",
+      "services": {
+        "api": "ok",
+        "graph": "ok",
+        "content": "course_demo",
+        "visual_asset": "verified",
+        "retrieval": "ready",
+        "vector_search": "not_configured",
+        "llm": "disabled"
+      },
+      "versions": {
+        "schemaVersion": "1.3.0",
+        "assetVersion": "hra-male-heart-v1.3-cardiac-vasculature-v1.3",
+        "graphVersion": "graph-6ab8292e5376"
+      }
+    },
+    "meta": {
+      "request_id": "48c7b4be-ed79-4df8-ac96-918557bbb29f",
+      "schema_version": "1.3.0"
+    }
+  },
+  "/api/v1/visual/manifest": {
+    "data": {
+      "assetVersion": "hra-male-heart-v1.3-cardiac-vasculature-v1.3",
+      "meshMappings": [
+        {
+          "entityId": "anatomy.left_coronary_artery",
+          "meshNames": [
+            "VH_M_left_coronary_artery"
+          ],
+          "renderMode": "mesh"
+        },
+        {
+          "entityId": "anatomy.right_coronary_artery",
+          "meshNames": [
+            "VH_M_right_coronary_artery"
+          ],
+          "renderMode": "mesh"
+        }
+      ],
+      "sceneIds": [
+        "scene.coronary_stenosis"
+      ],
+      "license": "CC BY 4.0"
+    },
+    "meta": {
+      "request_id": "f44e5108-1264-49ca-b785-841283dac05e",
+      "schema_version": "1.3.0"
+    }
+  },
+  "/api/v1/symptoms": {
+    "data": {
+      "items": [
+        {
+          "id": "symptom.shortness_of_breath",
+          "kind": "symptom",
+          "zhName": "气促",
+          "enName": "Shortness of breath",
+          "summary": "气促可与多种原因有关，不能单独用于判断冠心病。此处仅作通用知识介绍。",
+          "sourceIds": [
+            "source.nhlbi_chd_symptoms"
+          ],
+          "renderMode": "none",
+          "visualSceneId": null,
+          "reviewStatus": "draft",
+          "revision": "0.1",
+          "aliases": [
+            "呼吸困难"
+          ]
+        },
+        {
+          "id": "symptom.chest_discomfort",
+          "kind": "symptom",
+          "zhName": "胸部不适",
+          "enName": "Chest discomfort",
+          "summary": "胸部不适可与多种病因有关，不能单独用于判断冠心病。此处仅作通用知识介绍。",
+          "sourceIds": [
+            "source.nhlbi_chd_symptoms"
+          ],
+          "renderMode": "none",
+          "visualSceneId": null,
+          "reviewStatus": "draft",
+          "revision": "0.1",
+          "aliases": [
+            "胸痛"
+          ]
+        },
+        {
+          "id": "symptom.neck_pain",
+          "kind": "symptom",
+          "zhName": "颈部疼痛或不适",
+          "enName": "Neck pain or discomfort",
+          "summary": "NHLBI 将其列为冠心病相关表现之一；颈部不适也可能有其他原因，不能用于个人诊断。",
+          "sourceIds": [
+            "source.nhlbi_chd_symptoms"
+          ],
+          "renderMode": "none",
+          "visualSceneId": null,
+          "reviewStatus": "draft",
+          "revision": "0.1",
+          "aliases": [
+            "颈部不适"
+          ]
+        }
+      ],
+      "safetyNotice": "症状表现可能与多种情况相关；本页面仅供一般教育，不用于诊断。若急症正在发生，请联系当地急救服务。"
+    },
+    "meta": {
+      "request_id": "43d12418-85ba-49c5-a51d-46b29c6d359c",
+      "schema_version": "1.3.0"
+    }
+  },
+  "/api/v1/mechanisms": {
+    "data": {
+      "items": [
+        {
+          "id": "mechanism.coronary_stenosis",
+          "kind": "mechanism",
+          "zhName": "冠状动脉狭窄",
+          "enName": "Coronary artery narrowing",
+          "summary": "冠状动脉变窄是血管病理概念；本项目将以独立原理示意讲解，不在参考心脏网格中创建病灶。",
+          "sourceIds": [
+            "source.nhlbi_chd_causes"
+          ],
+          "renderMode": "none",
+          "visualSceneId": null,
+          "reviewStatus": "draft",
+          "revision": "0.1",
+          "aliases": [
+            "冠脉狭窄"
+          ]
+        },
+        {
+          "id": "mechanism.plaque_buildup",
+          "kind": "mechanism",
+          "zhName": "动脉粥样斑块累积",
+          "enName": "Plaque buildup",
+          "summary": "动脉中的斑块累积可使血管硬化、变窄。该内容不表示模型中存在患者病灶。",
+          "sourceIds": [
+            "source.nhlbi_chd_causes"
+          ],
+          "renderMode": "none",
+          "visualSceneId": null,
+          "reviewStatus": "draft",
+          "revision": "0.1",
+          "aliases": [
+            "斑块累积"
+          ]
+        },
+        {
+          "id": "mechanism.atherosclerosis",
+          "kind": "mechanism",
+          "zhName": "动脉粥样硬化",
+          "enName": "Atherosclerosis",
+          "summary": "与动脉内斑块累积、硬化和管腔变窄相关的病理机制概念；仅用于一般知识学习。",
+          "sourceIds": [
+            "source.nhlbi_chd_causes"
+          ],
+          "renderMode": "none",
+          "visualSceneId": null,
+          "reviewStatus": "draft",
+          "revision": "0.1",
+          "aliases": []
+        },
+        {
+          "id": "mechanism.reduced_myocardial_perfusion",
+          "kind": "mechanism",
+          "zhName": "心肌供血减少",
+          "enName": "Reduced blood flow to heart muscle",
+          "summary": "冠状动脉变窄可能降低或阻断流向心肌的血流。",
+          "sourceIds": [
+            "source.nhlbi_chd_causes"
+          ],
+          "renderMode": "none",
+          "visualSceneId": null,
+          "reviewStatus": "draft",
+          "revision": "0.1",
+          "aliases": []
+        }
+      ]
+    },
+    "meta": {
+      "request_id": "3483d2f2-f208-40b9-988e-fe21644e27b4",
+      "schema_version": "1.3.0"
+    }
+  },
+  "/api/v1/present/topics": {
+    "data": {
+      "items": [
+        {
+          "id": "topic.coronary_stenosis",
+          "title": "斑块与冠状动脉狭窄",
+          "revision": "0.1",
+          "purpose": "用四个阶段说明斑块与管腔变化的一般原理，不模拟真实患者病变。"
+        },
+        {
+          "id": "topic.coronary_supply",
+          "title": "冠状动脉与心肌供血",
+          "revision": "0.1",
+          "purpose": "认识冠状动脉如何为心肌提供血液，以及主要冠脉的基本供血关系。"
+        },
+        {
+          "id": "topic.symptom_not_diagnosis",
+          "title": "相关症状不等于确诊",
+          "revision": "0.1",
+          "purpose": "解释症状与冠心病的非特异性，并说明个人诊断需要医疗专业评估。"
+        }
+      ]
+    },
+    "meta": {
+      "request_id": "d705a33f-bb23-4646-a884-881ea582e405",
+      "schema_version": "1.3.0"
+    }
+  },
+  "/api/v1/graph/stats": {
+    "data": {
+      "entityCount": 23,
+      "relationCount": 20,
+      "sourceCount": 7,
+      "graphVersion": "graph-6ab8292e5376"
+    },
+    "meta": {
+      "request_id": "d6935c98-9ecd-4e8a-a5bc-5e00c286c34f",
+      "schema_version": "1.3.0"
+    }
+  }
+}

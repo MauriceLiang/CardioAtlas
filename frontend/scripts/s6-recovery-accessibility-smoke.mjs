@@ -20,9 +20,20 @@ const browser = await chromium.launch({
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
 const page = await context.newPage()
 const uncaughtErrors = []
+const consoleErrors = []
+const expectedFailureConsoleErrors = []
 const failedResponses = []
 const externalRequests = []
 page.on('pageerror', (error) => uncaughtErrors.push(error.message))
+page.on('console', (message) => {
+  if (message.type() !== 'error') return
+  const text = message.text()
+  if (/Failed to load resource: the server responded with a status of 503 \(Service Unavailable\)/.test(text)) {
+    expectedFailureConsoleErrors.push(text)
+    return
+  }
+  consoleErrors.push(text)
+})
 page.on('response', (response) => {
   if (response.status() >= 500) failedResponses.push({ path: new URL(response.url()).pathname, status: response.status() })
 })
@@ -244,6 +255,7 @@ await page.getByRole('heading', { name: '解剖结构' }).waitFor()
 const historyNavigation = ['home → explore', 'back → home', 'forward → explore']
 
 assert.deepEqual(uncaughtErrors, [])
+assert.deepEqual(consoleErrors, [], 'browser console errors')
 assert.deepEqual(externalRequests, [])
 assert.deepEqual(failedResponses.map(({ status }) => status), [503, 503, 503, 503, 503, 503, 503, 503])
 const result = {
@@ -256,6 +268,8 @@ const result = {
   expectedTransientFailures: failedResponses,
   mobileWidths,
   uncaughtErrors,
+  consoleErrors,
+  expectedFailureConsoleErrorCount: expectedFailureConsoleErrors.length,
   externalRequests: externalRequests.length,
   scope: 'accessible names/headings/alt, Tab traversal of all detected visible controls, and reduced-motion damping behavior; not a full WCAG audit',
 }

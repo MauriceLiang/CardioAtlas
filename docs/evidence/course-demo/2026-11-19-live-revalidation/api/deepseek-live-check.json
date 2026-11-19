@@ -1,0 +1,31 @@
+{
+  "testedAt": "2026-11-19",
+  "fixedQuestion": "冠状动脉为心肌供血吗",
+  "providedEnv": {
+    "apiKeyPresent": true,
+    "provider": "deepseek",
+    "baseUrlHost": "api.openai.com",
+    "model": "deepseek-flash",
+    "thinkingMode": "disabled",
+    "courseDemoMode": false,
+    "vectorSearchEnabled": false
+  },
+  "asConfigured": {
+    "apiHttpStatus": 200,
+    "safeProviderError": "HTTP 401",
+    "answerMode": "excerpt",
+    "evidenceCount": 6,
+    "result": "safe fallback; model not accepted"
+  },
+  "temporaryEndpointOverride": {
+    "baseUrl": "https://api.deepseek.com",
+    "apiHttpStatus": 200,
+    "answerMode": "model",
+    "status": "ok",
+    "evidenceCount": 6,
+    "validatedCitationCount": 3,
+    "result": "PASS"
+  },
+  "secretPrintedOrStored": false,
+  "providedEnvModified": false
+}

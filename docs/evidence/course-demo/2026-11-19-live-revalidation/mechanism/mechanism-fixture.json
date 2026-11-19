@@ -1,0 +1,14 @@
+{
+  "result": "PASS",
+  "fixtureOnly": true,
+  "timestamp": "2026-11-19T13:25:03.871Z",
+  "displayedStages": [
+    "healthy",
+    "plaque",
+    "narrowed",
+    "reduced_supply_concept"
+  ],
+  "externalRequests": 0,
+  "pageErrors": [],
+  "screenshot": "/private/tmp/cardioatlas-functional-smokes/screenshots/mechanism-fixture.png"
+}

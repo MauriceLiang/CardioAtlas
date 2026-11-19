@@ -1,0 +1,188 @@
+{
+  "result": "PASS",
+  "baseUrl": "http://127.0.0.1:5174",
+  "browser": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "webglRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "headless": true,
+    "launchArgs": [
+      "--enable-webgl",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader"
+    ],
+    "homeModelReadyMs": 2119,
+    "referenceModelReadyMs": 172
+  },
+  "routeSequence": [
+    "/",
+    "/",
+    "/",
+    "/",
+    "/symptoms",
+    "/symptoms",
+    "/symptoms",
+    "/symptoms",
+    "/graph",
+    "/graph",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/mechanism",
+    "/mechanism",
+    "/mechanism",
+    "/mechanism",
+    "/assistant",
+    "/assistant",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present",
+    "/present"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "badResponses": [],
+  "pdfs": [
+    {
+      "topic": "斑块与冠状动脉狭窄",
+      "audience": "patient",
+      "filename": "斑块与冠状动脉狭窄-patient.pdf",
+      "bytes": 248930,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "斑块与冠状动脉狭窄",
+      "audience": "professional",
+      "filename": "斑块与冠状动脉狭窄-professional.pdf",
+      "bytes": 259161,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "冠状动脉与心肌供血",
+      "audience": "patient",
+      "filename": "冠状动脉与心肌供血-patient.pdf",
+      "bytes": 227694,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "冠状动脉与心肌供血",
+      "audience": "professional",
+      "filename": "冠状动脉与心肌供血-professional.pdf",
+      "bytes": 250910,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "相关症状不等于确诊",
+      "audience": "patient",
+      "filename": "相关症状不等于确诊-patient.pdf",
+      "bytes": 269251,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "相关症状不等于确诊",
+      "audience": "professional",
+      "filename": "相关症状不等于确诊-professional.pdf",
+      "bytes": 281577,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "home",
+      "status": "PASS",
+      "visibleCourseNotice": true
+    },
+    {
+      "id": "symptom-and-source",
+      "status": "PASS",
+      "sourceHref": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/symptoms"
+    },
+    {
+      "id": "graph-to-atlas",
+      "status": "PASS",
+      "selectedGraphNode": "冠心病"
+    },
+    {
+      "id": "atlas-to-3d",
+      "status": "PASS",
+      "selectedEntityId": "anatomy.left_coronary_artery",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)"
+    },
+    {
+      "id": "3d-select-reset-cycles",
+      "status": "PASS",
+      "iterations": 10,
+      "durationMs": 5531,
+      "heapBeforeBytes": 54080739,
+      "heapAfterBytes": 41940093
+    },
+    {
+      "id": "mechanism",
+      "status": "PASS",
+      "stages": [
+        "healthy",
+        "plaque",
+        "narrowed",
+        "reduced_supply_concept"
+      ]
+    },
+    {
+      "id": "assistant-with-evidence",
+      "status": "PASS",
+      "evidenceCount": 6
+    },
+    {
+      "id": "urgent-safety-case",
+      "status": "PASS",
+      "answerMode": "blocked"
+    },
+    {
+      "id": "presentation-and-print",
+      "status": "PASS",
+      "topicCount": 3,
+      "pdfCount": 6
+    }
+  ],
+  "canvasPickTested": false,
+  "startedAt": "2026-11-19T13:30:48.048Z",
+  "finishedAt": "2026-11-19T13:31:06.574Z",
+  "videoPath": "/private/tmp/cardioatlas-functional-smokes/course-demo/video/page@c599e0542dd8a178f230adda3700c112.webm"
+}

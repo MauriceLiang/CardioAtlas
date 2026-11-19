@@ -45,6 +45,24 @@ await page.route('**/api/v1/visual/scenes/scene.coronary_stenosis', (route) => r
   contentType: 'application/json',
   body: JSON.stringify(fixtureEnvelope),
 }))
+await page.route('**/api/v1/health', (route) => route.fulfill({
+  status: 200,
+  contentType: 'application/json',
+  body: JSON.stringify({
+    data: { status: 'degraded', services: { content: 'awaiting_review' }, versions: {} },
+    meta: { request_id: 'fixture', schema_version: '1.3.0' },
+  }),
+}))
+// MechanismView loads the list before it follows the explicit scene deep link.
+// Keep this route fixture-only so the smoke test does not depend on a live graph API.
+await page.route('**/api/v1/mechanisms', (route) => route.fulfill({
+  status: 200,
+  contentType: 'application/json',
+  body: JSON.stringify({
+    data: { items: [] },
+    meta: { request_id: 'fixture', schema_version: '1.3.0' },
+  }),
+}))
 await page.route('**/api/v1/catalog/sources/source.fixture', (route) => route.fulfill({
   status: 200,
   contentType: 'application/json',
