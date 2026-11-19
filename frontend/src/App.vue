@@ -40,13 +40,13 @@ onMounted(async () => {
       </RouterLink>
     </header>
 
-    <p v-if="isCourseDemo" class="course-demo-notice" role="note">
-      课程教学演示内容依据公开机构资料整理，用于一般知识学习和软件交互展示；不用于个人诊断、分诊或治疗决策。
-    </p>
-
     <main class="main-content">
       <RouterView />
     </main>
+
+    <p v-if="isCourseDemo" class="course-demo-notice" role="note">
+      课程教学演示内容依据公开机构资料整理，用于一般知识学习和软件交互展示；不用于个人诊断、分诊或治疗决策。
+    </p>
 
     <footer class="site-footer">
       <span>内容用于医学知识学习，不提供个人诊断或治疗建议。</span>
@@ -57,14 +57,12 @@ onMounted(async () => {
 
 <style scoped>
 .course-demo-notice {
-  margin: 8px auto 0;
-  padding: 9px 14px;
+  margin: 0 auto;
+  padding: 0 0 12px;
   width: min(100% - 32px, 1420px);
-  font-size: 13px;
+  font-size: 11px;
   line-height: 1.55;
-  border: 1px solid #303a4b;
-  border-radius: 6px;
-  color: #c5cedd;
+  color: #8e97a6;
   background: transparent;
 }
 </style>

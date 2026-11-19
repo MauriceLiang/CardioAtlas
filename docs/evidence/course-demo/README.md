@@ -63,6 +63,10 @@
 - 修复机制专题卡片标题在深色背景上过暗的问题，并提高顶部课程说明和页脚文字亮度。
 - 内置浏览器实测页面可读性；前端生产构建通过，单元测试 3/3 通过。详细记录见[对比度复核](./2026-11-19-live-revalidation/text-contrast/verification.md)。
 
+## 2026-11-19 课程提示位置复核
+
+- 课程说明移至主内容底部、页脚上方，移除外框并弱化字色与字号；内置浏览器复核、构建和单测均通过。详见[位置与视觉复核](./2026-11-19-live-revalidation/course-notice/verification.md)。
+
 ## 可复核命令
 
 - 本轮后端 unittest **48 项通过、3 项因 Neo4j 未启动跳过（共 51 项）**；完整原始输出见 [`local-embedding-backend-tests.log`](local-embedding-backend-tests.log)。另有 Starlette `httpx` TestClient 弃用提示，不影响本轮测试结果。
