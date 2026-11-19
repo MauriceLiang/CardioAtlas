@@ -8,7 +8,7 @@
 
 ## 2026-11-19 最新实测
 
-本轮在隔离 Neo4j 上实际跑通 C2–C4 课程功能旅程、G0 Metal 模型验收、故障恢复/基础可访问性和 6 份 A4 讲义；本地向量检索也完成离线 smoke。最终文档提交的质量工作流 [quality #44539056310](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44539056310) 四个 Job 全部通过。本机一键启动仍受无 Docker CLI 影响。用户授权后，本机 `.env` 的课程开关和 DeepSeek 地址已修正，真实 provider 请求通过；Key 未进入仓库。逐项结果、截图、录像、PDF 和脱敏配置检查见[本轮复测证据](./2026-11-19-live-revalidation/README.md)。
+本轮在隔离 Neo4j 上实际跑通 C2–C4 课程功能旅程、G0 Metal 模型验收、故障恢复/基础可访问性和 6 份 A4 讲义；本地向量检索也完成离线 smoke。包含本轮 `.env` 配置核验与证据的提交 `c13e870` 通过质量工作流 [quality #44541134856](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44541134856)，四个 Job 全部通过。本机一键启动仍受无 Docker CLI 影响。用户授权后，本机 `.env` 的课程开关和 DeepSeek 地址已修正，真实 provider 请求通过；Key 未进入仓库。逐项结果、截图、录像、PDF 和脱敏配置检查见[本轮复测证据](./2026-11-19-live-revalidation/README.md)。
 
 ## 实测环境
 

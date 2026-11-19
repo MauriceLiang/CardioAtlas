@@ -30,7 +30,7 @@
 | C2 演示数据、Neo4j、FTS5、引用链和正式 draft 隔离 | **通过** | 使用隔离 Neo4j、真实迁移/seed、course preview 集成和 formal draft 门禁测试。 |
 | C3 3D、症状、机制、百科、图谱、问答、专题可操作 | **通过** | 浏览器功能旅程、G0 Metal 验收和恢复/可访问性测试均通过。 |
 | C4 预设旅程从选症状到打印 | **通过** | 实际 course journey 生成并视觉检查 6 份 A4 PDF。 |
-| C5 当前分支 CI 与已知问题 | **通过（4/4 Job）** | [quality #44537934785](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44537934785)，提交 `dc6daf3`：`backend-and-frontend`、`compose-smoke`、`course-demo-browser`、`browser-smoke` 全部通过。工作流有 Node.js 20 弃用提示，不影响结果。 |
+| C5 当前分支 CI 与已知问题 | **通过（4/4 Job）** | [quality #44541134856](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44541134856)，提交 `c13e870`：`backend-and-frontend`、`compose-smoke`、`course-demo-browser`、`browser-smoke` 全部通过。工作流有 Node.js 20 弃用提示，不影响结果。 |
 | C6 报告、话术、证据和署名 | **材料已归档** | 现有 `docs/delivery/course-demo/` 文档和本目录实际运行证据可复核；不代表教师演练或临床审核。 |
 
 ## DeepSeek 配置核对
