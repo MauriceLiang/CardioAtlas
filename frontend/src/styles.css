@@ -501,7 +501,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   }
   .site-footer {
     padding: 14px clamp(20px, 5vw, 72px);
-    color: #6f7887;
+    color: #a9b1c0;
     background: #0c1016;
     border-top: 1px solid #1b2230;
     font-size: 11px;
@@ -772,6 +772,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .entity-row:hover, .entity-row.selected, .education-list a:hover, .education-list .topic-choice:hover,
   .education-list .topic-choice[aria-pressed="true"], .mesh-choice:hover { border-color: #465b91; background: #1a2230; }
   .entity-row-main strong, .entity-description, .assistant-panel label { color: #dce3ee; }
+  .education-list strong { color: #f2f5fa; }
   .entity-row-main small, .entity-list span, .education-list span, .education-list small { color: #8e97a6; }
   .entity-kind-tag, .status-pill { color: #b8c7ff; background: #1b2742; }
   .catalog-pagination button { border-color: #303a4b; color: #a9b1c0; background: #11151c; }

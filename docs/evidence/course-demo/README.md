@@ -58,6 +58,11 @@
 - 本机内置浏览器已实测二尖瓣选择、切换左心房和清除选择三个状态；`npm run build`、前端单元测试 3/3 与 G0 脚本语法检查通过。
 - 自动化 G0 浏览器无法启动本机 Chrome（Metal 与 SwiftShader 均以 `SIGABRT` 退出），所以该脚本本轮未取得 PASS。已新增后续可复跑的透视行为断言。详见[实测记录](./2026-11-19-live-revalidation/internal-view/verification.md)。
 
+## 2026-11-19 机制页文字对比度复核
+
+- 修复机制专题卡片标题在深色背景上过暗的问题，并提高顶部课程说明和页脚文字亮度。
+- 内置浏览器实测页面可读性；前端生产构建通过，单元测试 3/3 通过。详细记录见[对比度复核](./2026-11-19-live-revalidation/text-contrast/verification.md)。
+
 ## 可复核命令
 
 - 本轮后端 unittest **48 项通过、3 项因 Neo4j 未启动跳过（共 51 项）**；完整原始输出见 [`local-embedding-backend-tests.log`](local-embedding-backend-tests.log)。另有 Starlette `httpx` TestClient 弃用提示，不影响本轮测试结果。

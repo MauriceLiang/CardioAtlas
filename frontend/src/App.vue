@@ -62,9 +62,9 @@ onMounted(async () => {
   width: min(100% - 32px, 1420px);
   font-size: 13px;
   line-height: 1.55;
-  border: 1px solid currentColor;
+  border: 1px solid #303a4b;
   border-radius: 6px;
-  color: #676767;
+  color: #c5cedd;
   background: transparent;
 }
 </style>
