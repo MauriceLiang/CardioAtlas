@@ -13,6 +13,19 @@ export const heartChamberMeshNames = new Set([
   'VH_M_heart_left_ventricle',
 ])
 
+export const internalStructureMeshNames = new Set([
+  'VH_M_mitral_valve',
+  'VH_M_tricuspid_valve',
+  'VH_M_aortic_valve',
+  'VH_M_pulmonary_valve',
+  'VH_M_papillary_muscle_of_heart_anterior',
+  'VH_M_papillary_muscle_of_heart_anterolateral',
+  'VH_M_papillary_muscle_of_heart_medial',
+  'VH_M_papillary_muscle_of_heart_posterior',
+  'VH_M_papillary_muscle_of_heart_posteromedial',
+  'VH_M_interventricular_septum',
+])
+
 export const peripheralMeshNames = new Set([
   'VH_M_brachiocephalic_artery_a',
   'VH_M_brachiocephalic_artery_b',

@@ -52,6 +52,12 @@
 - 配置入口为 `.env` 的 `VECTOR_SEARCH_ENABLED`、`LOCAL_EMBEDDING_MODEL`、`LOCAL_EMBEDDING_MODEL_REVISION`、`LOCAL_EMBEDDING_MODEL_PATH`。模型可通过 `uv run --env-file .env --locked python -m scripts.prepare_local_embedding_model` 准备；`--verify-only` 校验现有文件并执行离线推理。Compose 使用 `local-embedding-model` 命名卷保存模型。
 - 依赖锁定变更见 `backend/pyproject.toml` 和 `backend/uv.lock`；本地 embedding provider 与禁用时零 API 调用测试见 `backend/tests/test_retrieval_hybrid.py`。本跟进分支的 CI 结果需另行触发后记录。
 
+## 2026-11-19 内部结构自动透视
+
+- 3D 定位页选中瓣膜、乳头肌或室间隔时，心房与心室网格自动透视；切换到外部结构或清除选中后恢复载入时的材质状态。未改模型几何、内容审核状态或资产署名。
+- 本机内置浏览器已实测二尖瓣选择、切换左心房和清除选择三个状态；`npm run build`、前端单元测试 3/3 与 G0 脚本语法检查通过。
+- 自动化 G0 浏览器无法启动本机 Chrome（Metal 与 SwiftShader 均以 `SIGABRT` 退出），所以该脚本本轮未取得 PASS。已新增后续可复跑的透视行为断言。详见[实测记录](./2026-11-19-live-revalidation/internal-view/verification.md)。
+
 ## 可复核命令
 
 - 本轮后端 unittest **48 项通过、3 项因 Neo4j 未启动跳过（共 51 项）**；完整原始输出见 [`local-embedding-backend-tests.log`](local-embedding-backend-tests.log)。另有 Starlette `httpx` TestClient 弃用提示，不影响本轮测试结果。

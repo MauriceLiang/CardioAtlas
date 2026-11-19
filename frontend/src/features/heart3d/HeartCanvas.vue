@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import modelManifest from '../../../../data/assets/model_asset_manifest.json'
 import meshMap from '../../../../data/assets/mesh_map.json'
-import { heartChamberMeshNames, heartCoreMeshNames, peripheralMeshNames } from './modelViewConfig'
+import { heartChamberMeshNames, heartCoreMeshNames, internalStructureMeshNames, peripheralMeshNames } from './modelViewConfig'
 
 type LoadState = 'loading' | 'ready' | 'failed'
 type ModelMode = 'showcase' | 'previous' | 'reference'
@@ -22,6 +22,7 @@ type DebugWindow = Window & {
 const props = defineProps<{ entityId: string | null; mode: ModelMode }>()
 const emit = defineEmits<{
   select: [value: Selection | null]
+  internalViewChange: [enabled: boolean]
   assetReady: [value: { mode: ModelMode }]
   assetError: [value: { mode: ModelMode; message: string }]
 }>()
@@ -50,8 +51,10 @@ let lastFpsSample = performance.now()
 let lastFrameCount = 0
 let pointerStart: { x: number; y: number } | null = null
 let disposed = false
+let internalViewEnabled = false
 const meshByName = new Map<string, THREE.Mesh>()
 const baseMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>()
+const baseMaterialStates = new Map<THREE.Material, { transparent: boolean; opacity: number; depthWrite: boolean }>()
 const ownedMaterials = new Set<THREE.Material>()
 const ownedGeometries = new Set<THREE.BufferGeometry>()
 const raycaster = new THREE.Raycaster()
@@ -76,6 +79,7 @@ function assignSelection(meshName: string | null) {
   restoreMaterials()
   if (!meshName) {
     selectedMeshName.value = ''
+    setInternalView(false, false)
     emit('select', null)
     return
   }
@@ -83,6 +87,13 @@ function assignSelection(meshName: string | null) {
   const mesh = meshByName.get(meshName)
   if (!mesh) return
   selectedMeshName.value = meshName
+  setInternalView(internalStructureMeshNames.has(meshName), false)
+  highlightMesh(mesh)
+
+  emit('select', { meshName, entityId: mapByMesh.get(meshName) || null })
+}
+
+function highlightMesh(mesh: THREE.Mesh) {
   const highlighted = cloneMaterial(mesh.material)
   if (Array.isArray(highlighted)) {
     for (const material of highlighted) setHighlightColor(material)
@@ -92,8 +103,6 @@ function assignSelection(meshName: string | null) {
   mesh.material = highlighted
   if (Array.isArray(highlighted)) highlighted.forEach((material) => ownedMaterials.add(material))
   else ownedMaterials.add(highlighted)
-
-  emit('select', { meshName, entityId: mapByMesh.get(meshName) || null })
 }
 
 function cloneMaterial(material: THREE.Material | THREE.Material[]): THREE.Material | THREE.Material[] {
@@ -287,8 +296,10 @@ function showWholeModel() {
   controls.update()
 }
 
-function setInternalView(enabled: boolean) {
+function setInternalView(enabled: boolean, refreshSelection = true) {
   if (props.mode !== 'reference') return
+  const changed = internalViewEnabled !== enabled
+  internalViewEnabled = enabled
   for (const meshName of heartChamberMeshNames) {
     const mesh = meshByName.get(meshName)
     if (!mesh) continue
@@ -296,13 +307,20 @@ function setInternalView(enabled: boolean) {
     if (!base) continue
     const materials = Array.isArray(base) ? base : [base]
     for (const entry of materials) {
-      entry.transparent = enabled
-      entry.opacity = enabled ? 0.2 : 1
-      entry.depthWrite = !enabled
+      const original = baseMaterialStates.get(entry)
+      if (!original) continue
+      entry.transparent = enabled || original.transparent
+      entry.opacity = enabled ? 0.2 : original.opacity
+      entry.depthWrite = enabled ? false : original.depthWrite
       entry.needsUpdate = true
     }
   }
-  if (selectedMeshName.value) assignSelection(selectedMeshName.value)
+  if (refreshSelection && selectedMeshName.value) {
+    restoreMaterials()
+    const selectedMesh = meshByName.get(selectedMeshName.value)
+    if (selectedMesh) highlightMesh(selectedMesh)
+  }
+  if (changed) emit('internalViewChange', enabled)
 }
 
 async function init() {
@@ -313,6 +331,7 @@ async function init() {
   bytesLoaded.value = 0
   assetBytes.value = 0
   assetLoadMs.value = 0
+  internalViewEnabled = false
   if (!host.value) return
   const asset = currentAsset()
   const { displayRadius, distance } = viewMetrics[props.mode]
@@ -394,8 +413,15 @@ async function init() {
         ownedMaterials.add(original)
       }
       const base = cloneMaterial(original)
-      if (Array.isArray(base)) base.forEach((material) => ownedMaterials.add(material))
-      else ownedMaterials.add(base)
+      const baseList = Array.isArray(base) ? base : [base]
+      for (const material of baseList) {
+        ownedMaterials.add(material)
+        baseMaterialStates.set(material, {
+          transparent: material.transparent,
+          opacity: material.opacity,
+          depthWrite: material.depthWrite,
+        })
+      }
       baseMaterials.set(mesh, base)
       mesh.material = base
       meshByName.set(mesh.name, mesh)
@@ -457,6 +483,19 @@ async function init() {
           dampingEnabled: controls?.enableDamping ?? false,
           meshNames: Array.from(meshByName.keys()),
           selectedMeshName: selectedMeshName.value,
+          internalViewEnabled,
+          chamberMaterialStates: Array.from(heartChamberMeshNames, (meshName) => {
+            const mesh = meshByName.get(meshName)
+            const materials = mesh ? (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) : []
+            return {
+              meshName,
+              materials: materials.map((material) => ({
+                transparent: material.transparent,
+                opacity: material.opacity,
+                depthWrite: material.depthWrite,
+              })),
+            }
+          }),
         }),
       }
       debugWindow.__cardioAtlasDebug = debugApi
@@ -508,7 +547,9 @@ function cleanup() {
   for (const texture of textures) texture.dispose()
   ownedMaterials.clear()
   baseMaterials.clear()
+  baseMaterialStates.clear()
   meshByName.clear()
+  internalViewEnabled = false
   if (host.value && renderer?.domElement.parentElement === host.value) {
     host.value.removeChild(renderer.domElement)
   }
@@ -538,6 +579,7 @@ defineExpose({
   retry: init,
   reset,
   setView,
+  clearSelection: () => assignSelection(null),
   selectEntity: (id: string) => focusEntity(id),
   selectMesh: (name: string) => {
     assignSelection(name)

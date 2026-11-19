@@ -149,7 +149,15 @@ function onSelect(value: { meshName: string; entityId: string | null } | null) {
   void router.replace({ query })
 }
 
+function onInternalViewChange(enabled: boolean) {
+  internalView.value = enabled
+}
+
 function clearSelection() {
+  if (viewer.value) {
+    viewer.value.clearSelection()
+    return
+  }
   selected.value = null
   const query = { ...route.query }
   delete query.entityId
@@ -319,6 +327,7 @@ function isolateSelectedMesh() {
               :mode="activeMode"
               :entity-id="entityId"
               @select="onSelect"
+              @internal-view-change="onInternalViewChange"
               @asset-ready="onAssetReady"
               @asset-error="onAssetError"
             />

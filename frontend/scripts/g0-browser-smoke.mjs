@@ -104,6 +104,30 @@ for (const item of coronaryMeshes) {
   picked.push({ meshName: item.mesh, displayName: item.displayName, selectionMethod: item.interaction, publishedEntityLink: false })
 }
 
+await page.getByLabel('搜索心脏结构').fill('二尖瓣')
+await page.locator('.structure-list').getByRole('button', { name: '二尖瓣 mitral valve', exact: true }).click()
+await page.waitForFunction(
+  () => document.querySelector('[data-testid="selected-mesh"]')?.textContent?.trim() === '二尖瓣',
+  null,
+  { timeout: 15000 },
+)
+const internalSelectionStats = await page.evaluate(() => window.__cardioAtlasDebugInstances?.reference?.stats() ?? null)
+assert.ok(internalSelectionStats)
+assert.equal(internalSelectionStats.internalViewEnabled, true, '选择内部瓣膜后应自动开启心内透视')
+assert.ok(
+  internalSelectionStats.chamberMaterialStates.every(({ materials }) =>
+    materials.length > 0 && materials.every((material) => material.transparent && material.opacity <= 0.2 && !material.depthWrite)),
+  '内部结构选中时心房、心室外层网格应透明',
+)
+assert.equal(await page.getByRole('button', { name: '关闭透视', exact: true }).count(), 1)
+await page.screenshot({ path: resolve(screenshotDir, 'g0-internal-selection-transparent.png'), fullPage: true })
+
+await clickCoronary(coronaryMeshes[0])
+const restoredSelectionStats = await page.evaluate(() => window.__cardioAtlasDebugInstances?.reference?.stats() ?? null)
+assert.ok(restoredSelectionStats)
+assert.equal(restoredSelectionStats.internalViewEnabled, false, '切回外层结构后应关闭自动透视')
+assert.deepEqual(restoredSelectionStats.chamberMaterialStates, initialStats.chamberMaterialStates, '外层结构选中时应恢复原始材质状态')
+
 const interactionStart = await page.evaluate(() => window.__cardioAtlasDebugInstances?.reference?.stats()?.frames ?? 0)
 const initialCamera = initialStats.cameraPosition
 await page.mouse.move(720, 470)
@@ -160,6 +184,9 @@ const results = {
   homeModelReadyMs,
   modelReadyMs,
   selectedCoronaryMeshes: picked,
+  internalSelectionAutoPerspective: internalSelectionStats.internalViewEnabled,
+  externalSelectionRestoresMaterials: !restoredSelectionStats.internalViewEnabled
+    && JSON.stringify(restoredSelectionStats.chamberMaterialStates) === JSON.stringify(initialStats.chamberMaterialStates),
   canvasPickCovered: picked.some((item) => item.selectionMethod === 'canvas-pick'),
   reasonCanvasPickNotCovered: ciSoftwareRenderer ? 'SwiftShader CI verifies the structure-list path; GPU canvas picking requires a separate Metal browser run.' : null,
   rotationDistance,
