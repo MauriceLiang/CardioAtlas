@@ -10,6 +10,7 @@ from app.provider import (
     OpenAICompatibleProvider,
     ProviderError,
     ProviderSettings,
+    provider_settings_from_env,
 )
 
 
@@ -41,6 +42,7 @@ class ProviderTests(unittest.TestCase):
             "timeout_seconds": 1,
             "max_tokens": 128,
             "max_retries": 0,
+            "provider": "openai-compatible",
         }
         values.update(overrides)
         return ProviderSettings(**values)  # type: ignore[arg-type]
@@ -53,6 +55,57 @@ class ProviderTests(unittest.TestCase):
             self.assertEqual(missing_key.status, "misconfigured")
             with self.assertRaises(ProviderError):
                 disabled.generate("question", [], [])
+            urlopen.assert_not_called()
+
+    def test_default_env_is_deepseek_but_llm_is_disabled(self) -> None:
+        with patch.dict("os.environ", {}, clear=True):
+            settings = provider_settings_from_env()
+        self.assertFalse(settings.enabled)
+        self.assertEqual(settings.provider, "deepseek")
+        self.assertEqual(settings.base_url, "https://api.deepseek.com")
+        self.assertEqual(settings.model, "deepseek-flash")
+        self.assertEqual(settings.api_key, "")
+        self.assertEqual(settings.thinking_mode, "disabled")
+        self.assertEqual(settings.status, "disabled")
+
+    def test_env_can_enable_deepseek_and_select_thinking_mode(self) -> None:
+        with patch.dict("os.environ", {
+            "LLM_ENABLED": "true",
+            "LLM_API_KEY": "test-deepseek-key",
+            "LLM_THINKING_MODE": "enabled",
+        }, clear=True):
+            settings = provider_settings_from_env()
+        self.assertEqual(settings.status, "ready")
+        self.assertTrue(settings.enabled)
+        self.assertEqual(settings.thinking_mode, "enabled")
+
+    def test_deepseek_thinking_mode_is_explicit_in_request(self) -> None:
+        output = {
+            "answer": "一般知识解释。",
+            "citations": [{"chunkId": "chunk.one", "sourceId": "source.one", "statementIds": ["statement.one"]}],
+        }
+        for thinking_mode in ("enabled", "disabled"):
+            with self.subTest(thinking_mode=thinking_mode):
+                provider = OpenAICompatibleProvider(self.settings(
+                    provider="deepseek",
+                    base_url="https://api.deepseek.com",
+                    model="deepseek-flash",
+                    thinking_mode=thinking_mode,
+                ))
+                with patch("urllib.request.urlopen", return_value=Response(provider_payload(json.dumps(output)))) as urlopen:
+                    provider.generate("问题", [{"chunkId": "chunk.one"}], [])
+                request = urlopen.call_args.args[0]
+                self.assertEqual(request.full_url, "https://api.deepseek.com/chat/completions")
+                self.assertEqual(request.get_header("Authorization"), "Bearer test-key")
+                payload = json.loads(request.data)
+                self.assertEqual(payload["thinking"], {"type": thinking_mode})
+
+    def test_invalid_deepseek_thinking_mode_does_not_call_network(self) -> None:
+        provider = OpenAICompatibleProvider(self.settings(provider="deepseek", thinking_mode="sometimes"))
+        with patch("urllib.request.urlopen") as urlopen:
+            self.assertEqual(provider.status, "misconfigured")
+            with self.assertRaises(ProviderError):
+                provider.generate("问题", [], [])
             urlopen.assert_not_called()
 
     def test_openai_compatible_request_is_json_and_parsed(self) -> None:
@@ -71,6 +124,7 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(request.get_header("Authorization"), "Bearer test-key")
         payload = json.loads(request.data)
         self.assertEqual(payload["model"], "fake-model")
+        self.assertNotIn("thinking", payload)
         user_payload = json.loads(payload["messages"][1]["content"])
         self.assertEqual(user_payload["question"], "冠脉是什么？")
         self.assertEqual(user_payload["evidence"], [{"chunkId": "chunk.one"}])

@@ -1,0 +1,15 @@
+test_bad_json_and_schema_fall_back_as_provider_errors (test_provider.ProviderTests.test_bad_json_and_schema_fall_back_as_provider_errors) ... ok
+test_deepseek_thinking_mode_is_explicit_in_request (test_provider.ProviderTests.test_deepseek_thinking_mode_is_explicit_in_request) ... ok
+test_default_env_is_deepseek_but_llm_is_disabled (test_provider.ProviderTests.test_default_env_is_deepseek_but_llm_is_disabled) ... ok
+test_disabled_or_missing_key_never_calls_network (test_provider.ProviderTests.test_disabled_or_missing_key_never_calls_network) ... ok
+test_env_can_enable_deepseek_and_select_thinking_mode (test_provider.ProviderTests.test_env_can_enable_deepseek_and_select_thinking_mode) ... ok
+test_generated_citations_entities_and_actions_must_match_this_evidence (test_provider.ProviderTests.test_generated_citations_entities_and_actions_must_match_this_evidence) ... ok
+test_generated_personal_or_quantified_claim_is_rejected (test_provider.ProviderTests.test_generated_personal_or_quantified_claim_is_rejected) ... ok
+test_invalid_deepseek_thinking_mode_does_not_call_network (test_provider.ProviderTests.test_invalid_deepseek_thinking_mode_does_not_call_network) ... ok
+test_openai_compatible_request_is_json_and_parsed (test_provider.ProviderTests.test_openai_compatible_request_is_json_and_parsed) ... ok
+test_provider_retries_timeout_only_with_finite_limit (test_provider.ProviderTests.test_provider_retries_timeout_only_with_finite_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.003s
+
+OK

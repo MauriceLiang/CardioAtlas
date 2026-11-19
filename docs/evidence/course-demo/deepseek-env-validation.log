@@ -1,0 +1,2 @@
+Local .env validation: PASS
+provider=deepseek; endpoint=https://api.deepseek.com; model=deepseek-flash; thinking=disabled; llm_enabled=False; api_key_configured=False

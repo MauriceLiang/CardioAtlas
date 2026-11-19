@@ -31,6 +31,8 @@ CardioAtlas 是软件工程课程中的心脏结构与冠心病相关知识演�
 
 首次启动会从 `.env.example` 生成根目录 `.env`，为 Neo4j 生成随机密码，并将新配置设为课程模式、默认关闭 LLM。若根目录已存在 `.env`，脚本保留其中密码、Key 和其他配置，只补缺少的课程变量；若现有课程开关不是 `true`，脚本会提示并退出，不会覆盖该文件。
 
+根目录 `.env.example` 已预填 DeepSeek 的 OpenAI 兼容地址 `https://api.deepseek.com` 和模型 `deepseek-flash`。课程演示默认 `LLM_ENABLED=false`，不会调用外部模型。需要启用时，在本机 `.env` 中填入 `LLM_API_KEY`，然后显式设置 `LLM_ENABLED=true`。DeepSeek 思考模式由 `LLM_THINKING_MODE=enabled` 或 `LLM_THINKING_MODE=disabled` 选择，默认关闭。启用后，后端会将请求问题和检索证据发送给 DeepSeek；演示时只使用固定教学示例，不输入个人病史或健康信息。不要把真实 Key 写进仓库或提交到 Git。
+
 启动脚本依次检查端口与 Docker、校验 Compose 配置、启动并等待服务、执行数据库迁移、幂等导入种子、校验课程内容、构建独立 FTS5 课程索引，再检查 API 和 Web。
 
 ## 访问和健康检查

@@ -32,6 +32,13 @@
 - 6 份讲义均 1 页 A4；每份引用、课程用途和非诊断说明完整可读，无裁切、空白页或分页孤段；逐份见 [`print/pdf-visual-inspection.md`](print/pdf-visual-inspection.md)、[`print/pdfinfo.log`](print/pdfinfo.log) 和 6 张渲染页 PNG。
 - 生产依赖审计 0 项；完整依赖树有 6 项 high，来自 build/dev 工具链中的 `picomatch`。最终 Nginx runtime image 只复制 `dist`；完整依赖风险仍需随交付注明。原始审计见 [`npm-audit-full.json`](npm-audit-full.json)（退出码 1，见 [`npm-audit-full-status.txt`](npm-audit-full-status.txt)）和 [`npm-audit-production.json`](npm-audit-production.json)。
 
+## 2026-11-19 DeepSeek 配置跟进
+
+- DeepSeek 设为 OpenAI 兼容 Provider 默认值：`https://api.deepseek.com`、`deepseek-flash`；`.env.example` 提供 `LLM_API_KEY`、`LLM_ENABLED` 和 `LLM_THINKING_MODE`。思考模式可选 `enabled` / `disabled`，默认关闭；课程演示的 LLM 总开关仍默认关闭。
+- 后端完整 unittest：49 项中 46 项通过、3 项 Neo4j 集成测试因未启动服务而跳过；见 [`deepseek-backend-tests.log`](deepseek-backend-tests.log)。Provider 专项 10/10 通过，覆盖默认值、思考模式请求字段、无 Key 不发请求和错误配置拒绝；见 [`deepseek-provider-tests.log`](deepseek-provider-tests.log)。
+- 本机 `.env` 已创建并设为权限 0600、被 Git 忽略；DeepSeek API Key 留空，因为本轮未提供 Key。读取本机 `.env` 的配置验证通过，见 [`deepseek-env-validation.log`](deepseek-env-validation.log)。没有执行真实 DeepSeek API 请求；请求构造使用 mock 验证。课程内容/API 的现有来源链及个人健康/急症拦截保持不变。
+- 课程交付基线合并后的 GitHub Actions [quality #36](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44427516624) 4/4 Job 通过；该运行对应合并提交 `6c13a8c`，早于本次 DeepSeek 配置跟进，不能视作本次改动的云端 CI 结果。
+
 ## 可复核命令
 
 在 backend `cwd` 使用隔离 Neo4j 凭据运行：

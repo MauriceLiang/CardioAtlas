@@ -44,12 +44,20 @@ class ProviderSettings:
     timeout_seconds: float = 12.0
     max_tokens: int = 700
     max_retries: int = 1
+    provider: str = "deepseek"
+    thinking_mode: str = "disabled"
 
     @property
     def status(self) -> str:
         if not self.enabled:
             return "disabled"
         if not self.api_key or not self.base_url or not self.model:
+            return "misconfigured"
+        if self.provider not in {"deepseek", "openai-compatible"}:
+            return "misconfigured"
+        if self.thinking_mode not in {"enabled", "disabled"}:
+            return "misconfigured"
+        if self.provider != "deepseek" and self.thinking_mode != "disabled":
             return "misconfigured"
         if not self.base_url.startswith(("https://", "http://")):
             return "misconfigured"
@@ -58,6 +66,9 @@ class ProviderSettings:
 
 def provider_settings_from_env() -> ProviderSettings:
     enabled = os.getenv("LLM_ENABLED", "false").strip().casefold() in {"1", "true", "yes", "on"}
+    provider = os.getenv("LLM_PROVIDER", "deepseek").strip().casefold()
+    default_base_url = "https://api.deepseek.com" if provider == "deepseek" else "https://api.openai.com/v1"
+    default_model = "deepseek-flash" if provider == "deepseek" else ""
     try:
         timeout = min(max(float(os.getenv("LLM_TIMEOUT_SECONDS", "12")), 1.0), 30.0)
     except ValueError:
@@ -73,11 +84,13 @@ def provider_settings_from_env() -> ProviderSettings:
     return ProviderSettings(
         enabled=enabled,
         api_key=os.getenv("LLM_API_KEY", "").strip(),
-        base_url=os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").strip().rstrip("/"),
-        model=os.getenv("LLM_MODEL", "").strip(),
+        base_url=os.getenv("LLM_BASE_URL", default_base_url).strip().rstrip("/"),
+        model=os.getenv("LLM_MODEL", default_model).strip(),
         timeout_seconds=timeout,
         max_tokens=max_tokens,
         max_retries=max_retries,
+        provider=provider,
+        thinking_mode=os.getenv("LLM_THINKING_MODE", "disabled").strip().casefold(),
     )
 
 
@@ -130,19 +143,19 @@ class OpenAICompatibleProvider:
                 "visualActions": allowed_visual_actions,
             },
         }
-        request_body = json.dumps(
-            {
-                "model": self.settings.model,
-                "temperature": 0.1,
-                "max_tokens": self.settings.max_tokens,
-                "response_format": {"type": "json_object"},
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
-                ],
-            },
-            ensure_ascii=False,
-        ).encode("utf-8")
+        payload: dict[str, Any] = {
+            "model": self.settings.model,
+            "temperature": 0.1,
+            "max_tokens": self.settings.max_tokens,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
+            ],
+        }
+        if self.settings.provider == "deepseek":
+            payload["thinking"] = {"type": self.settings.thinking_mode}
+        request_body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         request = urllib.request.Request(
             url,
             data=request_body,
