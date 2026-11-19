@@ -43,7 +43,7 @@
 ## 5. P0 技术依赖
 
 - 前端：Vue 3、TypeScript、Vite、Vue Router、Pinia、Three.js、Cytoscape.js、Element Plus（表单/对话框/下拉框等组件优先使用成熟组件）、Lucide icons。
-- 后端：Python 3.11、FastAPI、Pydantic v2、Neo4j Community 5.x、SQLite FTS5，以及可选的 OpenAI-compatible Embedding + SQLite 精确 cosine/RRF；小型配置驱动的 LLM Adapter 可独立关闭。当前选型及规模边界见 [ADR-009](docs/architecture/09_架构决策记录_ADR.md)。
+- 后端：Python 3.11、FastAPI、Pydantic v2、Neo4j Community 5.x、SQLite FTS5，以及可选的本地 FastEmbed/ONNX `BAAI/bge-small-zh-v1.5` + SQLite 精确 cosine/RRF；不调用 embedding API。小型配置驱动的聊天 LLM Adapter 可独立关闭。当前选型及规模边界见 [ADR-009 与 ADR-010](docs/architecture/09_架构决策记录_ADR.md)。
 - **运行不需要 GPU**；LLM 可配置远端或本地兼容接口。离线时 **P0 的 3D、图谱、症状关联、机制动画、专题讲解应继续可用**；AI 问答明确降级为来源摘录/固定 FAQ，不能伪装成 LLM 已回答。
 - Python、Node/npm、前后端依赖与 Neo4j Compose tag 已固定；Docker Compose 的本机运行仍需在具备 Docker 的机器上实测。
 

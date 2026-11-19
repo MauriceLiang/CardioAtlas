@@ -11,6 +11,8 @@
 | API 显示 `graph: unavailable` | `docker compose logs backend neo4j` | 等待 Neo4j 健康；确认 seed 和认证成功。需要时重新运行 `docker compose exec backend uv run --locked python -m scripts.seed_graph`。 |
 | API 的 `content` 为 `invalid` | `docker compose logs backend`，执行内容校验 | 修复 JSON/ID/source/mesh manifest 的具体报错；不要更改 `draft` 状态来消除错误。 |
 | API `retrieval` 不为 `ready` | 运行 `docker compose exec backend uv run --locked python -m scripts.build_course_index` | 检查课程 manifest 和 FTS5 支持，重新打开健康端点确认。 |
+| 启用向量后启动索引失败 | 检查 `.env` 中 `VECTOR_SEARCH_ENABLED=true`，执行 `docker compose run --rm --no-deps backend uv run --locked python -m scripts.prepare_local_embedding_model` | 确认本地模型 SHA-256 校验通过；缺少文件时此命令会下载固定版本。否则将向量开关设回 `false`，课程仍可使用 FTS5。 |
+| 容器启动时找不到模型文件 | 用 `docker compose config` 检查 backend 的 `local-embedding-model` 卷，再运行本地模型准备命令 | 模型运行时只从挂载卷加载，不请求 embedding API；不要把模型目录提交到 Git。 |
 | Web 可访问但请求失败 | 查看浏览器 Network/Console、API health | 检查 8080/8001 端口、Web API 代理和 Compose 日志；重启相关容器前保存错误信息。 |
 | 3D 模型空白 | 浏览器控制台、GLB 请求状态、WebGL renderer | 点击映射/模型重试；若 renderer 是 SwiftShader，仅记录为软件渲染兼容性。不要把它写作硬件 GPU 通过。 |
 | 画布拾取失败 | 确认 `/explore` 使用“细部定位”并等资产 ready | 用结构列表选择验证清单和映射；列表选择不等于画布拾取已通过，需单独记录。 |

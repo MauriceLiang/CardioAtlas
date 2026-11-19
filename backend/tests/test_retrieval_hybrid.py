@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import tempfile
 import unittest
@@ -10,9 +11,11 @@ from unittest.mock import patch
 
 from app.vector import (
     EmbeddingSettings,
-    OpenAICompatibleEmbeddingClient,
+    EmbeddingUnavailable,
+    LocalEmbeddingClient,
     SQLiteVectorIndex,
     cosine_similarity,
+    embedding_settings_from_env,
     reciprocal_rank_fusion,
 )
 
@@ -29,24 +32,18 @@ class FakeEmbeddingClient:
     status = "ready"
 
     def embed(self, texts: list[str]) -> list[list[float]]:
-        return [[1.0, 0.0] if "match" in text or text == "query" else [0.0, 1.0] for text in texts]
-
-
-class FakeResponse:
-    def __init__(self, payload: object) -> None:
-        self.body = json.dumps(payload).encode("utf-8")
-
-    def __enter__(self) -> "FakeResponse":
-        return self
-
-    def __exit__(self, *_: object) -> None:
-        return None
-
-    def read(self, _size: int) -> bytes:
-        return self.body
+        return [
+            [1.0, 0.0]
+            if "match" in text or text == "query" or "检索相关文章" in text
+            else [0.0, 1.0]
+            for text in texts
+        ]
 
 
 class VectorRetrievalTests(unittest.TestCase):
+    def test_onnx_runtime_telemetry_is_disabled_before_local_model_load(self) -> None:
+        self.assertEqual(os.getenv("ORT_DISABLE_TELEMETRY"), "1")
+
     def test_cosine_similarity_and_reciprocal_rank_fusion(self) -> None:
         self.assertAlmostEqual(cosine_similarity([1, 0], [0.8, 0.6]), 0.8)
         lexical = [
@@ -85,25 +82,27 @@ class VectorRetrievalTests(unittest.TestCase):
             stale = SQLiteVectorIndex(database, "fts5-new-content", FakeEmbeddingClient())
             self.assertEqual(stale.status, "stale")
 
-    def test_embedding_adapter_parses_ordered_vectors_without_network(self) -> None:
+    def test_embedding_defaults_to_local_chinese_model_without_api_settings(self) -> None:
+        with patch.dict("os.environ", {}, clear=True):
+            settings = embedding_settings_from_env()
+        self.assertFalse(settings.enabled)
+        self.assertEqual(settings.model, "BAAI/bge-small-zh-v1.5")
+        self.assertEqual(settings.revision, "46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59")
+        self.assertTrue(settings.model_path.as_posix().endswith("data/models/bge-small-zh-v1.5"))
+
+    def test_disabled_local_embedding_does_not_load_or_call_an_api(self) -> None:
         settings = EmbeddingSettings(
-            enabled=True,
-            api_key="fixture-key",
-            base_url="https://provider.invalid/v1",
-            model="fixture-embedding",
-            timeout_seconds=1,
-            max_retries=0,
+            enabled=False,
+            model="BAAI/bge-small-zh-v1.5",
+            revision="46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+            model_path=Path("/missing/local/model"),
         )
-        client = OpenAICompatibleEmbeddingClient(settings)
-        with patch("urllib.request.urlopen", return_value=FakeResponse({"data": [
-            {"index": 1, "embedding": [0.0, 1.0]},
-            {"index": 0, "embedding": [1.0, 0.0]},
-        ]})) as urlopen:
-            vectors = client.embed(["first", "second"])
-        self.assertEqual(vectors, [[1.0, 0.0], [0.0, 1.0]])
-        request = urlopen.call_args.args[0]
-        self.assertEqual(request.full_url, "https://provider.invalid/v1/embeddings")
-        self.assertEqual(request.get_header("Authorization"), "Bearer fixture-key")
+        with patch("urllib.request.urlopen") as urlopen:
+            client = LocalEmbeddingClient(settings)
+            self.assertEqual(client.status, "not_configured")
+            with self.assertRaises(EmbeddingUnavailable):
+                client.embed(["local test"])
+            urlopen.assert_not_called()
 
 
 if __name__ == "__main__":

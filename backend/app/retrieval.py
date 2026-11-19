@@ -12,7 +12,7 @@ from app.contracts import Entity, KnowledgeChunk, ReviewStatus, SourceRecord, St
 from app.course_manifest import course_id_set, load_course_manifest
 from app.vector import (
     EmbeddingUnavailable,
-    OpenAICompatibleEmbeddingClient,
+    LocalEmbeddingClient,
     SQLiteVectorIndex,
     embedding_settings_from_env,
     reciprocal_rank_fusion,
@@ -66,7 +66,7 @@ class RetrievalService:
         self.vector_index = SQLiteVectorIndex(
             self.database_path,
             self.index_version,
-            OpenAICompatibleEmbeddingClient(embedding_settings_from_env()),
+            LocalEmbeddingClient(embedding_settings_from_env()),
         )
         self.vector_search_status = self.vector_index.status
 

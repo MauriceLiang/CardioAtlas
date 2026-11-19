@@ -35,6 +35,18 @@ CardioAtlas 是软件工程课程中的心脏结构与冠心病相关知识演�
 
 启动脚本依次检查端口与 Docker、校验 Compose 配置、启动并等待服务、执行数据库迁移、幂等导入种子、校验课程内容、构建独立 FTS5 课程索引，再检查 API 和 Web。
 
+## 可选：启用本地语义检索
+
+课程默认只运行 FTS5，不下载或加载 embedding 模型，也不请求 embedding 服务。若要演示语义检索，模型在本机 CPU 推理；运行时关闭 ONNX Runtime 遥测，不调用 embedding API。DeepSeek 的 `LLM_API_KEY` 不用于 embedding。
+
+先按上面的默认步骤启动一次，使 Compose 镜像和数据卷就绪；然后在仓库根目录 `.env` 将 `VECTOR_SEARCH_ENABLED` 设为 `true`，下载并校验固定版本模型：
+
+```bash
+docker compose run --rm --no-deps backend uv run --locked python -m scripts.prepare_local_embedding_model
+```
+
+模型权重保存在 `local-embedding-model` 命名卷中。准备完成后重新运行课程启动脚本，它会在课程 manifest allowlist 范围内重建 FTS5 与本地向量索引。首次下载需要网络连接，之后模型推理为本地离线运行；若跳过这一步，保持 `VECTOR_SEARCH_ENABLED=false` 即可继续使用 FTS5。课程 manifest 中的 draft 状态不会因建索引而更改。
+
 ## 访问和健康检查
 
 - Web：<http://127.0.0.1:8080/>
@@ -69,6 +81,7 @@ macOS/Linux 的重置命令会删除 Compose 数据卷中的 Neo4j 数据和 SQL
 
 - 课程 FTS5 索引位于 `data/index/cardioatlas-demo.sqlite3`，和正式模式索引分开。
 - Neo4j 数据保留在 Compose 命名卷中。
+- 本地 embedding 权重（可选）保留在 `local-embedding-model` Compose 命名卷中；无需启用向量检索时不需要下载。
 - `.env` 只保存在本机，不要提交、截图或发送给他人。
 - 系统不应接收真实患者资料；演示时只使用页面提供的固定教学问题和症状选项。
 

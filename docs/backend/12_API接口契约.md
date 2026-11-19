@@ -90,7 +90,7 @@ Content-Type: application/json
 ## 7. 当前实现状态（2026-11-15）
 
 - 19 个契约操作均已注册并由 `scripts.verify_openapi_contract` 检查；实现路径不等于医学 happy path 验收。
-- `/retrieval/search` 实现 SQLite FTS5 与可选 OpenAI-compatible embedding + SQLite 精确 cosine/RRF；当前 approved chunk 数为 0、向量开关默认关闭，实际返回 `lexical_only` 空结果。真实语料召回尚未评测。
+- `/retrieval/search` 实现 SQLite FTS5 与可选本地 FastEmbed/ONNX embedding + SQLite 精确 cosine/RRF；向量开关默认关闭。正式 approved chunk 数仍为 0，课程 manifest 的本地混合检索已通过隔离 smoke test；真实 QA 语料召回尚未评测。
 - `/assistant/explain` 实现安全拦截、证据约束 Provider 和明确降级；LLM 默认 disabled，当前没有真实 Provider 调用。无证据返回 `insufficient_evidence`。
 - 用户已决定参数/Schema 校验错误统一使用 HTTP 422；OpenAPI 与 FastAPI 请求 schema 已对齐。
 - 症状/场景/宣教当前没有 approved 内容；`CONTENT_NOT_APPROVED` 或 `NOT_FOUND` 按资源是否存在返回，空列表只代表没有可发布内容。

@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "model": "BAAI/bge-small-zh-v1.5",
+  "revision": "46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+  "dimension": 512,
+  "modelPath": "data/models/bge-small-zh-v1.5",
+  "sha256": "verified",
+  "inference": "local-only",
+  "onnxRuntimeTelemetry": "disabled",
+  "embeddingApiRequests": 0
+}

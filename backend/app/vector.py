@@ -4,13 +4,16 @@ import hashlib
 import json
 import math
 import os
-import socket
 import sqlite3
-import time
-import urllib.error
-import urllib.request
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Protocol
+
+# ONNX Runtime's official native builds may send usage telemetry unless disabled before import.
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"
+
+LOCAL_QUERY_INSTRUCTION_ZH = "为这个句子生成表示以用于检索相关文章："
+
 
 class EmbeddingUnavailable(RuntimeError):
     pass
@@ -26,101 +29,122 @@ class EmbeddingClient(Protocol):
 @dataclass(frozen=True)
 class EmbeddingSettings:
     enabled: bool
-    api_key: str
-    base_url: str
     model: str
-    timeout_seconds: float = 12.0
-    max_retries: int = 1
+    revision: str
+    model_path: Path
 
     @property
     def status(self) -> str:
         if not self.enabled:
             return "not_configured"
-        if not self.api_key or not self.base_url or not self.model:
-            return "misconfigured"
-        if not self.base_url.startswith(("https://", "http://")):
+        if not self.model or not self.revision or not self.model_path.is_dir():
             return "misconfigured"
         return "ready"
 
 
 def embedding_settings_from_env() -> EmbeddingSettings:
     enabled = os.getenv("VECTOR_SEARCH_ENABLED", "false").strip().casefold() in {"1", "true", "yes", "on"}
-    try:
-        timeout = min(max(float(os.getenv("EMBEDDING_TIMEOUT_SECONDS", "12")), 1.0), 30.0)
-    except ValueError:
-        timeout = 12.0
-    try:
-        retries = min(max(int(os.getenv("EMBEDDING_MAX_RETRIES", "1")), 0), 2)
-    except ValueError:
-        retries = 1
+    project_root = Path(__file__).resolve().parents[2]
+    model_path = Path(os.getenv("LOCAL_EMBEDDING_MODEL_PATH", "data/models/bge-small-zh-v1.5").strip())
+    if not model_path.is_absolute():
+        model_path = project_root / model_path
     return EmbeddingSettings(
         enabled=enabled,
-        api_key=os.getenv("EMBEDDING_API_KEY", "").strip(),
-        base_url=os.getenv("EMBEDDING_BASE_URL", "https://api.openai.com/v1").strip().rstrip("/"),
-        model=os.getenv("EMBEDDING_MODEL", "").strip(),
-        timeout_seconds=timeout,
-        max_retries=retries,
+        model=os.getenv("LOCAL_EMBEDDING_MODEL", "BAAI/bge-small-zh-v1.5").strip(),
+        revision=os.getenv("LOCAL_EMBEDDING_MODEL_REVISION", "46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59").strip(),
+        model_path=model_path.resolve(),
     )
 
 
-class OpenAICompatibleEmbeddingClient:
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as file:
+        for block in iter(lambda: file.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def verify_local_embedding_artifact(settings: EmbeddingSettings) -> dict[str, Any]:
+    project_root = Path(__file__).resolve().parents[2]
+    manifest_path = project_root / "data" / "local_embedding_model_manifest.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        raise EmbeddingUnavailable("local embedding model manifest is missing or invalid") from None
+    if (
+        manifest.get("model") != settings.model
+        or manifest.get("artifactRevision") != settings.revision
+        or manifest.get("queryInstruction") != LOCAL_QUERY_INSTRUCTION_ZH
+    ):
+        raise EmbeddingUnavailable("local embedding model configuration does not match the pinned manifest")
+    files = manifest.get("files")
+    if not isinstance(files, list) or not files:
+        raise EmbeddingUnavailable("local embedding model manifest has no file hashes")
+    for entry in files:
+        try:
+            relative_path = Path(entry["path"])
+            expected_size = int(entry["sizeBytes"])
+            expected_hash = str(entry["sha256"])
+        except (KeyError, TypeError, ValueError):
+            raise EmbeddingUnavailable("local embedding model manifest is malformed") from None
+        file_path = (settings.model_path / relative_path).resolve()
+        if settings.model_path not in file_path.parents:
+            raise EmbeddingUnavailable("local embedding model manifest contains an invalid path")
+        try:
+            actual_size = file_path.stat().st_size
+            actual_hash = _sha256_file(file_path)
+        except OSError:
+            raise EmbeddingUnavailable("a pinned local embedding model file is missing") from None
+        if actual_size != expected_size or actual_hash != expected_hash:
+            raise EmbeddingUnavailable("a pinned local embedding model file failed its SHA-256 check")
+    return manifest
+
+
+class LocalEmbeddingClient:
     def __init__(self, settings: EmbeddingSettings) -> None:
         self.settings = settings
-        self.model = settings.model
+        self.model = f"{settings.model}@{settings.revision[:12]}+qzh1"
+        self._embedder: Any | None = None
+        self._status = settings.status
+        if settings.enabled and self._status == "ready":
+            try:
+                verify_local_embedding_artifact(settings)
+                from fastembed import TextEmbedding
+
+                self._embedder = TextEmbedding(
+                    model_name=settings.model,
+                    specific_model_path=str(settings.model_path),
+                    local_files_only=True,
+                    lazy_load=True,
+                )
+            except Exception:
+                self._status = "misconfigured"
 
     @property
     def status(self) -> str:
-        return self.settings.status
+        return self._status
 
     def embed(self, texts: list[str]) -> list[list[float]]:
-        if self.settings.status != "ready":
-            raise EmbeddingUnavailable("embedding service is not configured")
+        if self.status != "ready" or self._embedder is None:
+            raise EmbeddingUnavailable("local embedding model is not ready; verify or prepare the pinned model first")
         if not texts:
             return []
-        request = urllib.request.Request(
-            f"{self.settings.base_url}/embeddings",
-            data=json.dumps({"model": self.model, "input": texts, "encoding_format": "float"}, ensure_ascii=False).encode("utf-8"),
-            headers={
-                "Authorization": f"Bearer {self.settings.api_key}",
-                "Content-Type": "application/json",
-                "Accept": "application/json",
-            },
-            method="POST",
-        )
-        response_body: bytes | None = None
-        for attempt in range(self.settings.max_retries + 1):
-            try:
-                with urllib.request.urlopen(request, timeout=self.settings.timeout_seconds) as response:
-                    response_body = response.read(4_000_000)
-                break
-            except urllib.error.HTTPError as exc:
-                if exc.code in {408, 429, 500, 502, 503, 504} and attempt < self.settings.max_retries:
-                    time.sleep(min(0.2 * (2**attempt), 0.8))
-                    continue
-                raise EmbeddingUnavailable(f"embedding service returned HTTP {exc.code}") from None
-            except (urllib.error.URLError, TimeoutError, socket.timeout, OSError):
-                if attempt < self.settings.max_retries:
-                    time.sleep(min(0.2 * (2**attempt), 0.8))
-                    continue
-                raise EmbeddingUnavailable("embedding request failed") from None
-        if response_body is None:
-            raise EmbeddingUnavailable("embedding service returned no response")
         try:
-            payload = json.loads(response_body)
-            vectors = [row["embedding"] for row in sorted(payload["data"], key=lambda item: item["index"])]
+            vectors = list(self._embedder.embed(texts))
             if len(vectors) != len(texts):
                 raise ValueError("embedding count mismatch")
             normalized: list[list[float]] = []
             for vector in vectors:
-                values = [float(value) for value in vector]
+                raw_values = vector.tolist() if hasattr(vector, "tolist") else vector
+                values = [float(value) for value in raw_values]
                 if not values or len(values) > 8192 or not all(math.isfinite(value) for value in values):
                     raise ValueError("invalid embedding vector")
                 normalized.append(values)
             if len({len(vector) for vector in normalized}) > 1:
                 raise ValueError("embedding dimensions do not match")
             return normalized
-        except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError):
-            raise EmbeddingUnavailable("embedding service returned invalid vectors") from None
+        except Exception:
+            raise EmbeddingUnavailable("local embedding inference returned invalid vectors") from None
 
 
 def cosine_similarity(left: list[float], right: list[float]) -> float:
@@ -181,7 +205,7 @@ class SQLiteVectorIndex:
 
     def rebuild(self, chunks: list[Any]) -> dict[str, Any]:
         if self.client.status != "ready":
-            raise EmbeddingUnavailable("set VECTOR_SEARCH_ENABLED, EMBEDDING_API_KEY and EMBEDDING_MODEL first")
+            raise EmbeddingUnavailable("set VECTOR_SEARCH_ENABLED=true and prepare the pinned local embedding model first")
         texts = [f"{chunk.title}\n{chunk.textZh}" for chunk in chunks]
         vectors = self.client.embed(texts)
         if len(vectors) != len(chunks):
@@ -206,7 +230,7 @@ class SQLiteVectorIndex:
                 "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                 [("vector_index_version", self.lexical_version), ("vector_model", self.client.model), ("vector_build_id", version)],
             )
-        return {"vectorVersion": version, "model": self.client.model, "approvedChunkCount": len(chunks)}
+        return {"vectorVersion": version, "model": self.client.model, "indexedChunkCount": len(chunks)}
 
     def search(
         self,
@@ -217,7 +241,7 @@ class SQLiteVectorIndex:
     ) -> list[dict[str, Any]]:
         if self.status != "ready":
             return []
-        query_vector = self.client.embed([query])[0]
+        query_vector = self.client.embed([LOCAL_QUERY_INSTRUCTION_ZH + query])[0]
         with sqlite3.connect(self.database_path) as connection:
             connection.row_factory = sqlite3.Row
             rows = connection.execute(

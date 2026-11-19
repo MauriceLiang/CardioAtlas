@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "model": "BAAI/bge-small-zh-v1.5",
+  "dimension": 512,
+  "license": "MIT",
+  "runtime": "fastembed==0.9.1",
+  "originalModel": {
+    "repository": "BAAI/bge-small-zh-v1.5",
+    "revision": "7999e1d3359715c523056ef9478215996d62a620",
+    "licenseUrl": "https://huggingface.co/BAAI/bge-small-zh-v1.5"
+  },
+  "artifactRepository": "Qdrant/bge-small-zh-v1.5",
+  "artifactRevision": "46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+  "artifactUrl": "https://huggingface.co/Qdrant/bge-small-zh-v1.5/tree/46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+  "queryInstruction": "为这个句子生成表示以用于检索相关文章：",
+  "inference": "local CPU ONNX; runtime model loading is local-files-only; ONNX Runtime telemetry disabled",
+  "files": [
+    {
+      "path": "config.json",
+      "sizeBytes": 739,
+      "sha256": "9088751d39abbf86ec3d19ffca92ad62ad19075f7e59712e6c71217fa125d1d3"
+    },
+    {
+      "path": "model_optimized.onnx",
+      "sizeBytes": 94781076,
+      "sha256": "1294ea4b6331115a353d81f96b85e8c8d7fdcc284453d5b2fab5b016230aad38"
+    },
+    {
+      "path": "ort_config.json",
+      "sizeBytes": 1234,
+      "sha256": "97e78d1d21c2eb719e865b018f17915df6a12ed987446eb7f3f3a783a5afb1e1"
+    },
+    {
+      "path": "special_tokens_map.json",
+      "sizeBytes": 125,
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+    },
+    {
+      "path": "tokenizer.json",
+      "sizeBytes": 439125,
+      "sha256": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "sizeBytes": 367,
+      "sha256": "e6f3b96db926a37d4039995fbf5ad17de158dfb8f6343d607e4dbaad18d75f5a"
+    },
+    {
+      "path": "vocab.txt",
+      "sizeBytes": 109540,
+      "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
+    }
+  ]
+}

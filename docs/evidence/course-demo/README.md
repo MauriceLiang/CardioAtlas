@@ -36,10 +36,22 @@
 
 - DeepSeek 设为 OpenAI 兼容 Provider 默认值：`https://api.deepseek.com`、`deepseek-flash`；`.env.example` 提供 `LLM_API_KEY`、`LLM_ENABLED` 和 `LLM_THINKING_MODE`。思考模式可选 `enabled` / `disabled`，默认关闭；课程演示的 LLM 总开关仍默认关闭。
 - 后端完整 unittest：49 项中 46 项通过、3 项 Neo4j 集成测试因未启动服务而跳过；见 [`deepseek-backend-tests.log`](deepseek-backend-tests.log)。Provider 专项 10/10 通过，覆盖默认值、思考模式请求字段、无 Key 不发请求和错误配置拒绝；见 [`deepseek-provider-tests.log`](deepseek-provider-tests.log)。
-- 本机 `.env` 已创建并设为权限 0600、被 Git 忽略；DeepSeek API Key 留空，因为本轮未提供 Key。读取本机 `.env` 的配置验证通过，见 [`deepseek-env-validation.log`](deepseek-env-validation.log)。没有执行真实 DeepSeek API 请求；请求构造使用 mock 验证。课程内容/API 的现有来源链及个人健康/急症拦截保持不变。
+- 本机 `.env` 已创建并设为权限 0600、被 Git 忽略；没有在证据文件或日志中记录 API Key。读取本机 `.env` 的配置验证通过，见 [`deepseek-env-validation.log`](deepseek-env-validation.log)。没有执行真实 DeepSeek API 请求；请求构造使用 mock 验证。课程内容/API 的现有来源链及个人健康/急症拦截保持不变。
 - 课程交付基线合并后的 GitHub Actions [quality #36](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44427516624) 4/4 Job 通过；该运行对应合并提交 `6c13a8c`，早于本次 DeepSeek 配置跟进，不能视作本次改动的云端 CI 结果。
 
+## 2026-11-19 本地 embedding 跟进
+
+- 模型：`BAAI/bge-small-zh-v1.5`，FastEmbed `0.9.1` + ONNX Runtime，本地 CPU 推理，512 维。来源 artifact 固定为 `Qdrant/bge-small-zh-v1.5@46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59`；manifest 记录 MIT 许可、官方模型卡链接、原始模型 revision、文件大小和 SHA-256。模型约 95 MB，权重文件已下载至 Git 忽略的 `data/models/`，没有提交模型二进制。
+- 首次下载模型是显式模型工件准备步骤；服务运行期 `local_files_only`，不会调用 embedding API。应用与 Compose 在 ONNX Runtime 初始化前设置 `ORT_DISABLE_TELEMETRY=1`。`VECTOR_SEARCH_ENABLED=false` 默认不加载模型。DeepSeek `LLM_API_KEY` 独立用于聊天模型，不读取作 embedding 凭据。
+- 固定文件 hash 校验及 `HF_HUB_OFFLINE=1` 单句推理 **PASS**，输出 512 维，embedding API 请求数为 0；短查询按 BAAI 建议添加中文检索 instruction，片段向量仍使用原文；完整输出见 [`local-embedding-inference.log`](local-embedding-inference.log)。
+- 课程 manifest 范围内 23 个 draft chunk 在临时 SQLite 建本地向量索引并完成 FTS5+向量混合检索，`queryMode=hybrid`；源数据审核状态未修改，正式索引未触碰，embedding API 请求数为 0；见 [`local-embedding-retrieval.log`](local-embedding-retrieval.log)。该 smoke test 仅验证可运行链路，不代表医学审核、真实 approved 内容或 Recall/MRR 质量验收。
+- 配置入口为 `.env` 的 `VECTOR_SEARCH_ENABLED`、`LOCAL_EMBEDDING_MODEL`、`LOCAL_EMBEDDING_MODEL_REVISION`、`LOCAL_EMBEDDING_MODEL_PATH`。模型可通过 `uv run --env-file .env --locked python -m scripts.prepare_local_embedding_model` 准备；`--verify-only` 校验现有文件并执行离线推理。Compose 使用 `local-embedding-model` 命名卷保存模型。
+- 依赖锁定变更见 `backend/pyproject.toml` 和 `backend/uv.lock`；本地 embedding provider 与禁用时零 API 调用测试见 `backend/tests/test_retrieval_hybrid.py`。本跟进分支的 CI 结果需另行触发后记录。
+
 ## 可复核命令
+
+- 本轮后端 unittest **48 项通过、3 项因 Neo4j 未启动跳过（共 51 项）**；完整原始输出见 [`local-embedding-backend-tests.log`](local-embedding-backend-tests.log)。另有 Starlette `httpx` TestClient 弃用提示，不影响本轮测试结果。
+- 可在仓库根目录 `backend/` 重跑课程向量索引/混合检索 smoke：`CARDIOATLAS_DEMO_MODE=true VECTOR_SEARCH_ENABLED=true uv run --locked python -m scripts.smoke_course_local_vector`。脚本强制 Hugging Face 离线模式，检查 manifest chunk 数并将数据库建在临时目录；本地模型必须先按上面的准备命令下载。
 
 在 backend `cwd` 使用隔离 Neo4j 凭据运行：
 
