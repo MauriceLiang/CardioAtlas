@@ -1,0 +1,16 @@
+{
+  "checkedOn": "2026-11-19",
+  "check": "live provider-level request using the user-provided .env via uv --env-file",
+  "result": "PASS",
+  "provider": "deepseek",
+  "endpointHost": "api.deepseek.com",
+  "model": "deepseek-flash",
+  "thinkingMode": "disabled",
+  "apiKeyPresent": true,
+  "apiKeyValueStored": false,
+  "response": {
+    "nonEmptyAnswer": true,
+    "answerCharacters": 31,
+    "citationCount": 1
+  }
+}

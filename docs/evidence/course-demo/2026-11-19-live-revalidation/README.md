@@ -26,7 +26,7 @@
 
 | Gate | 本轮状态 | 依据 / 待办 |
 |---|---|---|
-| C1 从零启动、健康检查、八页可访问 | **干净 Ubuntu CI 通过；本机 Mac 一键启动待处理** | 当前质量工作流的 `compose-smoke` 通过课程启停脚本、健康检查和命名卷备份恢复，`course-demo-browser` 通过八页旅程。此 Mac 没有 Docker CLI，且用户 `.env` 的 `CARDIOATLAS_DEMO_MODE=false`，所以本机无法按当前配置一键进入课程模式。 |
+| C1 从零启动、健康检查、八页可访问 | **干净 Ubuntu CI 通过；本机 Mac 一键启动待处理** | 当前质量工作流的 `compose-smoke` 通过课程启停脚本、健康检查和命名卷备份恢复，`course-demo-browser` 通过八页旅程。用户已授权并开启 `.env` 的课程模式；此 Mac 没有 Docker CLI，因此仍不能在本机运行 Compose 启动器。 |
 | C2 演示数据、Neo4j、FTS5、引用链和正式 draft 隔离 | **通过** | 使用隔离 Neo4j、真实迁移/seed、course preview 集成和 formal draft 门禁测试。 |
 | C3 3D、症状、机制、百科、图谱、问答、专题可操作 | **通过** | 浏览器功能旅程、G0 Metal 验收和恢复/可访问性测试均通过。 |
 | C4 预设旅程从选症状到打印 | **通过** | 实际 course journey 生成并视觉检查 6 份 A4 PDF。 |
@@ -35,13 +35,13 @@
 
 ## DeepSeek 配置核对
 
-使用用户提供的本机 `.env` 做了固定公开课程问题的真实请求，没有显示、复制或保存 Key 值，也没有修改该 `.env`。
+先使用用户提供的本机 `.env` 做固定公开课程问题的真实请求，没有显示、复制或保存 Key 值。最初发现 host 与 provider 不匹配后，用户明确授权只修正两项；当前 `.env` 已将课程模式设为开启，并将 DeepSeek host 设为官方 API 地址。API Key 值和文件权限未变。
 
-- 当前配置的 provider 是 `deepseek`，但 `LLM_BASE_URL` 主机是 `api.openai.com`，与 provider 不匹配；原样请求被服务端以 HTTP 401 拒绝，应用按设计回退到 6 条检索摘录。
-- 临时只覆盖运行时地址为 `https://api.deepseek.com` 后，同一 Key 得到 HTTP 200，助手 `answerMode=model`，包含 6 条证据和 3 条通过校验的引用。
+- 修正前 provider 是 `deepseek`，但 `LLM_BASE_URL` 主机为 `api.openai.com`，原样请求 HTTP 401，应用按设计回退到 6 条检索摘录；历史脱敏响应见 [`deepseek-live-check.json`](api/deepseek-live-check.json)。
+- 修正后用 `.env` 原配置真实调用 DeepSeek provider 成功，模型返回非空回答和 1 条引用；脱敏检查结果见 [`deepseek-env-postfix-check.json`](api/deepseek-env-postfix-check.json)。完整课程 API 之前也通过正确 DeepSeek host 得到 `answerMode=model`、6 条证据和 3 条通过校验的引用。
 - 当前思考模式为 `disabled`。开关字段及 enabled/disabled 两种配置由 provider 单元测试覆盖。
-- 建议将本机 `.env` 的 `LLM_BASE_URL` 改为 `https://api.deepseek.com`。课程展示还需将 `CARDIOATLAS_DEMO_MODE` 设为 `true`；当前提供的 `.env` 中该项为 `false`。向量检索当前关闭，如需演示本地语义检索再设 `VECTOR_SEARCH_ENABLED=true`。
-- 原 `.env` 未设置 `NEO4J_URI`；本机已有 Neo4j 进程使用不同认证信息，本轮没有尝试重置或修改它。完整旅程使用的是上文隔离临时 Neo4j。当前机器无 Docker CLI，因此未在本机验证 Compose 一键启停；仓库原有 CI 证据另见父目录说明。
+- DeepSeek host 和课程模式开关已按授权修正。向量检索当前关闭；如需演示本地语义检索，再将 `VECTOR_SEARCH_ENABLED=true`，该模型离线 smoke 已通过。
+- `.env` 未设置 `NEO4J_URI`；本机已有 Neo4j 进程使用不同认证信息，本轮没有尝试重置或修改它。完整旅程使用的是上文隔离临时 Neo4j。当前机器无 Docker CLI，因此未在本机验证 Compose 一键启停；本轮 GitHub Actions 的干净 Ubuntu Compose 与浏览器验收均通过，见父目录说明。
 
 ## 可复核输出
 

@@ -8,7 +8,7 @@
 
 ## 2026-11-19 最新实测
 
-本轮在隔离 Neo4j 上实际跑通 C2–C4 课程功能旅程、G0 Metal 模型验收、故障恢复/基础可访问性和 6 份 A4 讲义；本地向量检索也完成离线 smoke。当前分支质量工作流 [quality #44537934785](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44537934785) 在提交 `dc6daf3` 上 4/4 Job 通过，包含 CI 干净环境启动/Compose、八页旅程和浏览器回归；该运行有 Node.js 20 弃用提示。本机一键启动仍受无 Docker CLI 与当前 `.env` 课程开关关闭影响。逐项结果、截图、录像、PDF 和脱敏 DeepSeek 配置诊断见[本轮复测证据](./2026-11-19-live-revalidation/README.md)。用户提供的本机 `.env` 未修改；其 DeepSeek `LLM_BASE_URL` 与 `LLM_PROVIDER` 不匹配，具体修正建议见复测记录。
+本轮在隔离 Neo4j 上实际跑通 C2–C4 课程功能旅程、G0 Metal 模型验收、故障恢复/基础可访问性和 6 份 A4 讲义；本地向量检索也完成离线 smoke。最终文档提交的质量工作流 [quality #44539056310](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44539056310) 四个 Job 全部通过。本机一键启动仍受无 Docker CLI 影响。用户授权后，本机 `.env` 的课程开关和 DeepSeek 地址已修正，真实 provider 请求通过；Key 未进入仓库。逐项结果、截图、录像、PDF 和脱敏配置检查见[本轮复测证据](./2026-11-19-live-revalidation/README.md)。
 
 ## 实测环境
 
@@ -40,7 +40,7 @@
 
 - DeepSeek 设为 OpenAI 兼容 Provider 默认值：`https://api.deepseek.com`、`deepseek-flash`；`.env.example` 提供 `LLM_API_KEY`、`LLM_ENABLED` 和 `LLM_THINKING_MODE`。思考模式可选 `enabled` / `disabled`，默认关闭；课程演示的 LLM 总开关仍默认关闭。
 - 后端完整 unittest：49 项中 46 项通过、3 项 Neo4j 集成测试因未启动服务而跳过；见 [`deepseek-backend-tests.log`](deepseek-backend-tests.log)。Provider 专项 10/10 通过，覆盖默认值、思考模式请求字段、无 Key 不发请求和错误配置拒绝；见 [`deepseek-provider-tests.log`](deepseek-provider-tests.log)。
-- 本机 `.env` 已创建并设为权限 0600、被 Git 忽略；没有在证据文件或日志中记录 API Key。读取本机 `.env` 的配置验证通过，见 [`deepseek-env-validation.log`](deepseek-env-validation.log)。没有执行真实 DeepSeek API 请求；请求构造使用 mock 验证。课程内容/API 的现有来源链及个人健康/急症拦截保持不变。
+- 本机 `.env` 的初始配置验证和 Provider mock 测试通过；本轮后续获用户授权将本机文件中的两个非密钥值修正，并完成真实 DeepSeek provider 请求，具体见最新复测证据。API Key 未写入仓库或证据。课程内容/API 的现有来源链及个人健康/急症拦截保持不变。
 - 课程交付基线合并后的 GitHub Actions [quality #36](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44427516624) 4/4 Job 通过；该运行对应合并提交 `6c13a8c`，早于本次 DeepSeek 配置跟进，不能视作本次改动的云端 CI 结果。
 
 ## 2026-11-19 本地 embedding 跟进
