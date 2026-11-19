@@ -49,7 +49,7 @@ CardioAtlas 是一个可在教师面前当场操作的**心脏结构与冠心病
 
 早期工作流 `44213099751` 和 HEAD `11b583e` 是课程 Demo 整合前的历史失败记录：当时浏览器脚本仍期待旧审核提示，Compose 健康问题也尚未修复。该历史状态不代表当前验收结论。
 
-**当前课程交付分支验收：**[quality workflow #33](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44341089707) 对提交 `037c936` 的四个 Job 全部实际通过：
+**当前课程交付分支验收：**[quality workflow #34](https://github.com/MauriceLiang/CardioAtlas/actions/runs/44425913187) 对提交 `f35b844` 的四个 Job 全部实际通过：
 
 - `backend-and-frontend`：迁移幂等、45 项后端测试、OpenAPI/API 契约、内容/资产检查、前端类型检查/构建和 3 项单测通过。
 - `compose-smoke`：CI 使用 `scripts/start-course-demo.sh` / `scripts/stop-course-demo.sh`，实际验证 `.env` 初始化、Compose 干净启动、迁移、课程种子、内容校验、FTS5、API/Web 健康和命名卷备份恢复；恢复后 23 Entity、20 Relation、7 Source 可查询。
