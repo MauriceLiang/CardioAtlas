@@ -44,22 +44,22 @@ onMounted(async () => {
       <RouterView />
     </main>
 
-    <p v-if="isCourseDemo" class="course-demo-notice" role="note">
-      本内容依据公开机构资料整理，仅用于医学知识学习与讲解，不构成个人诊断、分诊或治疗建议，也不能替代专业医疗评估。
-    </p>
-
     <footer class="site-footer">
-      <span v-if="!isCourseDemo">内容用于医学知识学习，不提供个人诊断或治疗建议。</span>
-      <span>{{ isCourseDemo ? 'CardioAtlas v1.3 · 课程演示' : 'CardioAtlas v1.3 · 开发基线' }}</span>
+      <span v-if="isCourseDemo" class="course-demo-notice" role="note">
+        本内容依据公开机构资料整理，仅用于医学知识学习与讲解，不构成个人诊断、分诊或治疗建议，也不能替代专业医疗评估。
+      </span>
+      <span v-else>内容用于医学知识学习，不提供个人诊断或治疗建议。</span>
+      <span class="footer-brand">{{ isCourseDemo ? 'CardioAtlas v1.3 · 课程演示' : 'CardioAtlas v1.3 · 开发基线' }}</span>
     </footer>
   </div>
 </template>
 
 <style scoped>
 .course-demo-notice {
-  margin: 0 auto;
-  padding: 0 0 12px;
-  width: min(100% - 32px, 1420px);
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
   font-size: 11px;
   line-height: 1.55;
   color: #8e97a6;

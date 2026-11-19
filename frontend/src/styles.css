@@ -1037,7 +1037,8 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .main-nav::-webkit-scrollbar { display: none; }
   .main-nav a { flex: 0 0 auto; padding: 8px 10px; font-size: 10px; }
   .nav-search { grid-column: 2; grid-row: 1; min-height: 32px; padding: 0 10px; font-size: 10px; }
-  .site-footer { flex-direction: column; gap: 5px; }
+  .site-footer { flex-direction: column; align-items: stretch; gap: 5px; }
+  .site-footer > .footer-brand { align-self: flex-end; }
   .home-hero { height: 815px; min-height: 0; padding: 24px 16px 0; }
   .home-copy .eyebrow { font-size: 9px; }
   .home-copy h1 { font-size: clamp(42px, 12vw, 56px); }
