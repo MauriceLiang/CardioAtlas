@@ -35,11 +35,11 @@ test('visual action links require approved entities and matching visual destinat
   assert.deepEqual(links, [
     { label: '在 3D 模型中定位', to: { path: '/explore', query: { entityId: 'anatomy.left_coronary' } } },
     { label: '在 3D 模型中定位', to: { path: '/explore', query: { entityId: 'anatomy.left_coronary' } } },
-    { label: '查看关联原理示意', to: { path: '/explore', query: { mode: 'previous', demo: 'coronary_stenosis', sceneId: 'scene.stenosis', step: 'narrowed' } } },
+    { label: '查看公开 CFD 冠脉流场', to: { path: '/explore', query: { mode: 'previous', demo: 'coronary_cfd' } } },
   ])
 })
 
-test('a mechanism link preserves an allowed scene and safely defaults an absent step', () => {
+test('a mechanism link opens the CFD explorer when its scene is allowed', () => {
   const [link] = createVisualActionLinks([
     { type: 'show_diagram', targetId: 'mechanism.stenosis', sceneId: 'scene.stenosis' },
   ], {
@@ -48,5 +48,5 @@ test('a mechanism link preserves an allowed scene and safely defaults an absent 
     sceneIds: new Set(['scene.stenosis']),
   })
 
-  assert.deepEqual(link.to, { path: '/explore', query: { mode: 'previous', demo: 'coronary_stenosis', sceneId: 'scene.stenosis', step: '' } })
+  assert.deepEqual(link.to, { path: '/explore', query: { mode: 'previous', demo: 'coronary_cfd' } })
 })

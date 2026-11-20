@@ -5,7 +5,7 @@ import { getHealth } from './api/health'
 
 const isCourseDemo = ref(false)
 const route = useRoute()
-const isFlowDemoRoute = () => route.path === '/explore' && route.query.demo === 'coronary_stenosis'
+const isFlowDemoRoute = () => route.path === '/explore' && ['coronary_cfd', 'coronary_stenosis'].includes(String(route.query.demo || ''))
 const isExploreRoute = () => route.path === '/explore' && !isFlowDemoRoute()
 onMounted(async () => {
   try {
@@ -29,7 +29,7 @@ onMounted(async () => {
 
       <nav class="main-nav" aria-label="主导航">
         <RouterLink to="/explore" active-class="route-active" :class="{ active: isExploreRoute() }">3D 探索</RouterLink>
-        <RouterLink to="/explore?mode=previous&amp;demo=coronary_stenosis" active-class="route-active" :class="{ active: isFlowDemoRoute() }">血流演示</RouterLink>
+        <RouterLink to="/explore?mode=previous&amp;demo=coronary_cfd" active-class="route-active" :class="{ active: isFlowDemoRoute() }">血流演示</RouterLink>
         <RouterLink to="/symptoms" active-class="active">症状学习</RouterLink>
         <RouterLink to="/atlas" active-class="active">解剖百科</RouterLink>
         <RouterLink to="/graph" active-class="active">知识图谱</RouterLink>

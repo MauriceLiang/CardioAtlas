@@ -1,0 +1,23 @@
+{
+  "result": "PASS",
+  "actualCfdAssets": true,
+  "timestamp": "2026-11-20T12:17:01.888Z",
+  "sourceCase": "0140_H_CORO_KD",
+  "sourceDataSha256": "dfda0cb5691876f3bfdacf43535e5c3e0f1c16f20ade423303020b936fe30d59",
+  "renderedTriangles": 83948,
+  "trajectories": 70,
+  "animatedParticles": 70,
+  "assetResponses": [
+    {
+      "url": "/assets/coronary-cfd-domain.glb",
+      "status": 200
+    },
+    {
+      "url": "/assets/coronary-cfd-pathlines.json",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": 0,
+  "screenshot": "/Users/maurice/.codex/worktrees/course-demo-final-delivery/CardioAtlas_v1.3_Agent_交付包/docs/evidence/course-demo/2026-11-20-live-revalidation/coronary-flow-3d/actual-cfd/screenshots/coronary-flow-actual-cfd.png"
+}

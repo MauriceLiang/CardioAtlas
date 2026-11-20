@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import modelManifest from '../../../../data/assets/model_asset_manifest.json'
+import cfdManifest from '../../../../data/assets/coronary_cfd_asset_manifest.json'
 import meshMap from '../../../../data/assets/mesh_map.json'
 import { heartChamberMeshNames, heartCoreMeshNames, internalStructureMeshNames, peripheralMeshNames } from './modelViewConfig'
 
@@ -18,13 +19,34 @@ type DebugWindow = Window & {
   __cardioAtlasDebug?: DebugApi
   __cardioAtlasDebugInstances?: Partial<Record<ModelMode, DebugApi>>
 }
+type CfdTrajectory = {
+  emissionPhaseSeconds: number
+  durationSeconds: number
+  points: [number, number, number][]
+}
+type CfdFlowData = {
+  schemaVersion: string
+  sourceCase: string
+  sourceDataSha256: string
+  cycleDurationSeconds: number
+  integrationStepSeconds: number
+  trajectoryCount: number
+  trajectories: CfdTrajectory[]
+}
 
-const props = defineProps<{ entityId: string | null; mode: ModelMode; flowStep?: string | null }>()
+const props = defineProps<{
+  entityId: string | null
+  mode: ModelMode
+  flowDemo?: boolean
+  flowPlaying?: boolean
+  flowSpeed?: number
+}>()
 const emit = defineEmits<{
   select: [value: Selection | null]
   internalViewChange: [enabled: boolean]
   assetReady: [value: { mode: ModelMode }]
   assetError: [value: { mode: ModelMode; message: string }]
+  flowProgress: [seconds: number]
 }>()
 
 const host = ref<HTMLDivElement | null>(null)
@@ -52,11 +74,14 @@ let lastFrameCount = 0
 let pointerStart: { x: number; y: number } | null = null
 let disposed = false
 let internalViewEnabled = false
-let flowHighlightActive = false
+let flowElapsedSeconds = cfdManifest.simulation.cycleDurationSeconds / 2
+let lastAnimationTime = 0
+let lastFlowProgressEmission = 0
+let flowTrajectories: CfdTrajectory[] = []
+let flowParticleAttribute: THREE.BufferAttribute | null = null
 const meshByName = new Map<string, THREE.Mesh>()
 const baseMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>()
 const baseMaterialStates = new Map<THREE.Material, { transparent: boolean; opacity: number; depthWrite: boolean }>()
-const baseEmissiveStates = new Map<THREE.Material, { color: THREE.Color; intensity: number }>()
 const ownedMaterials = new Set<THREE.Material>()
 const ownedGeometries = new Set<THREE.BufferGeometry>()
 const raycaster = new THREE.Raycaster()
@@ -68,8 +93,13 @@ const viewMetrics: Record<ModelMode, { displayRadius: number; distance: number }
 }
 
 function currentAsset() {
+  if (props.flowDemo) return cfdManifest.boundarySurface
   if (props.mode === 'reference') return modelManifest.asset
   return props.mode === 'previous' ? modelManifest.previousShowcase : modelManifest.showcase
+}
+
+function currentViewMetrics() {
+  return props.flowDemo ? { displayRadius: 1.15, distance: 2.85 } : viewMetrics[props.mode]
 }
 
 const mapByMesh = new Map<string, string>()
@@ -203,6 +233,8 @@ function updateStatusAttributes() {
   host.value.dataset.triangles = String(renderer.info.render.triangles)
   host.value.dataset.assetBytes = String(assetBytes.value)
   host.value.dataset.assetLoadMs = String(Math.round(assetLoadMs.value))
+  host.value.dataset.cfdTrajectories = String(flowTrajectories.length)
+  host.value.dataset.flowTime = flowElapsedSeconds.toFixed(3)
 }
 
 function applyReducedMotion(enabled: boolean) {
@@ -225,7 +257,7 @@ function animate(now: number) {
     applyReducedMotion(motionPreference.matches)
   }
   controls?.update()
-  updateCoronaryFlowPulse(now)
+  updateFlowAnimation(now)
   renderer.render(scene, camera)
   frameCount += 1
   if (now - lastFpsSample >= 1000) {
@@ -236,53 +268,124 @@ function animate(now: number) {
   }
 }
 
-function syncCoronaryFlowHighlight() {
-  flowHighlightActive = props.mode === 'previous' && Boolean(props.flowStep)
-  for (const meshName of ['ascending-aorta', 'left-coronary', 'right-coronary']) {
-    const mesh = meshByName.get(meshName)
-    const base = mesh ? baseMaterials.get(mesh) : undefined
-    const materials = base ? (Array.isArray(base) ? base : [base]) : []
-    for (const material of materials) {
-      const surface = material as THREE.Material & { emissive?: THREE.Color; emissiveIntensity?: number }
-      const original = baseEmissiveStates.get(material)
-      if (!surface.emissive || !original) continue
-      if (flowHighlightActive) {
-        surface.emissive.set('#ff785e')
-        surface.emissiveIntensity = Math.max(original.intensity, 0.18)
-      } else {
-        surface.emissive.copy(original.color)
-        surface.emissiveIntensity = original.intensity
-      }
-    }
+function updateFlowAnimation(now: number) {
+  if (!props.flowDemo || !flowParticleAttribute) {
+    lastAnimationTime = now
+    return
+  }
+  const elapsedMs = lastAnimationTime ? Math.min(now - lastAnimationTime, 100) : 0
+  lastAnimationTime = now
+  const playing = props.flowPlaying !== false && !(motionPreference?.matches ?? false)
+  if (playing) {
+    const cycleSeconds = cfdManifest.simulation.cycleDurationSeconds
+    flowElapsedSeconds = (flowElapsedSeconds + (elapsedMs / 1000) * (props.flowSpeed || 1)) % cycleSeconds
+    positionFlowParticles()
+  }
+  if (now - lastFlowProgressEmission >= 100) {
+    emit('flowProgress', flowElapsedSeconds)
+    lastFlowProgressEmission = now
   }
 }
 
-function updateCoronaryFlowPulse(now: number) {
-  if (!flowHighlightActive) return
-  const reducedMotion = motionPreference?.matches ?? false
-  const path = [
-    { meshName: 'ascending-aorta', delay: 0 },
-    { meshName: 'left-coronary', delay: 0.28 },
-    { meshName: 'right-coronary', delay: 0.53 },
-  ]
-  for (const { meshName, delay } of path) {
-    const mesh = meshByName.get(meshName)
-    const base = mesh ? baseMaterials.get(mesh) : undefined
-    const materials = base ? (Array.isArray(base) ? base : [base]) : []
-    const phase = ((now / 1900 - delay) % 1 + 1) % 1
-    const pulse = reducedMotion ? 0.38 : Math.max(0, Math.sin(phase * Math.PI * 2)) ** 3 * 0.78
-    for (const material of materials) {
-      const surface = material as THREE.Material & { emissive?: THREE.Color; emissiveIntensity?: number }
-      const original = baseEmissiveStates.get(material)
-      if (!surface.emissive || !original) continue
-      surface.emissiveIntensity = Math.max(original.intensity, 0.18) + pulse
+function positionFlowParticles() {
+  if (!flowParticleAttribute) return
+  const cycleSeconds = cfdManifest.simulation.cycleDurationSeconds
+  const stepSeconds = cfdManifest.pathlines.integrationStepSeconds
+  const positions = flowParticleAttribute.array as Float32Array
+  for (let index = 0; index < flowTrajectories.length; index += 1) {
+    const trajectory = flowTrajectories[index]
+    const age = (flowElapsedSeconds - trajectory.emissionPhaseSeconds + cycleSeconds) % cycleSeconds
+    const targetOffset = index * 3
+    if (age > trajectory.durationSeconds || trajectory.points.length < 2) {
+      positions[targetOffset] = 10000
+      positions[targetOffset + 1] = 10000
+      positions[targetOffset + 2] = 10000
+      continue
+    }
+    const positionIndex = Math.min(age / stepSeconds, trajectory.points.length - 1.000001)
+    const before = Math.floor(positionIndex)
+    const after = Math.min(before + 1, trajectory.points.length - 1)
+    const fraction = positionIndex - before
+    const from = trajectory.points[before]
+    const to = trajectory.points[after]
+    positions[targetOffset] = from[0] + (to[0] - from[0]) * fraction
+    positions[targetOffset + 1] = from[1] + (to[1] - from[1]) * fraction
+    positions[targetOffset + 2] = from[2] + (to[2] - from[2]) * fraction
+  }
+  flowParticleAttribute.needsUpdate = true
+}
+
+function addCfdFlowOverlay(root: THREE.Group, flowData: CfdFlowData) {
+  flowTrajectories = flowData.trajectories
+  const flowGroup = new THREE.Group()
+  flowGroup.name = 'VMR CFD particle pathlines'
+
+  const linePositions: number[] = []
+  for (const trajectory of flowTrajectories) {
+    for (let index = 1; index < trajectory.points.length; index += 1) {
+      linePositions.push(...trajectory.points[index - 1], ...trajectory.points[index])
     }
   }
+  const lineGeometry = new THREE.BufferGeometry()
+  lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3))
+  const lineMaterial = new THREE.LineBasicMaterial({
+    color: '#ff675c',
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  })
+  const flowLines = new THREE.LineSegments(lineGeometry, lineMaterial)
+  flowLines.name = 'time-integrated CFD pathlines'
+  flowLines.renderOrder = 2
+  flowGroup.add(flowLines)
+  ownedGeometries.add(lineGeometry)
+  ownedMaterials.add(lineMaterial)
+
+  const particleGeometry = new THREE.BufferGeometry()
+  const particlePositions = new Float32Array(flowTrajectories.length * 3)
+  flowParticleAttribute = new THREE.BufferAttribute(particlePositions, 3)
+  flowParticleAttribute.setUsage(THREE.DynamicDrawUsage)
+  particleGeometry.setAttribute('position', flowParticleAttribute)
+  const spriteCanvas = document.createElement('canvas')
+  spriteCanvas.width = 32
+  spriteCanvas.height = 32
+  const spriteContext = spriteCanvas.getContext('2d')
+  if (!spriteContext) throw new Error('当前浏览器无法生成血流粒子材质')
+  const glow = spriteContext.createRadialGradient(16, 16, 0, 16, 16, 16)
+  glow.addColorStop(0, 'rgba(255,255,255,1)')
+  glow.addColorStop(0.22, 'rgba(255,232,158,1)')
+  glow.addColorStop(0.58, 'rgba(255,122,78,0.72)')
+  glow.addColorStop(1, 'rgba(255,90,64,0)')
+  spriteContext.fillStyle = glow
+  spriteContext.fillRect(0, 0, 32, 32)
+  const particleSprite = new THREE.CanvasTexture(spriteCanvas)
+  particleSprite.colorSpace = THREE.SRGBColorSpace
+  const particleMaterial = new THREE.PointsMaterial({
+    color: '#ffffff',
+    map: particleSprite,
+    alphaTest: 0.02,
+    size: 0.085,
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: 1,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  })
+  const particles = new THREE.Points(particleGeometry, particleMaterial)
+  particles.name = 'CFD blood flow particles'
+  particles.renderOrder = 3
+  flowGroup.add(particles)
+  ownedGeometries.add(particleGeometry)
+  ownedMaterials.add(particleMaterial)
+
+  root.add(flowGroup)
+  positionFlowParticles()
 }
 
 function setView(view: 'front' | 'back' | 'left') {
   if (!camera || !controls) return
-  const { displayRadius, distance } = viewMetrics[props.mode]
+  const { displayRadius, distance } = currentViewMetrics()
   controls.target.set(0, 0, 0)
   if (view === 'front') camera.position.set(0, displayRadius * 0.18, distance)
   else if (view === 'back') camera.position.set(0, displayRadius * 0.18, -distance)
@@ -343,6 +446,12 @@ function showWholeModel() {
   controls.update()
 }
 
+function resetFlow() {
+  flowElapsedSeconds = 0
+  positionFlowParticles()
+  emit('flowProgress', flowElapsedSeconds)
+}
+
 function setInternalView(enabled: boolean, refreshSelection = true) {
   if (props.mode !== 'reference') return
   const changed = internalViewEnabled !== enabled
@@ -379,9 +488,14 @@ async function init() {
   assetBytes.value = 0
   assetLoadMs.value = 0
   internalViewEnabled = false
+  flowTrajectories = []
+  flowParticleAttribute = null
+  flowElapsedSeconds = cfdManifest.simulation.cycleDurationSeconds / 2
+  lastAnimationTime = 0
+  lastFlowProgressEmission = 0
   if (!host.value) return
   const asset = currentAsset()
-  const { displayRadius, distance } = viewMetrics[props.mode]
+  const { displayRadius, distance } = currentViewMetrics()
   const isDisplayModel = props.mode !== 'reference'
 
   try {
@@ -399,7 +513,9 @@ async function init() {
     renderer.domElement.tabIndex = 0
     renderer.domElement.setAttribute(
       'aria-label',
-      isDisplayModel
+      props.flowDemo
+        ? '公开冠脉 CFD 血流模型，可拖动旋转和滚轮缩放'
+        : isDisplayModel
         ? '心脏外观展示模型，可拖动旋转和滚轮缩放；解剖定位请切换到结构参考模式'
         : '3D 解剖参考模型，可拖动旋转、滚轮缩放并点击网格',
     )
@@ -437,14 +553,37 @@ async function init() {
     if (!crypto.subtle) throw new Error('当前浏览器无法执行模型完整性校验')
     abortController = new AbortController()
     const startedAt = performance.now()
-    const response = await fetch(asset.file, { signal: abortController.signal })
+    const [response, flowResponse] = await Promise.all([
+      fetch(asset.file, { signal: abortController.signal }),
+      props.flowDemo ? fetch(cfdManifest.pathlines.file, { signal: abortController.signal }) : Promise.resolve(null),
+    ])
     if (!response.ok) throw new Error('模型请求失败：' + response.status)
+    if (flowResponse && !flowResponse.ok) throw new Error('CFD 粒子轨迹请求失败：' + flowResponse.status)
     const buffer = await response.arrayBuffer()
-    bytesLoaded.value = buffer.byteLength
-    assetBytes.value = buffer.byteLength
+    const flowBuffer = flowResponse ? await flowResponse.arrayBuffer() : null
+    bytesLoaded.value = buffer.byteLength + (flowBuffer?.byteLength ?? 0)
+    assetBytes.value = bytesLoaded.value
     const digest = await crypto.subtle.digest('SHA-256', buffer)
     const actualHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
     if (actualHash !== asset.sha256) throw new Error('模型 SHA-256 与审核清单不匹配')
+    let cfdFlowData: CfdFlowData | null = null
+    if (flowBuffer) {
+      const flowDigest = await crypto.subtle.digest('SHA-256', flowBuffer)
+      const actualFlowHash = Array.from(new Uint8Array(flowDigest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+      if (actualFlowHash !== cfdManifest.pathlines.sha256) throw new Error('CFD 轨迹 SHA-256 与审核清单不匹配')
+      const parsedFlow = JSON.parse(new TextDecoder().decode(flowBuffer)) as CfdFlowData
+      if (
+        parsedFlow.schemaVersion !== '1.0.0'
+        || parsedFlow.sourceCase !== cfdManifest.caseId
+        || parsedFlow.sourceDataSha256 !== cfdManifest.source.sourceDataSha256
+        || parsedFlow.cycleDurationSeconds !== cfdManifest.simulation.cycleDurationSeconds
+        || parsedFlow.trajectories.length !== cfdManifest.pathlines.trajectoryCount
+        || parsedFlow.trajectories.some((trajectory) => trajectory.points.length < 2 || !Number.isFinite(trajectory.durationSeconds))
+      ) {
+        throw new Error('CFD 轨迹数据与案例清单不匹配')
+      }
+      cfdFlowData = parsedFlow
+    }
 
     const loader = new GLTFLoader()
     const gltf = await loader.parseAsync(buffer, '/assets/')
@@ -463,12 +602,18 @@ async function init() {
       const baseList = Array.isArray(base) ? base : [base]
       for (const material of baseList) {
         ownedMaterials.add(material)
-        const emissiveMaterial = material as THREE.Material & { emissive?: THREE.Color; emissiveIntensity?: number }
-        if (emissiveMaterial.emissive) {
-          baseEmissiveStates.set(material, {
-            color: emissiveMaterial.emissive.clone(),
-            intensity: emissiveMaterial.emissiveIntensity ?? 0,
-          })
+        if (props.flowDemo) {
+          const shellMaterial = material as THREE.MeshStandardMaterial
+          shellMaterial.color.set('#b6cbd5')
+          shellMaterial.emissive.set('#254656')
+          shellMaterial.emissiveIntensity = 0.16
+          shellMaterial.transparent = true
+          shellMaterial.opacity = 0.18
+          shellMaterial.depthWrite = false
+          shellMaterial.side = THREE.DoubleSide
+          shellMaterial.roughness = 0.28
+          shellMaterial.needsUpdate = true
+          mesh.renderOrder = 1
         }
         baseMaterialStates.set(material, {
           transparent: material.transparent,
@@ -498,15 +643,15 @@ async function init() {
     const fullBounds = new THREE.Box3().setFromObject(modelRoot)
     const fullSphere = fullBounds.getBoundingSphere(new THREE.Sphere())
     controls.maxDistance = Math.max(displayRadius * 8, fullSphere.radius * 4.5)
+    if (props.flowDemo && cfdFlowData) addCfdFlowOverlay(modelRoot, cfdFlowData)
     camera.position.set(0, displayRadius * 0.18, distance)
     controls.target.set(0, 0, 0)
     camera.lookAt(0, 0, 0)
     controls.update()
-    syncCoronaryFlowHighlight()
-
     state.value = 'ready'
     assetLoadMs.value = performance.now() - startedAt
     updateStatusAttributes()
+    if (props.flowDemo) emit('flowProgress', flowElapsedSeconds)
     emit('assetReady', { mode: props.mode })
     focusEntity(props.entityId)
     if (import.meta.env.DEV) {
@@ -534,6 +679,10 @@ async function init() {
           assetBytes: assetBytes.value,
           assetLoadMs: Math.round(assetLoadMs.value),
           mode: props.mode,
+          flowDemo: Boolean(props.flowDemo),
+          flowTrajectoryCount: flowTrajectories.length,
+          flowParticleCount: flowParticleAttribute?.count ?? 0,
+          flowTimeSeconds: Number(flowElapsedSeconds.toFixed(3)),
           reducedMotion: motionPreference?.matches ?? false,
           dampingEnabled: controls?.enableDamping ?? false,
           meshNames: Array.from(meshByName.keys()),
@@ -586,8 +735,8 @@ function cleanup() {
   if (modelRoot) {
     const geometries = new Set<THREE.BufferGeometry>()
     modelRoot.traverse((object) => {
-      const mesh = object as THREE.Mesh
-      if (mesh.isMesh) geometries.add(mesh.geometry)
+      const renderable = object as THREE.Mesh | THREE.LineSegments | THREE.Points
+      if ('geometry' in renderable && renderable.geometry?.isBufferGeometry) geometries.add(renderable.geometry)
     })
     geometries.forEach((geometry) => geometry.dispose())
   }
@@ -603,10 +752,10 @@ function cleanup() {
   ownedMaterials.clear()
   baseMaterials.clear()
   baseMaterialStates.clear()
-  baseEmissiveStates.clear()
   meshByName.clear()
   internalViewEnabled = false
-  flowHighlightActive = false
+  flowTrajectories = []
+  flowParticleAttribute = null
   if (host.value && renderer?.domElement.parentElement === host.value) {
     host.value.removeChild(renderer.domElement)
   }
@@ -628,7 +777,9 @@ function cleanup() {
 watch(() => props.entityId, (id) => {
   if (state.value === 'ready' && props.mode === 'reference') focusEntity(id)
 })
-watch(() => [props.mode, props.flowStep], syncCoronaryFlowHighlight)
+watch(() => [props.mode, props.flowDemo] as const, ([mode, flowDemo], [previousMode, previousFlowDemo]) => {
+  if (mode !== previousMode || flowDemo !== previousFlowDemo) void init()
+})
 
 onMounted(init)
 onBeforeUnmount(cleanup)
@@ -646,6 +797,7 @@ defineExpose({
   focusMesh,
   showWholeModel,
   setInternalView,
+  resetFlow,
   setMeshVisible,
   setAllMeshesVisible,
   isolateMesh,
@@ -672,7 +824,7 @@ defineExpose({
         <el-button size="small" @click="init">重试</el-button>
       </div>
       <span v-if="state === 'ready'" class="canvas-credit">
-        {{ props.mode === 'showcase' ? 'neshallads · CC BY 4.0 · 整体外观' : props.mode === 'previous' ? 'BodyParts3D · CC BY 4.0 · 房室分区' : 'HRA · CC BY 4.0 · 静态细部定位' }}
+        {{ props.flowDemo ? `VMR ${cfdManifest.caseId} · CFD/FSI · 冠脉流体域` : props.mode === 'showcase' ? 'neshallads · CC BY 4.0 · 整体外观' : props.mode === 'previous' ? 'BodyParts3D · CC BY 4.0 · 房室分区' : 'HRA · CC BY 4.0 · 静态细部定位' }}
       </span>
     </div>
   </div>

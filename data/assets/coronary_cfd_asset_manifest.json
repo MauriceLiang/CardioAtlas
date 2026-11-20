@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0.0",
+  "caseId": "0140_H_CORO_KD",
+  "modelScope": "aortic root and coronary artery fluid domain; not a complete heart model",
+  "displayGeometry": "source VTU reference coordinates held fixed; FSI wall displacement is not animated",
+  "solver": "time-resolved fluid-structure interaction (FSI)",
+  "source": {
+    "repository": "Vascular Model Repository (VMR)",
+    "caseUrl": "https://www.vascularmodel.com/vmr-pdfs/0140_H_CORO_KD.pdf",
+    "simulationResultsUrl": "https://www.vascularmodel.com/dataset.html",
+    "licenseUrl": "https://www.vascularmodel.com/FAQs.html",
+    "license": "VMR research and development permission with required copyright and README-COPYRIGHT notice",
+    "copyright": "Copyright (c) Stanford University, the Regents of the University of California, Open Source Medical Software Corporation, and other parties.",
+    "acknowledgement": "Data used herein was provided in whole or in part with Federal funds from the National Library of Medicine under Grant No. R01LM013120, and the National Heart, Lung, and Blood Institute, National Institutes of Health, Department of Health and Human Services, under Contract No. HHSN268201100035C; and/or Wilson et al., J. Med. Devices 7(4), 040923 (2013), doi:10.1115/1.4025983.",
+    "sourceDataFile": "0140_H_CORO_KD_3D_FSI_VTU.zip / KDR13_FSI.vtu",
+    "sourceDataSha256": "dfda0cb5691876f3bfdacf43535e5c3e0f1c16f20ade423303020b936fe30d59",
+    "sourcePoints": 106315,
+    "sourceTetrahedra": 583400
+  },
+  "simulation": {
+    "solver": "PHASTA 1.5",
+    "kind": "time-resolved FSI volume result",
+    "playbackWindowAssumption": "20 snapshots are replayed cyclically; velocity is linearly interpolated from the final snapshot to the first",
+    "velocityArrayPattern": "velocity_XXXXX",
+    "velocitySnapshots": 20,
+    "firstOutputStep": 5000,
+    "lastOutputStep": 5950,
+    "solverTimeStepSeconds": 0.00060302,
+    "outputStrideSolverSteps": 50,
+    "snapshotSpacingSeconds": 0.030151,
+    "cycleDurationSeconds": 0.60302
+  },
+  "boundarySurface": {
+    "file": "/assets/coronary-cfd-domain.glb",
+    "sha256": "389cf0a0fba501b250b67906c7a61d9fe823820f3182dc4cd6f1a98043195da9",
+    "byteLength": 1008576,
+    "vertices": 20989,
+    "triangles": 41974,
+    "bounds": [
+      [
+        30.130645751953125,
+        34.80726623535156
+      ],
+      [
+        -19.074357986450195,
+        -13.659385681152344
+      ],
+      [
+        -3.88899564743042,
+        1.443466067314148
+      ]
+    ]
+  },
+  "pathlines": {
+    "file": "/assets/coronary-cfd-pathlines.json",
+    "sha256": "c9a4579bcf4b8176e9591ebf4b3fe29093f9a8e0d225f7ca59123c7b0d2a7a4d",
+    "byteLength": 387388,
+    "integrator": "unsteady velocity interpolation with midpoint Runge-Kutta (RK2)",
+    "integrationStepSeconds": 0.0030151,
+    "trajectoryCount": 70,
+    "seedPatchTriangleCount": 971,
+    "seedPatchAreaSourceUnitsSquared": 2.0507876873016357
+  }
+}

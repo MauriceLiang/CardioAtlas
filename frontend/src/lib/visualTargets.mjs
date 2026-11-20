@@ -29,14 +29,12 @@ export function createVisualActionLinks(actions, allowed) {
       && typeof action.sceneId === 'string'
       && allowed.sceneIds.has(action.sceneId)) {
       links.push({
-        label: '查看关联原理示意',
+        label: '查看公开 CFD 冠脉流场',
         to: {
           path: '/explore',
           query: {
             mode: 'previous',
-            demo: 'coronary_stenosis',
-            sceneId: action.sceneId,
-            step: action.parameters?.step || '',
+            demo: 'coronary_cfd',
           },
         },
       })

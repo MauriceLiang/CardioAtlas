@@ -50,10 +50,12 @@ try {
   await page.screenshot({ path: resolve(evidenceDir, 'graph.png') })
 
   await visit('/mechanism?mechanismId=mechanism.coronary_stenosis')
-  await page.locator('.scene-step-panel').waitFor({ state: 'visible', timeout: 15000 })
-  assert.equal(await page.locator('.stenosis-diagram').getAttribute('data-stage'), 'healthy')
-  await page.getByRole('button', { name: '下一步' }).click()
-  assert.equal(await page.locator('.stenosis-diagram').getAttribute('data-stage'), 'plaque')
+  await page.locator('.coronary-flow-demo').waitFor({ state: 'visible', timeout: 15000 })
+  await page.locator('.heart-canvas-host[data-state="ready"]').waitFor({ timeout: 30000 })
+  assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-cfd-trajectories'), '70')
+  await page.getByRole('button', { name: '暂停血流' }).click()
+  await page.getByRole('button', { name: '重置周期' }).click()
+  assert.match(await page.locator('.flow-demo-current').innerText(), /0\.302 \/ 0\.603 秒/)
 
   await visit('/assistant')
   await page.locator('#assistant-question').fill('冠状动脉为心肌供血吗')

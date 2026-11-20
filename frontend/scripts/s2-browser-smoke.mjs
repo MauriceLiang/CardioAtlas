@@ -23,11 +23,10 @@ const apiResponses = []
 page.on('pageerror', (error) => pageErrors.push(error.message))
 page.on('response', (response) => {
   if (response.url().includes('/api/v1/symptoms')
-    || response.url().includes('/api/v1/visual/scenes/scene.coronary_stenosis')
     || response.url().includes('/api/v1/present/topics')) {
     apiResponses.push({ path: new URL(response.url()).pathname, status: response.status() })
   }
-  if (response.status() >= 400 && !response.url().includes('/api/v1/visual/scenes/scene.coronary_stenosis')) {
+  if (response.status() >= 400) {
     pageErrors.push(`${response.status()} ${response.url()}`)
   }
 })
@@ -40,12 +39,10 @@ assert.equal(await page.locator('main input, main textarea').count(), 0)
 await page.screenshot({ path: resolve(screenshotDir, 's2-symptoms.png'), fullPage: true })
 
 await page.goto(`${baseUrl}/mechanism`, { waitUntil: 'domcontentloaded' })
-await page.waitForURL((url) => url.pathname === '/explore' && url.searchParams.get('demo') === 'coronary_stenosis')
-await page.getByRole('heading', { name: '冠脉供血与狭窄原理' }).waitFor()
-await page.locator('.flow-demo-status.is-empty').waitFor()
-const mechanismEmptyText = await page.locator('.flow-demo-status.is-empty').innerText()
-assert.match(mechanismEmptyText, /当前没有已发布的课程示意步骤/)
-assert.doesNotMatch(mechanismEmptyText, /draft|审核|批准|待审/i)
+await page.waitForURL((url) => url.pathname === '/explore' && url.searchParams.get('demo') === 'coronary_cfd')
+await page.getByRole('heading', { name: '公开 CFD 冠脉流场' }).waitFor()
+await page.locator('.heart-canvas-host[data-state="ready"]').waitFor({ timeout: 30000 })
+assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-cfd-trajectories'), '70')
 await page.screenshot({ path: resolve(screenshotDir, 's2-coronary-flow-3d.png'), fullPage: true })
 
 await page.goto(`${baseUrl}/present`, { waitUntil: 'domcontentloaded' })
@@ -58,12 +55,11 @@ await page.screenshot({ path: resolve(screenshotDir, 's2-present.png'), fullPage
 
 assert.deepEqual(apiResponses, [
   { path: '/api/v1/symptoms', status: 200 },
-  { path: '/api/v1/visual/scenes/scene.coronary_stenosis', status: 404 },
   { path: '/api/v1/present/topics', status: 200 },
 ])
 
 const mobileWidths = []
-for (const path of ['/symptoms', '/explore?mode=previous&demo=coronary_stenosis', '/present']) {
+for (const path of ['/symptoms', '/explore?mode=previous&demo=coronary_cfd', '/present']) {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${baseUrl}${path}`, { waitUntil: 'domcontentloaded' })
   await page.locator(path.startsWith('/explore') ? '.viewer-card' : '.education-panel').first().waitFor()
@@ -76,7 +72,6 @@ assert.deepEqual(pageErrors, [])
 const uniqueApiResponses = [...new Map(apiResponses.map((response) => [response.path, response])).values()]
 assert.deepEqual(uniqueApiResponses, [
   { path: '/api/v1/symptoms', status: 200 },
-  { path: '/api/v1/visual/scenes/scene.coronary_stenosis', status: 404 },
   { path: '/api/v1/present/topics', status: 200 },
 ])
 const result = {

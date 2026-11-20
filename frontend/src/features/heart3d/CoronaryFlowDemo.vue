@@ -1,176 +1,82 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import SourceList from '../../components/SourceList.vue'
-import { getMechanism, getVisualScene } from '../../api/graph'
-import type { Scene } from '../../api/graph'
+import { computed } from 'vue'
+import cfdManifest from '../../../../data/assets/coronary_cfd_asset_manifest.json'
 
 const props = defineProps<{
-  sceneId?: string | null
-  mechanismId?: string | null
-  step?: string | null
+  playing: boolean
+  timeSeconds: number
+  speed: number
+  ready: boolean
 }>()
-const emit = defineEmits<{ stepChange: [stepId: string] }>()
+const emit = defineEmits<{
+  togglePlayback: []
+  reset: []
+  speedChange: [speed: number]
+}>()
 
-const scene = ref<Scene | null>(null)
-const stepIndex = ref(0)
-const loading = ref(false)
-const error = ref('')
-const empty = ref(false)
-const isPlaying = ref(false)
-const activeStep = computed(() => scene.value?.steps[stepIndex.value] || null)
-const diagramStage = computed(() => activeStep.value?.visualAction.parameters?.step || '')
-
-const stepNotes: Record<string, string> = {
-  healthy: '主动脉根部发出左右冠状动脉，为心肌提供血液。模型高亮用于定位相关血管树。',
-  plaque: '动脉粥样斑块累积可能使冠状动脉管腔变窄。剖面为独立概念图，不代表模型上的实际病灶。',
-  narrowed: '管腔变窄可能影响血流；本演示不表示狭窄比例，也不评估个体血流情况。',
-  reduced_supply_concept: '冠状动脉血流受限可能影响心肌供血。实际情况需由专业医疗人员评估。',
-}
-
-let controller: AbortController | null = null
-let generation = 0
-let playbackTimer: ReturnType<typeof setInterval> | null = null
-
-function pausePlayback() {
-  if (playbackTimer) clearInterval(playbackTimer)
-  playbackTimer = null
-  isPlaying.value = false
-}
-
-function applyRequestedStep(stepId: string | null | undefined) {
-  if (!scene.value) return
-  const index = scene.value.steps.findIndex((item) => item.stepId === stepId)
-  stepIndex.value = index >= 0 ? index : 0
-}
-
-async function loadScene() {
-  controller?.abort()
-  const requestController = new AbortController()
-  controller = requestController
-  const currentGeneration = ++generation
-  pausePlayback()
-  loading.value = true
-  error.value = ''
-  empty.value = false
-  scene.value = null
-  stepIndex.value = 0
-  try {
-    const response = props.mechanismId
-      ? await getMechanism(props.mechanismId, requestController.signal)
-      : await getVisualScene(props.sceneId || 'scene.coronary_stenosis', requestController.signal)
-    if (currentGeneration !== generation) return
-    scene.value = 'scene' in response.data ? response.data.scene : response.data
-    applyRequestedStep(props.step)
-  } catch (cause) {
-    if (!(cause instanceof DOMException && cause.name === 'AbortError') && currentGeneration === generation) {
-      const message = cause instanceof Error ? cause.message : ''
-      if (/尚未审核发布|不存在|未找到|not found/i.test(message)) {
-        empty.value = true
-      } else {
-        error.value = message || '冠脉供血演示暂不可用'
-      }
-    }
-  } finally {
-    if (currentGeneration === generation) loading.value = false
-  }
-}
-
-function setStep(index: number, syncRoute = true) {
-  if (!scene.value || index < 0 || index >= scene.value.steps.length) return
-  stepIndex.value = index
-  if (syncRoute && activeStep.value) emit('stepChange', activeStep.value.stepId)
-}
-
-function togglePlayback() {
-  if (!scene.value || isPlaying.value) {
-    pausePlayback()
-    return
-  }
-  if (stepIndex.value >= scene.value.steps.length - 1) setStep(0)
-  isPlaying.value = true
-  playbackTimer = setInterval(() => {
-    if (!scene.value || stepIndex.value + 1 >= scene.value.steps.length) {
-      pausePlayback()
-      return
-    }
-    setStep(stepIndex.value + 1)
-  }, 2200)
-}
-
-function resetDemo() {
-  pausePlayback()
-  setStep(0)
-}
-
-watch(() => [props.sceneId, props.mechanismId], () => void loadScene(), { immediate: true })
-watch(() => props.step, (step) => applyRequestedStep(step))
-onBeforeUnmount(() => {
-  pausePlayback()
-  controller?.abort()
-})
+const cycleDuration = cfdManifest.simulation.cycleDurationSeconds
+const trajectoryCount = cfdManifest.pathlines.trajectoryCount
+const progress = computed(() => Math.min(Math.max(props.timeSeconds / cycleDuration, 0), 1))
+const speedOptions = [0.5, 1, 2]
 </script>
 
 <template>
-  <section class="coronary-flow-demo scene-step-panel" aria-label="冠脉供血演示步骤">
+  <section class="coronary-flow-demo scene-step-panel" aria-label="公开冠脉 CFD 血流控制">
     <div class="flow-demo-heading">
-      <p class="eyebrow">3D 解剖联动</p>
-      <h2>冠脉供血与狭窄原理</h2>
-      <p>左侧模型脉冲高亮主动脉与左右冠状动脉树，步骤图示解释一般机制。</p>
+      <p class="eyebrow">VMR · FSI 时变速度场</p>
+      <h2>公开 CFD 冠脉流场</h2>
+      <p>播放由求解器速度数据积分出的血流粒子轨迹，几何与轨迹来自同一份体网格。</p>
     </div>
 
-    <div v-if="loading" class="flow-demo-status" role="status">正在读取步骤和来源…</div>
-    <div v-else-if="empty" class="flow-demo-status is-empty" role="status">当前没有已发布的课程示意步骤；3D 模型仍可用于解剖观察。</div>
-    <div v-else-if="error" class="flow-demo-status is-error" role="alert">
-      {{ error }} <button class="text-action" type="button" @click="loadScene">重试</button>
+    <div class="flow-demo-current" aria-live="polite">
+      <p class="eyebrow">{{ ready ? '正在模型内回放' : '正在载入真实 CFD 数据' }}</p>
+      <h3>时变血流粒子</h3>
+      <p>当前流场窗口 {{ timeSeconds.toFixed(3) }} / {{ cycleDuration.toFixed(3) }} 秒 · {{ trajectoryCount }} 条积分轨迹</p>
     </div>
-    <template v-else-if="scene && activeStep">
-      <div class="flow-demo-current">
-        <p class="eyebrow">步骤 {{ stepIndex + 1 }} / {{ scene.steps.length }}</p>
-        <h3>{{ activeStep.label }}</h3>
-        <p>{{ stepNotes[diagramStage] || scene.disclaimer }}</p>
-      </div>
+    <div
+      class="flow-cycle-track"
+      role="progressbar"
+      aria-label="当前速度场时间窗口进度"
+      :aria-valuemin="0"
+      :aria-valuemax="100"
+      :aria-valuenow="Math.round(progress * 100)"
+    >
+      <span :style="{ width: `${progress * 100}%` }"></span>
+    </div>
 
-      <figure v-if="scene.sceneId === 'scene.coronary_stenosis'" class="stenosis-diagram flow-demo-diagram" :data-stage="diagramStage">
-        <svg viewBox="0 0 500 210" role="img" :aria-labelledby="`stenosis-title-${diagramStage}`">
-          <title :id="`stenosis-title-${diagramStage}`">冠状动脉 {{ activeStep.label }} 原理示意</title>
-          <defs>
-            <marker id="blood-flow-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-              <path d="M0,0 L0,6 L7,3 z" fill="#9e3b37" />
-            </marker>
-          </defs>
-          <text x="250" y="25" text-anchor="middle" class="diagram-label">管腔与血流方向概念</text>
-          <rect x="24" y="48" width="452" height="112" rx="56" class="diagram-vessel-wall" />
-          <rect x="40" y="67" width="420" height="74" rx="37" class="diagram-lumen" />
-          <g v-if="diagramStage !== 'healthy'" class="diagram-plaque">
-            <path v-if="diagramStage === 'plaque'" d="M178 68 C196 70 209 79 216 92 C208 97 194 100 178 99 C165 91 164 79 178 68Z" />
-            <path v-if="diagramStage === 'plaque'" d="M326 140 C309 137 295 129 288 116 C297 109 311 107 326 109 C340 117 340 131 326 140Z" />
-            <path v-if="diagramStage === 'narrowed' || diagramStage === 'reduced_supply_concept'" d="M173 68 C204 69 224 82 230 98 C213 105 194 106 173 100 C158 91 159 77 173 68Z" />
-            <path v-if="diagramStage === 'narrowed' || diagramStage === 'reduced_supply_concept'" d="M331 140 C300 139 280 126 274 110 C291 103 310 102 331 108 C346 117 345 131 331 140Z" />
-          </g>
-          <g class="diagram-flow" :class="{ 'diagram-flow-limited': diagramStage === 'narrowed' || diagramStage === 'reduced_supply_concept' }">
-            <path d="M76 104 H421" marker-end="url(#blood-flow-arrow)" />
-            <path v-if="diagramStage === 'healthy'" d="M76 86 H421" marker-end="url(#blood-flow-arrow)" />
-            <path v-if="diagramStage === 'healthy'" d="M76 122 H421" marker-end="url(#blood-flow-arrow)" />
-          </g>
-          <text x="250" y="187" text-anchor="middle" class="diagram-footnote">独立原理图：非3D病灶、非定量狭窄、非流体仿真</text>
-        </svg>
-        <figcaption>本图解释概念变化；病灶没有添加到参考心脏模型中。</figcaption>
-      </figure>
+    <div class="topic-step-controls flow-demo-controls">
+      <button class="secondary-button" type="button" :disabled="!ready" @click="emit('togglePlayback')">
+        {{ playing ? '暂停血流' : '播放血流' }}
+      </button>
+      <button class="secondary-button" type="button" :disabled="!ready" @click="emit('reset')">重置周期</button>
+    </div>
+    <div class="flow-speed-controls" role="group" aria-label="血流动画播放速度">
+      <span>播放速度</span>
+      <button
+        v-for="option in speedOptions"
+        :key="option"
+        type="button"
+        :aria-pressed="speed === option"
+        @click="emit('speedChange', option)"
+      >{{ option }}×</button>
+    </div>
 
-      <ol class="scene-step-list" aria-label="演示步骤">
-        <li v-for="(step, index) in scene.steps" :key="step.stepId">
-          <button type="button" :aria-current="index === stepIndex ? 'step' : undefined" @click="pausePlayback(); setStep(index)">{{ step.label }}</button>
-        </li>
-      </ol>
-      <div class="topic-step-controls flow-demo-controls">
-        <button class="secondary-button" type="button" :disabled="stepIndex === 0" @click="pausePlayback(); setStep(stepIndex - 1)">上一步</button>
-        <button class="secondary-button" type="button" :disabled="stepIndex + 1 >= scene.steps.length" @click="pausePlayback(); setStep(stepIndex + 1)">下一步</button>
-        <button class="secondary-button" type="button" :aria-pressed="isPlaying" @click="togglePlayback">{{ isPlaying ? '暂停' : '播放' }}</button>
-        <button class="secondary-button" type="button" @click="resetDemo">重置</button>
-      </div>
-      <p v-if="isPlaying" class="playback-status" role="status">正在按步骤播放，每步约 2.2 秒。</p>
-      <SourceList :source-ids="activeStep.sourceIds" label="当前步骤的公开来源" />
-      <p class="flow-demo-boundary" role="note">{{ scene.disclaimer }}</p>
-    </template>
+    <dl class="flow-cfd-stats">
+      <div><dt>源数据</dt><dd>{{ cfdManifest.caseId }} · {{ cfdManifest.simulation.kind }}</dd></div>
+      <div><dt>速度快照</dt><dd>{{ cfdManifest.simulation.velocitySnapshots }} 帧 · 相隔 {{ cfdManifest.simulation.snapshotSpacingSeconds.toFixed(3) }} 秒</dd></div>
+      <div><dt>积分步长</dt><dd>{{ cfdManifest.pathlines.integrationStepSeconds.toFixed(6) }} 秒 · 中点 RK2</dd></div>
+      <div><dt>计算网格</dt><dd>{{ cfdManifest.source.sourcePoints.toLocaleString() }} 点 · {{ cfdManifest.source.sourceTetrahedra.toLocaleString() }} 四面体</dd></div>
+    </dl>
+
+    <p class="flow-case-note">
+      VMR 将此病例标注为川崎病相关冠状动脉瘤研究案例；当前显示主动脉根部与冠脉流体域，不包含心腔，也不代表 HRA 整心模型。
+    </p>
+    <p class="flow-demo-boundary" role="note">
+      粒子轨迹由公开时变 CFD/FSI 速度场预先积分后回放，{{ cycleDuration.toFixed(3) }} 秒速度窗口循环播放；边界保持源网格参考形态，不显示壁面形变。浏览器不运行求解器。仅供知识学习和医学讲解，不能用于个人诊断、分诊或治疗决策。
+    </p>
+    <p class="flow-cfd-source">
+      <a :href="cfdManifest.source.caseUrl" target="_blank" rel="noreferrer">查看 VMR 病例资料</a>
+      · <a :href="cfdManifest.source.licenseUrl" target="_blank" rel="noreferrer">许可与版权</a>
+    </p>
   </section>
 </template>

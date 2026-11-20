@@ -303,6 +303,19 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
 .flow-demo-status { padding: 10px 0; color: #a9b1c0; font-size: 11px; }
 .flow-demo-status.is-error { color: #ffb4a7; }
 .flow-demo-boundary { margin: 0; color: #8e97a6; font-size: 10px; line-height: 1.65; }
+.flow-cycle-track { height: 6px; overflow: hidden; border-radius: 999px; background: #303a4b; }
+.flow-cycle-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff655f, #ffc078); transition: width 100ms linear; }
+.flow-speed-controls { display: flex; align-items: center; gap: 5px; color: #a9b1c0; font-size: 10px; }
+.flow-speed-controls span { margin-right: auto; }
+.flow-speed-controls button { min-width: 42px; min-height: 28px; border: 1px solid #303a4b; border-radius: 5px; color: #a9b1c0; background: #141a23; font: inherit; cursor: pointer; }
+.flow-speed-controls button[aria-pressed="true"] { border-color: #8a5d58; color: #ffe0d6; background: #3a2528; }
+.flow-cfd-stats { display: grid; gap: 8px; margin: 2px 0; }
+.flow-cfd-stats div { display: grid; gap: 3px; }
+.flow-cfd-stats dt { color: #8e97a6; font-size: 9px; }
+.flow-cfd-stats dd { margin: 0; color: #c7d1e1; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.flow-case-note { margin: 0; padding-left: 9px; border-left: 2px solid #815c42; color: #cfb99c; font-size: 10px; line-height: 1.6; }
+.flow-cfd-source { margin: 0; font-size: 10px; line-height: 1.5; }
+.flow-cfd-source a { color: #9db0ff; text-underline-offset: 2px; }
 .topic-detail-panel { display: grid; gap: 16px; }
 .audience-select { display: grid; gap: 5px; color: #59646a; font-size: 10px; font-weight: 650; }
 .audience-select select { min-height: 36px; padding: 0 9px; border: 1px solid #dce2e3; border-radius: 6px; color: #243034; background: white; font: inherit; font-size: 11px; }
@@ -761,6 +774,12 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .flow-demo-current h3 { color: #e6ebf5; }
   .flow-demo-status { color: #a9b1c0; }
   .flow-demo-boundary { color: #8e97a6; }
+  .flow-speed-controls { color: #a9b1c0; }
+  .flow-speed-controls button { border-color: #303a4b; color: #a9b1c0; background: #141a23; }
+  .flow-speed-controls button[aria-pressed="true"] { border-color: #8a5d58; color: #ffe0d6; background: #3a2528; }
+  .flow-cfd-stats dt { color: #8e97a6; }
+  .flow-cfd-stats dd { color: #c7d1e1; }
+  .flow-case-note { color: #cfb99c; }
   .source-label, .empty-selection, .unmapped-label { color: #8e97a6; font-size: 11px; }
   .source-label small { color: #6f7887; }
   .entity-id { border: 1px solid #26324a; color: #a9bcff; background: #16233a; }

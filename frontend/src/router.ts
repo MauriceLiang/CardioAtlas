@@ -21,15 +21,13 @@ const router = createRouter({
     {
       path: '/mechanism',
       name: 'mechanism',
-      redirect: (to) => ({
-        path: '/explore',
-        query: {
-          ...to.query,
-          mode: 'previous',
-          demo: 'coronary_stenosis',
-          sceneId: typeof to.query.sceneId === 'string' ? to.query.sceneId : 'scene.coronary_stenosis',
-        },
-      }),
+      redirect: (to) => {
+        const query = { ...to.query }
+        delete query.sceneId
+        delete query.mechanismId
+        delete query.step
+        return { path: '/explore', query: { ...query, mode: 'previous', demo: 'coronary_cfd' } }
+      },
     },
     {
       path: '/atlas',
