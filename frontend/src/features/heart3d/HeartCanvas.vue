@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import modelManifest from '../../../../data/assets/model_asset_manifest.json'
-import cfdManifest from '../../../../data/assets/coronary_cfd_asset_manifest.json'
+import flowManifest from '../../../../data/assets/hra_coronary_flow_manifest.json'
 import meshMap from '../../../../data/assets/mesh_map.json'
 import { heartChamberMeshNames, heartCoreMeshNames, internalStructureMeshNames, peripheralMeshNames } from './modelViewConfig'
 
@@ -19,19 +19,27 @@ type DebugWindow = Window & {
   __cardioAtlasDebug?: DebugApi
   __cardioAtlasDebugInstances?: Partial<Record<ModelMode, DebugApi>>
 }
-type CfdTrajectory = {
-  emissionPhaseSeconds: number
-  durationSeconds: number
+type HraFlowRoute = {
+  routeId: string
+  label: string
+  sourceLabel: string
+  destinationLabel: string
+  intermediateLabels: string[]
+  waypoints: { label: string; point: [number, number, number] }[]
+  meshNames: string[]
+  segments: { meshName: string }[]
   points: [number, number, number][]
+  pathLengthModelUnits: number
 }
-type CfdFlowData = {
+type HraFlowData = {
   schemaVersion: string
-  sourceCase: string
-  sourceDataSha256: string
-  cycleDurationSeconds: number
-  integrationStepSeconds: number
-  trajectoryCount: number
-  trajectories: CfdTrajectory[]
+  sourceAssetId: string
+  sourceAssetSha256: string
+  method: string
+  flowModel: string
+  animationDurationSeconds: number
+  routeCount: number
+  routes: HraFlowRoute[]
 }
 
 const props = defineProps<{
@@ -74,11 +82,13 @@ let lastFrameCount = 0
 let pointerStart: { x: number; y: number } | null = null
 let disposed = false
 let internalViewEnabled = false
-let flowElapsedSeconds = cfdManifest.simulation.cycleDurationSeconds / 2
+let flowElapsedSeconds = 0
+const flowAnimationDurationSeconds = flowManifest.routes.animationDurationSeconds
 let lastAnimationTime = 0
 let lastFlowProgressEmission = 0
-let flowTrajectories: CfdTrajectory[] = []
-let flowParticleAttribute: THREE.BufferAttribute | null = null
+let flowRoute: HraFlowRoute | null = null
+let flowPathPoints: [number, number, number][] = []
+let flowParticles: THREE.Mesh[] = []
 const meshByName = new Map<string, THREE.Mesh>()
 const baseMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>()
 const baseMaterialStates = new Map<THREE.Material, { transparent: boolean; opacity: number; depthWrite: boolean }>()
@@ -92,14 +102,29 @@ const viewMetrics: Record<ModelMode, { displayRadius: number; distance: number }
   reference: { displayRadius: 0.62, distance: 2.108 },
 }
 
+function styleFlowVessels(route: HraFlowRoute) {
+  for (const meshName of route.meshNames) {
+    const vessel = meshByName.get(meshName)
+    if (!vessel) continue
+    const materials = Array.isArray(vessel.material) ? vessel.material : [vessel.material]
+    for (const material of materials) {
+      material.transparent = true
+      material.opacity = 0.62
+      material.depthWrite = false
+      material.side = THREE.DoubleSide
+      material.needsUpdate = true
+    }
+    vessel.renderOrder = 4
+  }
+}
+
 function currentAsset() {
-  if (props.flowDemo) return cfdManifest.boundarySurface
   if (props.mode === 'reference') return modelManifest.asset
   return props.mode === 'previous' ? modelManifest.previousShowcase : modelManifest.showcase
 }
 
 function currentViewMetrics() {
-  return props.flowDemo ? { displayRadius: 1.15, distance: 2.85 } : viewMetrics[props.mode]
+  return viewMetrics[props.mode]
 }
 
 const mapByMesh = new Map<string, string>()
@@ -109,9 +134,10 @@ for (const mapping of meshMap.mappings) {
 
 function assignSelection(meshName: string | null) {
   restoreMaterials()
+  if (props.flowDemo && flowRoute) styleFlowVessels(flowRoute)
   if (!meshName) {
     selectedMeshName.value = ''
-    setInternalView(false, false)
+    setInternalView(Boolean(props.flowDemo), false)
     emit('select', null)
     return
   }
@@ -119,7 +145,7 @@ function assignSelection(meshName: string | null) {
   const mesh = meshByName.get(meshName)
   if (!mesh) return
   selectedMeshName.value = meshName
-  setInternalView(internalStructureMeshNames.has(meshName), false)
+  setInternalView(Boolean(props.flowDemo) || internalStructureMeshNames.has(meshName), false)
   highlightMesh(mesh)
 
   emit('select', { meshName, entityId: mapByMesh.get(meshName) || null })
@@ -185,7 +211,7 @@ function handlePointerUp(event: PointerEvent) {
   raycaster.setFromCamera(pointer, camera)
   const hit = raycaster.intersectObject(modelRoot, true).find((item) => {
     const mesh = item.object as THREE.Mesh
-    return mesh.isMesh && mesh.visible
+    return mesh.isMesh && mesh.visible && meshByName.has(mesh.name)
   })
   if (!hit) {
     assignSelection(null)
@@ -213,7 +239,7 @@ function findVisiblePoint(meshName: string) {
     raycaster.setFromCamera(new THREE.Vector2(projected.x, projected.y), camera)
     const first = raycaster.intersectObject(modelRoot, true).find((item) => {
       const candidate = item.object as THREE.Mesh
-      return candidate.isMesh && candidate.visible
+      return candidate.isMesh && candidate.visible && meshByName.has(candidate.name)
     })
     if (first?.object !== mesh) continue
     return {
@@ -233,7 +259,8 @@ function updateStatusAttributes() {
   host.value.dataset.triangles = String(renderer.info.render.triangles)
   host.value.dataset.assetBytes = String(assetBytes.value)
   host.value.dataset.assetLoadMs = String(Math.round(assetLoadMs.value))
-  host.value.dataset.cfdTrajectories = String(flowTrajectories.length)
+  host.value.dataset.flowRoute = flowRoute?.routeId ?? ''
+  host.value.dataset.flowPathPoints = String(flowPathPoints.length)
   host.value.dataset.flowTime = flowElapsedSeconds.toFixed(3)
 }
 
@@ -269,7 +296,7 @@ function animate(now: number) {
 }
 
 function updateFlowAnimation(now: number) {
-  if (!props.flowDemo || !flowParticleAttribute) {
+  if (!props.flowDemo || !flowParticles.length || flowPathPoints.length < 2) {
     lastAnimationTime = now
     return
   }
@@ -277,8 +304,7 @@ function updateFlowAnimation(now: number) {
   lastAnimationTime = now
   const playing = props.flowPlaying !== false && !(motionPreference?.matches ?? false)
   if (playing) {
-    const cycleSeconds = cfdManifest.simulation.cycleDurationSeconds
-    flowElapsedSeconds = (flowElapsedSeconds + (elapsedMs / 1000) * (props.flowSpeed || 1)) % cycleSeconds
+    flowElapsedSeconds = (flowElapsedSeconds + (elapsedMs / 1000) * (props.flowSpeed || 1)) % flowAnimationDurationSeconds
     positionFlowParticles()
   }
   if (now - lastFlowProgressEmission >= 100) {
@@ -288,96 +314,140 @@ function updateFlowAnimation(now: number) {
 }
 
 function positionFlowParticles() {
-  if (!flowParticleAttribute) return
-  const cycleSeconds = cfdManifest.simulation.cycleDurationSeconds
-  const stepSeconds = cfdManifest.pathlines.integrationStepSeconds
-  const positions = flowParticleAttribute.array as Float32Array
-  for (let index = 0; index < flowTrajectories.length; index += 1) {
-    const trajectory = flowTrajectories[index]
-    const age = (flowElapsedSeconds - trajectory.emissionPhaseSeconds + cycleSeconds) % cycleSeconds
-    const targetOffset = index * 3
-    if (age > trajectory.durationSeconds || trajectory.points.length < 2) {
-      positions[targetOffset] = 10000
-      positions[targetOffset + 1] = 10000
-      positions[targetOffset + 2] = 10000
-      continue
-    }
-    const positionIndex = Math.min(age / stepSeconds, trajectory.points.length - 1.000001)
-    const before = Math.floor(positionIndex)
-    const after = Math.min(before + 1, trajectory.points.length - 1)
-    const fraction = positionIndex - before
-    const from = trajectory.points[before]
-    const to = trajectory.points[after]
-    positions[targetOffset] = from[0] + (to[0] - from[0]) * fraction
-    positions[targetOffset + 1] = from[1] + (to[1] - from[1]) * fraction
-    positions[targetOffset + 2] = from[2] + (to[2] - from[2]) * fraction
+  if (!flowParticles.length || flowPathPoints.length < 2) return
+  const particleCount = flowParticles.length
+  for (let index = 0; index < particleCount; index += 1) {
+    const progress = (flowElapsedSeconds / flowAnimationDurationSeconds + index / particleCount) % 1
+    const samplePosition = progress * (flowPathPoints.length - 1)
+    const before = Math.floor(samplePosition)
+    const after = Math.min(before + 1, flowPathPoints.length - 1)
+    const fraction = samplePosition - before
+    const from = flowPathPoints[before]
+    const to = flowPathPoints[after]
+    const particle = flowParticles[index]
+    particle.position.set(
+      from[0] + (to[0] - from[0]) * fraction,
+      from[1] + (to[1] - from[1]) * fraction,
+      from[2] + (to[2] - from[2]) * fraction,
+    )
   }
-  flowParticleAttribute.needsUpdate = true
 }
 
-function addCfdFlowOverlay(root: THREE.Group, flowData: CfdFlowData) {
-  flowTrajectories = flowData.trajectories
+function makeFlowLabel(text: string, background: string) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 360
+  canvas.height = 72
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('当前浏览器无法生成血流路径标注')
+  context.fillStyle = background
+  context.beginPath()
+  context.roundRect(2, 2, 356, 68, 20)
+  context.fill()
+  context.strokeStyle = 'rgba(255,255,255,0.72)'
+  context.lineWidth = 3
+  context.stroke()
+  context.fillStyle = '#ffffff'
+  context.font = '600 30px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  context.fillText(text, 180, 37, 330)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false })
+  ownedMaterials.add(material)
+  const sprite = new THREE.Sprite(material)
+  sprite.scale.set(0.028, 0.0056, 1)
+  sprite.renderOrder = 7
+  return sprite
+}
+
+function addHraFlowOverlay(root: THREE.Group, flowData: HraFlowData) {
+  flowRoute = flowData.routes[0]
+  flowPathPoints = flowRoute.points
   const flowGroup = new THREE.Group()
-  flowGroup.name = 'VMR CFD particle pathlines'
+  flowGroup.name = 'HRA geometry-registered coronary path'
 
-  const linePositions: number[] = []
-  for (const trajectory of flowTrajectories) {
-    for (let index = 1; index < trajectory.points.length; index += 1) {
-      linePositions.push(...trajectory.points[index - 1], ...trajectory.points[index])
-    }
-  }
-  const lineGeometry = new THREE.BufferGeometry()
-  lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3))
-  const lineMaterial = new THREE.LineBasicMaterial({
-    color: '#ff675c',
+  const curve = new THREE.CatmullRomCurve3(flowPathPoints.map((point) => new THREE.Vector3(...point)), false, 'centripetal')
+  const tubeGeometry = new THREE.TubeGeometry(curve, flowPathPoints.length * 2, 0.00038, 8, false)
+  const tubeMaterial = new THREE.MeshBasicMaterial({
+    color: '#5cf4ff',
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.95,
+    depthTest: false,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   })
-  const flowLines = new THREE.LineSegments(lineGeometry, lineMaterial)
-  flowLines.name = 'time-integrated CFD pathlines'
-  flowLines.renderOrder = 2
-  flowGroup.add(flowLines)
-  ownedGeometries.add(lineGeometry)
-  ownedMaterials.add(lineMaterial)
+  const flowLine = new THREE.Mesh(tubeGeometry, tubeMaterial)
+  flowLine.name = 'ascending aorta to left anterior descending artery path'
+  flowLine.renderOrder = 6
+  flowGroup.add(flowLine)
+  ownedGeometries.add(tubeGeometry)
+  ownedMaterials.add(tubeMaterial)
 
-  const particleGeometry = new THREE.BufferGeometry()
-  const particlePositions = new Float32Array(flowTrajectories.length * 3)
-  flowParticleAttribute = new THREE.BufferAttribute(particlePositions, 3)
-  flowParticleAttribute.setUsage(THREE.DynamicDrawUsage)
-  particleGeometry.setAttribute('position', flowParticleAttribute)
-  const spriteCanvas = document.createElement('canvas')
-  spriteCanvas.width = 32
-  spriteCanvas.height = 32
-  const spriteContext = spriteCanvas.getContext('2d')
-  if (!spriteContext) throw new Error('当前浏览器无法生成血流粒子材质')
-  const glow = spriteContext.createRadialGradient(16, 16, 0, 16, 16, 16)
-  glow.addColorStop(0, 'rgba(255,255,255,1)')
-  glow.addColorStop(0.22, 'rgba(255,232,158,1)')
-  glow.addColorStop(0.58, 'rgba(255,122,78,0.72)')
-  glow.addColorStop(1, 'rgba(255,90,64,0)')
-  spriteContext.fillStyle = glow
-  spriteContext.fillRect(0, 0, 32, 32)
-  const particleSprite = new THREE.CanvasTexture(spriteCanvas)
-  particleSprite.colorSpace = THREE.SRGBColorSpace
-  const particleMaterial = new THREE.PointsMaterial({
-    color: '#ffffff',
-    map: particleSprite,
-    alphaTest: 0.02,
-    size: 0.085,
-    sizeAttenuation: true,
+  const particleGeometry = new THREE.SphereGeometry(0.00105, 12, 10)
+  const particleMaterial = new THREE.MeshBasicMaterial({
+    color: '#fff4c1',
     transparent: true,
-    opacity: 1,
+    opacity: 0.98,
+    depthTest: false,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   })
-  const particles = new THREE.Points(particleGeometry, particleMaterial)
-  particles.name = 'CFD blood flow particles'
-  particles.renderOrder = 3
-  flowGroup.add(particles)
   ownedGeometries.add(particleGeometry)
   ownedMaterials.add(particleMaterial)
+  flowParticles = Array.from({ length: 12 }, (_, index) => {
+    const particle = new THREE.Mesh(particleGeometry, particleMaterial)
+    particle.name = `animated HRA path particle ${index + 1}`
+    particle.renderOrder = 8
+    flowGroup.add(particle)
+    return particle
+  })
+
+  const sourceLabel = makeFlowLabel(flowRoute.sourceLabel, '#123c4a')
+  sourceLabel.position.fromArray(flowPathPoints[0])
+  sourceLabel.position.add(new THREE.Vector3(-0.004, 0.004, 0.002))
+  flowGroup.add(sourceLabel)
+  const destinationLabel = makeFlowLabel(flowRoute.destinationLabel, '#5a2929')
+  destinationLabel.position.fromArray(flowPathPoints[flowPathPoints.length - 1])
+  destinationLabel.position.add(new THREE.Vector3(0.005, -0.004, 0.002))
+  flowGroup.add(destinationLabel)
+  for (const waypoint of flowRoute.waypoints) {
+    const label = makeFlowLabel(waypoint.label, '#164f58')
+    label.position.fromArray(waypoint.point)
+    label.position.add(new THREE.Vector3(0.016, 0.006, 0.002))
+    flowGroup.add(label)
+    const marker = new THREE.Mesh(
+      new THREE.SphereGeometry(0.0009, 16, 12),
+      new THREE.MeshBasicMaterial({ color: '#8fffff', depthTest: false }),
+    )
+    marker.name = `flow waypoint · ${waypoint.label}`
+    marker.position.fromArray(waypoint.point)
+    marker.renderOrder = 8
+    flowGroup.add(marker)
+    ownedGeometries.add(marker.geometry)
+    ownedMaterials.add(marker.material)
+  }
+
+  const sourceMarker = new THREE.Mesh(
+    new THREE.SphereGeometry(0.0011, 16, 12),
+    new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false }),
+  )
+  sourceMarker.name = 'flow inlet · ascending aorta'
+  sourceMarker.position.fromArray(flowPathPoints[0])
+  sourceMarker.renderOrder = 8
+  flowGroup.add(sourceMarker)
+  ownedGeometries.add(sourceMarker.geometry)
+  ownedMaterials.add(sourceMarker.material)
+  const destinationMarker = new THREE.Mesh(
+    new THREE.SphereGeometry(0.0011, 16, 12),
+    new THREE.MeshBasicMaterial({ color: '#ff8d75', depthTest: false }),
+  )
+  destinationMarker.name = 'flow outlet · left anterior descending artery'
+  destinationMarker.position.fromArray(flowPathPoints[flowPathPoints.length - 1])
+  destinationMarker.renderOrder = 8
+  flowGroup.add(destinationMarker)
+  ownedGeometries.add(destinationMarker.geometry)
+  ownedMaterials.add(destinationMarker.material)
 
   root.add(flowGroup)
   positionFlowParticles()
@@ -395,7 +465,7 @@ function setView(view: 'front' | 'back' | 'left') {
 }
 
 function reset() {
-  setInternalView(false)
+  setInternalView(Boolean(props.flowDemo))
   for (const [meshName, mesh] of meshByName) {
     mesh.visible = props.mode !== 'reference' || !peripheralMeshNames.has(meshName)
   }
@@ -488,9 +558,10 @@ async function init() {
   assetBytes.value = 0
   assetLoadMs.value = 0
   internalViewEnabled = false
-  flowTrajectories = []
-  flowParticleAttribute = null
-  flowElapsedSeconds = cfdManifest.simulation.cycleDurationSeconds / 2
+  flowRoute = null
+  flowPathPoints = []
+  flowParticles = []
+  flowElapsedSeconds = 0
   lastAnimationTime = 0
   lastFlowProgressEmission = 0
   if (!host.value) return
@@ -514,7 +585,7 @@ async function init() {
     renderer.domElement.setAttribute(
       'aria-label',
       props.flowDemo
-        ? '公开冠脉 CFD 血流模型，可拖动旋转和滚轮缩放'
+        ? 'HRA 心脏模型冠脉路径动画，可拖动旋转和滚轮缩放'
         : isDisplayModel
         ? '心脏外观展示模型，可拖动旋转和滚轮缩放；解剖定位请切换到结构参考模式'
         : '3D 解剖参考模型，可拖动旋转、滚轮缩放并点击网格',
@@ -555,10 +626,10 @@ async function init() {
     const startedAt = performance.now()
     const [response, flowResponse] = await Promise.all([
       fetch(asset.file, { signal: abortController.signal }),
-      props.flowDemo ? fetch(cfdManifest.pathlines.file, { signal: abortController.signal }) : Promise.resolve(null),
+      props.flowDemo ? fetch(flowManifest.routes.file, { signal: abortController.signal }) : Promise.resolve(null),
     ])
     if (!response.ok) throw new Error('模型请求失败：' + response.status)
-    if (flowResponse && !flowResponse.ok) throw new Error('CFD 粒子轨迹请求失败：' + flowResponse.status)
+    if (flowResponse && !flowResponse.ok) throw new Error('冠脉路径文件请求失败：' + flowResponse.status)
     const buffer = await response.arrayBuffer()
     const flowBuffer = flowResponse ? await flowResponse.arrayBuffer() : null
     bytesLoaded.value = buffer.byteLength + (flowBuffer?.byteLength ?? 0)
@@ -566,23 +637,33 @@ async function init() {
     const digest = await crypto.subtle.digest('SHA-256', buffer)
     const actualHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
     if (actualHash !== asset.sha256) throw new Error('模型 SHA-256 与审核清单不匹配')
-    let cfdFlowData: CfdFlowData | null = null
+    let hraFlowData: HraFlowData | null = null
     if (flowBuffer) {
       const flowDigest = await crypto.subtle.digest('SHA-256', flowBuffer)
       const actualFlowHash = Array.from(new Uint8Array(flowDigest), (byte) => byte.toString(16).padStart(2, '0')).join('')
-      if (actualFlowHash !== cfdManifest.pathlines.sha256) throw new Error('CFD 轨迹 SHA-256 与审核清单不匹配')
-      const parsedFlow = JSON.parse(new TextDecoder().decode(flowBuffer)) as CfdFlowData
+      if (actualFlowHash !== flowManifest.routes.sha256) throw new Error('冠脉路径 SHA-256 与审核清单不匹配')
+      const parsedFlow = JSON.parse(new TextDecoder().decode(flowBuffer)) as HraFlowData
       if (
         parsedFlow.schemaVersion !== '1.0.0'
-        || parsedFlow.sourceCase !== cfdManifest.caseId
-        || parsedFlow.sourceDataSha256 !== cfdManifest.source.sourceDataSha256
-        || parsedFlow.cycleDurationSeconds !== cfdManifest.simulation.cycleDurationSeconds
-        || parsedFlow.trajectories.length !== cfdManifest.pathlines.trajectoryCount
-        || parsedFlow.trajectories.some((trajectory) => trajectory.points.length < 2 || !Number.isFinite(trajectory.durationSeconds))
+        || parsedFlow.sourceAssetId !== flowManifest.sourceAsset.assetId
+        || parsedFlow.sourceAssetSha256 !== actualHash
+        || parsedFlow.method !== flowManifest.routes.method
+        || parsedFlow.flowModel !== flowManifest.routes.flowModel
+        || parsedFlow.animationDurationSeconds !== flowManifest.routes.animationDurationSeconds
+        || parsedFlow.routeCount !== flowManifest.routes.count
+        || parsedFlow.routes.length !== flowManifest.routes.count
+        || parsedFlow.routes.some((route) =>
+          route.routeId !== flowManifest.routes.routeId
+          || route.meshNames.some((name) => !asset.meshNames.includes(name))
+          || route.points.length < 2
+          || route.points.some((point) => point.length !== 3 || point.some((coordinate) => !Number.isFinite(coordinate)))
+          || route.waypoints.length !== route.intermediateLabels.length
+          || route.waypoints.some((waypoint) => waypoint.point.some((coordinate) => !Number.isFinite(coordinate)))
+        )
       ) {
-        throw new Error('CFD 轨迹数据与案例清单不匹配')
+        throw new Error('冠脉路径数据与当前 HRA 模型清单不匹配')
       }
-      cfdFlowData = parsedFlow
+      hraFlowData = parsedFlow
     }
 
     const loader = new GLTFLoader()
@@ -602,19 +683,6 @@ async function init() {
       const baseList = Array.isArray(base) ? base : [base]
       for (const material of baseList) {
         ownedMaterials.add(material)
-        if (props.flowDemo) {
-          const shellMaterial = material as THREE.MeshStandardMaterial
-          shellMaterial.color.set('#b6cbd5')
-          shellMaterial.emissive.set('#254656')
-          shellMaterial.emissiveIntensity = 0.16
-          shellMaterial.transparent = true
-          shellMaterial.opacity = 0.18
-          shellMaterial.depthWrite = false
-          shellMaterial.side = THREE.DoubleSide
-          shellMaterial.roughness = 0.28
-          shellMaterial.needsUpdate = true
-          mesh.renderOrder = 1
-        }
         baseMaterialStates.set(material, {
           transparent: material.transparent,
           opacity: material.opacity,
@@ -643,7 +711,11 @@ async function init() {
     const fullBounds = new THREE.Box3().setFromObject(modelRoot)
     const fullSphere = fullBounds.getBoundingSphere(new THREE.Sphere())
     controls.maxDistance = Math.max(displayRadius * 8, fullSphere.radius * 4.5)
-    if (props.flowDemo && cfdFlowData) addCfdFlowOverlay(modelRoot, cfdFlowData)
+    if (props.flowDemo && hraFlowData) {
+      styleFlowVessels(hraFlowData.routes[0])
+      addHraFlowOverlay(modelRoot, hraFlowData)
+      setInternalView(true, false)
+    }
     camera.position.set(0, displayRadius * 0.18, distance)
     controls.target.set(0, 0, 0)
     camera.lookAt(0, 0, 0)
@@ -680,8 +752,10 @@ async function init() {
           assetLoadMs: Math.round(assetLoadMs.value),
           mode: props.mode,
           flowDemo: Boolean(props.flowDemo),
-          flowTrajectoryCount: flowTrajectories.length,
-          flowParticleCount: flowParticleAttribute?.count ?? 0,
+          flowRouteId: flowRoute?.routeId ?? null,
+          flowRouteLabel: flowRoute?.label ?? null,
+          flowPathPointCount: flowPathPoints.length,
+          flowParticleCount: flowParticles.length,
           flowTimeSeconds: Number(flowElapsedSeconds.toFixed(3)),
           reducedMotion: motionPreference?.matches ?? false,
           dampingEnabled: controls?.enableDamping ?? false,
@@ -754,8 +828,9 @@ function cleanup() {
   baseMaterialStates.clear()
   meshByName.clear()
   internalViewEnabled = false
-  flowTrajectories = []
-  flowParticleAttribute = null
+  flowRoute = null
+  flowPathPoints = []
+  flowParticles = []
   if (host.value && renderer?.domElement.parentElement === host.value) {
     host.value.removeChild(renderer.domElement)
   }
@@ -824,7 +899,7 @@ defineExpose({
         <el-button size="small" @click="init">重试</el-button>
       </div>
       <span v-if="state === 'ready'" class="canvas-credit">
-        {{ props.flowDemo ? `VMR ${cfdManifest.caseId} · CFD/FSI · 冠脉流体域` : props.mode === 'showcase' ? 'neshallads · CC BY 4.0 · 整体外观' : props.mode === 'previous' ? 'BodyParts3D · CC BY 4.0 · 房室分区' : 'HRA · CC BY 4.0 · 静态细部定位' }}
+        {{ props.flowDemo ? 'Human Reference Atlas · 同一 HRA 心脏模型叠加冠脉路径' : props.mode === 'showcase' ? 'neshallads · CC BY 4.0 · 整体外观' : props.mode === 'previous' ? 'BodyParts3D · CC BY 4.0 · 房室分区' : 'HRA · CC BY 4.0 · 静态细部定位' }}
       </span>
     </div>
   </div>

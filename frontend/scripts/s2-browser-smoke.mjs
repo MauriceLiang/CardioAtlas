@@ -39,10 +39,11 @@ assert.equal(await page.locator('main input, main textarea').count(), 0)
 await page.screenshot({ path: resolve(screenshotDir, 's2-symptoms.png'), fullPage: true })
 
 await page.goto(`${baseUrl}/mechanism`, { waitUntil: 'domcontentloaded' })
-await page.waitForURL((url) => url.pathname === '/explore' && url.searchParams.get('demo') === 'coronary_cfd')
-await page.getByRole('heading', { name: '公开 CFD 冠脉流场' }).waitFor()
+await page.waitForURL((url) => url.pathname === '/explore' && url.searchParams.get('demo') === 'coronary_flow')
+await page.getByRole('heading', { name: '冠脉血流路径' }).waitFor()
 await page.locator('.heart-canvas-host[data-state="ready"]').waitFor({ timeout: 30000 })
-assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-cfd-trajectories'), '70')
+assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-model-mode'), 'reference')
+assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-path-points'), '360')
 await page.screenshot({ path: resolve(screenshotDir, 's2-coronary-flow-3d.png'), fullPage: true })
 
 await page.goto(`${baseUrl}/present`, { waitUntil: 'domcontentloaded' })
@@ -59,7 +60,7 @@ assert.deepEqual(apiResponses, [
 ])
 
 const mobileWidths = []
-for (const path of ['/symptoms', '/explore?mode=previous&demo=coronary_cfd', '/present']) {
+for (const path of ['/symptoms', '/explore?mode=reference&demo=coronary_flow', '/present']) {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${baseUrl}${path}`, { waitUntil: 'domcontentloaded' })
   await page.locator(path.startsWith('/explore') ? '.viewer-card' : '.education-panel').first().waitFor()

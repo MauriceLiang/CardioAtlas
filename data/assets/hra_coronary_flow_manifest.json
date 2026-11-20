@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceAsset": {
+    "assetId": "asset.heart.reference",
+    "file": "/assets/heart.glb",
+    "sha256": "738f4ef251728c2d52e9abb00191efa0e7d1f1b4079dc0a5451855130b49a946"
+  },
+  "routes": {
+    "file": "/assets/hra-coronary-flow-routes.json",
+    "sha256": "f14310ff7c5d0692364630a8ff772b46164cf79ec4973fb5d2084f30a0cec087",
+    "byteLength": 12403,
+    "count": 1,
+    "animationDurationSeconds": 5,
+    "routeId": "ascending_aorta_to_lad",
+    "label": "升主动脉 → 左冠状动脉 → 左前降支",
+    "sourceLabel": "入口 · 升主动脉",
+    "intermediateLabels": [
+      "左冠状动脉"
+    ],
+    "destinationLabel": "终点 · 左前降支",
+    "routeMeshNames": [
+      "VH_M_ascending_aorta",
+      "VH_M_left_coronary_artery",
+      "VH_M_left_anterior_descending_artery"
+    ],
+    "meshNames": [
+      "VH_M_ascending_aorta",
+      "VH_M_aortic_valve",
+      "VH_M_left_coronary_artery",
+      "VH_M_left_anterior_descending_artery"
+    ],
+    "flowModel": "animated anatomical path only; no lumen CFD, measured velocity field, or patient-specific flow",
+    "method": "shortest paths on the named HRA triangle surfaces joined at measured closest mesh contacts"
+  }
+}

@@ -29,12 +29,12 @@ export function createVisualActionLinks(actions, allowed) {
       && typeof action.sceneId === 'string'
       && allowed.sceneIds.has(action.sceneId)) {
       links.push({
-        label: '查看公开 CFD 冠脉流场',
+        label: '在当前 3D 心脏模型中查看冠脉路径',
         to: {
           path: '/explore',
           query: {
-            mode: 'previous',
-            demo: 'coronary_cfd',
+            mode: 'reference',
+            demo: 'coronary_flow',
           },
         },
       })

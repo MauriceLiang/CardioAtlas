@@ -1,0 +1,25 @@
+{
+  "sourceAssetSha256": "738f4ef251728c2d52e9abb00191efa0e7d1f1b4079dc0a5451855130b49a946",
+  "rightCoronaryMesh": "VH_M_right_coronary_artery",
+  "rightCoronaryConnectedComponents": [
+    {
+      "componentId": 0,
+      "pointCount": 9,
+      "nearestAscendingAortaDistanceModelUnits": 0.0633536,
+      "nearestPosteriorInterventricularArteryDistanceModelUnits": 0.0497488
+    },
+    {
+      "componentId": 1,
+      "pointCount": 2495,
+      "nearestAscendingAortaDistanceModelUnits": 0.0026286,
+      "nearestPosteriorInterventricularArteryDistanceModelUnits": 0.0496737
+    },
+    {
+      "componentId": 2,
+      "pointCount": 3325,
+      "nearestAscendingAortaDistanceModelUnits": 0.0521201,
+      "nearestPosteriorInterventricularArteryDistanceModelUnits": 0.0
+    }
+  ],
+  "interpretation": "Only one right-coronary component touches the posterior interventricular artery mesh; another component is closest to the ascending aorta. A continuous surface path between those components is not present in this source mesh."
+}

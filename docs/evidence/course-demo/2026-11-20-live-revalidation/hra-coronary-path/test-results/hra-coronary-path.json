@@ -1,0 +1,23 @@
+{
+  "result": "PASS",
+  "modelAsset": "HRA heart.glb",
+  "route": "ascending aorta → left coronary artery → left anterior descending artery",
+  "routePoints": 360,
+  "animatedMarkers": 12,
+  "renderedTriangles": 303649,
+  "internalViewEnabled": true,
+  "assetResponses": [
+    {
+      "url": "/assets/heart.glb",
+      "status": 200
+    },
+    {
+      "url": "/assets/hra-coronary-flow-routes.json",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": 0,
+  "screenshot": "/Users/maurice/.codex/worktrees/course-demo-final-delivery/CardioAtlas_v1.3_Agent_交付包/docs/evidence/course-demo/2026-11-20-live-revalidation/hra-coronary-path/screenshots/hra-coronary-path.png",
+  "timestamp": "2026-11-20T15:03:37.137Z"
+}

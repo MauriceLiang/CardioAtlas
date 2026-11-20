@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import cfdManifest from '../../../../data/assets/coronary_cfd_asset_manifest.json'
+import flowManifest from '../../../../data/assets/hra_coronary_flow_manifest.json'
+import modelManifest from '../../../../data/assets/model_asset_manifest.json'
 
 const props = defineProps<{
   playing: boolean
@@ -14,29 +15,39 @@ const emit = defineEmits<{
   speedChange: [speed: number]
 }>()
 
-const cycleDuration = cfdManifest.simulation.cycleDurationSeconds
-const trajectoryCount = cfdManifest.pathlines.trajectoryCount
-const progress = computed(() => Math.min(Math.max(props.timeSeconds / cycleDuration, 0), 1))
+const animationDuration = flowManifest.routes.animationDurationSeconds
+const route = flowManifest.routes
+const progress = computed(() => Math.min(Math.max(props.timeSeconds / animationDuration, 0), 1))
 const speedOptions = [0.5, 1, 2]
 </script>
 
 <template>
-  <section class="coronary-flow-demo scene-step-panel" aria-label="公开冠脉 CFD 血流控制">
+  <section class="coronary-flow-demo scene-step-panel" aria-label="HRA 心脏模型冠脉路径动画控制">
     <div class="flow-demo-heading">
-      <p class="eyebrow">VMR · FSI 时变速度场</p>
-      <h2>公开 CFD 冠脉流场</h2>
-      <p>播放由求解器速度数据积分出的血流粒子轨迹，几何与轨迹来自同一份体网格。</p>
+      <p class="eyebrow">HRA 心脏模型 · 网格配准路径</p>
+      <h2>冠脉血流路径</h2>
+      <p>动画叠加在当前心脏模型上；旋转、缩放时路径与模型保持一致。</p>
+    </div>
+
+    <div class="flow-route-card" aria-live="polite">
+      <p class="eyebrow">入口 → 经过 → 终点</p>
+      <ol>
+        <li><span>入口</span><strong>{{ route.sourceLabel.replace('入口 · ', '') }}</strong></li>
+        <li v-for="name in route.intermediateLabels" :key="name"><span>经过</span><strong>{{ name }}</strong></li>
+        <li><span>终点</span><strong>{{ route.destinationLabel.replace('终点 · ', '') }}</strong></li>
+      </ol>
+      <p class="flow-route-title">{{ route.label }}</p>
     </div>
 
     <div class="flow-demo-current" aria-live="polite">
-      <p class="eyebrow">{{ ready ? '正在模型内回放' : '正在载入真实 CFD 数据' }}</p>
-      <h3>时变血流粒子</h3>
-      <p>当前流场窗口 {{ timeSeconds.toFixed(3) }} / {{ cycleDuration.toFixed(3) }} 秒 · {{ trajectoryCount }} 条积分轨迹</p>
+      <p class="eyebrow">{{ ready ? '路径已叠加到 HRA 模型' : '正在载入 HRA 模型与路径' }}</p>
+      <h3>{{ playing ? '粒子沿冠脉路径前进' : '动画已暂停' }}</h3>
+      <p>动画时间 {{ timeSeconds.toFixed(1) }} / {{ animationDuration.toFixed(1) }} 秒</p>
     </div>
     <div
       class="flow-cycle-track"
       role="progressbar"
-      aria-label="当前速度场时间窗口进度"
+      aria-label="冠脉路径动画进度"
       :aria-valuemin="0"
       :aria-valuemax="100"
       :aria-valuenow="Math.round(progress * 100)"
@@ -46,11 +57,11 @@ const speedOptions = [0.5, 1, 2]
 
     <div class="topic-step-controls flow-demo-controls">
       <button class="secondary-button" type="button" :disabled="!ready" @click="emit('togglePlayback')">
-        {{ playing ? '暂停血流' : '播放血流' }}
+        {{ playing ? '暂停动画' : '播放动画' }}
       </button>
-      <button class="secondary-button" type="button" :disabled="!ready" @click="emit('reset')">重置周期</button>
+      <button class="secondary-button" type="button" :disabled="!ready" @click="emit('reset')">从入口重播</button>
     </div>
-    <div class="flow-speed-controls" role="group" aria-label="血流动画播放速度">
+    <div class="flow-speed-controls" role="group" aria-label="路径动画播放速度">
       <span>播放速度</span>
       <button
         v-for="option in speedOptions"
@@ -61,22 +72,13 @@ const speedOptions = [0.5, 1, 2]
       >{{ option }}×</button>
     </div>
 
-    <dl class="flow-cfd-stats">
-      <div><dt>源数据</dt><dd>{{ cfdManifest.caseId }} · {{ cfdManifest.simulation.kind }}</dd></div>
-      <div><dt>速度快照</dt><dd>{{ cfdManifest.simulation.velocitySnapshots }} 帧 · 相隔 {{ cfdManifest.simulation.snapshotSpacingSeconds.toFixed(3) }} 秒</dd></div>
-      <div><dt>积分步长</dt><dd>{{ cfdManifest.pathlines.integrationStepSeconds.toFixed(6) }} 秒 · 中点 RK2</dd></div>
-      <div><dt>计算网格</dt><dd>{{ cfdManifest.source.sourcePoints.toLocaleString() }} 点 · {{ cfdManifest.source.sourceTetrahedra.toLocaleString() }} 四面体</dd></div>
-    </dl>
-
-    <p class="flow-case-note">
-      VMR 将此病例标注为川崎病相关冠状动脉瘤研究案例；当前显示主动脉根部与冠脉流体域，不包含心腔，也不代表 HRA 整心模型。
-    </p>
     <p class="flow-demo-boundary" role="note">
-      粒子轨迹由公开时变 CFD/FSI 速度场预先积分后回放，{{ cycleDuration.toFixed(3) }} 秒速度窗口循环播放；边界保持源网格参考形态，不显示壁面形变。浏览器不运行求解器。仅供知识学习和医学讲解，不能用于个人诊断、分诊或治疗决策。
+      路径由 HRA 源网格中的升主动脉、左冠状动脉和左前降支三段表面几何生成，并以网格最近接点连接。HRA 资产未提供管腔分割、速度场或 CFD 解；动画用于展示结构路径，不代表测得或患者特异的真实流速，也不能用于个人诊疗。
     </p>
-    <p class="flow-cfd-source">
-      <a :href="cfdManifest.source.caseUrl" target="_blank" rel="noreferrer">查看 VMR 病例资料</a>
-      · <a :href="cfdManifest.source.licenseUrl" target="_blank" rel="noreferrer">许可与版权</a>
+    <p class="flow-source">
+      <a :href="modelManifest.asset.sourceRepo" target="_blank" rel="noreferrer">查看 Human Reference Atlas 模型来源</a>
+      · <a :href="modelManifest.asset.licenseUrl" target="_blank" rel="noreferrer">CC BY 4.0 许可</a>
+      · 路径文件 SHA-256 {{ flowManifest.routes.sha256.slice(0, 12) }}…
     </p>
   </section>
 </template>

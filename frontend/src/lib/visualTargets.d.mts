@@ -7,7 +7,7 @@ export type VisualTargetAction = {
 
 export type VisualActionLink =
   | { label: string; to: { path: '/explore'; query: { entityId: string } } }
-  | { label: string; to: { path: '/explore'; query: { mode: 'previous'; demo: 'coronary_cfd' } } }
+  | { label: string; to: { path: '/explore'; query: { mode: 'reference'; demo: 'coronary_flow' } } }
 
 export function createMeshEntityIds(
   mappings: readonly { entityId: string; renderMode: 'mesh' | 'diagram' | 'none'; meshNames: readonly string[] }[],
