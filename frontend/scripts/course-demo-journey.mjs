@@ -148,10 +148,12 @@ try {
   result.steps.push({ id: '3d-select-reset-cycles', status: 'PASS', iterations: 10, durationMs: cycleDurationMs, heapBeforeBytes: heapBeforeCycles, heapAfterBytes: heapAfterCycles })
   await screenshot('05-3d-coronary')
 
-  await navigateByLink('.main-nav a[href="/mechanism"]', '/mechanism')
-  await page.locator('.education-list a').first().click()
-  const diagram = page.locator('.stenosis-diagram')
+  await page.getByRole('link', { name: '血流演示' }).click()
+  await page.waitForURL((url) => url.pathname === '/explore' && url.searchParams.get('demo') === 'coronary_stenosis', { timeout: 15000 })
+  await page.locator('.coronary-flow-overlay').waitFor({ state: 'visible', timeout: 15000 })
+  const diagram = page.locator('.coronary-flow-demo .stenosis-diagram')
   await diagram.waitFor({ state: 'visible', timeout: 15000 })
+  assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-model-mode'), 'previous')
   const expectedStages = ['healthy', 'plaque', 'narrowed', 'reduced_supply_concept']
   for (const [index, stage] of expectedStages.entries()) {
     assert.equal(await diagram.getAttribute('data-stage'), stage)
@@ -159,10 +161,10 @@ try {
   }
   await page.getByRole('button', { name: '重置' }).click()
   assert.equal(await diagram.getAttribute('data-stage'), 'healthy')
-  await page.locator('.scene-step-panel .source-list summary').click()
-  await page.locator('.scene-step-panel .source-card-list a').first().waitFor({ state: 'visible', timeout: 15000 })
-  result.steps.push({ id: 'mechanism', status: 'PASS', stages: expectedStages })
-  await screenshot('06-mechanism')
+  await page.locator('.coronary-flow-demo .source-list summary').click()
+  await page.locator('.coronary-flow-demo .source-card-list a').first().waitFor({ state: 'visible', timeout: 15000 })
+  result.steps.push({ id: 'coronary-flow-in-3d', status: 'PASS', stages: expectedStages })
+  await screenshot('06-coronary-flow-in-3d')
 
   await navigateByLink('.main-nav a[href="/assistant"]', '/assistant')
   await page.locator('#assistant-question').fill('冠状动脉为心肌供血吗')

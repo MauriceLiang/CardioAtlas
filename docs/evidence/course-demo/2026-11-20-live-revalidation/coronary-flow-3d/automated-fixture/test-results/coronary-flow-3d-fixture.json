@@ -1,0 +1,14 @@
+{
+  "result": "PASS",
+  "fixtureOnly": true,
+  "timestamp": "2026-11-20T08:38:11.708Z",
+  "displayedStages": [
+    "healthy",
+    "plaque",
+    "narrowed",
+    "reduced_supply_concept"
+  ],
+  "externalRequests": 0,
+  "pageErrors": [],
+  "screenshot": "/Users/maurice/.codex/worktrees/course-demo-final-delivery/CardioAtlas_v1.3_Agent_交付包/docs/evidence/course-demo/2026-11-20-live-revalidation/coronary-flow-3d/automated-fixture/screenshots/coronary-flow-3d-fixture.png"
+}

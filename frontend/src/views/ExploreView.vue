@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import HeartCanvas from '../features/heart3d/HeartCanvas.vue'
+import CoronaryFlowDemo from '../features/heart3d/CoronaryFlowDemo.vue'
 import { createInitialMeshVisibility } from '../features/heart3d/modelViewConfig'
 import { getVisualManifest } from '../api/graph'
 import modelManifest from '../../../data/assets/model_asset_manifest.json'
@@ -20,14 +21,18 @@ const router = useRouter()
 const viewer = ref<InstanceType<typeof HeartCanvas> | null>(null)
 const selected = ref<{ meshName: string; entityId: string | null } | null>(null)
 const requestedEntityId = computed(() => typeof route.query.entityId === 'string' ? route.query.entityId : null)
+const flowDemoActive = computed(() => route.query.demo === 'coronary_stenosis')
+const currentFlowStep = computed(() => typeof route.query.step === 'string' ? route.query.step : 'healthy')
+const flowSceneId = computed(() => typeof route.query.sceneId === 'string' ? route.query.sceneId : 'scene.coronary_stenosis')
+const flowMechanismId = computed(() => typeof route.query.mechanismId === 'string' ? route.query.mechanismId : null)
 const approvedEntityByMesh = ref(new Map<string, string>())
 const approvedEntityIds = computed(() => new Set(approvedEntityByMesh.value.values()))
 const entityId = computed(() => requestedEntityId.value && approvedEntityIds.value.has(requestedEntityId.value) ? requestedEntityId.value : null)
-const initialMode: ModelMode = requestedEntityId.value || route.query.mode === 'reference'
+const initialMode: ModelMode = flowDemoActive.value || route.query.mode === 'previous'
+  ? 'previous'
+  : requestedEntityId.value || route.query.mode === 'reference'
   ? 'reference'
-  : route.query.mode === 'previous'
-    ? 'previous'
-    : 'showcase'
+  : 'showcase'
 const activeMode = ref<ModelMode>(initialMode)
 const activeLearningLayer = computed(() => learningLayers.findIndex((layer) => layer.mode === activeMode.value))
 const outgoingMode = ref<ModelMode | null>(null)
@@ -58,6 +63,7 @@ const modelDescription = computed(() => {
 })
 
 watch(requestedEntityId, (id) => {
+  if (flowDemoActive.value) return
   if (!id) {
     selected.value = null
     return
@@ -67,6 +73,31 @@ watch(requestedEntityId, (id) => {
     visibleMeshes.value = createInitialMeshVisibility()
   }
 }, { immediate: true })
+
+function applyModelMode(mode: ModelMode, animate = true) {
+  if (mode === activeMode.value) return false
+  outgoingMode.value = animate ? activeMode.value : null
+  incomingReady.value = false
+  activeMode.value = mode
+  selected.value = null
+  internalView.value = false
+  filterText.value = ''
+  fallbackNotice.value = ''
+  visibleMeshes.value = createInitialMeshVisibility()
+  assetFailedMode.value = null
+  return true
+}
+
+watch(() => [route.query.mode, route.query.demo] as const, ([mode, demo]) => {
+  const routeMode: ModelMode = demo === 'coronary_stenosis'
+    ? 'previous'
+    : mode === 'reference'
+      ? 'reference'
+      : mode === 'previous'
+        ? 'previous'
+        : 'showcase'
+  applyModelMode(routeMode, false)
+})
 
 let manifestController: AbortController | null = null
 let manifestGeneration = 0
@@ -94,16 +125,7 @@ onMounted(() => void loadApprovedMappings())
 onBeforeUnmount(() => manifestController?.abort())
 
 function setModelMode(mode: ModelMode, animate = true) {
-  if (mode === activeMode.value) return
-  outgoingMode.value = animate ? activeMode.value : null
-  incomingReady.value = false
-  activeMode.value = mode
-  selected.value = null
-  internalView.value = false
-  filterText.value = ''
-  fallbackNotice.value = ''
-  visibleMeshes.value = createInitialMeshVisibility()
-  assetFailedMode.value = null
+  if (!applyModelMode(mode, animate)) return
 
   const query = { ...route.query }
   if (mode === 'showcase') {
@@ -113,7 +135,38 @@ function setModelMode(mode: ModelMode, animate = true) {
     query.mode = mode
     if (mode !== 'reference') delete query.entityId
   }
+  if (mode !== 'previous') {
+    delete query.demo
+    delete query.sceneId
+    delete query.mechanismId
+    delete query.step
+  }
   void router.replace({ query })
+}
+
+function toggleFlowDemo() {
+  const query = { ...route.query }
+  if (flowDemoActive.value) {
+    delete query.demo
+    delete query.sceneId
+    delete query.mechanismId
+    delete query.step
+    query.mode = 'previous'
+    void router.replace({ query })
+    return
+  }
+
+  applyModelMode('previous')
+  delete query.entityId
+  query.mode = 'previous'
+  query.demo = 'coronary_stenosis'
+  query.sceneId = 'scene.coronary_stenosis'
+  query.step = 'healthy'
+  void router.replace({ query })
+}
+
+function onFlowStepChange(stepId: string) {
+  void router.replace({ query: { ...route.query, step: stepId } })
 }
 
 function onAssetError(value: { mode: ModelMode; message: string }) {
@@ -257,9 +310,11 @@ function isolateSelectedMesh() {
 
         <div v-else class="tree-placeholder">
           <span class="tree-placeholder-icon" aria-hidden="true">✳</span>
-          <strong>{{ activeMode === 'showcase' ? '整体外观模型' : '房室分区模型' }}</strong>
-          <p>{{ activeMode === 'showcase' ? '先从外部轮廓开始观察；房室分区和细部结构可继续向内浏览。' : '该模型以 11 个网格呈现心房、心室壁与心室腔、近端血管及部分冠脉；点选与隐藏控制在下一层提供。' }}</p>
-          <button class="secondary-button" type="button" @click="setModelMode(activeMode === 'showcase' ? 'previous' : 'reference')">
+          <strong>{{ flowDemoActive ? '冠脉供血演示' : activeMode === 'showcase' ? '整体外观模型' : '房室分区模型' }}</strong>
+          <p v-if="flowDemoActive">使用包含左右冠状动脉树的分区模型进行路径引导；高亮不代表网格中存在病灶。</p>
+          <p v-else>{{ activeMode === 'showcase' ? '先从外部轮廓开始观察；房室分区和细部结构可继续向内浏览。' : '该模型以 11 个网格呈现心房、心室壁与心室腔、近端血管及部分冠脉；点选与隐藏控制在下一层提供。' }}</p>
+          <button v-if="flowDemoActive" class="secondary-button" type="button" @click="toggleFlowDemo">退出血流演示</button>
+          <button v-else class="secondary-button" type="button" @click="setModelMode(activeMode === 'showcase' ? 'previous' : 'reference')">
             {{ activeMode === 'showcase' ? '下一层：房室分区' : '下一层：细部定位' }}
           </button>
         </div>
@@ -270,7 +325,7 @@ function isolateSelectedMesh() {
         </div>
       </aside>
 
-      <section class="viewer-card" :aria-label="activeMode === 'reference' ? '心脏解剖参考模型' : '心脏外观展示模型'">
+      <section class="viewer-card" :aria-label="flowDemoActive ? '冠脉供血三维演示' : activeMode === 'reference' ? '心脏解剖参考模型' : '心脏外观展示模型'">
         <div class="viewer-toolbar">
           <div class="viewer-toolbar-main">
             <div class="toolbar-title">
@@ -287,6 +342,14 @@ function isolateSelectedMesh() {
             <el-button size="small" @click="viewer?.setView('front')">前向</el-button>
             <el-button size="small" @click="viewer?.setView('back')">后向</el-button>
             <el-button size="small" @click="viewer?.setView('left')">左侧</el-button>
+            <el-button
+              size="small"
+              :type="flowDemoActive ? 'primary' : 'default'"
+              :aria-pressed="flowDemoActive"
+              @click="toggleFlowDemo"
+            >
+              {{ flowDemoActive ? '退出血流演示' : '冠脉供血演示' }}
+            </el-button>
             <el-button
               v-if="activeMode === 'reference'"
               size="small"
@@ -326,11 +389,17 @@ function isolateSelectedMesh() {
               ref="viewer"
               :mode="activeMode"
               :entity-id="entityId"
+              :flow-step="flowDemoActive ? currentFlowStep : null"
               @select="onSelect"
               @internal-view-change="onInternalViewChange"
               @asset-ready="onAssetReady"
               @asset-error="onAssetError"
             />
+          </div>
+          <div v-if="flowDemoActive" class="coronary-flow-overlay" role="note">
+            <strong>3D 冠脉路径引导</strong>
+            <span>升主动脉 → 左、右冠状动脉树</span>
+            <small>脉冲仅帮助定位真实解剖网格，不表示实际血流速度或病灶。</small>
           </div>
           <p v-if="outgoingMode && !incomingReady" class="model-transition-status" role="status">
             正在准备{{ activeMode === 'reference' ? '解剖定位模型' : '外观模型' }}，当前模型仍可查看…
@@ -347,7 +416,7 @@ function isolateSelectedMesh() {
         </div>
       </section>
 
-      <aside class="detail-card" aria-label="模型详情">
+      <aside class="detail-card" :aria-label="flowDemoActive ? '冠脉供血演示步骤与来源' : '模型详情'">
         <nav class="model-learning-path" aria-label="从外到内的学习层级">
           <div class="model-learning-heading">
             <strong>学习层级</strong>
@@ -364,7 +433,15 @@ function isolateSelectedMesh() {
           <p>{{ learningLayers[activeLearningLayer]?.intro }}</p>
         </nav>
 
-        <template v-if="activeMode === 'showcase'">
+        <CoronaryFlowDemo
+          v-if="flowDemoActive"
+          :scene-id="flowSceneId"
+          :mechanism-id="flowMechanismId"
+          :step="currentFlowStep"
+          @step-change="onFlowStepChange"
+        />
+
+        <template v-else-if="activeMode === 'showcase'">
           <p class="eyebrow">01 / 03 · 外部形态</p>
           <h2>Realistic Human Heart</h2>
           <p class="source-label">neshallads 制作 · Sketchfab · 用户提供的 GLB 已核对文件摘要并原样纳入项目。</p>

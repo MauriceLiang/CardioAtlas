@@ -31,8 +31,13 @@ export function createVisualActionLinks(actions, allowed) {
       links.push({
         label: '查看关联原理示意',
         to: {
-          path: '/mechanism',
-          query: { sceneId: action.sceneId, step: action.parameters?.step || '' },
+          path: '/explore',
+          query: {
+            mode: 'previous',
+            demo: 'coronary_stenosis',
+            sceneId: action.sceneId,
+            step: action.parameters?.step || '',
+          },
         },
       })
     }

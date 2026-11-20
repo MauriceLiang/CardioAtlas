@@ -21,7 +21,15 @@ const router = createRouter({
     {
       path: '/mechanism',
       name: 'mechanism',
-      component: () => import('./views/MechanismView.vue'),
+      redirect: (to) => ({
+        path: '/explore',
+        query: {
+          ...to.query,
+          mode: 'previous',
+          demo: 'coronary_stenosis',
+          sceneId: typeof to.query.sceneId === 'string' ? to.query.sceneId : 'scene.coronary_stenosis',
+        },
+      }),
     },
     {
       path: '/atlas',

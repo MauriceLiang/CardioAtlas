@@ -31,7 +31,7 @@
 - 数据迁移、幂等种子导入、课程校验、FTS5 建索引均通过；课程索引 23/23 chunks；见 [`data-pipeline.log`](data-pipeline.log)、[`content-validation.json`](content-validation.json)。
 - 前端单元测试：**3/3 通过**；Vue 类型检查与 Vite 生产构建通过；见 [`frontend-tests.log`](frontend-tests.log)。构建有 `HeartCanvas` 分包超过 500 KB 的性能提示。
 - API 健康状态实际返回课程模式、Neo4j `ok`、retrieval `ready`；见 [`api-health.json`](api-health.json)。实际课程 mesh 清单见 [`visual-manifest.json`](visual-manifest.json)。
-- 完整 UI 点击旅程 **PASS**，覆盖首页、症状来源、关系图/百科、3D 冠脉定位、四步机制、带引用摘录、急症拦截、三个专题 × 两种受众的 6 份 PDF。页面错误、Console error、失败请求、HTTP 错误均为 0；见 [`course-demo-journey.json`](course-demo-journey.json)。录像为无口播的当前浏览器自动旅程，不是教师演练或真人用户测试。
+- 完整 UI 点击旅程 **PASS（2026-11-19 版本）**，覆盖首页、症状来源、关系图/百科、3D 冠脉定位、四步机制、带引用摘录、急症拦截、三个专题 × 两种受众的 6 份 PDF。页面错误、Console error、失败请求、HTTP 错误均为 0；见 [`course-demo-journey.json`](course-demo-journey.json)。2026-11-20 将机制模式迁入 3D 工作区后，完整自动旅程尚未重跑；本轮只手工复核该模式和兼容深链。录像为无口播自动旅程，不是教师演练或真人用户测试。
 - G0 **PASS**：Metal renderer，实测 60 FPS；模型 6,917,536 bytes；主页模型 ready 524 ms、G0 整段到模型就绪 1,162 ms、组件实测 asset load 51 ms；左冠脉列表选中、右冠脉画布拾取、拖动旋转、10 轮两冠脉选择及复位、返回后资源释放和重新进入均通过。复位后 owned materials 回到基线；见 `g0/test-results/g0-browser-results.json`、`g0/screenshots/`、`g0/traces/g0-demo.webm`。
 - 6 份讲义均 1 页 A4；每份引用、课程用途和非诊断说明完整可读，无裁切、空白页或分页孤段；逐份见 [`print/pdf-visual-inspection.md`](print/pdf-visual-inspection.md)、[`print/pdfinfo.log`](print/pdfinfo.log) 和 6 张渲染页 PNG。
 - 生产依赖审计 0 项；完整依赖树有 6 项 high，来自 build/dev 工具链中的 `picomatch`。最终 Nginx runtime image 只复制 `dist`；完整依赖风险仍需随交付注明。原始审计见 [`npm-audit-full.json`](npm-audit-full.json)（退出码 1，见 [`npm-audit-full-status.txt`](npm-audit-full-status.txt)）和 [`npm-audit-production.json`](npm-audit-production.json)。
@@ -66,6 +66,12 @@
 ## 2026-11-19 课程提示位置复核
 
 - 课程说明放入页脚分隔线下方，位于左侧；项目名称对齐右侧。说明无明显外框并使用弱化字色与字号。详见[位置与视觉复核](./2026-11-19-live-revalidation/course-notice/verification.md)。
+
+## 2026-11-20 冠脉演示整合到 3D 工作区
+
+- “血流演示”导航现在打开 `/explore?mode=previous&demo=coronary_stenosis`：使用具有升主动脉、左冠状动脉树和右冠状动脉树真实独立网格的 BodyParts3D 分区心脏；三个网格依次脉冲高亮，步骤控制、来源和狭窄剖面原理图都在同一 3D 工作区中。
+- 狭窄/斑块仍只在单独的剖面原理图中表达，不会作为病灶写入心脏 GLB；模型高亮只用于定位解剖路径，不表示实际血流速度或定量供血。旧 `/mechanism` 深链会保留场景和步骤并跳转到该工作区。
+- 内置浏览器实测模型网格高亮、四步切换和 `/mechanism?...&step=narrowed` 的兼容跳转；S4 Playwright 隔离夹具通过（4 步、路由、播放/暂停/重置、来源卡，0 页面错误/外部请求），构建与单元测试通过。完整 `course-demo-journey.mjs` 本轮未重跑；夹具不代表真实课程数据 API 验收。截图和 JSON 见[自动化夹具证据](./2026-11-20-live-revalidation/coronary-flow-3d/automated-fixture/)，详细说明见[3D 工作区验收](./2026-11-20-live-revalidation/coronary-flow-3d/verification.md)。
 
 ## 可复核命令
 

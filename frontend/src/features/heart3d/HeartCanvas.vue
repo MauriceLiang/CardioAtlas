@@ -19,7 +19,7 @@ type DebugWindow = Window & {
   __cardioAtlasDebugInstances?: Partial<Record<ModelMode, DebugApi>>
 }
 
-const props = defineProps<{ entityId: string | null; mode: ModelMode }>()
+const props = defineProps<{ entityId: string | null; mode: ModelMode; flowStep?: string | null }>()
 const emit = defineEmits<{
   select: [value: Selection | null]
   internalViewChange: [enabled: boolean]
@@ -52,9 +52,11 @@ let lastFrameCount = 0
 let pointerStart: { x: number; y: number } | null = null
 let disposed = false
 let internalViewEnabled = false
+let flowHighlightActive = false
 const meshByName = new Map<string, THREE.Mesh>()
 const baseMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>()
 const baseMaterialStates = new Map<THREE.Material, { transparent: boolean; opacity: number; depthWrite: boolean }>()
+const baseEmissiveStates = new Map<THREE.Material, { color: THREE.Color; intensity: number }>()
 const ownedMaterials = new Set<THREE.Material>()
 const ownedGeometries = new Set<THREE.BufferGeometry>()
 const raycaster = new THREE.Raycaster()
@@ -223,6 +225,7 @@ function animate(now: number) {
     applyReducedMotion(motionPreference.matches)
   }
   controls?.update()
+  updateCoronaryFlowPulse(now)
   renderer.render(scene, camera)
   frameCount += 1
   if (now - lastFpsSample >= 1000) {
@@ -230,6 +233,50 @@ function animate(now: number) {
     lastFrameCount = frameCount
     lastFpsSample = now
     updateStatusAttributes()
+  }
+}
+
+function syncCoronaryFlowHighlight() {
+  flowHighlightActive = props.mode === 'previous' && Boolean(props.flowStep)
+  for (const meshName of ['ascending-aorta', 'left-coronary', 'right-coronary']) {
+    const mesh = meshByName.get(meshName)
+    const base = mesh ? baseMaterials.get(mesh) : undefined
+    const materials = base ? (Array.isArray(base) ? base : [base]) : []
+    for (const material of materials) {
+      const surface = material as THREE.Material & { emissive?: THREE.Color; emissiveIntensity?: number }
+      const original = baseEmissiveStates.get(material)
+      if (!surface.emissive || !original) continue
+      if (flowHighlightActive) {
+        surface.emissive.set('#ff785e')
+        surface.emissiveIntensity = Math.max(original.intensity, 0.18)
+      } else {
+        surface.emissive.copy(original.color)
+        surface.emissiveIntensity = original.intensity
+      }
+    }
+  }
+}
+
+function updateCoronaryFlowPulse(now: number) {
+  if (!flowHighlightActive) return
+  const reducedMotion = motionPreference?.matches ?? false
+  const path = [
+    { meshName: 'ascending-aorta', delay: 0 },
+    { meshName: 'left-coronary', delay: 0.28 },
+    { meshName: 'right-coronary', delay: 0.53 },
+  ]
+  for (const { meshName, delay } of path) {
+    const mesh = meshByName.get(meshName)
+    const base = mesh ? baseMaterials.get(mesh) : undefined
+    const materials = base ? (Array.isArray(base) ? base : [base]) : []
+    const phase = ((now / 1900 - delay) % 1 + 1) % 1
+    const pulse = reducedMotion ? 0.38 : Math.max(0, Math.sin(phase * Math.PI * 2)) ** 3 * 0.78
+    for (const material of materials) {
+      const surface = material as THREE.Material & { emissive?: THREE.Color; emissiveIntensity?: number }
+      const original = baseEmissiveStates.get(material)
+      if (!surface.emissive || !original) continue
+      surface.emissiveIntensity = Math.max(original.intensity, 0.18) + pulse
+    }
   }
 }
 
@@ -416,6 +463,13 @@ async function init() {
       const baseList = Array.isArray(base) ? base : [base]
       for (const material of baseList) {
         ownedMaterials.add(material)
+        const emissiveMaterial = material as THREE.Material & { emissive?: THREE.Color; emissiveIntensity?: number }
+        if (emissiveMaterial.emissive) {
+          baseEmissiveStates.set(material, {
+            color: emissiveMaterial.emissive.clone(),
+            intensity: emissiveMaterial.emissiveIntensity ?? 0,
+          })
+        }
         baseMaterialStates.set(material, {
           transparent: material.transparent,
           opacity: material.opacity,
@@ -448,6 +502,7 @@ async function init() {
     controls.target.set(0, 0, 0)
     camera.lookAt(0, 0, 0)
     controls.update()
+    syncCoronaryFlowHighlight()
 
     state.value = 'ready'
     assetLoadMs.value = performance.now() - startedAt
@@ -548,8 +603,10 @@ function cleanup() {
   ownedMaterials.clear()
   baseMaterials.clear()
   baseMaterialStates.clear()
+  baseEmissiveStates.clear()
   meshByName.clear()
   internalViewEnabled = false
+  flowHighlightActive = false
   if (host.value && renderer?.domElement.parentElement === host.value) {
     host.value.removeChild(renderer.domElement)
   }
@@ -571,6 +628,7 @@ function cleanup() {
 watch(() => props.entityId, (id) => {
   if (state.value === 'ready' && props.mode === 'reference') focusEntity(id)
 })
+watch(() => [props.mode, props.flowStep], syncCoronaryFlowHighlight)
 
 onMounted(init)
 onBeforeUnmount(cleanup)

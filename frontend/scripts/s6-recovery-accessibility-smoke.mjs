@@ -197,7 +197,7 @@ await routeState.remove()
 // Each API page recovers from one temporary service error through its visible Retry control.
 const pageCases = [
   { path: '/symptoms', endpoint: '/api/v1/symptoms', heading: '症状与表现学习', ready: () => page.getByTestId('symptoms-empty').waitFor() },
-  { path: '/mechanism', endpoint: '/api/v1/mechanisms', heading: '冠脉机制原理示意', ready: () => page.getByTestId('mechanism-empty').waitFor() },
+  { path: '/mechanism', endpoint: '/api/v1/visual/scenes/scene.coronary_stenosis', heading: '冠脉供血与狭窄原理', ready: () => page.locator('.flow-demo-current, .flow-demo-status.is-empty').first().waitFor() },
   { path: '/atlas', endpoint: '/api/v1/catalog/entities', heading: '知识目录', ready: () => page.getByTestId('catalog-empty').waitFor() },
   { path: '/graph', endpoint: '/api/v1/graph/stats', heading: '知识图谱', ready: () => page.getByTestId('graph-empty').waitFor() },
   { path: '/present', endpoint: '/api/v1/present/topics', heading: '专题讲解与讲义', ready: () => page.getByTestId('presentation-empty').waitFor() },

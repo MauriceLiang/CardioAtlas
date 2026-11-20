@@ -4,11 +4,11 @@ import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 
 const projectRoot = resolve(import.meta.dirname, '../..')
-const evidenceDir = resolve(projectRoot, process.env.CARDIOATLAS_EVIDENCE_DIR || 'docs/evidence/release/2026-11-17-be4de5c')
+const evidenceDir = resolve(projectRoot, process.env.CARDIOATLAS_EVIDENCE_DIR || 'docs/evidence/course-demo/2026-11-20-live-revalidation/coronary-flow-3d/automated-fixture')
 const screenshotDir = resolve(evidenceDir, 'screenshots')
 const resultsDir = resolve(evidenceDir, 'test-results')
 const baseUrl = process.env.CARDIOATLAS_BASE_URL || 'http://127.0.0.1:5174'
-const outputPath = process.env.CARDIOATLAS_SCREENSHOT || resolve(screenshotDir, 'mechanism-fixture.png')
+const outputPath = process.env.CARDIOATLAS_SCREENSHOT || resolve(screenshotDir, 'coronary-flow-3d-fixture.png')
 await Promise.all([mkdir(screenshotDir, { recursive: true }), mkdir(resultsDir, { recursive: true })])
 const steps = [
   { stepId: 'healthy', label: '通畅血管概念', visualAction: { type: 'show_diagram', targetId: 'mechanism.coronary_stenosis', sceneId: 'scene.coronary_stenosis', parameters: { step: 'healthy' } }, sourceIds: ['source.fixture'] },
@@ -53,16 +53,6 @@ await page.route('**/api/v1/health', (route) => route.fulfill({
     meta: { request_id: 'fixture', schema_version: '1.3.0' },
   }),
 }))
-// MechanismView loads the list before it follows the explicit scene deep link.
-// Keep this route fixture-only so the smoke test does not depend on a live graph API.
-await page.route('**/api/v1/mechanisms', (route) => route.fulfill({
-  status: 200,
-  contentType: 'application/json',
-  body: JSON.stringify({
-    data: { items: [] },
-    meta: { request_id: 'fixture', schema_version: '1.3.0' },
-  }),
-}))
 await page.route('**/api/v1/catalog/sources/source.fixture', (route) => route.fulfill({
   status: 200,
   contentType: 'application/json',
@@ -80,7 +70,10 @@ await page.route('**/api/v1/catalog/sources/source.fixture', (route) => route.fu
 
 try {
   await page.goto(`${baseUrl}/mechanism?sceneId=scene.coronary_stenosis`, { waitUntil: 'domcontentloaded' })
-  const diagram = page.locator('.stenosis-diagram')
+  await page.waitForURL((url) => url.pathname === '/explore' && url.searchParams.get('demo') === 'coronary_stenosis')
+  await page.locator('.coronary-flow-overlay').waitFor()
+  assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-model-mode'), 'previous')
+  const diagram = page.locator('.coronary-flow-demo .stenosis-diagram')
   await diagram.waitFor()
   assert.equal(await diagram.getAttribute('data-stage'), 'healthy')
   assert.equal(await diagram.locator('.diagram-plaque path').count(), 0)
@@ -91,11 +84,11 @@ try {
   await page.getByRole('button', { name: '上一步' }).click()
   assert.equal(await diagram.getAttribute('data-stage'), 'healthy')
   await page.getByRole('button', { name: '播放' }).click()
-  await page.getByRole('status').getByText(/正在按步骤播放原理示意/).waitFor()
+  await page.getByRole('status').getByText(/正在按步骤播放/).waitFor()
   await page.waitForFunction(() => document.querySelector('.stenosis-diagram')?.getAttribute('data-stage') === 'plaque', null, { timeout: 3000 })
   await page.getByRole('button', { name: '暂停' }).click()
   assert.equal(await page.getByRole('button', { name: '播放' }).getAttribute('aria-pressed'), 'false')
-  await page.getByRole('button', { name: '重置' }).click()
+  await page.getByRole('button', { name: '重置', exact: true }).click()
   assert.equal(await diagram.getAttribute('data-stage'), 'healthy')
 
   await page.getByRole('button', { name: '斑块形成概念' }).click()
@@ -110,8 +103,8 @@ try {
 
   await page.getByRole('button', { name: '供血受限概念' }).click()
   assert.equal(await diagram.getAttribute('data-stage'), 'reduced_supply_concept')
-  assert.match(await page.locator('.stenosis-diagram').innerText(), /不能用于判断个体病情/)
-  await page.locator('.source-list summary').click()
+  assert.match(await page.locator('.stenosis-diagram').innerText(), /病灶没有添加到参考心脏模型/)
+  await page.locator('.coronary-flow-demo .source-list summary').click()
   await page.getByRole('link', { name: 'Fixture source (not a real reference)', exact: true }).waitFor()
   assert.match(await page.locator('.source-card').innerText(), /Test fixture only/)
   await page.screenshot({ path: outputPath, fullPage: true })
@@ -126,7 +119,7 @@ try {
     pageErrors: [],
     screenshot: outputPath,
   }
-  await writeFile(resolve(resultsDir, 'mechanism-fixture.json'), `${JSON.stringify(result, null, 2)}\n`)
+  await writeFile(resolve(resultsDir, 'coronary-flow-3d-fixture.json'), `${JSON.stringify(result, null, 2)}\n`)
   console.log(JSON.stringify(result, null, 2))
 } finally {
   await browser.close()

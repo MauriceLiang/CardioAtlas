@@ -23,11 +23,13 @@ const apiResponses = []
 page.on('pageerror', (error) => pageErrors.push(error.message))
 page.on('response', (response) => {
   if (response.url().includes('/api/v1/symptoms')
-    || response.url().includes('/api/v1/mechanisms')
+    || response.url().includes('/api/v1/visual/scenes/scene.coronary_stenosis')
     || response.url().includes('/api/v1/present/topics')) {
     apiResponses.push({ path: new URL(response.url()).pathname, status: response.status() })
   }
-  if (response.status() >= 400) pageErrors.push(`${response.status()} ${response.url()}`)
+  if (response.status() >= 400 && !response.url().includes('/api/v1/visual/scenes/scene.coronary_stenosis')) {
+    pageErrors.push(`${response.status()} ${response.url()}`)
+  }
 })
 
 await page.goto(`${baseUrl}/symptoms`, { waitUntil: 'domcontentloaded' })
@@ -38,12 +40,13 @@ assert.equal(await page.locator('main input, main textarea').count(), 0)
 await page.screenshot({ path: resolve(screenshotDir, 's2-symptoms.png'), fullPage: true })
 
 await page.goto(`${baseUrl}/mechanism`, { waitUntil: 'domcontentloaded' })
-await page.getByRole('heading', { name: '冠脉机制原理示意' }).waitFor()
-await page.getByTestId('mechanism-empty').waitFor()
-const mechanismEmptyText = await page.getByTestId('mechanism-empty').innerText()
-assert.match(mechanismEmptyText, /当前没有可展示的机制示意脚本/)
+await page.waitForURL((url) => url.pathname === '/explore' && url.searchParams.get('demo') === 'coronary_stenosis')
+await page.getByRole('heading', { name: '冠脉供血与狭窄原理' }).waitFor()
+await page.locator('.flow-demo-status.is-empty').waitFor()
+const mechanismEmptyText = await page.locator('.flow-demo-status.is-empty').innerText()
+assert.match(mechanismEmptyText, /当前没有已发布的课程示意步骤/)
 assert.doesNotMatch(mechanismEmptyText, /draft|审核|批准|待审/i)
-await page.screenshot({ path: resolve(screenshotDir, 's2-mechanism.png'), fullPage: true })
+await page.screenshot({ path: resolve(screenshotDir, 's2-coronary-flow-3d.png'), fullPage: true })
 
 await page.goto(`${baseUrl}/present`, { waitUntil: 'domcontentloaded' })
 await page.getByRole('heading', { name: '专题讲解与讲义' }).waitFor()
@@ -55,15 +58,15 @@ await page.screenshot({ path: resolve(screenshotDir, 's2-present.png'), fullPage
 
 assert.deepEqual(apiResponses, [
   { path: '/api/v1/symptoms', status: 200 },
-  { path: '/api/v1/mechanisms', status: 200 },
+  { path: '/api/v1/visual/scenes/scene.coronary_stenosis', status: 404 },
   { path: '/api/v1/present/topics', status: 200 },
 ])
 
 const mobileWidths = []
-for (const path of ['/symptoms', '/mechanism', '/present']) {
+for (const path of ['/symptoms', '/explore?mode=previous&demo=coronary_stenosis', '/present']) {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${baseUrl}${path}`, { waitUntil: 'domcontentloaded' })
-  await page.locator('.education-panel').first().waitFor()
+  await page.locator(path.startsWith('/explore') ? '.viewer-card' : '.education-panel').first().waitFor()
   const width = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth }))
   assert.ok(width.document <= width.viewport, `${path} 横向溢出：${JSON.stringify(width)}`)
   mobileWidths.push({ path, ...width })
@@ -73,7 +76,7 @@ assert.deepEqual(pageErrors, [])
 const uniqueApiResponses = [...new Map(apiResponses.map((response) => [response.path, response])).values()]
 assert.deepEqual(uniqueApiResponses, [
   { path: '/api/v1/symptoms', status: 200 },
-  { path: '/api/v1/mechanisms', status: 200 },
+  { path: '/api/v1/visual/scenes/scene.coronary_stenosis', status: 404 },
   { path: '/api/v1/present/topics', status: 200 },
 ])
 const result = {
