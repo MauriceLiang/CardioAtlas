@@ -584,14 +584,14 @@
   "previousShowcase": {
     "assetId": "asset.heart.showcase.previous",
     "assetVersion": "bodyparts3d-v4-showcase-legacy",
-    "role": "previous_showcase",
+    "role": "segmented_anatomy_view",
     "selectableAnatomy": false,
     "file": "/assets/heart-bodyparts3d-v4-original.glb",
     "sourceRepo": "https://github.com/organui/heart-3d",
     "sourceUrl": "https://raw.githubusercontent.com/organui/heart-3d/main/public/models/heart.glb",
     "license": "CC BY 4.0",
     "licenseUrl": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
-    "attribution": "BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International; GLB distributed by OrganUI Heart. Used unchanged as a visual showcase fallback by CardioAtlas.",
+    "attribution": "BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International; GLB distributed by OrganUI Heart. Used unchanged as an optional chamber and vessel segmentation view by CardioAtlas.",
     "sha256": "b80a727d022a4ab07ccfcf15caccc228eaccb6d69ec0e72923324946ac35a946",
     "byteLength": 2524400,
     "glbVersion": 2,
@@ -727,76 +727,9 @@
       }
     ],
     "limitations": [
-      "This is the previous 11-mesh BodyParts3D-derived model used for overall visual presentation.",
+      "This optional 11-mesh BodyParts3D-derived model is for chamber and proximal-vessel segmentation viewing.",
       "It does not use the current HRA mesh-to-entity map; anatomical graph selection remains in reference mode.",
       "The model is a static adult male reference and does not contain patient-specific findings or stenosis geometry."
-    ]
-  },
-  "showcase": {
-    "assetId": "asset.heart.showcase.realistic",
-    "assetVersion": "sketchfab-3f8072336ce94d18b3d0d055a1ece089-glb-texture-2k",
-    "role": "showcase",
-    "selectableAnatomy": false,
-    "file": "/assets/heart-realistic-neshallads.glb",
-    "sourceRepo": "Sketchfab",
-    "sourceUrl": "https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089",
-    "creator": "neshallads",
-    "title": "Realistic Human Heart",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "Realistic Human Heart by neshallads via Sketchfab, CC BY 4.0. CardioAtlas embeds the downloaded GLB unchanged.",
-    "sha256": "5ca211d7ced50856a70cdd0df58e38e1ba3091b2007676d62b5f393ba5629ab7",
-    "byteLength": 7555476,
-    "glbVersion": 2,
-    "nodeCount": 5,
-    "meshCount": 1,
-    "totalVertices": 12013,
-    "totalTriangles": 22562,
-    "meshNames": [
-      "hart:ZBrush_defualt_group_Heart Tex_0"
-    ],
-    "materials": [
-      "Heart_Tex"
-    ],
-    "textureMaps": [
-      {
-        "semantic": "baseColor",
-        "mimeType": "image/png",
-        "width": 2048,
-        "height": 2048,
-        "byteLength": 1997931
-      },
-      {
-        "semantic": "metallicRoughness",
-        "mimeType": "image/png",
-        "width": 2048,
-        "height": 2048,
-        "byteLength": 69273
-      },
-      {
-        "semantic": "normal",
-        "mimeType": "image/png",
-        "width": 2048,
-        "height": 2048,
-        "byteLength": 4444940
-      }
-    ],
-    "meshes": [
-      {
-        "name": "hart:ZBrush_defualt_group_Heart Tex_0",
-        "sourceLabel": "whole external heart model",
-        "displayNameZh": "心脏整体外观",
-        "sourceConceptId": null,
-        "sourceAsset": "sketchfab",
-        "vertices": 12013,
-        "triangles": 22562
-      }
-    ],
-    "limitations": [
-      "This is a single combined external appearance mesh, without independently selectable anatomical structures.",
-      "It has no built-in cutaway, valves, interventricular septum, or blood-flow animation.",
-      "CardioAtlas uses it for external display and introductory explanation; internal anatomy selection remains in the HRA reference model.",
-      "The model listing and bundled GLB do not constitute a CardioAtlas clinical anatomy review."
     ]
   }
 }

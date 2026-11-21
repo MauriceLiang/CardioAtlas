@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 1.3.0-model-retirement — 2026-11-21
+
+- 按用户反馈移除仅有单一合并网格、不能用于结构定位或血流讲解的 Realistic Human Heart 展示资产。
+- 首页与 3D 探索默认使用 HRA 51 网格解剖模型；BodyParts3D 房室分区模型保留为可选视图。
+- 删除模型资产文件并同步更新模型清单、资产验证器、首页和切换入口、恢复测试、署名与当前交付说明。历史日期的模型核验记录仍保留为历史证据，不代表当前资产。
+- 实际执行结果与剩余验收项见 `docs/evidence/model-retirement-2026-11-21.md`。
+
 ## 1.3.0-realistic-home-showcase — 2026-11-17
 
 - 将用户提供的 Realistic Human Heart GLB 接入首页和 `/explore` 默认“写实外观”模式；加上可旋转模型、贴图/外观讲解、内部结构范围说明和 CC BY 4.0 署名链接。

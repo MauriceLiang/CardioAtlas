@@ -8,7 +8,6 @@ from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ASSET_PATH = PROJECT_ROOT / "frontend" / "public" / "assets" / "heart.glb"
-SHOWCASE_ASSET_PATH = PROJECT_ROOT / "frontend" / "public" / "assets" / "heart-realistic-neshallads.glb"
 PREVIOUS_SHOWCASE_ASSET_PATH = PROJECT_ROOT / "frontend" / "public" / "assets" / "heart-bodyparts3d-v4-original.glb"
 ASSET_MANIFEST_PATH = PROJECT_ROOT / "data" / "assets" / "model_asset_manifest.json"
 MESH_MAP_PATH = PROJECT_ROOT / "data" / "assets" / "mesh_map.json"
@@ -107,25 +106,11 @@ def verify_model_asset() -> dict[str, Any]:
         if actual_mappings.get(entity_id) != [mesh_name]:
             raise AssetVerificationError(f"冠脉映射不匹配：{entity_id}")
 
-    showcase_expected = manifest.get("showcase")
-    if not showcase_expected or showcase_expected.get("file") != "/assets/heart-realistic-neshallads.glb":
-        raise AssetVerificationError("缺少写实外观展示模型的审核清单")
-    if showcase_expected.get("role") != "showcase" or showcase_expected.get("selectableAnatomy") is not False:
-        raise AssetVerificationError("写实模型必须明确标记为外观展示资产，且不可用于解剖拾取")
-    showcase_audit = inspect_glb(SHOWCASE_ASSET_PATH)
-    for key in ("sha256", "byteLength", "meshCount", "totalVertices", "totalTriangles", "meshNames"):
-        if showcase_expected.get(key) != showcase_audit[key]:
-            raise AssetVerificationError(
-                f"showcase.{key} 与模型不匹配：manifest={showcase_expected.get(key)!r}, actual={showcase_audit[key]!r}"
-            )
-    audit["showcaseAsset"] = {
-        key: showcase_audit[key]
-        for key in ("sha256", "byteLength", "meshCount", "totalVertices", "totalTriangles", "meshNames")
-    }
-
     previous_expected = manifest.get("previousShowcase")
     if not previous_expected or previous_expected.get("file") != "/assets/heart-bodyparts3d-v4-original.glb":
-        raise AssetVerificationError("缺少上一版外观模型的历史资产清单")
+        raise AssetVerificationError("缺少房室分区模型的资产清单")
+    if previous_expected.get("role") != "segmented_anatomy_view" or previous_expected.get("selectableAnatomy") is not False:
+        raise AssetVerificationError("房室分区模型必须标记为分区浏览资产，且不可用于 HRA 解剖映射")
     previous_audit = inspect_glb(PREVIOUS_SHOWCASE_ASSET_PATH)
     for key in ("sha256", "byteLength", "meshCount", "totalVertices", "totalTriangles", "meshNames"):
         if previous_expected.get(key) != previous_audit[key]:

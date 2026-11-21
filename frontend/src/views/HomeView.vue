@@ -2,7 +2,7 @@
 import { RouterLink } from 'vue-router'
 import HeartCanvas from '../features/heart3d/HeartCanvas.vue'
 
-const homeShowcaseMode = 'showcase' as const
+const homeModelMode = 'reference' as const
 </script>
 
 <template>
@@ -18,11 +18,11 @@ const homeShowcaseMode = 'showcase' as const
       </div>
 
       <section class="home-heart-card" aria-labelledby="home-heart-heading">
-        <h2 id="home-heart-heading" class="visually-hidden">写实心脏外观模型</h2>
-        <HeartCanvas :mode="homeShowcaseMode" :entity-id="null" />
+        <h2 id="home-heart-heading" class="visually-hidden">HRA 心脏解剖定位模型</h2>
+        <HeartCanvas :mode="homeModelMode" :entity-id="null" />
         <div class="home-model-caption">
-          <span class="home-model-badge"><i aria-hidden="true"></i>外观导览 · 可交互模型</span>
-          <span class="home-model-hint">拖动旋转 · 滚轮缩放</span>
+          <span class="home-model-badge"><i aria-hidden="true"></i>HRA 解剖参考 · 51 个结构</span>
+          <span class="home-model-hint">拖动旋转 · 滚轮缩放 · 结构定位见 3D 探索</span>
         </div>
       </section>
     </section>

@@ -9,7 +9,7 @@ import meshMap from '../../../../data/assets/mesh_map.json'
 import { heartChamberMeshNames, heartCoreMeshNames, internalStructureMeshNames, peripheralMeshNames } from './modelViewConfig'
 
 type LoadState = 'loading' | 'ready' | 'failed'
-type ModelMode = 'showcase' | 'previous' | 'reference'
+type ModelMode = 'previous' | 'reference'
 type Selection = { meshName: string; entityId: string | null }
 type DebugApi = {
   pickPoint: (meshName: string) => { x: number; y: number } | null
@@ -111,7 +111,6 @@ const ownedGeometries = new Set<THREE.BufferGeometry>()
 const raycaster = new THREE.Raycaster()
 const pointer = new THREE.Vector2()
 const viewMetrics: Record<ModelMode, { displayRadius: number; distance: number }> = {
-  showcase: { displayRadius: 1.15, distance: 3.795 },
   previous: { displayRadius: 1.15, distance: 3.795 },
   reference: { displayRadius: 0.62, distance: 2.108 },
 }
@@ -134,7 +133,7 @@ function styleFlowVessels(meshNames: Iterable<string>) {
 
 function currentAsset() {
   if (props.mode === 'reference') return modelManifest.asset
-  return props.mode === 'previous' ? modelManifest.previousShowcase : modelManifest.showcase
+  return modelManifest.previousShowcase
 }
 
 function currentViewMetrics() {
@@ -577,7 +576,7 @@ async function init() {
       props.flowDemo
         ? 'HRA 心脏模型全心循环与冠脉路径动画，可拖动旋转和滚轮缩放'
         : isDisplayModel
-        ? '心脏外观展示模型，可拖动旋转和滚轮缩放；解剖定位请切换到结构参考模式'
+        ? '心脏房室分区模型，可拖动旋转和滚轮缩放；细部定位请切换到结构参考模式'
         : '3D 解剖参考模型，可拖动旋转、滚轮缩放并点击网格',
     )
     renderer.domElement.dataset.testid = 'heart-canvas'
@@ -852,7 +851,7 @@ function cleanup() {
   const instances = debugWindow.__cardioAtlasDebugInstances
   if (debugApi && instances?.[props.mode] === debugApi) delete instances[props.mode]
   if (debugApi && debugWindow.__cardioAtlasDebug === debugApi) {
-    debugWindow.__cardioAtlasDebug = instances?.reference || instances?.showcase || instances?.previous
+    debugWindow.__cardioAtlasDebug = instances?.reference || instances?.previous
   }
   debugApi = null
 }
@@ -911,7 +910,7 @@ defineExpose({
         <el-button size="small" @click="init">重试</el-button>
       </div>
       <span v-if="state === 'ready'" class="canvas-credit">
-        {{ props.flowDemo ? 'Human Reference Atlas · 同一 HRA 心脏模型叠加冠脉路径' : props.mode === 'showcase' ? 'neshallads · CC BY 4.0 · 整体外观' : props.mode === 'previous' ? 'BodyParts3D · CC BY 4.0 · 房室分区' : 'HRA · CC BY 4.0 · 静态细部定位' }}
+        {{ props.flowDemo ? 'Human Reference Atlas · 同一 HRA 心脏模型叠加冠脉路径' : props.mode === 'previous' ? 'BodyParts3D · CC BY 4.0 · 房室分区' : 'HRA · CC BY 4.0 · 静态细部定位' }}
       </span>
     </div>
   </div>
