@@ -6,11 +6,11 @@
 
 ## 3D 资产
 
-### 房室分区模型
+### 首页整体外观模型
 
-BodyParts3D，© The Database Center for Life Science，CC BY 4.0；GLB 由 [OrganUI Heart](https://github.com/organui/heart-3d) 分发。模型用于静态房室分区观察，不接入 HRA 知识映射。
+Realistic Human Heart by neshallads via [Sketchfab](https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089), CC BY 4.0。项目按原样使用用户提供的 GLB，仅用于整体外观导览，不提供独立结构拾取。
 
-### 首页与细部定位模型
+### 细部定位与血流演示模型
 
 Human Reference Atlas (HuBMAP)，Heart, Male v1.3 与 Blood Vasculature, Male v1.3；Kristen Browne、Heidi Schlehlein；CC BY 4.0。CardioAtlas 将心脏与心脏血管子树合并用于交互展示，并保留源标签和 ontology ID。
 

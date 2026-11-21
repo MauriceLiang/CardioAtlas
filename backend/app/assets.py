@@ -8,7 +8,7 @@ from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ASSET_PATH = PROJECT_ROOT / "frontend" / "public" / "assets" / "heart.glb"
-PREVIOUS_SHOWCASE_ASSET_PATH = PROJECT_ROOT / "frontend" / "public" / "assets" / "heart-bodyparts3d-v4-original.glb"
+SHOWCASE_ASSET_PATH = PROJECT_ROOT / "frontend" / "public" / "assets" / "heart-realistic-neshallads.glb"
 ASSET_MANIFEST_PATH = PROJECT_ROOT / "data" / "assets" / "model_asset_manifest.json"
 MESH_MAP_PATH = PROJECT_ROOT / "data" / "assets" / "mesh_map.json"
 
@@ -106,19 +106,19 @@ def verify_model_asset() -> dict[str, Any]:
         if actual_mappings.get(entity_id) != [mesh_name]:
             raise AssetVerificationError(f"冠脉映射不匹配：{entity_id}")
 
-    previous_expected = manifest.get("previousShowcase")
-    if not previous_expected or previous_expected.get("file") != "/assets/heart-bodyparts3d-v4-original.glb":
-        raise AssetVerificationError("缺少房室分区模型的资产清单")
-    if previous_expected.get("role") != "segmented_anatomy_view" or previous_expected.get("selectableAnatomy") is not False:
-        raise AssetVerificationError("房室分区模型必须标记为分区浏览资产，且不可用于 HRA 解剖映射")
-    previous_audit = inspect_glb(PREVIOUS_SHOWCASE_ASSET_PATH)
+    showcase_expected = manifest.get("showcase")
+    if not showcase_expected or showcase_expected.get("file") != "/assets/heart-realistic-neshallads.glb":
+        raise AssetVerificationError("缺少写实外观模型的资产清单")
+    if showcase_expected.get("role") != "showcase" or showcase_expected.get("selectableAnatomy") is not False:
+        raise AssetVerificationError("写实外观模型必须标记为展示资产，且不可用于 HRA 解剖映射")
+    showcase_audit = inspect_glb(SHOWCASE_ASSET_PATH)
     for key in ("sha256", "byteLength", "meshCount", "totalVertices", "totalTriangles", "meshNames"):
-        if previous_expected.get(key) != previous_audit[key]:
+        if showcase_expected.get(key) != showcase_audit[key]:
             raise AssetVerificationError(
-                f"previousShowcase.{key} 与模型不匹配：manifest={previous_expected.get(key)!r}, actual={previous_audit[key]!r}"
+                f"showcase.{key} 与模型不匹配：manifest={showcase_expected.get(key)!r}, actual={showcase_audit[key]!r}"
             )
-    audit["previousShowcaseAsset"] = {
-        key: previous_audit[key]
+    audit["showcaseAsset"] = {
+        key: showcase_audit[key]
         for key in ("sha256", "byteLength", "meshCount", "totalVertices", "totalTriangles", "meshNames")
     }
 

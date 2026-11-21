@@ -8,11 +8,11 @@ import { getVisualManifest } from '../api/graph'
 import modelManifest from '../../../data/assets/model_asset_manifest.json'
 import flowManifest from '../../../data/assets/hra_heart_flow_manifest.json'
 
-type ModelMode = 'previous' | 'reference'
+type ModelMode = 'showcase' | 'reference'
 type LearningLayer = { mode: ModelMode; title: string; intro: string }
 
 const learningLayers: LearningLayer[] = [
-  { mode: 'previous', title: '房室分区', intro: '通过分区模型认识左右心房、心室壁与心室腔、近端大血管及部分冠脉；此模型不含瓣膜或独立点选控制。' },
+  { mode: 'showcase', title: '整体外观', intro: '先观察写实模型呈现的整体形态和表面细节；它是单一外观网格，不提供内部结构拾取。' },
   { mode: 'reference', title: '细部定位', intro: '定位 51 个 HRA 源结构，包括瓣膜、乳头肌、心腔和心脏血管；位置来自参考模型的实际网格。' },
 ]
 
@@ -34,9 +34,9 @@ const approvedEntityIds = computed(() => new Set(approvedEntityByMesh.value.valu
 const entityId = computed(() => requestedEntityId.value && approvedEntityIds.value.has(requestedEntityId.value) ? requestedEntityId.value : null)
 const initialMode: ModelMode = flowDemoActive.value
   ? 'reference'
-  : route.query.mode === 'previous'
-  ? 'previous'
-  : 'reference'
+  : requestedEntityId.value || route.query.mode === 'reference'
+    ? 'reference'
+    : 'showcase'
 const activeMode = ref<ModelMode>(initialMode)
 const activeLearningLayer = computed(() => learningLayers.findIndex((layer) => layer.mode === activeMode.value))
 const outgoingMode = ref<ModelMode | null>(null)
@@ -89,9 +89,9 @@ function applyModelMode(mode: ModelMode, animate = true) {
 watch(() => [route.query.mode, route.query.demo] as const, ([mode, demo]) => {
   const routeMode: ModelMode = demo === 'heart_flow' || demo === 'coronary_flow' || demo === 'coronary_cfd' || demo === 'coronary_stenosis'
     ? 'reference'
-    : mode === 'previous'
-      ? 'previous'
-      : 'reference'
+    : mode === 'reference'
+      ? 'reference'
+      : 'showcase'
   applyModelMode(routeMode, false)
 })
 watch(flowDemoActive, (active) => {
@@ -135,14 +135,16 @@ function setModelMode(mode: ModelMode, animate = true) {
   if (!applyModelMode(mode, animate)) return
 
   const query = { ...route.query }
-  query.mode = mode
-  if (mode !== 'reference') delete query.entityId
-  if (mode !== 'previous') {
-    delete query.demo
-    delete query.sceneId
-    delete query.mechanismId
-    delete query.step
+  if (mode === 'showcase') {
+    delete query.mode
+    delete query.entityId
+  } else {
+    query.mode = 'reference'
   }
+  delete query.demo
+  delete query.sceneId
+  delete query.mechanismId
+  delete query.step
   void router.replace({ query })
 }
 
@@ -207,11 +209,10 @@ function onAssetError(value: { mode: ModelMode; message: string }) {
   if (value.mode === 'reference') {
     outgoingMode.value = null
     incomingReady.value = false
-    fallbackNotice.value = `解剖定位模型载入失败（${value.message}）。可重试，或切换到房室分区模型。`
+    fallbackNotice.value = `解剖定位模型载入失败（${value.message}）。可重试，或返回写实外观模型。`
     return
   }
-  const modelName = '房室分区模型'
-  const message = `${modelName}载入失败（${value.message}），已切换到解剖定位模型。`
+  const message = `写实外观模型载入失败（${value.message}），已切换到 HRA 解剖定位模型。`
   setModelMode('reference', false)
   fallbackNotice.value = message
 }
@@ -344,11 +345,11 @@ function isolateSelectedMesh() {
 
         <div v-else class="tree-placeholder">
           <span class="tree-placeholder-icon" aria-hidden="true">✳</span>
-          <strong>{{ flowDemoActive ? 'HRA 全心循环与冠脉动画' : '房室分区模型' }}</strong>
+          <strong>{{ flowDemoActive ? 'HRA 全心循环与冠脉动画' : '写实心脏外观' }}</strong>
           <p v-if="flowDemoActive">在同一 HRA 心脏模型上逐步演示体循环、肺循环、四腔与瓣膜方向，并补充冠脉供血和冠状静脉回流。</p>
-          <p v-else>该模型以 11 个网格呈现心房、心室壁与心室腔、近端血管及部分冠脉；细部结构可切换到 HRA 定位模型。</p>
+          <p v-else>这是用于整体外观导览的单一网格。要查看可搜索、显隐和定位的结构，请进入 HRA 细部定位。</p>
           <button v-if="!flowDemoActive" class="secondary-button" type="button" @click="setModelMode('reference')">
-            继续：细部定位
+            打开：细部定位
           </button>
         </div>
 
@@ -358,15 +359,15 @@ function isolateSelectedMesh() {
         </div>
       </aside>
 
-      <section class="viewer-card" :aria-label="flowDemoActive ? 'HRA 心脏全循环与冠脉路径动画' : activeMode === 'reference' ? '心脏解剖参考模型' : '心腔与血管分区模型'">
+      <section class="viewer-card" :aria-label="flowDemoActive ? 'HRA 心脏全循环与冠脉路径动画' : activeMode === 'reference' ? '心脏解剖参考模型' : '写实心脏外观展示模型'">
         <div class="viewer-toolbar">
           <div class="viewer-toolbar-main">
             <div class="toolbar-title">
               <span class="status-dot" aria-hidden="true"></span>
-              <span>{{ flowDemoActive ? '同一 HRA 模型叠加全心血流路径 · 可旋转、缩放' : '从房室分区到细部定位 · 可旋转、缩放' }}</span>
+              <span>{{ flowDemoActive ? '同一 HRA 模型叠加全心血流路径 · 可旋转、缩放' : '从整体外观到细部定位 · 可旋转、缩放' }}</span>
             </div>
             <div v-if="!flowDemoActive" class="model-mode-switch" role="group" aria-label="选择心脏模型">
-              <button type="button" :aria-pressed="activeMode === 'previous'" @click="setModelMode('previous')"><small>01</small>房室分区</button>
+              <button type="button" :aria-pressed="activeMode === 'showcase'" @click="setModelMode('showcase')"><small>01</small>整体外观</button>
               <button type="button" :aria-pressed="activeMode === 'reference'" @click="setModelMode('reference')"><small>02</small>细部定位</button>
             </div>
           </div>
@@ -439,14 +440,14 @@ function isolateSelectedMesh() {
             <small v-else-if="!currentFlowPhase.routes.length">本阶段为模型外环节，不绘制虚构连线。</small>
           </div>
           <p v-if="outgoingMode && !incomingReady" class="model-transition-status" role="status">
-            正在准备{{ activeMode === 'reference' ? '解剖定位模型' : '房室分区模型' }}，当前模型仍可查看…
+            正在准备{{ activeMode === 'reference' ? '解剖定位模型' : '写实外观模型' }}，当前模型仍可查看…
           </p>
         </div>
         <div v-if="flowDemoActive" class="viewer-credit">
           Human Reference Atlas 心脏与血管模型 · CC BY 4.0；同一模型上叠加全心循环与冠脉路径动画。
         </div>
-        <div v-else-if="activeMode === 'previous'" class="viewer-credit">
-          BodyParts3D，© The Database Center for Life Science，CC BY 4.0；11 个分区网格由 OrganUI Heart 分发。
+        <div v-else-if="activeMode === 'showcase'" class="viewer-credit">
+          <a href="https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089" target="_blank" rel="noreferrer">Realistic Human Heart by neshallads · Sketchfab · CC BY 4.0</a>。单一整体外观网格，用于展示与入门导览。
         </div>
         <div v-else class="viewer-credit">
           Human Reference Atlas (HuBMAP)，CC BY 4.0。模型由 CardioAtlas 合并官方男性心脏与心脏血管节点，保留源几何与源标签。
@@ -457,7 +458,7 @@ function isolateSelectedMesh() {
         <nav v-if="!flowDemoActive" class="model-learning-path" aria-label="心脏模型学习层级">
           <div class="model-learning-heading">
             <strong>学习层级</strong>
-            <span>由分区到细部</span>
+            <span>由外观到细部</span>
           </div>
           <ol>
             <li v-for="(layer, index) in learningLayers" :key="layer.mode" :class="{ 'is-active': activeMode === layer.mode, 'is-complete': index < activeLearningLayer }">
@@ -485,25 +486,23 @@ function isolateSelectedMesh() {
           @speed-change="flowSpeed = $event"
         />
 
-        <template v-else-if="activeMode === 'previous'">
-          <p class="eyebrow">01 / 02 · 房室分区</p>
-          <h2>心腔与血管分区</h2>
-          <p class="source-label">BodyParts3D 派生模型 · 11 个独立网格。用于观察心房、心室壁与心室腔、近端大血管和部分冠脉。</p>
+        <template v-else-if="activeMode === 'showcase'">
+          <h2>写实心脏外观</h2>
+          <p class="source-label">Realistic Human Heart · neshallads 制作 · Sketchfab · 用户提供的 GLB 已核对文件摘要并原样纳入项目。</p>
           <dl class="showcase-stats">
-            <div><dt>结构部件</dt><dd>11</dd></div>
-            <div><dt>顶点</dt><dd>56,404</dd></div>
-            <div><dt>三角形</dt><dd>96,724</dd></div>
+            <div><dt>整体网格</dt><dd>1</dd></div>
+            <div><dt>顶点</dt><dd>12,013</dd></div>
+            <div><dt>三角形</dt><dd>22,562</dd></div>
           </dl>
-          <button class="primary-button mode-cta" type="button" @click="setModelMode('reference')">打开细部解剖定位</button>
+          <button class="primary-button mode-cta" type="button" @click="setModelMode('reference')">进入解剖定位与结构讲解</button>
           <div class="model-boundary">
-            <strong>继续深入</strong>
-            <p>当前网格不包含瓣膜，也不使用 HRA 知识映射。需要定位瓣膜、乳头肌和更多独立结构时，进入下一层细部定位。</p>
+            <strong>外观导览</strong>
+            <p>该文件包含一个整体网格及 2K 颜色、法线和材质贴图，可用于观察外形与表面细节；不含内切面、独立心腔、瓣膜或血流动画。需要结构搜索与定位时进入 HRA 细部定位。</p>
           </div>
-          <p class="license-link">BodyParts3D · © The Database Center for Life Science · CC BY 4.0 · GLB 由 OrganUI Heart 分发。</p>
+          <p class="license-link"><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">查看 CC BY 4.0 许可</a> · <a href="https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089" target="_blank" rel="noreferrer">模型来源页</a></p>
         </template>
 
         <template v-else>
-          <p class="eyebrow">02 / 02 · 细部定位</p>
           <h2 data-testid="selected-mesh">{{ selectedStructure?.displayNameZh || selected?.meshName || '尚未选择结构' }}</h2>
           <p v-if="selectedStructure" class="source-label">
             {{ selectedStructure.sourceLabel }}<br><small>{{ selectedStructure.sourceConceptId }}</small>

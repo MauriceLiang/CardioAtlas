@@ -9,6 +9,7 @@ import { createMeshEntityIds } from '../lib/visualTargets.mjs'
 
 const route = useRoute()
 const router = useRouter()
+const defaultGraphEntityId = 'condition.coronary_heart_disease'
 const startId = ref(typeof route.query.entityId === 'string' ? route.query.entityId : '')
 const targetId = ref('')
 const entitySearch = ref('')
@@ -46,18 +47,37 @@ const nodeLabel: Record<GraphNode['kind'], string> = {
   mechanism: '机制',
   symptom: '表现',
 }
+const relationLabels: Record<string, string> = {
+  PART_OF: '属于',
+  SUPPLIES: '供血至',
+  MAY_CONTRIBUTE_TO: '可能促成',
+  MAY_PRESENT_WITH: '可能伴随',
+  ILLUSTRATED_BY: '示意图',
+  SUPPORTED_BY: '来源支持',
+  ABOUT: '关于',
+}
 
-async function loadStats() {
+function relationLabel(type: string) {
+  return relationLabels[type] || type
+}
+
+function graphNodeLabel(id: string) {
+  return visibleNodes.value.find((node) => node.id === id)?.label || id
+}
+
+async function loadStats(): Promise<boolean> {
   try {
     stats.value = (await getGraphStats(lifecycleController.signal)).data
+    return true
   } catch (cause) {
     if (!(cause instanceof DOMException && cause.name === 'AbortError')) {
       error.value = cause instanceof Error ? cause.message : '图谱统计暂不可用'
     }
+    return false
   }
 }
 
-async function loadEntityOptions() {
+async function loadEntityOptions(): Promise<boolean> {
   const [entities, visual] = await Promise.allSettled([
     listEntities({ page: 1, size: 100 }, lifecycleController.signal),
     getVisualManifest(lifecycleController.signal),
@@ -69,6 +89,16 @@ async function loadEntityOptions() {
   if (visual.status === 'fulfilled') {
     meshEntityIds.value = createMeshEntityIds(visual.value.data.meshMappings)
   }
+  return entities.status === 'fulfilled'
+}
+
+async function initializeGraph() {
+  error.value = ''
+  const [statsReady, entitiesReady] = await Promise.all([loadStats(), loadEntityOptions()])
+  if (!startId.value && statsReady && entitiesReady && entityOptions.value.some((entity) => entity.id === defaultGraphEntityId)) {
+    startId.value = defaultGraphEntityId
+  }
+  if (startId.value && queryMode.value === null) void loadNeighborhood()
 }
 
 function retry() {
@@ -81,8 +111,7 @@ function retry() {
     void loadNeighborhood()
     return
   }
-  void loadStats()
-  void loadEntityOptions()
+  void initializeGraph()
 }
 
 function beginQuery() {
@@ -175,13 +204,15 @@ function renderGraph() {
   const elements: cytoscape.ElementDefinition[] = [
     ...nodes.map((node) => ({ data: { id: node.id, label: node.label, kind: nodeLabel[node.kind] } })),
     ...edges.map((edge) => ({
-      data: { id: edge.id, source: edge.fromId, target: edge.toId, label: edge.type, relation: edge },
+      data: { id: edge.id, source: edge.fromId, target: edge.toId, label: relationLabel(edge.type), relation: edge },
     })),
   ]
   cy.elements().remove()
   if (!elements.length) return
+  cy.resize()
   cy.add(elements)
-  cy.layout({ name: 'breadthfirst', directed: true, padding: 32, spacingFactor: 1.2 }).run()
+  cy.layout({ name: 'breadthfirst', directed: true, fit: true, padding: 40, spacingFactor: 0.9 }).run()
+  cy.fit(cy.elements(), 40)
 }
 
 function selectEdge(edge: GraphEdge) {
@@ -190,19 +221,32 @@ function selectEdge(edge: GraphEdge) {
   selectedEntity.value = null
 }
 
+function graphColor(name: string) {
+  return cyHost.value ? getComputedStyle(cyHost.value).getPropertyValue(name).trim() : ''
+}
+
 onMounted(() => {
   if (!cyHost.value) return
+  const palette = {
+    text: graphColor('--ca-ink'),
+    node: graphColor('--ca-surface'),
+    border: graphColor('--ca-line-strong'),
+    edge: graphColor('--ca-graph-edge'),
+    canvas: graphColor('--ca-bg-2'),
+    accent: graphColor('--ca-accent'),
+  }
   cy = cytoscape({
     container: cyHost.value,
     elements: [],
     minZoom: 0.35,
     maxZoom: 2.2,
     style: [
-      { selector: 'node', style: { label: 'data(label)', 'text-wrap': 'wrap', 'text-max-width': '120px', 'font-size': '12px', color: '#f2f5fa', 'text-valign': 'center', 'text-halign': 'center', width: '120px', height: '50px', shape: 'round-rectangle', 'background-color': '#141a23', 'border-width': '1px', 'border-color': '#354259' } },
-      { selector: 'edge', style: { label: 'data(label)', 'font-size': '9px', color: '#a9b1c0', 'text-background-color': '#0c1016', 'text-background-opacity': 1, 'text-background-padding': '3px', width: '1.5px', 'line-color': '#53617d', 'target-arrow-color': '#53617d', 'target-arrow-shape': 'triangle', 'curve-style': 'bezier' } },
-      { selector: ':selected', style: { 'border-width': '3px', 'border-color': '#4c6fff', 'line-color': '#4c6fff', 'target-arrow-color': '#4c6fff' } },
+      { selector: 'node', style: { label: 'data(label)', 'text-wrap': 'wrap', 'text-max-width': '120px', 'font-size': '12px', color: palette.text, 'text-valign': 'center', 'text-halign': 'center', width: '120px', height: '50px', shape: 'round-rectangle', 'background-color': palette.node, 'border-width': '1px', 'border-color': palette.border } },
+      { selector: 'edge', style: { label: '', width: '1.5px', 'line-color': palette.edge, 'target-arrow-color': palette.edge, 'target-arrow-shape': 'triangle', 'curve-style': 'bezier' } },
+      { selector: 'edge:selected', style: { label: 'data(label)', 'font-size': '12px', color: palette.text, 'text-background-color': palette.canvas, 'text-background-opacity': 1, 'text-background-padding': '4px' } },
+      { selector: ':selected', style: { 'border-width': '3px', 'border-color': palette.accent, 'line-color': palette.accent, 'target-arrow-color': palette.accent } },
     ],
-    layout: { name: 'breadthfirst', directed: true, padding: 32 },
+    layout: { name: 'breadthfirst', directed: true, fit: true, padding: 40, spacingFactor: 0.9 },
   })
   cy.on('tap', 'edge', (event) => {
     selectedEdge.value = event.target.data('relation') as GraphEdge
@@ -214,12 +258,16 @@ onMounted(() => {
     const node = [...(graph.value?.nodes ?? pathNodes.value)].find((item) => item.id === id)
     if (node) void loadNodeDetails(node)
   })
-  void loadStats()
-  void loadEntityOptions()
-  if (startId.value) void loadNeighborhood()
+  if (startId.value) {
+    void loadStats()
+    void loadEntityOptions()
+    void loadNeighborhood()
+  } else {
+    void initializeGraph()
+  }
 })
 
-watch([graph, pathNodes, pathEdges], renderGraph, { deep: true })
+watch([graph, pathNodes, pathEdges], renderGraph, { deep: true, flush: 'post' })
 watch(() => route.query.entityId, (value) => {
   const nextId = typeof value === 'string' ? value : ''
   if (nextId !== startId.value) {
@@ -262,7 +310,7 @@ onBeforeUnmount(() => {
             <span>中心实体</span>
             <select v-model="startId">
               <option value="">选择知识实体</option>
-              <option v-for="entity in filteredEntityOptions" :key="entity.id" :value="entity.id">{{ entity.zhName }} · {{ entity.id }}</option>
+              <option v-for="entity in filteredEntityOptions" :key="entity.id" :value="entity.id" :title="`${entity.enName || entity.zhName} · ${entity.id}`">{{ entity.zhName }}</option>
             </select>
           </label>
           <button class="primary-button" type="button" :disabled="loading" @click="loadNeighborhood">{{ loading ? '查询中…' : '查询 2 跳邻域' }}</button>
@@ -274,7 +322,7 @@ onBeforeUnmount(() => {
             <span>终点实体</span>
             <select v-model="targetId">
               <option value="">选择终点实体</option>
-              <option v-for="entity in entityOptions" :key="entity.id" :value="entity.id">{{ entity.zhName }} · {{ entity.id }}</option>
+              <option v-for="entity in entityOptions" :key="entity.id" :value="entity.id" :title="`${entity.enName || entity.zhName} · ${entity.id}`">{{ entity.zhName }}</option>
             </select>
           </label>
           <button class="secondary-button" type="button" :disabled="loading" @click="findPath">查找最多 3 跳路径</button>
@@ -312,7 +360,7 @@ onBeforeUnmount(() => {
         <div class="cytoscape-canvas" ref="cyHost" data-testid="graph-canvas"></div>
         <div v-if="(graph?.nodes.length ?? pathNodes.length) === 0" class="graph-empty" data-testid="graph-empty">
           <span class="graph-empty-mark" aria-hidden="true">↗</span>
-          <strong>{{ loading ? '正在读取 Neo4j 图谱…' : '当前没有可展示的图谱关系' }}</strong>
+          <strong>{{ loading ? '正在读取图谱关系…' : queryMode ? '当前查询没有可展示的关系' : '选择中心实体查看关系' }}</strong>
           <p v-if="stats">当前可查询数据包含 {{ stats.entityCount }} 个实体、{{ stats.relationCount }} 条关系。</p>
           <p v-else>正在读取实际图谱统计；连接失败时不会回退到预绘制的示例数据。</p>
         </div>
@@ -324,11 +372,18 @@ onBeforeUnmount(() => {
         </div>
         <div v-if="visibleEdges.length" class="graph-accessible-group">
           <span>关系</span>
-          <button v-for="edge in visibleEdges" :key="edge.id" type="button" @click="selectEdge(edge)">{{ edge.type }} · {{ edge.fromId }} → {{ edge.toId }}</button>
+          <button
+            v-for="edge in visibleEdges"
+            :key="edge.id"
+            type="button"
+            :title="`${edge.fromId} → ${edge.toId}`"
+            :aria-label="`${relationLabel(edge.type)}：${graphNodeLabel(edge.fromId)}到${graphNodeLabel(edge.toId)}，${edge.fromId}到${edge.toId}`"
+            @click="selectEdge(edge)"
+          >{{ relationLabel(edge.type) }} · {{ graphNodeLabel(edge.fromId) }} → {{ graphNodeLabel(edge.toId) }}</button>
         </div>
       </nav>
       <footer class="graph-network-footer">
-          <span>关系依据来源引用链绘制</span>
+        <span>关系依据来源引用链绘制</span>
         <span>拖动画布以调整视图</span>
       </footer>
     </main>
@@ -359,10 +414,12 @@ onBeforeUnmount(() => {
       </template>
       <template v-else-if="selectedEdge">
         <div class="graph-selected-relation">
-          <span class="relation-kind">{{ selectedEdge.type }}</span>
-          <strong>{{ selectedEdge.fromId }}</strong>
+          <span class="relation-kind">{{ relationLabel(selectedEdge.type) }}</span>
+          <strong>{{ graphNodeLabel(selectedEdge.fromId) }}</strong>
+          <small>{{ selectedEdge.fromId }} · {{ selectedEdge.type }}</small>
           <span class="relation-arrow" aria-hidden="true">↓</span>
-          <strong>{{ selectedEdge.toId }}</strong>
+          <strong>{{ graphNodeLabel(selectedEdge.toId) }}</strong>
+          <small>{{ selectedEdge.toId }}</small>
         </div>
         <dl class="graph-relation-meta">
           <div><dt>Statement</dt><dd>{{ selectedEdge.statementId }}</dd></div>

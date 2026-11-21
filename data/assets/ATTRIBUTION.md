@@ -2,17 +2,19 @@
 
 ## 当前界面模型
 
-当前界面使用两份各有明确教学用途的模型：BodyParts3D 房室分区浏览，以及 HRA 51 网格细部定位。它们是不同来源和拓扑的独立资产，不能将其描述成同一网格的剖切或医学验证结论。
+当前界面使用两份用途不同的模型：Realistic Human Heart 用于首页和整体外观导览；HRA 51 网格模型用于细部定位及血流路径演示。它们是不同来源和拓扑的独立资产，不能将其描述成同一网格的剖切或医学验证结论。
 
-### 房室分区浏览：BodyParts3D
+### 首页与整体外观：Realistic Human Heart
 
-`frontend/public/assets/heart-bodyparts3d-v4-original.glb` 来自 [OrganUI Heart](https://github.com/organui/heart-3d)，底层素材来自 BodyParts3D 4.0 子集，CC BY 4.0。SHA-256：`b80a727d022a4ab07ccfcf15caccc228eaccb6d69ec0e72923324946ac35a946`。
+项目文件 `frontend/public/assets/heart-realistic-neshallads.glb` 由用户提供。GLB metadata 标示标题 Realistic Human Heart、作者 neshallads、来源 Sketchfab、许可 CC BY 4.0。CardioAtlas 保留下载文件原样，不编辑几何或贴图。
+
+SHA-256：`5ca211d7ced50856a70cdd0df58e38e1ba3091b2007676d62b5f393ba5629ab7`；大小 7,555,476 bytes；1 个整体网格、12,013 顶点、22,562 三角形；包含 2K base-color、metallic-roughness 和 normal 贴图。
 
 建议署名：
 
-> BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. GLB distributed by OrganUI Heart.
+> Realistic Human Heart by neshallads, via Sketchfab, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). CardioAtlas uses the downloaded GLB unchanged.
 
-此模型用于展示房室和近端血管分区，不接入 HRA mesh-to-entity 映射。它包含右/左心房、心室壁与心室腔、近端大血管及部分冠脉共 11 个命名网格，静态呈现，不含瓣膜、患者特定结构或病灶。当前页面提供整体旋转浏览；逐结构搜索、显隐和定位由 HRA 模式承担。
+模型为一个整体外观网格，不能单独拾取心腔、瓣膜或血管；不含内切面或血流动画。CardioAtlas 仅用于整体形态与表面细节导览；结构搜索、显隐、定位和血流演示由 HRA 模式承担。该模型不构成临床解剖审核或诊断工具。
 
 ### 解剖定位：Human Reference Atlas
 

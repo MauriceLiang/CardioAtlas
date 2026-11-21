@@ -140,8 +140,8 @@ onBeforeUnmount(() => {
         <template v-if="selected">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">一般知识关联 · 非诊断</p>
               <h2>{{ selected.zhName }}</h2>
+              <p class="symptom-scope-meta">一般知识关联 · 非诊断</p>
             </div>
             <button class="text-action" type="button" @click="router.push({ path: '/symptoms' })">清除选择</button>
           </div>

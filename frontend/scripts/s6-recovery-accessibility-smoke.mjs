@@ -148,7 +148,7 @@ const routeResults = []
 // Home: recover the source asset after a one-time 503.
 await page.emulateMedia({ reducedMotion: 'reduce' })
 let assetAttempts = 0
-const assetMatcher = (input) => new URL(String(input)).pathname === '/assets/heart.glb'
+const assetMatcher = (input) => new URL(String(input)).pathname === '/assets/heart-realistic-neshallads.glb'
 const assetHandler = async (route) => {
   assetAttempts += 1
   if (assetAttempts === 1) return route.fulfill({ status: 503, body: 'temporary fixture outage' })

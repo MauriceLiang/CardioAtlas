@@ -581,155 +581,71 @@
       "CardioAtlas mesh-to-knowledge mappings remain draft until reviewed in this project."
     ]
   },
-  "previousShowcase": {
-    "assetId": "asset.heart.showcase.previous",
-    "assetVersion": "bodyparts3d-v4-showcase-legacy",
-    "role": "segmented_anatomy_view",
+  "showcase": {
+    "assetId": "asset.heart.showcase.realistic",
+    "assetVersion": "sketchfab-3f8072336ce94d18b3d0d055a1ece089-glb-texture-2k",
+    "role": "showcase",
     "selectableAnatomy": false,
-    "file": "/assets/heart-bodyparts3d-v4-original.glb",
-    "sourceRepo": "https://github.com/organui/heart-3d",
-    "sourceUrl": "https://raw.githubusercontent.com/organui/heart-3d/main/public/models/heart.glb",
+    "file": "/assets/heart-realistic-neshallads.glb",
+    "sourceRepo": "Sketchfab",
+    "sourceUrl": "https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089",
+    "creator": "neshallads",
+    "title": "Realistic Human Heart",
     "license": "CC BY 4.0",
-    "licenseUrl": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
-    "attribution": "BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International; GLB distributed by OrganUI Heart. Used unchanged as an optional chamber and vessel segmentation view by CardioAtlas.",
-    "sha256": "b80a727d022a4ab07ccfcf15caccc228eaccb6d69ec0e72923324946ac35a946",
-    "byteLength": 2524400,
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Realistic Human Heart by neshallads via Sketchfab, CC BY 4.0. CardioAtlas embeds the downloaded GLB unchanged.",
+    "sha256": "5ca211d7ced50856a70cdd0df58e38e1ba3091b2007676d62b5f393ba5629ab7",
+    "byteLength": 7555476,
     "glbVersion": 2,
-    "nodeCount": 11,
-    "meshCount": 11,
-    "totalVertices": 56404,
-    "totalTriangles": 96724,
+    "nodeCount": 5,
+    "meshCount": 1,
+    "totalVertices": 12013,
+    "totalTriangles": 22562,
     "meshNames": [
-      "right-atrium",
-      "left-atrium",
-      "ventricular-wall",
-      "right-ventricle",
-      "left-ventricle",
-      "ascending-aorta",
-      "aortic-arch",
-      "pulmonary-trunk",
-      "superior-vena-cava",
-      "left-coronary",
-      "right-coronary"
+      "hart:ZBrush_defualt_group_Heart Tex_0"
     ],
     "materials": [
-      "right-atrium",
-      "left-atrium",
-      "ventricular-wall",
-      "right-ventricle",
-      "left-ventricle",
-      "ascending-aorta",
-      "aortic-arch",
-      "pulmonary-trunk",
-      "superior-vena-cava",
-      "left-coronary",
-      "right-coronary"
+      "Heart_Tex"
+    ],
+    "textureMaps": [
+      {
+        "semantic": "baseColor",
+        "mimeType": "image/png",
+        "width": 2048,
+        "height": 2048,
+        "byteLength": 1997931
+      },
+      {
+        "semantic": "metallicRoughness",
+        "mimeType": "image/png",
+        "width": 2048,
+        "height": 2048,
+        "byteLength": 69273
+      },
+      {
+        "semantic": "normal",
+        "mimeType": "image/png",
+        "width": 2048,
+        "height": 2048,
+        "byteLength": 4444940
+      }
     ],
     "meshes": [
       {
-        "name": "right-atrium",
-        "sourceLabel": "right cardiac atrium",
-        "displayNameZh": "右心房",
-        "sourceConceptId": "FMA:9457",
-        "sourceAsset": "bodyparts3d",
-        "vertices": 9887,
-        "triangles": 17784
-      },
-      {
-        "name": "left-atrium",
-        "sourceLabel": "left cardiac atrium",
-        "displayNameZh": "左心房",
-        "sourceConceptId": "FMA:9531",
-        "sourceAsset": "bodyparts3d",
-        "vertices": 4284,
-        "triangles": 7544
-      },
-      {
-        "name": "ventricular-wall",
-        "sourceLabel": "ventricular wall",
-        "displayNameZh": "心室壁",
-        "sourceConceptId": "FMA:13884",
-        "sourceAsset": "bodyparts3d",
-        "vertices": 21053,
-        "triangles": 37442
-      },
-      {
-        "name": "right-ventricle",
-        "sourceLabel": "right ventricle",
-        "displayNameZh": "右心室腔",
-        "sourceConceptId": "FMA:9291",
-        "sourceAsset": "bodyparts3d",
-        "vertices": 973,
-        "triangles": 1918
-      },
-      {
-        "name": "left-ventricle",
-        "sourceLabel": "left ventricle",
-        "displayNameZh": "左心室腔",
-        "sourceConceptId": "FMA:9466",
-        "sourceAsset": "bodyparts3d",
-        "vertices": 879,
-        "triangles": 1722
-      },
-      {
-        "name": "ascending-aorta",
-        "sourceLabel": "ascending aorta",
-        "displayNameZh": "升主动脉",
-        "sourceConceptId": "FMA:3736",
-        "sourceAsset": "bodyparts3d",
-        "vertices": 229,
-        "triangles": 396
-      },
-      {
-        "name": "aortic-arch",
-        "sourceLabel": "aortic arch",
-        "displayNameZh": "主动脉弓",
-        "sourceConceptId": "FMA:3768",
-        "sourceAsset": "bodyparts3d",
-        "vertices": 381,
-        "triangles": 670
-      },
-      {
-        "name": "pulmonary-trunk",
-        "sourceLabel": "pulmonary trunk",
-        "displayNameZh": "肺动脉干",
-        "sourceConceptId": "FMA:8612",
-        "sourceAsset": "bodyparts3d",
-        "vertices": 871,
-        "triangles": 1302
-      },
-      {
-        "name": "superior-vena-cava",
-        "sourceLabel": "superior vena cava",
-        "displayNameZh": "上腔静脉",
-        "sourceConceptId": "FMA:4720",
-        "sourceAsset": "bodyparts3d",
-        "vertices": 318,
-        "triangles": 598
-      },
-      {
-        "name": "left-coronary",
-        "sourceLabel": "left coronary artery tree",
-        "displayNameZh": "左冠状动脉树",
-        "sourceConceptId": "FMA:50040",
-        "sourceAsset": "bodyparts3d",
-        "vertices": 8008,
-        "triangles": 12666
-      },
-      {
-        "name": "right-coronary",
-        "sourceLabel": "right coronary artery tree",
-        "displayNameZh": "右冠状动脉树",
-        "sourceConceptId": "FMA:50039",
-        "sourceAsset": "bodyparts3d",
-        "vertices": 9521,
-        "triangles": 14682
+        "name": "hart:ZBrush_defualt_group_Heart Tex_0",
+        "sourceLabel": "whole external heart model",
+        "displayNameZh": "心脏整体外观",
+        "sourceConceptId": null,
+        "sourceAsset": "sketchfab",
+        "vertices": 12013,
+        "triangles": 22562
       }
     ],
     "limitations": [
-      "This optional 11-mesh BodyParts3D-derived model is for chamber and proximal-vessel segmentation viewing.",
-      "It does not use the current HRA mesh-to-entity map; anatomical graph selection remains in reference mode.",
-      "The model is a static adult male reference and does not contain patient-specific findings or stenosis geometry."
+      "This is a single combined external appearance mesh, without independently selectable anatomical structures.",
+      "It has no built-in cutaway, valves, interventricular septum, or blood-flow animation.",
+      "CardioAtlas uses it for external display and introductory explanation; internal anatomy selection remains in the HRA reference model.",
+      "The model listing and bundled GLB do not constitute a CardioAtlas clinical anatomy review."
     ]
   }
 }

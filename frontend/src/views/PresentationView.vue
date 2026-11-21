@@ -146,8 +146,8 @@ onBeforeUnmount(() => {
     <section v-if="selectedId" class="education-panel topic-detail-panel" aria-label="固定专题内容">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">{{ audience === 'patient' ? '通用版' : '专业版' }} · 事实 ID 保持一致</p>
           <h2>{{ topic?.title || '正在读取专题…' }}</h2>
+          <p class="topic-detail-meta">通用版与专业版沿用同一组事实 ID。</p>
         </div>
         <label class="audience-select">
           讲解版本

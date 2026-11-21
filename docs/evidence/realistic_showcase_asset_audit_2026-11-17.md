@@ -1,6 +1,6 @@
 # 写实首页模型资产核验记录
 
-> 历史记录：此文件记录 2026-11-17 当时的模型和界面状态。Realistic Human Heart 资产已按用户反馈于 2026-11-21 从当前项目移除；当前模型清单以 `data/assets/model_asset_manifest.json` 和 `data/assets/ATTRIBUTION.md` 为准。
+> 历史核验记录：此文件记录 2026-11-17 的资产核验和当时界面状态。Realistic Human Heart 于 2026-11-21 被误移除，并于 2026-11-22 根据用户澄清恢复；当前资产状态以 `data/assets/model_asset_manifest.json` 和 `data/assets/ATTRIBUTION.md` 为准。
 
 **日期：** 2026-11-17  
 **用途：** 首页外观展示、3D 外观观察与简要导览  

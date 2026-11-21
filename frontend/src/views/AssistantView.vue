@@ -130,7 +130,6 @@ onBeforeUnmount(() => controller.abort())
       <section v-if="result" class="assistant-result" aria-live="polite" data-testid="assistant-result">
         <div class="result-heading">
           <div>
-            <p class="eyebrow">{{ result.status === 'blocked' ? '安全提示' : result.status === 'insufficient_evidence' ? '证据不足' : '检索状态' }}</p>
             <h2>{{ result.status === 'blocked' ? '请先查看安全说明' : result.status === 'insufficient_evidence' ? '暂无足够的引用资料' : '本次检索结果' }}</h2>
           </div>
           <span class="status-pill">{{ result.status }} · {{ modeLabel }}</span>

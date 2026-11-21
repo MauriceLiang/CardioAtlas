@@ -180,8 +180,8 @@ onBeforeUnmount(() => {
 
       <aside class="entity-detail-panel" aria-label="实体详情">
         <template v-if="selected">
-          <p class="eyebrow">{{ kindLabels[selected.kind] }} · 教学资料</p>
           <h2>{{ selected.zhName }}</h2>
+          <p class="entity-kind-meta">{{ kindLabels[selected.kind] }}</p>
           <p v-if="selected.enName" class="english-name">{{ selected.enName }}</p>
           <p class="entity-description">{{ selected.summary }}</p>
           <dl class="entity-meta">

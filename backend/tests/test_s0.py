@@ -92,6 +92,8 @@ class SprintZeroTests(unittest.TestCase):
         self.assertEqual(audit["meshCount"], 51)
         self.assertIn("VH_M_left_coronary_artery", audit["meshNames"])
         self.assertIn("VH_M_right_coronary_artery", audit["meshNames"])
+        self.assertEqual(audit["showcaseAsset"]["sha256"], "5ca211d7ced50856a70cdd0df58e38e1ba3091b2007676d62b5f393ba5629ab7")
+        self.assertEqual(audit["showcaseAsset"]["meshCount"], 1)
 
     def test_runtime_types_follow_machine_contract_not_conflicting_example(self):
         root = Path(__file__).resolve().parents[2]

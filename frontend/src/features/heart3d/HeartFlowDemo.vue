@@ -50,7 +50,6 @@ const modeOptions: { value: FlowMode; label: string }[] = [
 <template>
   <section class="heart-flow-demo scene-step-panel" aria-label="心脏全循环与冠脉血流演示">
     <div class="flow-demo-heading">
-      <p class="eyebrow">HRA 心脏模型 · 网格配准路径示意</p>
       <h2>心脏血液循环</h2>
       <p>沿当前 3D 心脏与血管网格逐段演示；肺部、全身组织和心肌微循环作为模型外环节讲解。</p>
     </div>
@@ -79,11 +78,11 @@ const modeOptions: { value: FlowMode; label: string }[] = [
     </nav>
 
     <article v-if="phase" class="flow-route-card" aria-live="polite">
+      <h3>{{ phase.title }}</h3>
       <div class="flow-phase-heading">
-        <p class="eyebrow">{{ String(phase.step).padStart(2, '0') }} · {{ phase.oxygenation }}</p>
+        <span class="flow-phase-meta">{{ phase.oxygenation }}</span>
         <span class="flow-color-key" :style="{ '--flow-color': phase.color }" aria-hidden="true"></span>
       </div>
-      <h3>{{ phase.title }}</h3>
       <p class="flow-phase-summary">{{ phase.summary }}</p>
       <ol v-if="phase.routes.length" class="flow-route-list" aria-label="当前阶段的模型内血流路径">
         <li v-for="route in phase.routes" :key="route.routeId">
@@ -97,8 +96,7 @@ const modeOptions: { value: FlowMode; label: string }[] = [
 
     <section v-if="mode === 'coronary' && phase?.phaseId === 'coronary-arterial-supply'" class="coronary-stenosis-panel" aria-label="冠状动脉狭窄原理示意">
       <div class="stenosis-panel-heading">
-        <p class="eyebrow">冠心病知识补充 · 狭窄原理</p>
-        <strong>斑块可能影响冠状动脉供血</strong>
+        <h3>斑块可能影响冠状动脉供血</h3>
       </div>
       <ol class="scene-step-list" aria-label="冠脉狭窄原理步骤">
         <li v-for="(item, index) in stenosisSteps" :key="item.id">
@@ -135,8 +133,8 @@ const modeOptions: { value: FlowMode; label: string }[] = [
     </section>
 
     <div v-if="hasAnimatedRoutes" class="flow-demo-current" aria-live="polite">
-      <p class="eyebrow">{{ ready ? '路径已叠加到当前 HRA 模型' : '正在载入 HRA 模型与路径' }}</p>
       <h3>{{ playing ? '粒子沿各条标示路径前进' : '动画已暂停' }}</h3>
+      <p class="flow-ready-status">{{ ready ? '路径已叠加到当前 HRA 模型' : '正在载入 HRA 模型与路径' }}</p>
       <p class="flow-time-label">动画时间 {{ timeSeconds.toFixed(1) }} / {{ flowManifest.routes.animationDurationSeconds.toFixed(1) }} 秒</p>
       <p>本动画只表达方向，不代表流量比例、速度或心动周期。</p>
       <div

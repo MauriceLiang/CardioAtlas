@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 1.3.0-model-showcase-restoration — 2026-11-22
+
+- 按用户澄清恢复 Realistic Human Heart 写实模型至首页和 3D 探索“整体外观”，首页恢复双栏模型门面、用途说明和来源/许可署名。
+- 删除用户指出的 BodyParts3D 房室分区展示模型及其入口；HRA 51 网格继续负责细部解剖定位和同模型血流演示。
+- 按 SHA-256 校验恢复资产，并更新统一模型清单、资产验证器、署名和当前交付记录。
+
 ## 1.3.0-model-retirement — 2026-11-21
 
 - 按用户反馈移除仅有单一合并网格、不能用于结构定位或血流讲解的 Realistic Human Heart 展示资产。
