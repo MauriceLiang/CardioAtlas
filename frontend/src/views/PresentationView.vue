@@ -169,8 +169,8 @@ onBeforeUnmount(() => {
         <RouterLink
           v-if="currentStep.visualAction.sceneId"
           class="secondary-link"
-          :to="{ path: '/explore', query: { mode: 'reference', demo: 'coronary_flow' } }"
-        >在当前 3D 心脏模型中查看冠脉路径</RouterLink>
+          :to="{ path: '/explore', query: { mode: 'reference', demo: 'heart_flow' } }"
+        >在当前 3D 心脏模型中查看心脏血流路径</RouterLink>
         <div class="topic-step-controls">
           <button class="secondary-button" type="button" :disabled="stepIndex === 0" @click="stepIndex -= 1">上一步</button>
           <button class="secondary-button" type="button" :disabled="stepIndex + 1 >= topic.steps.length" @click="stepIndex += 1">下一步</button>

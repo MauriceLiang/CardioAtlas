@@ -2,11 +2,11 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import HeartCanvas from '../features/heart3d/HeartCanvas.vue'
-import CoronaryFlowDemo from '../features/heart3d/CoronaryFlowDemo.vue'
+import HeartFlowDemo from '../features/heart3d/HeartFlowDemo.vue'
 import { createInitialMeshVisibility } from '../features/heart3d/modelViewConfig'
 import { getVisualManifest } from '../api/graph'
 import modelManifest from '../../../data/assets/model_asset_manifest.json'
-import flowManifest from '../../../data/assets/hra_coronary_flow_manifest.json'
+import flowManifest from '../../../data/assets/hra_heart_flow_manifest.json'
 
 type ModelMode = 'showcase' | 'previous' | 'reference'
 type LearningLayer = { mode: ModelMode; title: string; intro: string }
@@ -22,7 +22,10 @@ const router = useRouter()
 const viewer = ref<InstanceType<typeof HeartCanvas> | null>(null)
 const selected = ref<{ meshName: string; entityId: string | null } | null>(null)
 const requestedEntityId = computed(() => typeof route.query.entityId === 'string' ? route.query.entityId : null)
-const flowDemoActive = computed(() => ['coronary_flow', 'coronary_cfd'].includes(String(route.query.demo || '')))
+const flowDemoActive = computed(() => ['heart_flow', 'coronary_flow', 'coronary_cfd', 'coronary_stenosis'].includes(String(route.query.demo || '')))
+const flowMode = ref<'whole' | 'coronary'>('whole')
+const flowPhaseId = ref('systemic-venous-return')
+const currentFlowPhase = computed(() => flowManifest.routes.phases.find((phase) => phase.phaseId === flowPhaseId.value) || null)
 const flowPlaying = ref(true)
 const flowSpeed = ref(1)
 const flowTimeSeconds = ref(0)
@@ -63,7 +66,7 @@ const selectedStructure = computed(() =>
 const modelDescription = computed(() => {
   if (activeMode.value === 'showcase') return '整体外观 · 单一网格 · neshallads · CC BY 4.0'
   if (activeMode.value === 'previous') return '房室分区 · 11 个网格 · BodyParts3D · CC BY 4.0'
-  if (flowDemoActive.value) return 'Human Reference Atlas · 同一模型叠加升主动脉至左前降支的网格路径'
+  if (flowDemoActive.value) return 'Human Reference Atlas · 同一模型叠加全心循环与冠脉血流路径'
   return '细部定位 · 51 个源结构 · Human Reference Atlas · CC BY 4.0'
 })
 
@@ -94,7 +97,7 @@ function applyModelMode(mode: ModelMode, animate = true) {
 }
 
 watch(() => [route.query.mode, route.query.demo] as const, ([mode, demo]) => {
-  const routeMode: ModelMode = demo === 'coronary_flow' || demo === 'coronary_cfd'
+  const routeMode: ModelMode = demo === 'heart_flow' || demo === 'coronary_flow' || demo === 'coronary_cfd' || demo === 'coronary_stenosis'
     ? 'reference'
     : mode === 'reference'
       ? 'reference'
@@ -106,6 +109,8 @@ watch(() => [route.query.mode, route.query.demo] as const, ([mode, demo]) => {
 watch(flowDemoActive, (active) => {
   flowModelReady.value = false
   if (active) {
+    flowMode.value = 'whole'
+    flowPhaseId.value = 'systemic-venous-return'
     flowPlaying.value = true
     flowTimeSeconds.value = 0
   }
@@ -176,7 +181,7 @@ function toggleFlowDemo() {
   delete query.mechanismId
   delete query.step
   query.mode = 'reference'
-  query.demo = 'coronary_flow'
+  query.demo = 'heart_flow'
   flowPlaying.value = true
   flowTimeSeconds.value = 0
   flowModelReady.value = false
@@ -185,6 +190,19 @@ function toggleFlowDemo() {
 
 function onFlowProgress(seconds: number) {
   flowTimeSeconds.value = seconds
+}
+
+function onFlowModeChange(mode: 'whole' | 'coronary') {
+  flowMode.value = mode
+  const first = flowManifest.routes.phases.find((phase) => phase.mode === mode)
+  flowPhaseId.value = first?.phaseId || ''
+  flowPlaying.value = true
+  flowTimeSeconds.value = 0
+}
+
+function onFlowPhaseChange(phaseId: string) {
+  flowPhaseId.value = phaseId
+  flowTimeSeconds.value = 0
 }
 
 function toggleFlowPlayback() {
@@ -199,7 +217,7 @@ function resetFlow() {
 function onAssetError(value: { mode: ModelMode; message: string }) {
   assetFailedMode.value = value.mode
   if (flowDemoActive.value) {
-    fallbackNotice.value = `HRA 心脏模型或冠脉路径载入失败（${value.message}）。`
+    fallbackNotice.value = `HRA 心脏模型或血流路径载入失败（${value.message}）。`
     flowModelReady.value = false
     return
   }
@@ -294,7 +312,7 @@ function isolateSelectedMesh() {
     <div class="explore-layout">
       <aside class="structure-tree" aria-label="解剖结构浏览">
         <div class="structure-tree-head">
-          <h1>{{ flowDemoActive ? '冠脉血流' : '解剖结构' }}</h1>
+          <h1>{{ flowDemoActive ? '心脏血液循环' : '解剖结构' }}</h1>
           <span>{{ flowDemoActive ? 'HRA 模型 · 51 个源网格' : activeMode === 'reference' ? `${structures.length} 个源网格` : `学习层级 · ${learningLayers[activeLearningLayer]?.title}` }}</span>
         </div>
 
@@ -343,8 +361,8 @@ function isolateSelectedMesh() {
 
         <div v-else class="tree-placeholder">
           <span class="tree-placeholder-icon" aria-hidden="true">✳</span>
-          <strong>{{ flowDemoActive ? 'HRA 冠脉路径动画' : activeMode === 'showcase' ? '整体外观模型' : '房室分区模型' }}</strong>
-          <p v-if="flowDemoActive">动画沿当前心脏模型中的升主动脉、左冠状动脉和左前降支移动，并标出入口和终点。</p>
+          <strong>{{ flowDemoActive ? 'HRA 全心循环与冠脉动画' : activeMode === 'showcase' ? '整体外观模型' : '房室分区模型' }}</strong>
+          <p v-if="flowDemoActive">在同一 HRA 心脏模型上逐步演示体循环、肺循环、四腔与瓣膜方向，并补充冠脉供血和冠状静脉回流。</p>
           <p v-else>{{ activeMode === 'showcase' ? '先从外部轮廓开始观察；房室分区和细部结构可继续向内浏览。' : '该模型以 11 个网格呈现心房、心室壁与心室腔、近端血管及部分冠脉；点选与隐藏控制在下一层提供。' }}</p>
           <button v-if="!flowDemoActive" class="secondary-button" type="button" @click="setModelMode(activeMode === 'showcase' ? 'previous' : 'reference')">
             {{ activeMode === 'showcase' ? '下一层：房室分区' : '下一层：细部定位' }}
@@ -357,12 +375,12 @@ function isolateSelectedMesh() {
         </div>
       </aside>
 
-      <section class="viewer-card" :aria-label="flowDemoActive ? 'HRA 心脏模型冠脉路径动画' : activeMode === 'reference' ? '心脏解剖参考模型' : '心脏外观展示模型'">
+      <section class="viewer-card" :aria-label="flowDemoActive ? 'HRA 心脏全循环与冠脉路径动画' : activeMode === 'reference' ? '心脏解剖参考模型' : '心脏外观展示模型'">
         <div class="viewer-toolbar">
           <div class="viewer-toolbar-main">
             <div class="toolbar-title">
               <span class="status-dot" aria-hidden="true"></span>
-              <span>{{ flowDemoActive ? '同一 HRA 模型叠加冠脉路径 · 可旋转、缩放' : '从外部形态到细部定位 · 可旋转、缩放' }}</span>
+              <span>{{ flowDemoActive ? '同一 HRA 模型叠加全心血流路径 · 可旋转、缩放' : '从外部形态到细部定位 · 可旋转、缩放' }}</span>
             </div>
             <div v-if="!flowDemoActive" class="model-mode-switch" role="group" aria-label="从外到内逐层选择模型">
               <button type="button" :aria-pressed="activeMode === 'showcase'" @click="setModelMode('showcase')"><small>01</small>整体外观</button>
@@ -380,7 +398,7 @@ function isolateSelectedMesh() {
               :aria-pressed="flowDemoActive"
               @click="toggleFlowDemo"
             >
-              {{ flowDemoActive ? '退出血流演示' : '冠脉血流演示' }}
+              {{ flowDemoActive ? '退出血流演示' : '心脏血流演示' }}
             </el-button>
             <el-button
               v-if="activeMode === 'reference'"
@@ -424,6 +442,7 @@ function isolateSelectedMesh() {
               :flow-demo="flowDemoActive"
               :flow-playing="flowPlaying"
               :flow-speed="flowSpeed"
+              :flow-phase-id="flowPhaseId"
               @select="onSelect"
               @internal-view-change="onInternalViewChange"
               @asset-ready="onAssetReady"
@@ -431,10 +450,11 @@ function isolateSelectedMesh() {
               @flow-progress="onFlowProgress"
             />
           </div>
-          <div v-if="flowDemoActive" class="coronary-flow-overlay" role="note">
-            <strong>{{ flowManifest.routes.label }}</strong>
-            <span>{{ flowManifest.routes.sourceLabel }} → {{ flowManifest.routes.destinationLabel }}</span>
-            <small>入口与终点标记固定在当前 HRA 心脏模型网格上。</small>
+          <div v-if="flowDemoActive && currentFlowPhase" class="heart-flow-overlay" role="note">
+            <strong>{{ currentFlowPhase.title }}</strong>
+            <span v-for="path in currentFlowPhase.routes.slice(0, 3)" :key="path.routeId">{{ path.label }}</span>
+            <small v-if="currentFlowPhase.routes.length > 3">另有 {{ currentFlowPhase.routes.length - 3 }} 条同阶段路径，详见右侧讲解。</small>
+            <small v-else-if="!currentFlowPhase.routes.length">本阶段为模型外环节，不绘制虚构连线。</small>
           </div>
           <p v-if="outgoingMode && !incomingReady" class="model-transition-status" role="status">
             正在准备{{ activeMode === 'reference' ? '解剖定位模型' : '外观模型' }}，当前模型仍可查看…
@@ -444,7 +464,7 @@ function isolateSelectedMesh() {
           <a href="https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089" target="_blank" rel="noreferrer">Realistic Human Heart by neshallads · Sketchfab · CC BY 4.0</a>。单一整体外观网格，用于展示与入门导览。
         </div>
         <div v-else-if="flowDemoActive" class="viewer-credit">
-          Human Reference Atlas 心脏与血管模型 · CC BY 4.0；同一模型上叠加几何路径动画。
+          Human Reference Atlas 心脏与血管模型 · CC BY 4.0；同一模型上叠加全心循环与冠脉路径动画。
         </div>
         <div v-else-if="activeMode === 'previous'" class="viewer-credit">
           BodyParts3D，© The Database Center for Life Science，CC BY 4.0；11 个分区网格由 OrganUI Heart 分发。
@@ -454,7 +474,7 @@ function isolateSelectedMesh() {
         </div>
       </section>
 
-      <aside class="detail-card" :aria-label="flowDemoActive ? 'HRA 冠脉路径与数据说明' : '模型详情'">
+      <aside class="detail-card" :aria-label="flowDemoActive ? 'HRA 全心循环与冠脉路径说明' : '模型详情'">
         <nav v-if="!flowDemoActive" class="model-learning-path" aria-label="从外到内的学习层级">
           <div class="model-learning-heading">
             <strong>学习层级</strong>
@@ -471,12 +491,16 @@ function isolateSelectedMesh() {
           <p>{{ learningLayers[activeLearningLayer]?.intro }}</p>
         </nav>
 
-        <CoronaryFlowDemo
+        <HeartFlowDemo
           v-if="flowDemoActive"
+          :mode="flowMode"
+          :phase-id="flowPhaseId"
           :playing="flowPlaying"
           :time-seconds="flowTimeSeconds"
           :speed="flowSpeed"
           :ready="flowModelReady"
+          @mode-change="onFlowModeChange"
+          @phase-change="onFlowPhaseChange"
           @toggle-playback="toggleFlowPlayback"
           @reset="resetFlow"
           @speed-change="flowSpeed = $event"

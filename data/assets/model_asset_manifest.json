@@ -294,7 +294,7 @@
       {
         "name": "VH_M_left_anterior_descending_artery",
         "sourceLabel": "Anterior descending branch of left pulmonary artery",
-        "displayNameZh": "左肺动脉前降支",
+        "displayNameZh": "左前降支",
         "sourceConceptId": "FMA:8636",
         "sourceAsset": "blood_vasculature",
         "vertices": 4491,

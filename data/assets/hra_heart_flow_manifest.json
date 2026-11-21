@@ -1,0 +1,485 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceAsset": {
+    "assetId": "asset.heart.reference",
+    "file": "/assets/heart.glb",
+    "sha256": "738f4ef251728c2d52e9abb00191efa0e7d1f1b4079dc0a5451855130b49a946"
+  },
+  "routes": {
+    "file": "/assets/hra-heart-flow-routes.json",
+    "sha256": "0ff1a5b42dc7dfa5d2a42ec3af2470fb6eb530c3ae3a7ec52cf4c789776cedfe",
+    "byteLength": 211897,
+    "phaseCount": 10,
+    "count": 22,
+    "animationDurationSeconds": 5,
+    "phases": [
+      {
+        "phaseId": "systemic-venous-return",
+        "mode": "whole",
+        "step": 1,
+        "title": "体静脉回流 · 上下腔静脉入右心房",
+        "summary": "来自全身的低氧血分别经上腔静脉和下腔静脉回到右心房；下腔静脉在参考网格中分为两个连续命名段。",
+        "oxygenation": "低氧血 · 蓝色示意",
+        "color": "#4b9dff",
+        "boundary": "这一步只画两条体静脉进入右心房的路线。上、下腔静脉血液进入右心后混合，不与后续左右肺动脉建立固定配对。",
+        "routes": [
+          {
+            "routeId": "ivc-to-right-atrium",
+            "label": "下腔静脉 → 右心房",
+            "meshNames": [
+              "VH_M_inferior_vena_cava_b",
+              "VH_M_inferior_vena_cava_a",
+              "VH_M_right_cardiac_atrium"
+            ],
+            "waypoints": [
+              "下腔静脉（心脏段）"
+            ]
+          },
+          {
+            "routeId": "svc-to-right-atrium",
+            "label": "上腔静脉 → 右心房",
+            "meshNames": [
+              "VH_M_superior_vena_cava",
+              "VH_M_right_cardiac_atrium"
+            ],
+            "waypoints": []
+          }
+        ]
+      },
+      {
+        "phaseId": "right-heart-pulmonary-outflow",
+        "mode": "whole",
+        "step": 2,
+        "title": "右心流出 · 肺动脉分流",
+        "summary": "右心房内的血液经三尖瓣进入右心室；右心室收缩时，血液通过肺动脉瓣进入肺动脉干，再分向左右肺动脉。",
+        "oxygenation": "低氧血 · 蓝色示意",
+        "color": "#4b9dff",
+        "boundary": "左右两条路线均从右心侧开始，并在肺动脉干处分向左右肺动脉；不表示任何一条腔静脉与某一侧肺动脉存在固定对应。",
+        "routes": [
+          {
+            "routeId": "right-ventricle-to-left-pulmonary-artery",
+            "label": "右心房 → 三尖瓣 → 右心室 → 肺动脉瓣 → 肺动脉干 → 左肺动脉",
+            "meshNames": [
+              "VH_M_right_cardiac_atrium",
+              "VH_M_tricuspid_valve",
+              "VH_M_heart_right_ventricle",
+              "VH_M_pulmonary_valve",
+              "VH_M_pulmonary_trunk",
+              "VH_M_pulmonary_artery_L"
+            ],
+            "waypoints": [
+              "三尖瓣",
+              "右心室",
+              "肺动脉瓣",
+              "肺动脉干"
+            ]
+          },
+          {
+            "routeId": "right-ventricle-to-right-pulmonary-artery",
+            "label": "右心房 → 三尖瓣 → 右心室 → 肺动脉瓣 → 肺动脉干 → 右肺动脉",
+            "meshNames": [
+              "VH_M_right_cardiac_atrium",
+              "VH_M_tricuspid_valve",
+              "VH_M_heart_right_ventricle",
+              "VH_M_pulmonary_valve",
+              "VH_M_pulmonary_trunk",
+              "VH_M_pulmonary_artery_R"
+            ],
+            "waypoints": [
+              "三尖瓣",
+              "右心室",
+              "肺动脉瓣",
+              "肺动脉干"
+            ]
+          }
+        ]
+      },
+      {
+        "phaseId": "pulmonary-gas-exchange",
+        "mode": "whole",
+        "step": 3,
+        "title": "肺循环 · 气体交换",
+        "summary": "肺动脉把低氧血带到肺部毛细血管；血液在肺泡周围摄取氧、释放二氧化碳，随后由肺静脉回到左心房。",
+        "oxygenation": "模型外环节",
+        "color": "#8e9fff",
+        "boundary": "肺组织与肺毛细血管不在当前心脏 GLB 中，因此只作文字说明，不以直线把肺动脉和肺静脉相连。",
+        "routes": []
+      },
+      {
+        "phaseId": "pulmonary-venous-return",
+        "mode": "whole",
+        "step": 4,
+        "title": "肺静脉回流 · 四支进入左心房",
+        "summary": "肺部氧合后的血液经肺静脉回到左心房。参考 HRA 网格显示常见的四支肺静脉，分别展示其进入左心房的路线。",
+        "oxygenation": "氧合血 · 红色示意",
+        "color": "#ff716b",
+        "boundary": "四支是常见参考形态，个体的肺静脉数目、共干和开口形式可有变异。四条入口都汇入左心房，不与左心室流出路线一对一配对。",
+        "routes": [
+          {
+            "routeId": "left-superior-pv-to-la",
+            "label": "左上肺静脉 → 左心房",
+            "meshNames": [
+              "VH_M_pulmonary_vein_L_sup",
+              "VH_M_left_cardiac_atrium"
+            ],
+            "waypoints": []
+          },
+          {
+            "routeId": "left-inferior-pv-to-la",
+            "label": "左下肺静脉 → 左心房",
+            "meshNames": [
+              "VH_M_pulmonary_vein_L_inf",
+              "VH_M_left_cardiac_atrium"
+            ],
+            "waypoints": []
+          },
+          {
+            "routeId": "right-superior-pv-to-la",
+            "label": "右上肺静脉 → 左心房",
+            "meshNames": [
+              "VH_M_pulmonary_vein_R_sup",
+              "VH_M_left_cardiac_atrium"
+            ],
+            "waypoints": []
+          },
+          {
+            "routeId": "right-inferior-pv-to-la",
+            "label": "右下肺静脉 → 左心房",
+            "meshNames": [
+              "VH_M_pulmonary_vein_R_inf",
+              "VH_M_left_cardiac_atrium"
+            ],
+            "waypoints": []
+          }
+        ]
+      },
+      {
+        "phaseId": "left-heart-aortic-output",
+        "mode": "whole",
+        "step": 5,
+        "title": "左心流出 · 主动脉瓣入主动脉",
+        "summary": "左心房内的氧合血经二尖瓣进入左心室；左心室收缩时，血液通过主动脉瓣进入升主动脉。",
+        "oxygenation": "氧合血 · 红色示意",
+        "color": "#ff716b",
+        "boundary": "该路线从左心房开始，表示汇入左心房后的共同左心流出方向，不指定某一支肺静脉所对应的血流束。",
+        "routes": [
+          {
+            "routeId": "left-atrium-through-left-heart-to-aorta",
+            "label": "左心房 → 二尖瓣 → 左心室 → 主动脉瓣 → 升主动脉",
+            "meshNames": [
+              "VH_M_left_cardiac_atrium",
+              "VH_M_mitral_valve",
+              "VH_M_heart_left_ventricle",
+              "VH_M_aortic_valve",
+              "VH_M_ascending_aorta"
+            ],
+            "waypoints": [
+              "二尖瓣",
+              "左心室",
+              "主动脉瓣"
+            ]
+          }
+        ]
+      },
+      {
+        "phaseId": "systemic-aortic-output",
+        "mode": "whole",
+        "step": 6,
+        "title": "主动脉输出 · 体循环",
+        "summary": "主动脉弓分出头臂动脉、左颈总动脉和左锁骨下动脉；降主动脉继续向躯干及下肢供血。",
+        "oxygenation": "氧合血 · 红色示意",
+        "color": "#ff716b",
+        "boundary": "模型只覆盖主动脉及部分近端分支；全身组织毛细血管和外周静脉不在此模型内，之后血液经体静脉回到上、下腔静脉。",
+        "routes": [
+          {
+            "routeId": "aorta-to-brachiocephalic",
+            "label": "升主动脉 → 主动脉弓 → 头臂动脉",
+            "meshNames": [
+              "VH_M_ascending_aorta",
+              "VH_M_aortic_arch",
+              "VH_M_brachiocephalic_artery_a",
+              "VH_M_brachiocephalic_artery_b"
+            ],
+            "waypoints": [
+              "主动脉弓",
+              "头臂动脉（近端）"
+            ]
+          },
+          {
+            "routeId": "aorta-to-left-common-carotid",
+            "label": "升主动脉 → 主动脉弓 → 左颈总动脉",
+            "meshNames": [
+              "VH_M_ascending_aorta",
+              "VH_M_aortic_arch",
+              "VH_M_left_common_carotid_artery_a",
+              "VH_M_left_common_carotid_artery_b"
+            ],
+            "waypoints": [
+              "主动脉弓",
+              "左颈总动脉（近端）"
+            ]
+          },
+          {
+            "routeId": "aorta-to-left-subclavian",
+            "label": "升主动脉 → 主动脉弓 → 左锁骨下动脉",
+            "meshNames": [
+              "VH_M_ascending_aorta",
+              "VH_M_aortic_arch",
+              "VH_M_left_subclavian_artery_a",
+              "VH_M_left_subclavian_artery_b"
+            ],
+            "waypoints": [
+              "主动脉弓",
+              "左锁骨下动脉（近端）"
+            ]
+          },
+          {
+            "routeId": "aorta-to-descending-aorta",
+            "label": "升主动脉 → 主动脉弓 → 降主动脉",
+            "meshNames": [
+              "VH_M_ascending_aorta",
+              "VH_M_aortic_arch",
+              "VH_M_descending_aorta_a",
+              "VH_M_descending_aorta_b"
+            ],
+            "waypoints": [
+              "主动脉弓",
+              "降主动脉（上段）"
+            ]
+          }
+        ]
+      },
+      {
+        "phaseId": "systemic-microcirculation-return",
+        "mode": "whole",
+        "step": 7,
+        "title": "体循环 · 组织交换与静脉回流",
+        "summary": "主动脉分支将血液送往全身组织；血液在组织毛细血管交换氧和营养后，经外周静脉回到上、下腔静脉，再进入右心房，完成体循环。",
+        "oxygenation": "模型外环节",
+        "color": "#8e9fff",
+        "boundary": "全身器官、组织毛细血管、外周静脉不在当前心脏 GLB 中，本阶段只说明循环关系，不绘制虚构的躯体血管路径。",
+        "routes": []
+      },
+      {
+        "phaseId": "coronary-arterial-supply",
+        "mode": "coronary",
+        "step": 1,
+        "title": "冠状动脉供血",
+        "summary": "左右冠状动脉从主动脉根部起始；动画展示当前网格中可连续追踪的左冠主干、左前降支与对角支，以及右冠和右缘支。",
+        "oxygenation": "冠脉动脉 · 红色示意",
+        "color": "#ff716b",
+        "boundary": "冠脉分支及优势型存在个体差异。左心室心肌在收缩期受压，冠脉灌注呈心动周期变化；右心灌注模式有所不同，本动画不表示这些相位差异。参考资料所述回旋支与后室间支未能在当前网格中组成可验证的连续路线：模型没有显式回旋支网格，左缘支网格距左冠主干约 28.3 毫米；右冠脉到后室间支约有 52.1 毫米网格断档，因此均不画成连续血流路径。",
+        "routes": [
+          {
+            "routeId": "left-coronary-to-lad-diagonal-a",
+            "label": "升主动脉 → 左冠状动脉 → 左前降支 → 对角支 A",
+            "meshNames": [
+              "VH_M_ascending_aorta",
+              "VH_M_left_coronary_artery",
+              "VH_M_left_anterior_descending_artery",
+              "VH_M_diagonal_branch_of_left_anterior_descending_artery"
+            ],
+            "waypoints": [
+              "左冠状动脉",
+              "左前降支"
+            ]
+          },
+          {
+            "routeId": "left-coronary-to-lad-diagonal-b",
+            "label": "升主动脉 → 左冠状动脉 → 左前降支 → 对角支 B",
+            "meshNames": [
+              "VH_M_ascending_aorta",
+              "VH_M_left_coronary_artery",
+              "VH_M_left_anterior_descending_artery",
+              "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery"
+            ],
+            "waypoints": [
+              "左冠状动脉",
+              "左前降支"
+            ]
+          },
+          {
+            "routeId": "right-coronary-to-marginal",
+            "label": "升主动脉 → 右冠状动脉 → 右缘支",
+            "meshNames": [
+              "VH_M_ascending_aorta",
+              "VH_M_right_coronary_artery",
+              "VH_M_right_marginal_artery"
+            ],
+            "waypoints": [
+              "右冠状动脉"
+            ]
+          }
+        ]
+      },
+      {
+        "phaseId": "myocardial-microcirculation",
+        "mode": "coronary",
+        "step": 2,
+        "title": "心肌微循环 · 物质交换",
+        "summary": "冠脉小动脉和毛细血管把氧与营养物质送入心肌，心肌细胞利用后，低氧血进入心脏静脉系统。",
+        "oxygenation": "模型外环节",
+        "color": "#a88cff",
+        "boundary": "当前 GLB 不含冠脉毛细血管或组织灌注网格。这里不把冠状动脉与冠状静脉直接连接；真实交换经过心肌微循环。",
+        "routes": []
+      },
+      {
+        "phaseId": "coronary-venous-return",
+        "mode": "coronary",
+        "step": 3,
+        "title": "冠状静脉回流",
+        "summary": "多数较大的心脏静脉汇入冠状静脉窦并开口于右心房；心前静脉可直接回流右心房。",
+        "oxygenation": "低氧血 · 蓝色示意",
+        "color": "#4b9dff",
+        "boundary": "冠状静脉解剖存在变异；较小的心静脉也可直接开口于心腔，但当前 HRA 网格未显示这些微小静脉。图中只呈现当前网格所标出的静脉结构和连接。",
+        "routes": [
+          {
+            "routeId": "great-cardiac-vein-to-ra",
+            "label": "心大静脉 → 冠状静脉窦 → 右心房",
+            "meshNames": [
+              "VH_M_great_cardiac_vein",
+              "VH_M_coronary_sinus",
+              "VH_M_right_cardiac_atrium"
+            ],
+            "waypoints": [
+              "冠状静脉窦"
+            ]
+          },
+          {
+            "routeId": "middle-cardiac-vein-to-ra",
+            "label": "心中静脉 → 冠状静脉窦 → 右心房",
+            "meshNames": [
+              "VH_M_middle_cardiac_vein",
+              "VH_M_coronary_sinus",
+              "VH_M_right_cardiac_atrium"
+            ],
+            "waypoints": [
+              "冠状静脉窦"
+            ]
+          },
+          {
+            "routeId": "small-cardiac-vein-to-ra",
+            "label": "心小静脉 → 冠状静脉窦 → 右心房",
+            "meshNames": [
+              "VH_M_small_cardiac_vein",
+              "VH_M_coronary_sinus",
+              "VH_M_right_cardiac_atrium"
+            ],
+            "waypoints": [
+              "冠状静脉窦"
+            ]
+          },
+          {
+            "routeId": "posterior-lv-vein-to-ra",
+            "label": "左心室后静脉 → 冠状静脉窦 → 右心房",
+            "meshNames": [
+              "VH_M_posterior_vein_of_left_ventricle",
+              "VH_M_coronary_sinus",
+              "VH_M_right_cardiac_atrium"
+            ],
+            "waypoints": [
+              "冠状静脉窦"
+            ]
+          },
+          {
+            "routeId": "oblique-vein-to-ra",
+            "label": "左心房斜静脉 → 冠状静脉窦 → 右心房",
+            "meshNames": [
+              "VH_M_oblique_vein_of_left_atrium",
+              "VH_M_coronary_sinus",
+              "VH_M_right_cardiac_atrium"
+            ],
+            "waypoints": [
+              "冠状静脉窦"
+            ]
+          },
+          {
+            "routeId": "anterior-cardiac-vein-to-ra",
+            "label": "心前静脉 → 右心房",
+            "meshNames": [
+              "VH_M_anterior_cardiac_vein",
+              "VH_M_right_cardiac_atrium"
+            ],
+            "waypoints": []
+          }
+        ]
+      }
+    ],
+    "meshNames": [
+      "VH_M_ascending_aorta",
+      "VH_M_aortic_valve",
+      "VH_M_left_coronary_artery",
+      "VH_M_left_anterior_descending_artery",
+      "VH_M_superior_vena_cava",
+      "VH_M_inferior_vena_cava_a",
+      "VH_M_inferior_vena_cava_b",
+      "VH_M_right_cardiac_atrium",
+      "VH_M_tricuspid_valve",
+      "VH_M_heart_right_ventricle",
+      "VH_M_pulmonary_valve",
+      "VH_M_pulmonary_trunk",
+      "VH_M_pulmonary_artery_L",
+      "VH_M_pulmonary_artery_R",
+      "VH_M_left_cardiac_atrium",
+      "VH_M_mitral_valve",
+      "VH_M_heart_left_ventricle",
+      "VH_M_aortic_arch",
+      "VH_M_descending_aorta_a",
+      "VH_M_descending_aorta_b",
+      "VH_M_pulmonary_vein_L_sup",
+      "VH_M_pulmonary_vein_L_inf",
+      "VH_M_pulmonary_vein_R_sup",
+      "VH_M_pulmonary_vein_R_inf",
+      "VH_M_diagonal_branch_of_left_anterior_descending_artery",
+      "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery",
+      "VH_M_right_coronary_artery",
+      "VH_M_right_marginal_artery",
+      "VH_M_right_posterior_descending_artery",
+      "VH_M_brachiocephalic_artery_a",
+      "VH_M_brachiocephalic_artery_b",
+      "VH_M_left_common_carotid_artery_a",
+      "VH_M_left_common_carotid_artery_b",
+      "VH_M_left_subclavian_artery_a",
+      "VH_M_left_subclavian_artery_b",
+      "VH_M_great_cardiac_vein",
+      "VH_M_middle_cardiac_vein",
+      "VH_M_small_cardiac_vein",
+      "VH_M_posterior_vein_of_left_ventricle",
+      "VH_M_oblique_vein_of_left_atrium",
+      "VH_M_coronary_sinus",
+      "VH_M_anterior_cardiac_vein"
+    ],
+    "flowModel": "educational geometry-registered path animation; no lumen CFD, measured velocity field, cardiac phase, or patient-specific flow",
+    "method": "named HRA vessel surface geodesics; chamber and valve passages use centroid chords; adjacent source meshes joined at measured nearest mesh contacts",
+    "references": [
+      {
+        "title": "NHLBI: How Blood Flows through the Heart",
+        "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+      },
+      {
+        "title": "NHLBI: What the Heart Looks Like",
+        "url": "https://www.nhlbi.nih.gov/health/heart/anatomy"
+      },
+      {
+        "title": "NCBI Bookshelf: Physiology, Coronary Circulation",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK482413/"
+      },
+      {
+        "title": "NCBI Bookshelf: Anatomy, Thorax, Heart Veins",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK549786/"
+      },
+      {
+        "title": "NCBI Bookshelf: Anatomy, Thorax, Coronary Sinus",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK557566/"
+      },
+      {
+        "title": "NCBI Bookshelf: Anatomy, Thorax, Lung Veins",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK545205/"
+      },
+      {
+        "title": "NHLBI: Coronary Heart Disease Causes and Prevention",
+        "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/causes"
+      }
+    ]
+  }
+}

@@ -39,12 +39,13 @@ assert.equal(await page.locator('main input, main textarea').count(), 0)
 await page.screenshot({ path: resolve(screenshotDir, 's2-symptoms.png'), fullPage: true })
 
 await page.goto(`${baseUrl}/mechanism`, { waitUntil: 'domcontentloaded' })
-await page.waitForURL((url) => url.pathname === '/explore' && url.searchParams.get('demo') === 'coronary_flow')
-await page.getByRole('heading', { name: '冠脉血流路径' }).waitFor()
+await page.waitForURL((url) => url.pathname === '/explore' && url.searchParams.get('demo') === 'heart_flow')
+await page.getByRole('heading', { name: '心脏血液循环' }).waitFor()
 await page.locator('.heart-canvas-host[data-state="ready"]').waitFor({ timeout: 30000 })
 assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-model-mode'), 'reference')
-assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-path-points'), '360')
-await page.screenshot({ path: resolve(screenshotDir, 's2-coronary-flow-3d.png'), fullPage: true })
+assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-path-points'), '560')
+assert.match(await page.locator('.flow-route-card').innerText(), /下腔静脉[\s\S]*右心室[\s\S]*肺动脉干/)
+await page.screenshot({ path: resolve(screenshotDir, 's2-whole-heart-flow-3d.png'), fullPage: true })
 
 await page.goto(`${baseUrl}/present`, { waitUntil: 'domcontentloaded' })
 await page.getByRole('heading', { name: '专题讲解与讲义' }).waitFor()
@@ -60,7 +61,7 @@ assert.deepEqual(apiResponses, [
 ])
 
 const mobileWidths = []
-for (const path of ['/symptoms', '/explore?mode=reference&demo=coronary_flow', '/present']) {
+for (const path of ['/symptoms', '/explore?mode=reference&demo=heart_flow', '/present']) {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${baseUrl}${path}`, { waitUntil: 'domcontentloaded' })
   await page.locator(path.startsWith('/explore') ? '.viewer-card' : '.education-panel').first().waitFor()

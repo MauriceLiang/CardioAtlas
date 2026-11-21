@@ -288,16 +288,41 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
 .scene-step-list button { min-height: 34px; padding: 0 10px; border: 1px solid #dce3e3; border-radius: 6px; color: #42534f; background: white; font: inherit; font-size: 11px; cursor: pointer; }
 .scene-step-list button[aria-current="step"] { border-color: #5f8a82; color: #214b44; background: #edf4f2; }
 .scene-step-panel .topic-evidence { color: #6f7b80; font-size: 10px; }
-.coronary-flow-demo { align-content: start; }
+.heart-flow-demo { align-content: start; }
 .flow-demo-heading h2 { margin: 0 0 5px; font-size: 19px; }
 .flow-demo-heading > p:last-child { margin: 0; color: #707a80; font-size: 12px; line-height: 1.65; }
-.flow-route-card { display: grid; gap: 9px; padding: 12px; border: 1px solid #dce5e4; border-radius: 8px; background: #f4f8f7; }
-.flow-route-card > .eyebrow { margin: 0; }
-.flow-route-card ol { display: grid; gap: 7px; padding: 0; margin: 0; list-style: none; }
-.flow-route-card li { display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 8px; }
-.flow-route-card li span { color: #687a77; font-size: 10px; }
-.flow-route-card li strong { color: #253b39; font-size: 12px; }
-.flow-route-title { padding-top: 8px; margin: 0; border-top: 1px solid #dce5e4; color: #315e58; font-size: 11px; line-height: 1.5; }
+.flow-mode-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.flow-mode-switch button { min-height: 34px; border: 1px solid #dce3e3; border-radius: 6px; color: #42534f; background: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+.flow-mode-switch button[aria-pressed="true"] { border-color: #6a8d87; color: #203f3b; background: #edf4f2; }
+.flow-phase-nav { display: grid; gap: 5px; max-height: 168px; overflow: auto; padding-right: 2px; }
+.flow-phase-nav button { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 8px; min-height: 34px; padding: 6px 8px; border: 1px solid #dce3e3; border-radius: 6px; color: #50615e; background: #fff; text-align: left; cursor: pointer; }
+.flow-phase-nav button > span { color: #788783; font: 10px ui-monospace, monospace; }
+.flow-phase-nav button strong { font-size: 12px; font-weight: 500; }
+.flow-phase-nav button[aria-current="step"] { border-color: #6a8d87; color: #203f3b; background: #edf4f2; }
+.flow-route-card { display: grid; gap: 8px; padding: 12px; border: 1px solid #dce5e4; border-radius: 8px; background: #f4f8f7; }
+.flow-phase-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.flow-phase-heading .eyebrow { margin: 0; }
+.flow-color-key { width: 10px; height: 10px; flex: 0 0 auto; border-radius: 50%; background: var(--flow-color); box-shadow: 0 0 0 4px color-mix(in srgb, var(--flow-color) 18%, transparent); }
+.flow-route-card h3 { margin: 0; color: #253b39; font-size: 14px; }
+.flow-phase-summary { margin: 0; color: #53615f; font-size: 12px; line-height: 1.65; }
+.flow-route-list { display: grid; gap: 6px; padding: 8px 0 0; margin: 0; border-top: 1px solid #dce5e4; list-style: none; }
+.flow-route-list li { display: grid; grid-template-columns: 12px minmax(0, 1fr); align-items: start; gap: 7px; }
+.flow-route-list li strong { color: #253b39; font-size: 12px; font-weight: 500; line-height: 1.55; }
+.flow-arrow { font-size: 8px; line-height: 1.9; }
+.coronary-stenosis-panel { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid #dce5e4; }
+.stenosis-panel-heading { display: grid; gap: 3px; }
+.stenosis-panel-heading .eyebrow { margin: 0; }
+.stenosis-panel-heading strong { color: #253b39; font-size: 12px; }
+.coronary-stenosis-panel .scene-step-list { gap: 5px; }
+.coronary-stenosis-panel .scene-step-list button { min-height: 30px; padding: 0 7px; font-size: 10px; }
+.flow-stenosis-diagram { padding: 7px; }
+.flow-stenosis-diagram svg { max-height: 132px; }
+.flow-stenosis-diagram figcaption { margin-top: 5px; font-size: 10px; }
+.flow-stenosis-diagram figcaption strong { color: #253b39; }
+.diagram-plaque ellipse { fill: #d6a85c; stroke: #9d7132; stroke-width: 1.5; }
+.stenosis-model-boundary { margin: 0; color: #707a80; font-size: 10px; line-height: 1.55; }
+.flow-off-model { padding: 8px 9px; margin: 0; border-left: 2px solid #8790db; color: #53615f; background: #edf0f7; font-size: 11px; line-height: 1.65; }
+.flow-phase-boundary { padding-top: 7px; margin: 0; border-top: 1px solid #dce5e4; color: #66716f; font-size: 11px; line-height: 1.6; }
 .flow-demo-current { display: grid; gap: 5px; }
 .flow-demo-current .eyebrow { margin: 0; }
 .flow-demo-current h3 { margin: 0; font-size: 15px; }
@@ -317,6 +342,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
 .flow-speed-controls button { min-width: 42px; min-height: 28px; border: 1px solid #303a4b; border-radius: 5px; color: #a9b1c0; background: #141a23; font: inherit; cursor: pointer; }
 .flow-speed-controls button[aria-pressed="true"] { border-color: #8a5d58; color: #ffe0d6; background: #3a2528; }
 .flow-source { margin: 0; color: #a9b1c0; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+.flow-source { display: flex; flex-wrap: wrap; gap: 3px 7px; }
 .flow-source a { color: #9db0ff; text-underline-offset: 2px; }
 .topic-detail-panel { display: grid; gap: 16px; }
 .audience-select { display: grid; gap: 5px; color: #59646a; font-size: 10px; font-weight: 650; }
@@ -738,10 +764,10 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .canvas-overlay strong { color: #e6ebf5; }
   .canvas-error { color: #ffb4a7; }
   .canvas-credit { bottom: 12px; border: 1px solid #303a4b; border-radius: 999px; color: #c1cad8; background: rgb(17 21 28 / 92%); font-size: 10px; }
-  .coronary-flow-overlay { position: absolute; z-index: 4; top: 16px; right: 16px; display: grid; gap: 6px; width: min(250px, calc(100% - 32px)); padding: 12px; border: 1px solid #35415a; border-radius: 10px; color: #e6ebf5; background: rgb(17 21 28 / 88%); backdrop-filter: blur(8px); pointer-events: none; }
-  .coronary-flow-overlay strong { color: #f2f5fa; font-size: 11px; }
-  .coronary-flow-overlay span { color: #ffc0a8; font-size: 10px; }
-  .coronary-flow-overlay small { color: #a9b1c0; font-size: 9px; line-height: 1.55; }
+  .heart-flow-overlay { position: absolute; z-index: 4; top: 16px; right: 16px; display: grid; gap: 6px; width: min(340px, calc(100% - 32px)); padding: 12px; border: 1px solid #35415a; border-radius: 10px; color: #e6ebf5; background: rgb(17 21 28 / 88%); backdrop-filter: blur(8px); pointer-events: none; }
+  .heart-flow-overlay strong { color: #f2f5fa; font-size: 12px; }
+  .heart-flow-overlay span { color: #ffc0a8; font-size: 11px; line-height: 1.5; }
+  .heart-flow-overlay small { color: #c1cad8; font-size: 10px; line-height: 1.55; }
   .model-transition-status { border-color: #303a4b; color: #c7d1e1; background: rgb(20 26 35 / 92%); }
   .viewer-credit { padding: 10px 15px; border-top-color: #232a36; color: #a9b1c0; background: #0c1016; font-size: 10px; line-height: 1.6; }
   .viewer-credit a, .license-link a { color: #9db0ff; }
@@ -770,13 +796,26 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .model-learning-path > p { margin: 0; color: #a9b1c0; font-size: 11px; line-height: 1.65; }
   .detail-card h2 { margin: 5px 0 9px; color: #f2f5fa; font-family: Manrope, "Noto Sans SC", sans-serif; font-size: 25px; line-height: 1.2; }
   .detail-card .eyebrow { color: #7c93ff; }
-  .coronary-flow-demo { border-color: #232a36; background: #0c1016; }
+  .heart-flow-demo { border-color: #232a36; background: #0c1016; }
   .flow-demo-heading h2 { color: #f2f5fa; }
   .flow-demo-heading > p:last-child, .flow-demo-current > p:last-child { color: #a9b1c0; }
   .flow-demo-current h3 { color: #e6ebf5; }
   .flow-demo-status { color: #a9b1c0; }
   .flow-demo-boundary { color: #8e97a6; }
   .flow-route-card { border-color: #35415a; background: #141a23; }
+  .flow-mode-switch button, .flow-phase-nav button { border-color: #303a4b; color: #c1cad8; background: #11151c; }
+  .flow-mode-switch button[aria-pressed="true"], .flow-phase-nav button[aria-current="step"] { border-color: #5d719d; color: #f2f5fa; background: #1b2742; }
+  .flow-phase-nav button > span { color: #9aa6bb; }
+  .flow-route-card h3, .flow-route-list li strong { color: #e6ebf5; }
+  .flow-phase-summary { color: #c1cad8; }
+  .coronary-stenosis-panel { border-color: #303a4b; }
+  .stenosis-panel-heading strong, .flow-stenosis-diagram figcaption strong { color: #e6ebf5; }
+  .coronary-stenosis-panel .scene-step-list button { border-color: #303a4b; color: #a9b1c0; background: #141a23; }
+  .coronary-stenosis-panel .scene-step-list button[aria-current="step"] { border-color: #4c6fff; color: #dbe3ff; background: #1b2742; }
+  .stenosis-model-boundary { color: #8e97a6; }
+  .flow-route-list { border-color: #303a4b; }
+  .flow-phase-boundary { border-color: #303a4b; color: #bac4d3; }
+  .flow-off-model { border-left-color: #98a5ff; color: #dce3ee; background: #1c2333; }
   .flow-route-card li span { color: #a9b1c0; }
   .flow-route-card li strong { color: #f2f5fa; }
   .flow-route-title { border-color: #303a4b; color: #a9d9d5; }

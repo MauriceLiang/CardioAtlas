@@ -1,0 +1,284 @@
+{
+  "result": "PASS",
+  "sourceAssetSha256": "738f4ef251728c2d52e9abb00191efa0e7d1f1b4079dc0a5451855130b49a946",
+  "phaseCount": 10,
+  "routeCount": 22,
+  "routes": [
+    {
+      "phaseId": "systemic-venous-return",
+      "routeId": "ivc-to-right-atrium",
+      "points": 280,
+      "meshNames": [
+        "VH_M_inferior_vena_cava_b",
+        "VH_M_inferior_vena_cava_a",
+        "VH_M_right_cardiac_atrium"
+      ],
+      "measuredMeshGapSumMm": 0.245,
+      "maxAdjacentMeshGapMm": 0.193
+    },
+    {
+      "phaseId": "systemic-venous-return",
+      "routeId": "svc-to-right-atrium",
+      "points": 280,
+      "meshNames": [
+        "VH_M_superior_vena_cava",
+        "VH_M_right_cardiac_atrium"
+      ],
+      "measuredMeshGapSumMm": 0.086,
+      "maxAdjacentMeshGapMm": 0.086
+    },
+    {
+      "phaseId": "right-heart-pulmonary-outflow",
+      "routeId": "right-ventricle-to-left-pulmonary-artery",
+      "points": 280,
+      "meshNames": [
+        "VH_M_right_cardiac_atrium",
+        "VH_M_tricuspid_valve",
+        "VH_M_heart_right_ventricle",
+        "VH_M_pulmonary_valve",
+        "VH_M_pulmonary_trunk",
+        "VH_M_pulmonary_artery_L"
+      ],
+      "measuredMeshGapSumMm": 0.456,
+      "maxAdjacentMeshGapMm": 0.134
+    },
+    {
+      "phaseId": "right-heart-pulmonary-outflow",
+      "routeId": "right-ventricle-to-right-pulmonary-artery",
+      "points": 280,
+      "meshNames": [
+        "VH_M_right_cardiac_atrium",
+        "VH_M_tricuspid_valve",
+        "VH_M_heart_right_ventricle",
+        "VH_M_pulmonary_valve",
+        "VH_M_pulmonary_trunk",
+        "VH_M_pulmonary_artery_R"
+      ],
+      "measuredMeshGapSumMm": 0.377,
+      "maxAdjacentMeshGapMm": 0.134
+    },
+    {
+      "phaseId": "pulmonary-venous-return",
+      "routeId": "left-superior-pv-to-la",
+      "points": 280,
+      "meshNames": [
+        "VH_M_pulmonary_vein_L_sup",
+        "VH_M_left_cardiac_atrium"
+      ],
+      "measuredMeshGapSumMm": 0.072,
+      "maxAdjacentMeshGapMm": 0.072
+    },
+    {
+      "phaseId": "pulmonary-venous-return",
+      "routeId": "left-inferior-pv-to-la",
+      "points": 280,
+      "meshNames": [
+        "VH_M_pulmonary_vein_L_inf",
+        "VH_M_left_cardiac_atrium"
+      ],
+      "measuredMeshGapSumMm": 0.046,
+      "maxAdjacentMeshGapMm": 0.046
+    },
+    {
+      "phaseId": "pulmonary-venous-return",
+      "routeId": "right-superior-pv-to-la",
+      "points": 280,
+      "meshNames": [
+        "VH_M_pulmonary_vein_R_sup",
+        "VH_M_left_cardiac_atrium"
+      ],
+      "measuredMeshGapSumMm": 0.064,
+      "maxAdjacentMeshGapMm": 0.064
+    },
+    {
+      "phaseId": "pulmonary-venous-return",
+      "routeId": "right-inferior-pv-to-la",
+      "points": 280,
+      "meshNames": [
+        "VH_M_pulmonary_vein_R_inf",
+        "VH_M_left_cardiac_atrium"
+      ],
+      "measuredMeshGapSumMm": 0.064,
+      "maxAdjacentMeshGapMm": 0.064
+    },
+    {
+      "phaseId": "left-heart-aortic-output",
+      "routeId": "left-atrium-through-left-heart-to-aorta",
+      "points": 280,
+      "meshNames": [
+        "VH_M_left_cardiac_atrium",
+        "VH_M_mitral_valve",
+        "VH_M_heart_left_ventricle",
+        "VH_M_aortic_valve",
+        "VH_M_ascending_aorta"
+      ],
+      "measuredMeshGapSumMm": 0.323,
+      "maxAdjacentMeshGapMm": 0.227
+    },
+    {
+      "phaseId": "systemic-aortic-output",
+      "routeId": "aorta-to-brachiocephalic",
+      "points": 280,
+      "meshNames": [
+        "VH_M_ascending_aorta",
+        "VH_M_aortic_arch",
+        "VH_M_brachiocephalic_artery_a",
+        "VH_M_brachiocephalic_artery_b"
+      ],
+      "measuredMeshGapSumMm": 0.0,
+      "maxAdjacentMeshGapMm": 0.0
+    },
+    {
+      "phaseId": "systemic-aortic-output",
+      "routeId": "aorta-to-left-common-carotid",
+      "points": 280,
+      "meshNames": [
+        "VH_M_ascending_aorta",
+        "VH_M_aortic_arch",
+        "VH_M_left_common_carotid_artery_a",
+        "VH_M_left_common_carotid_artery_b"
+      ],
+      "measuredMeshGapSumMm": 0.0,
+      "maxAdjacentMeshGapMm": 0.0
+    },
+    {
+      "phaseId": "systemic-aortic-output",
+      "routeId": "aorta-to-left-subclavian",
+      "points": 280,
+      "meshNames": [
+        "VH_M_ascending_aorta",
+        "VH_M_aortic_arch",
+        "VH_M_left_subclavian_artery_a",
+        "VH_M_left_subclavian_artery_b"
+      ],
+      "measuredMeshGapSumMm": 0.0,
+      "maxAdjacentMeshGapMm": 0.0
+    },
+    {
+      "phaseId": "systemic-aortic-output",
+      "routeId": "aorta-to-descending-aorta",
+      "points": 280,
+      "meshNames": [
+        "VH_M_ascending_aorta",
+        "VH_M_aortic_arch",
+        "VH_M_descending_aorta_a",
+        "VH_M_descending_aorta_b"
+      ],
+      "measuredMeshGapSumMm": 0.0,
+      "maxAdjacentMeshGapMm": 0.0
+    },
+    {
+      "phaseId": "coronary-arterial-supply",
+      "routeId": "left-coronary-to-lad-diagonal-a",
+      "points": 280,
+      "meshNames": [
+        "VH_M_ascending_aorta",
+        "VH_M_left_coronary_artery",
+        "VH_M_left_anterior_descending_artery",
+        "VH_M_diagonal_branch_of_left_anterior_descending_artery"
+      ],
+      "measuredMeshGapSumMm": 3.693,
+      "maxAdjacentMeshGapMm": 2.103
+    },
+    {
+      "phaseId": "coronary-arterial-supply",
+      "routeId": "left-coronary-to-lad-diagonal-b",
+      "points": 280,
+      "meshNames": [
+        "VH_M_ascending_aorta",
+        "VH_M_left_coronary_artery",
+        "VH_M_left_anterior_descending_artery",
+        "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery"
+      ],
+      "measuredMeshGapSumMm": 2.103,
+      "maxAdjacentMeshGapMm": 2.103
+    },
+    {
+      "phaseId": "coronary-arterial-supply",
+      "routeId": "right-coronary-to-marginal",
+      "points": 280,
+      "meshNames": [
+        "VH_M_ascending_aorta",
+        "VH_M_right_coronary_artery",
+        "VH_M_right_marginal_artery"
+      ],
+      "measuredMeshGapSumMm": 2.672,
+      "maxAdjacentMeshGapMm": 2.629
+    },
+    {
+      "phaseId": "coronary-venous-return",
+      "routeId": "great-cardiac-vein-to-ra",
+      "points": 280,
+      "meshNames": [
+        "VH_M_great_cardiac_vein",
+        "VH_M_coronary_sinus",
+        "VH_M_right_cardiac_atrium"
+      ],
+      "measuredMeshGapSumMm": 0.172,
+      "maxAdjacentMeshGapMm": 0.16
+    },
+    {
+      "phaseId": "coronary-venous-return",
+      "routeId": "middle-cardiac-vein-to-ra",
+      "points": 280,
+      "meshNames": [
+        "VH_M_middle_cardiac_vein",
+        "VH_M_coronary_sinus",
+        "VH_M_right_cardiac_atrium"
+      ],
+      "measuredMeshGapSumMm": 0.16,
+      "maxAdjacentMeshGapMm": 0.16
+    },
+    {
+      "phaseId": "coronary-venous-return",
+      "routeId": "small-cardiac-vein-to-ra",
+      "points": 280,
+      "meshNames": [
+        "VH_M_small_cardiac_vein",
+        "VH_M_coronary_sinus",
+        "VH_M_right_cardiac_atrium"
+      ],
+      "measuredMeshGapSumMm": 0.274,
+      "maxAdjacentMeshGapMm": 0.16
+    },
+    {
+      "phaseId": "coronary-venous-return",
+      "routeId": "posterior-lv-vein-to-ra",
+      "points": 280,
+      "meshNames": [
+        "VH_M_posterior_vein_of_left_ventricle",
+        "VH_M_coronary_sinus",
+        "VH_M_right_cardiac_atrium"
+      ],
+      "measuredMeshGapSumMm": 0.16,
+      "maxAdjacentMeshGapMm": 0.16
+    },
+    {
+      "phaseId": "coronary-venous-return",
+      "routeId": "oblique-vein-to-ra",
+      "points": 280,
+      "meshNames": [
+        "VH_M_oblique_vein_of_left_atrium",
+        "VH_M_coronary_sinus",
+        "VH_M_right_cardiac_atrium"
+      ],
+      "measuredMeshGapSumMm": 0.162,
+      "maxAdjacentMeshGapMm": 0.16
+    },
+    {
+      "phaseId": "coronary-venous-return",
+      "routeId": "anterior-cardiac-vein-to-ra",
+      "points": 280,
+      "meshNames": [
+        "VH_M_anterior_cardiac_vein",
+        "VH_M_right_cardiac_atrium"
+      ],
+      "measuredMeshGapSumMm": 0.273,
+      "maxAdjacentMeshGapMm": 0.273
+    }
+  ],
+  "maximumMeasuredMeshGapSumMm": 3.693,
+  "uniquePathMeshCount": 41,
+  "routeAssetSha256": "0ff1a5b42dc7dfa5d2a42ec3af2470fb6eb530c3ae3a7ec52cf4c789776cedfe",
+  "routeAssetBytes": 211897
+}

@@ -26,7 +26,7 @@ const router = createRouter({
         delete query.sceneId
         delete query.mechanismId
         delete query.step
-        return { path: '/explore', query: { ...query, mode: 'reference', demo: 'coronary_flow' } }
+        return { path: '/explore', query: { ...query, mode: 'reference', demo: 'heart_flow' } }
       },
     },
     {
