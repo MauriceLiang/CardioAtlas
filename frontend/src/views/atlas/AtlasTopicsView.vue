@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import SourceList from '../components/SourceList.vue'
-import { getHandout, getPresentationTopic, listPresentationTopics } from '../api/graph'
-import type { Handout, PresentationTopic, PresentationTopicSummary } from '../api/graph'
+import SourceList from '../../components/SourceList.vue'
+import { getHandout, getPresentationTopic, listPresentationTopics } from '../../api/graph'
+import type { Handout, PresentationTopic, PresentationTopicSummary } from '../../api/graph'
 
 const route = useRoute()
 const router = useRouter()
@@ -47,7 +47,7 @@ async function openTopic(id: string) {
     void loadTopic(id, audience.value)
     return
   }
-  await router.push({ path: '/present', query: { topicId: id, audience: audience.value } })
+  await router.push({ path: '/atlas/topics', query: { topicId: id, audience: audience.value } })
 }
 
 async function loadTopic(topicId = selectedId.value, requestedAudience = audience.value) {
@@ -80,7 +80,7 @@ async function loadTopic(topicId = selectedId.value, requestedAudience = audienc
 
 function changeAudience() {
   if (!selectedId.value) return
-  void router.replace({ path: '/present', query: { topicId: selectedId.value, audience: audience.value } })
+  void router.replace({ path: '/atlas/topics', query: { topicId: selectedId.value, audience: audience.value } })
 }
 
 function retry() {
@@ -115,10 +115,10 @@ onBeforeUnmount(() => {
   <section class="education-page">
     <div class="page-heading">
       <div>
-        <h1>专题讲解与讲义</h1>
+        <h2>专题讲解与讲义</h2>
         <p class="page-lead">固定讲解专题使用可追溯来源，支持通用版和专业版切换；不读取个人健康资料。</p>
       </div>
-      <RouterLink class="secondary-link" to="/symptoms">症状知识</RouterLink>
+      <RouterLink class="secondary-link" to="/atlas/symptoms">症状知识</RouterLink>
     </div>
 
     <section class="education-panel" aria-label="教学讲解专题">
@@ -169,7 +169,7 @@ onBeforeUnmount(() => {
         <RouterLink
           v-if="currentStep.visualAction.sceneId"
           class="secondary-link"
-          :to="{ path: '/explore', query: { mode: 'reference', demo: 'heart_flow' } }"
+          :to="{ path: '/flow', query: { mode: 'whole' } }"
         >在当前 3D 心脏模型中查看心脏血流路径</RouterLink>
         <div class="topic-step-controls">
           <button class="secondary-button" type="button" :disabled="stepIndex === 0" @click="stepIndex -= 1">上一步</button>

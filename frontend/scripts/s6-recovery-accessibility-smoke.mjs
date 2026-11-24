@@ -66,9 +66,14 @@ async function failFirst(pathname, method = 'GET') {
   }
 }
 
+async function waitForAnyVisible(selectors) {
+  await Promise.race(selectors.map((selector) => page.locator(selector).first().waitFor({ state: 'visible' })))
+}
+
 async function inspectBasicAccessibility(routeName) {
   const result = await page.evaluate(() => {
     const visible = (element) => {
+      if (element.closest('details:not([open])')) return false
       const style = getComputedStyle(element)
       return element.getClientRects().length > 0 && style.visibility !== 'hidden' && style.display !== 'none'
     }
@@ -119,6 +124,7 @@ async function inspectBasicAccessibility(routeName) {
   const focusedControlIndices = []
   const currentVisibleControlIndex = () => page.evaluate(() => {
     const visible = (element) => {
+      if (element.closest('details:not([open])')) return false
       const style = getComputedStyle(element)
       return element.getClientRects().length > 0 && style.visibility !== 'hidden' && style.display !== 'none'
     }
@@ -158,7 +164,7 @@ await page.route(assetMatcher, assetHandler)
 await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' })
 await page.getByRole('heading', { name: /看见结构/ }).waitFor()
 await page.getByRole('alert').getByRole('button', { name: '重试' }).click()
-await page.waitForFunction(() => document.querySelector('.home-heart-card [data-testid="asset-loading"]')?.getAttribute('data-state') === 'ready', null, { timeout: 30000 })
+await page.waitForFunction(() => document.querySelector('.home-showcase [data-testid="asset-loading"]')?.getAttribute('data-state') === 'ready', null, { timeout: 30000 })
 assert.equal(assetAttempts, 2)
 const reducedMotionState = await page.evaluate(() => {
   const canvas = document.querySelector('[data-testid="heart-canvas"]')
@@ -196,10 +202,10 @@ await routeState.remove()
 
 // Each API page recovers from one temporary service error through its visible Retry control.
 const pageCases = [
-  { path: '/symptoms', endpoint: '/api/v1/symptoms', heading: '症状与表现学习', ready: () => page.getByTestId('symptoms-empty').waitFor() },
-  { path: '/atlas', endpoint: '/api/v1/catalog/entities', heading: '知识目录', ready: () => page.getByTestId('catalog-empty').waitFor() },
-  { path: '/graph', endpoint: '/api/v1/graph/stats', heading: '知识图谱', ready: () => page.getByTestId('graph-empty').waitFor() },
-  { path: '/present', endpoint: '/api/v1/present/topics', heading: '专题讲解与讲义', ready: () => page.getByTestId('presentation-empty').waitFor() },
+  { path: '/atlas/symptoms', endpoint: '/api/v1/symptoms', heading: '症状与表现学习', ready: () => waitForAnyVisible(['[data-testid="symptoms-empty"]', '.symptom-list .topic-choice']) },
+  { path: '/atlas', endpoint: '/api/v1/catalog/entities', heading: '知识目录', ready: () => waitForAnyVisible(['[data-testid="catalog-empty"]', '.entity-row']) },
+  { path: '/graph', endpoint: '/api/v1/graph/stats', heading: '知识图谱', ready: () => waitForAnyVisible(['[data-testid="graph-empty"]', '.graph-accessible-index button']) },
+  { path: '/atlas/topics', endpoint: '/api/v1/present/topics', heading: '专题讲解与讲义', ready: () => waitForAnyVisible(['[data-testid="presentation-empty"]', '.education-list .topic-choice']) },
 ]
 
 for (const testCase of pageCases) {
@@ -227,7 +233,7 @@ await routeState.remove()
 // Mobile layout and a11y name checks across every page route.
 const mobileWidths = []
 const refreshedRoutes = []
-for (const path of ['/', '/explore', '/symptoms', '/mechanism', '/atlas', '/graph', '/assistant', '/present']) {
+for (const path of ['/', '/explore', '/flow?mode=coronary&phase=coronary-arterial-supply', '/atlas', '/atlas/symptoms', '/atlas/topics', '/graph', '/assistant']) {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${baseUrl}${path}`, { waitUntil: 'domcontentloaded' })
   await page.locator('h1').first().waitFor()
@@ -256,7 +262,7 @@ const historyNavigation = ['home → explore', 'back → home', 'forward → exp
 assert.deepEqual(uncaughtErrors, [])
 assert.deepEqual(consoleErrors, [], 'browser console errors')
 assert.deepEqual(externalRequests, [])
-assert.deepEqual(failedResponses.map(({ status }) => status), [503, 503, 503, 503, 503, 503, 503, 503])
+assert.deepEqual(failedResponses.map(({ status }) => status), [503, 503, 503, 503, 503, 503, 503])
 const result = {
   result: 'PASS',
   timestamp: new Date().toISOString(),

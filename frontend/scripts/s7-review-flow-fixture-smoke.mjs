@@ -124,7 +124,7 @@ await page.route('**/api/v1/**', async (route) => {
 })
 
 try {
-  await page.goto(`${baseUrl}/symptoms`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${baseUrl}/atlas/symptoms`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: /胸部不适（QA 夹具）/ }).click()
   await page.locator('.association-item').waitFor()
   assert.match(await page.locator('.non-diagnostic-note').innerText(), /QA fixture only/)
@@ -136,8 +136,8 @@ try {
   await page.getByRole('heading', { name: artery.zhName }).waitFor()
   await page.locator('.detail-links').getByRole('link', { name: '查看关系邻域' }).click()
   await page.waitForURL((url) => url.pathname === '/graph' && url.searchParams.get('entityId') === artery.id)
-  await page.getByRole('button', { name: artery.zhName }).waitFor()
-  await page.getByRole('button', { name: artery.zhName }).click()
+  await page.getByRole('button', { name: artery.zhName, exact: true }).waitFor()
+  await page.getByRole('button', { name: artery.zhName, exact: true }).click()
   await page.getByRole('heading', { name: '实体详情' }).waitFor()
   await page.locator('.graph-relation-rail .source-list summary').click()
   await page.getByRole('link', { name: source.title, exact: true }).waitFor()
@@ -157,7 +157,7 @@ try {
     fixtureOnly: true,
     checkedAt: new Date().toISOString(),
     journey: [
-      '/symptoms with association and source',
+      '/atlas/symptoms with association and source',
       '/atlas?entityId=anatomy.left_coronary_artery',
       '/graph?entityId=anatomy.left_coronary_artery with node details and source',
       '/explore?entityId=anatomy.left_coronary_artery with HRA mesh focus',

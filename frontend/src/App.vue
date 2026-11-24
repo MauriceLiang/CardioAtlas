@@ -2,11 +2,10 @@
 import { onMounted, ref } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { getHealth } from './api/health'
+import { workspaceNavigation } from './lib/workspaceRoutes.mjs'
 
 const isCourseDemo = ref(false)
 const route = useRoute()
-const isFlowDemoRoute = () => route.path === '/explore' && ['heart_flow', 'coronary_flow', 'coronary_cfd', 'coronary_stenosis'].includes(String(route.query.demo || ''))
-const isExploreRoute = () => route.path === '/explore' && !isFlowDemoRoute()
 onMounted(async () => {
   try {
     const health = await getHealth()
@@ -28,16 +27,19 @@ onMounted(async () => {
       </RouterLink>
 
       <nav class="main-nav" aria-label="主导航">
-        <RouterLink to="/explore" active-class="route-active" :class="{ active: isExploreRoute() }">3D 探索</RouterLink>
-        <RouterLink to="/explore?mode=reference&amp;demo=heart_flow" active-class="route-active" :class="{ active: isFlowDemoRoute() }">血流演示</RouterLink>
-        <RouterLink to="/symptoms" active-class="active">症状学习</RouterLink>
-        <RouterLink to="/atlas" active-class="active">解剖百科</RouterLink>
-        <RouterLink to="/graph" active-class="active">知识图谱</RouterLink>
-        <RouterLink to="/assistant" active-class="active">AI 讲解</RouterLink>
-        <RouterLink to="/present" active-class="active">专题讲解</RouterLink>
+        <RouterLink
+          v-for="item in workspaceNavigation"
+          :key="item.workspace"
+          :to="item.to"
+          class="workspace-nav-link"
+          active-class=""
+          exact-active-class=""
+          :class="{ 'is-current': route.meta.workspace === item.workspace }"
+          :aria-current="route.meta.workspace === item.workspace ? 'page' : undefined"
+        >{{ item.label }}</RouterLink>
       </nav>
 
-      <RouterLink class="nav-search" to="/atlas" aria-label="搜索解剖结构">
+      <RouterLink class="nav-search" :to="{ path: '/atlas', query: { kind: 'anatomy', focusSearch: '1' } }" aria-label="搜索解剖结构">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
         <span>结构搜索</span>
       </RouterLink>

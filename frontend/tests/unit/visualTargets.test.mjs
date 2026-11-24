@@ -35,7 +35,7 @@ test('visual action links require approved entities and matching visual destinat
   assert.deepEqual(links, [
     { label: '在 3D 模型中定位', to: { path: '/explore', query: { entityId: 'anatomy.left_coronary' } } },
     { label: '在 3D 模型中定位', to: { path: '/explore', query: { entityId: 'anatomy.left_coronary' } } },
-    { label: '在当前 3D 心脏模型中查看全心血流路径', to: { path: '/explore', query: { mode: 'reference', demo: 'heart_flow' } } },
+    { label: '在血流演示中查看全心循环路径', to: { path: '/flow', query: { mode: 'whole' } } },
   ])
 })
 
@@ -48,5 +48,5 @@ test('a mechanism link opens the HRA 3D whole-heart flow path when its scene is 
     sceneIds: new Set(['scene.stenosis']),
   })
 
-  assert.deepEqual(link.to, { path: '/explore', query: { mode: 'reference', demo: 'heart_flow' } })
+  assert.deepEqual(link.to, { path: '/flow', query: { mode: 'whole' } })
 })

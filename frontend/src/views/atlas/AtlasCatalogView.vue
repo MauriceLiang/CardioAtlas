@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import SourceList from '../components/SourceList.vue'
-import { getEntity, getVisualManifest, listEntities } from '../api/graph'
-import type { Entity, EntityKind } from '../api/graph'
-import { createMeshEntityIds } from '../lib/visualTargets.mjs'
+import SourceList from '../../components/SourceList.vue'
+import { getEntity, getVisualManifest, listEntities } from '../../api/graph'
+import type { Entity, EntityKind } from '../../api/graph'
+import { createMeshEntityIds } from '../../lib/visualTargets.mjs'
 
 const route = useRoute()
 const router = useRouter()
+const searchInputElement = ref<HTMLInputElement | null>(null)
 const searchInput = ref('')
 const submittedQuery = ref('')
 const kind = ref<EntityKind | ''>('')
@@ -31,6 +32,19 @@ const kindLabels: Record<EntityKind, string> = {
   condition: '疾病主题',
   mechanism: '病理机制',
   symptom: '常见表现',
+}
+
+function readQueryString(value: unknown) {
+  return typeof value === 'string' ? value : ''
+}
+
+function readKind(value: unknown): EntityKind | '' {
+  return value === 'anatomy' || value === 'condition' || value === 'mechanism' || value === 'symptom' ? value : ''
+}
+
+function readPage(value: unknown) {
+  const parsed = Number(readQueryString(value))
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1
 }
 
 async function loadEntities() {
@@ -65,12 +79,27 @@ async function loadEntities() {
 }
 
 function search() {
-  submittedQuery.value = searchInput.value.trim().slice(0, 100)
-  page.value = 1
-  selected.value = null
-  sourceIds.value = []
-  void router.replace({ path: '/atlas' })
-  void loadEntities()
+  const query = {
+    ...(searchInput.value.trim() ? { q: searchInput.value.trim().slice(0, 100) } : {}),
+    ...(kind.value ? { kind: kind.value } : {}),
+  }
+  void router.push({ path: '/atlas', query })
+}
+
+function changePage(nextPage: number) {
+  const query = {
+    ...(submittedQuery.value ? { q: submittedQuery.value } : {}),
+    ...(kind.value ? { kind: kind.value } : {}),
+    ...(nextPage > 1 ? { page: String(nextPage) } : {}),
+    ...(typeof route.query.entityId === 'string' ? { entityId: route.query.entityId } : {}),
+  }
+  void router.push({ path: '/atlas', query })
+}
+
+function clearFilters() {
+  searchInput.value = ''
+  kind.value = ''
+  void router.push({ path: '/atlas' })
 }
 
 async function loadEntityDetail(entityId: string) {
@@ -98,7 +127,7 @@ async function selectEntity(entity: Entity) {
     void loadEntityDetail(entity.id)
     return
   }
-  await router.push({ path: '/atlas', query: { entityId: entity.id } })
+  await router.push({ path: '/atlas', query: { ...route.query, entityId: entity.id } })
 }
 
 function retry() {
@@ -106,15 +135,36 @@ function retry() {
   else void loadEntities()
 }
 
-onMounted(loadEntities)
-watch(() => route.query.entityId, (value) => {
-  if (typeof value === 'string' && value) void loadEntityDetail(value)
-  else {
-    detailController?.abort()
-    selected.value = null
-    sourceIds.value = []
-  }
-})
+watch(
+  () => [route.query.q, route.query.kind, route.query.page, route.query.entityId, route.query.focusSearch] as const,
+  async ([query, requestedKind, requestedPage, entityId, focusSearch], previous) => {
+    const filtersChanged = !previous
+      || query !== previous[0]
+      || requestedKind !== previous[1]
+      || requestedPage !== previous[2]
+    searchInput.value = readQueryString(query).slice(0, 100)
+    submittedQuery.value = searchInput.value
+    kind.value = readKind(requestedKind)
+    page.value = readPage(requestedPage)
+
+    if (focusSearch === '1' && previous?.[4] !== '1') {
+      await nextTick()
+      searchInputElement.value?.focus()
+    }
+
+    if (filtersChanged) {
+      void loadEntities()
+      return
+    }
+    if (typeof entityId === 'string' && entityId) void loadEntityDetail(entityId)
+    else {
+      detailController?.abort()
+      selected.value = null
+      sourceIds.value = []
+    }
+  },
+  { immediate: true },
+)
 onBeforeUnmount(() => {
   listController?.abort()
   detailController?.abort()
@@ -125,10 +175,10 @@ onBeforeUnmount(() => {
   <section class="atlas-view">
     <div class="page-heading atlas-heading">
       <div>
-        <h1>知识目录</h1>
+        <h2>知识目录</h2>
         <p class="page-lead">浏览当前模式可用的冠心病通用教育实体与资料。这里不是症状自测入口。</p>
       </div>
-      <RouterLink class="secondary-link" to="/explore">打开 3D 参考模型</RouterLink>
+          <RouterLink class="secondary-link" to="/explore">打开 3D 参考模型</RouterLink>
     </div>
 
     <div class="atlas-layout">
@@ -136,7 +186,7 @@ onBeforeUnmount(() => {
         <form class="catalog-filters" @submit.prevent="search">
           <label class="search-field">
             <span>按知识名称搜索</span>
-            <input v-model="searchInput" maxlength="100" placeholder="例如：冠状动脉" autocomplete="off" />
+            <input ref="searchInputElement" v-model="searchInput" maxlength="100" placeholder="例如：冠状动脉" autocomplete="off" />
           </label>
           <label class="kind-field">
             <span>内容类型</span>
@@ -149,6 +199,7 @@ onBeforeUnmount(() => {
         </form>
 
         <p v-if="error" class="inline-error" role="alert">{{ error }} <button class="text-action" type="button" @click="retry">重试</button></p>
+        <button v-if="submittedQuery || kind" class="text-action catalog-clear-filters" type="button" @click="clearFilters">清除筛选</button>
         <p class="result-count">{{ total }} 条知识条目</p>
 
         <div v-if="loading && !items.length" class="catalog-empty">正在加载知识目录…</div>
@@ -172,8 +223,8 @@ onBeforeUnmount(() => {
         <div class="catalog-pagination" aria-label="分页">
           <span>第 {{ page }} 页</span>
           <div>
-            <button type="button" :disabled="page <= 1 || loading" @click="page--; loadEntities()">上一页</button>
-            <button type="button" :disabled="page * pageSize >= total || loading" @click="page++; loadEntities()">下一页</button>
+            <button type="button" :disabled="page <= 1 || loading" @click="changePage(page - 1)">上一页</button>
+            <button type="button" :disabled="page * pageSize >= total || loading" @click="changePage(page + 1)">下一页</button>
           </div>
         </div>
       </section>

@@ -48,9 +48,9 @@ page.on('console', (message) => {
 const startedAt = Date.now()
 await page.goto(baseUrl, { waitUntil: 'domcontentloaded' })
 await page.getByRole('heading', { name: /看见结构/ }).waitFor({ state: 'visible', timeout: 15000 })
-await page.locator('.home-model-caption').waitFor({ state: 'visible', timeout: 10000 })
+await page.locator('.home-showcase-heading').waitFor({ state: 'visible', timeout: 10000 })
 await page.waitForFunction(
-  () => document.querySelector('.home-heart-card [data-testid="asset-loading"]')?.getAttribute('data-state') === 'ready',
+  () => document.querySelector('.home-showcase [data-testid="asset-loading"]')?.getAttribute('data-state') === 'ready',
   null,
   { timeout: 30000 },
 )
