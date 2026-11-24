@@ -157,7 +157,7 @@ jobs:
           node scripts/s1-browser-smoke.mjs
           node scripts/s2-browser-smoke.mjs
           node scripts/s3-browser-smoke.mjs
-          node scripts/s4-mechanism-diagram-smoke.mjs
+          CARDIOATLAS_EVIDENCE_DIR="${CARDIOATLAS_EVIDENCE_DIR}/heart-flow" node scripts/heart-flow-smoke.mjs
           node scripts/s5-presentation-fixture-smoke.mjs
           node scripts/s6-recovery-accessibility-smoke.mjs
           node scripts/s7-review-flow-fixture-smoke.mjs
