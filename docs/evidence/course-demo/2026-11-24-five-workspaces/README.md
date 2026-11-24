@@ -18,6 +18,7 @@
 | 真实课程旅程 | PASS | `course-demo-journey.json`；真实症状来源、Neo4j 图谱、百科实体、3D 冠脉网格、HRA 血流阶段、问答证据、急症拦截，以及三专题 × 两种受众版本打印全部通过；画布直接拾取 `VH_M_right_coronary_artery` 成功。页面错误、Console 错误、失败请求和 HTTP 错误均为 0。 |
 | 八页课程浏览器 smoke | PASS | `test-results/course-demo-browser-smoke.json`；真实 `course_demo` API，依次检查八个页面；断言第一阶段仅为体静脉回流，点击第二阶段后检查右心流出；6 份讲义生成成功，页面异常为 0。原 CI 断言错误地把这两个阶段合并，已按 manifest 分阶段修正。 |
 | 后端回归 | PASS | 在仓库根目录执行 `UV_CACHE_DIR=/private/tmp/cardioatlas-uv-cache uv run --locked python -m unittest discover -s tests -v`：51 项通过、3 项跳过。跳过项是此 unittest 配置未启用的 Neo4j 集成用例；真实课程旅程另行从运行中的 `course_demo` API/Neo4j 读取并完成图谱验证。 |
+| GitHub Actions quality #56 | PASS | [CI run](https://github.com/MauriceLiang/CardioAtlas/actions/runs/45403291349)，提交 `a6851b0`；`backend-and-frontend`、`browser-smoke`、`course-demo-browser`、`compose-smoke` 四项全部通过，包括 Compose 全栈冷启动和命名卷备份/恢复。 |
 
 真实课程旅程由 Headless Chrome 158 + SwiftShader 执行；本次观察到首页模型 ready 用时约 2.47 秒。它是本机软件渲染测量，不是 Metal、目标展示设备或 GPU 性能验收结果。问答界面本次实际标记为“受控模型解释”并返回 6 条证据；急症示例状态为 `blocked`。
 
@@ -51,4 +52,4 @@ CHROME_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' CARDIO
 UV_CACHE_DIR=/private/tmp/cardioatlas-uv-cache uv run --locked python -m unittest discover -s tests -v
 ```
 
-其它回归脚本名见 `frontend/package.json`。目标设备 GPU/Metal、本机 Docker Compose 冷启动（本机未安装 Docker；CI 正在复跑含 manifest 修复的构建）、Windows PowerShell、教师演练和临床审核没有由本次验收覆盖；fixture 结果不代表真实资料审核。旧的生产发布门槛和 2026-11-19 硬件证据仍按各自原始记录解释。
+其它回归脚本名见 `frontend/package.json`。本机未安装 Docker；目标设备 GPU/Metal、Windows PowerShell、教师演练和临床审核没有由本次验收覆盖。GitHub Actions 已在 Ubuntu 完成 Compose 全栈启动及命名卷备份/恢复；fixture 结果不代表真实资料审核。旧的生产发布门槛和 2026-11-19 硬件证据仍按各自原始记录解释。
