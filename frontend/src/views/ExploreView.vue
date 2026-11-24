@@ -303,8 +303,7 @@ function isolateSelectedMesh() {
         <div v-if="activeMode === 'reference'" class="structure-explorer">
           <div class="structure-list-heading">
             <div>
-              <p class="eyebrow">模型结构</p>
-              <small>显示 {{ visibleStructureCount }}/{{ structures.length }} · 点击定位</small>
+              <small>已显示 {{ visibleStructureCount }}/{{ structures.length }} 项 · 点击定位</small>
             </div>
             <div class="structure-actions">
               <button type="button" @click="showAllMeshes">全结构</button>

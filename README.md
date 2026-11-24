@@ -4,6 +4,20 @@
 >
 > **课程定位**：医学垂直领域；3D 可视化 + 知识图谱 + 关键词/向量混合 RAG + 受控大模型；不训练临床诊断模型，不采集患者数据。
 
+## 快速启动（macOS 本地运行，不使用 Docker）
+
+前置条件：本机已安装并初始化 Neo4j Community，`neo4j` 命令可用；仓库根目录 `.env` 已设置 `CARDIOATLAS_DEMO_MODE=true`，并且 `NEO4J_PASSWORD` 与本机 Neo4j 密码一致。首次运行会安装锁定的前后端依赖、启动本机 Neo4j（若尚未启动）、执行迁移和幂等种子导入、构建课程检索索引，然后启动 API 与网页。
+
+在仓库根目录执行：
+
+```bash
+./scripts/start-course-demo-local.sh
+```
+
+浏览器入口：<http://127.0.0.1:5174/>；API 健康检查：<http://127.0.0.1:8001/api/v1/health>。按 `Ctrl+C` 停止 API 和前端；本机 Neo4j 会继续运行。API 和前端运行日志保存在脚本打印的临时目录中。密钥只从被 Git 忽略的本机 `.env` 读取，不要提交或截图。
+
+如果你的电脑尚未安装或初始化 Neo4j，请先按 [本地运行说明](#6-当前实现与本地启动) 准备数据库。Docker Compose 的独立启动命令见后文。
+
 ## 0. 一句话定义
 
 用户从冠心病相关症状、冠状动脉、血管狭窄机制或医学问题进入系统；系统把**知识关系**转换为**结构定位/病理剖面演示**，再提供**有证据的解释**，供医学生学习、医护人员演示一般性健康知识。**不用于诊断、分诊或个体化治疗。**
@@ -53,7 +67,7 @@
 
 **正式模式**仍只展示 `approved` 资料，当前课程演示记录保持 `draft`。课堂演示通过显式开关启用；仅 `data/demo/course_content_manifest.json` 列出的来源链完整资料可以展示，未经 allowlist 的数据不会因状态或数据库中存在而自动进入课程页面。课程展示不改变正式审核状态，也不提供医疗服务。
 
-启用步骤：在前后端运行前，在 `backend/.env`（本地启动）或仓库根目录 `.env`（Docker Compose）添加：
+启用步骤：在前后端运行前配置 `CARDIOATLAS_DEMO_MODE=true`。使用本 README 的 macOS 本地一键脚本或 Docker Compose 时，配置放在仓库根目录 `.env`；若按下方手动启动后端，则配置放在 `backend/.env`：
 
 ```env
 CARDIOATLAS_DEMO_MODE=true
@@ -69,7 +83,7 @@ CARDIOATLAS_DEMO_MODE=true
 
 本地工具版本固定为 Node `24.22.1`（[`frontend/.nvmrc`](frontend/.nvmrc)）、npm `11.19.1`、Python `3.11.16`、uv `0.13.8`；前后端依赖通过 `frontend/package-lock.json` 和 `backend/uv.lock` 锁定。本次实测使用 Node `24.22.3`、npm `11.19.1`、Python `3.11.16`、uv `0.13.9`、Neo4j `2026.10.2 Community` 与 Chrome 158。Compose Neo4j 镜像固定为 `neo4j:5.26.33-community-ubi10`，本机因缺少 Docker CLI 未验证该容器版本路径。
 
-本地 Neo4j 连接配置存放于 `backend/.env`。已有 `.env` 时不要覆盖；首次安装按以下步骤准备环境、校验并导入草稿种子，然后启动后端：
+手动启动时，Neo4j 连接配置存放于 `backend/.env`；使用前面的 macOS 本地一键脚本时，则从仓库根目录 `.env` 读取。已有 `.env` 时不要覆盖；首次手动安装按以下步骤准备环境、校验并导入草稿种子，然后启动后端：
 
 ```bash
 cd backend
@@ -105,7 +119,7 @@ uv run --locked python -m scripts.build_index
 
 前端纯函数单元检查：`cd frontend && npm run test:unit`；类型与生产构建：`npm run build`。浏览器回归需服务已启动，脚本列于 `frontend/package.json`，包括 G0–S7 smoke 和连续课程旅程。隔离 fixture 的成功结果不等于医学资料或目标设备验收。正式索引仅包含已发布资料；显式课程演示使用单独的 `data/index/cardioatlas-demo.sqlite3`，由 manifest 中的 KnowledgeChunk 构建。没有真实 Provider 凭据时问答使用带来源的检索摘录，不声称完成真实 LLM/Embedding 调用。Neo4j 查询证据使用 `cd backend && uv run --env-file .env --locked python -m scripts.export_cypher_evidence`，结果应保存在本次课程证据目录。
 
-### 课程演示一键启动
+### 课程演示一键启动（Docker Compose）
 
 需要 Docker Desktop（含 Compose）。在仓库根目录运行：
 

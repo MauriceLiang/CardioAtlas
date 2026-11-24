@@ -20,7 +20,6 @@ const homeShowcaseMode = 'showcase' as const
       <section class="home-showcase" aria-labelledby="home-heart-heading">
         <header class="home-showcase-heading">
           <div>
-            <p class="eyebrow">首页模型 · 外观导览</p>
             <h2 id="home-heart-heading">Realistic Human Heart</h2>
           </div>
           <span>拖动旋转 · 滚轮缩放</span>
