@@ -2,7 +2,7 @@
 
 ## 范围
 
-分支 `refactor/five-workspaces` 从基线 `d9b525c` 创建。此变更重组 Vue 前端导航、路由、页面布局、浏览器验收脚本和项目文档；未改后端、医学数据、内容状态、Neo4j schema、GLB、mesh manifest 或来源记录。课程 allowlist 中的医学候选内容仍为 `draft`。
+分支 `refactor/five-workspaces` 从基线 `d9b525c` 创建。此变更重组 Vue 前端导航、路由、页面布局、浏览器验收脚本和项目文档，并补齐前端 Docker 构建上下文缺少的血流 manifest；未改后端、医学数据、内容状态、Neo4j schema、GLB、mesh manifest 或来源记录。课程 allowlist 中的医学候选内容仍为 `draft`。
 
 连续课程旅程复用了本机已运行的 Vite/API 与 `course_demo` 服务：`http://127.0.0.1:5174` 的健康接口返回 `services.content=course_demo`、`graph=ok`、`retrieval=ready`。脚本没有迁移或写入图谱；新生成的截图、录屏和讲义都保存在本日期目录。
 
@@ -16,6 +16,7 @@
 | S6 恢复与可访问性 | PASS | `test-results/s6-recovery-accessibility.json`；8 个规范路由刷新、页面临时 503 后重试、可访问名称、键盘遍历、减少动画偏好、手机宽度检查通过。503 为脚本注入的一次性故障。检查范围不等同于完整 WCAG 审计。 |
 | S7 来源链 fixture | PASS | `test-results/s7-review-flow-fixture.json`；合成来源沿 `/atlas/symptoms` → `/atlas?entityId=...` → `/graph` → `/explore` 可追踪；明确为测试夹具，不是医学内容证据。 |
 | 真实课程旅程 | PASS | `course-demo-journey.json`；真实症状来源、Neo4j 图谱、百科实体、3D 冠脉网格、HRA 血流阶段、问答证据、急症拦截，以及三专题 × 两种受众版本打印全部通过；画布直接拾取 `VH_M_right_coronary_artery` 成功。页面错误、Console 错误、失败请求和 HTTP 错误均为 0。 |
+| 八页课程浏览器 smoke | PASS | `test-results/course-demo-browser-smoke.json`；真实 `course_demo` API，依次检查八个页面；断言第一阶段仅为体静脉回流，点击第二阶段后检查右心流出；6 份讲义生成成功，页面异常为 0。原 CI 断言错误地把这两个阶段合并，已按 manifest 分阶段修正。 |
 | 后端回归 | PASS | 在仓库根目录执行 `UV_CACHE_DIR=/private/tmp/cardioatlas-uv-cache uv run --locked python -m unittest discover -s tests -v`：51 项通过、3 项跳过。跳过项是此 unittest 配置未启用的 Neo4j 集成用例；真实课程旅程另行从运行中的 `course_demo` API/Neo4j 读取并完成图谱验证。 |
 
 真实课程旅程由 Headless Chrome 158 + SwiftShader 执行；本次观察到首页模型 ready 用时约 2.47 秒。它是本机软件渲染测量，不是 Metal、目标展示设备或 GPU 性能验收结果。问答界面本次实际标记为“受控模型解释”并返回 6 条证据；急症示例状态为 `blocked`。
@@ -41,6 +42,7 @@ npm run test:unit
 npm run build
 CHROME_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' CARDIOATLAS_BASE_URL=http://127.0.0.1:5174 CARDIOATLAS_EVIDENCE_DIR=docs/evidence/course-demo/2026-11-24-five-workspaces npm run test:workspaces
 CHROME_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' CARDIOATLAS_BASE_URL=http://127.0.0.1:5174 CARDIOATLAS_COURSE_EVIDENCE_DIR=../docs/evidence/course-demo/2026-11-24-five-workspaces npm run test:course-demo-journey
+CHROME_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' CARDIOATLAS_BASE_URL=http://127.0.0.1:5174 CARDIOATLAS_COURSE_EVIDENCE_DIR=/private/tmp/cardioatlas-ci-browser-recheck node scripts/course-demo-browser-smoke.mjs
 ```
 
 在仓库根目录执行后端回归：
@@ -49,4 +51,4 @@ CHROME_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' CARDIO
 UV_CACHE_DIR=/private/tmp/cardioatlas-uv-cache uv run --locked python -m unittest discover -s tests -v
 ```
 
-其它回归脚本名见 `frontend/package.json`。目标设备 GPU/Metal、本机 Docker Compose 冷启动、Windows PowerShell、教师演练和临床审核没有由本次验收覆盖；fixture 结果不代表真实资料审核。旧的生产发布门槛和 2026-11-19 硬件证据仍按各自原始记录解释。
+其它回归脚本名见 `frontend/package.json`。目标设备 GPU/Metal、本机 Docker Compose 冷启动（本机未安装 Docker；CI 正在复跑含 manifest 修复的构建）、Windows PowerShell、教师演练和临床审核没有由本次验收覆盖；fixture 结果不代表真实资料审核。旧的生产发布门槛和 2026-11-19 硬件证据仍按各自原始记录解释。

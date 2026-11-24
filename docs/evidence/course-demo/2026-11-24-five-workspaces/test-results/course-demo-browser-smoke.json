@@ -1,0 +1,54 @@
+{
+  "result": "PASS",
+  "routes": [
+    "/",
+    "/atlas",
+    "/atlas/symptoms",
+    "/graph",
+    "/flow",
+    "/assistant",
+    "/atlas/topics",
+    "/explore"
+  ],
+  "pageErrors": [],
+  "testedContentMode": "course_demo",
+  "printedTopics": [
+    {
+      "topicId": "topic.coronary_stenosis",
+      "audience": "patient",
+      "bytes": 198685,
+      "filename": "topic.coronary_stenosis-patient.pdf"
+    },
+    {
+      "topicId": "topic.coronary_stenosis",
+      "audience": "professional",
+      "bytes": 208916,
+      "filename": "topic.coronary_stenosis-professional.pdf"
+    },
+    {
+      "topicId": "topic.coronary_supply",
+      "audience": "patient",
+      "bytes": 177432,
+      "filename": "topic.coronary_supply-patient.pdf"
+    },
+    {
+      "topicId": "topic.coronary_supply",
+      "audience": "professional",
+      "bytes": 200659,
+      "filename": "topic.coronary_supply-professional.pdf"
+    },
+    {
+      "topicId": "topic.symptom_not_diagnosis",
+      "audience": "patient",
+      "bytes": 219028,
+      "filename": "topic.symptom_not_diagnosis-patient.pdf"
+    },
+    {
+      "topicId": "topic.symptom_not_diagnosis",
+      "audience": "professional",
+      "bytes": 231347,
+      "filename": "topic.symptom_not_diagnosis-professional.pdf"
+    }
+  ],
+  "time": "2026-11-24T13:06:21.193Z"
+}
