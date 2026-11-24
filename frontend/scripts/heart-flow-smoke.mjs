@@ -182,9 +182,13 @@ try {
   await page.getByRole('button', { name: '2×' }).click()
   assert.equal(await page.getByRole('button', { name: '2×' }).getAttribute('aria-pressed'), 'true')
   await page.getByRole('button', { name: '播放动画' }).click()
+  await page.getByRole('button', { name: '暂停动画' }).waitFor()
   const resumedTime = await page.locator('.flow-time-label').innerText()
-  await page.waitForTimeout(400)
-  assert.notEqual(await page.locator('.flow-time-label').innerText(), resumedTime, 'HRA path animation should advance after resume')
+  await page.waitForFunction(
+    (previousTime) => document.querySelector('.flow-time-label')?.textContent !== previousTime,
+    resumedTime,
+    { timeout: 10000 },
+  )
 
   await page.screenshot({ path: resolve(screenshotDir, 'heart-flow-coronary-venous-return.png'), fullPage: false, timeout: 30000 })
   await page.goto(`${baseUrl}/mechanism?sceneId=scene.coronary_stenosis`, { waitUntil: 'domcontentloaded' })
