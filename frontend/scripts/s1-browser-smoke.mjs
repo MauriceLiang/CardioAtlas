@@ -53,9 +53,9 @@ page.on('response', (response) => {
 
 await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' })
 await page.getByRole('heading', { name: /看见结构/ }).waitFor()
-await page.locator('.home-model-caption').waitFor()
+await page.locator('.home-showcase-heading').waitFor()
 
-await page.getByRole('link', { name: '解剖百科', exact: true }).click()
+await page.getByRole('link', { name: '医学百科', exact: true }).click()
 await page.waitForURL('**/atlas')
 await page.getByTestId('catalog-empty').waitFor()
 assert.match(await page.getByTestId('catalog-empty').innerText(), /当前没有可查询的知识条目/)

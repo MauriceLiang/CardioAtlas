@@ -44,9 +44,8 @@ await page.route('**/api/v1/visual/manifest', (route) => route.fulfill({
 }))
 
 try {
-  await page.goto(`${baseUrl}/explore`, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('link', { name: '血流演示' }).click()
-  await page.waitForURL((url) => url.pathname === '/explore' && url.searchParams.get('demo') === 'heart_flow')
+  await page.goto(`${baseUrl}/flow?mode=whole&phase=systemic-venous-return`, { waitUntil: 'domcontentloaded' })
+  await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'whole')
   await page.locator('.heart-flow-overlay').waitFor()
   await page.locator('.heart-canvas-host[data-state="ready"]').waitFor({ timeout: 45000 })
   await page.locator('.heart-flow-demo h2').getByText('心脏血液循环', { exact: true }).waitFor()
@@ -67,7 +66,7 @@ try {
   assert.ok(!activeMeshes.includes('VH_M_pulmonary_artery_L'))
   assert.ok(!activeMeshes.includes('VH_M_pulmonary_artery_R'))
   assert.ok(Number(stats?.triangles) > 200000, 'rendered geometry should include the existing HRA heart and vascular meshes')
-  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-systemic-venous-return.png'), fullPage: true })
+  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-systemic-venous-return.png'), fullPage: false, timeout: 30000 })
 
   const phaseButtons = page.locator('.flow-phase-nav button')
   await phaseButtons.nth(1).click()
@@ -81,7 +80,7 @@ try {
   assert.ok(activeMeshes.includes('VH_M_pulmonary_artery_R'))
   assert.ok(!activeMeshes.includes('VH_M_superior_vena_cava'))
   assert.match(await page.locator('.flow-phase-boundary').innerText(), /不表示任何一条腔静脉与某一侧肺动脉存在固定对应/)
-  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-right-heart-pulmonary-outflow.png'), fullPage: true })
+  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-right-heart-pulmonary-outflow.png'), fullPage: false, timeout: 30000 })
 
   await phaseButtons.nth(2).click()
   await page.locator('.heart-canvas-host').evaluate((host) => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
@@ -89,7 +88,7 @@ try {
   assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-routes'), '0')
   assert.match(await page.locator('.flow-route-card').innerText(), /肺泡周围|肺部毛细血管/)
   assert.match(await page.locator('.flow-route-card').innerText(), /不以直线把肺动脉和肺静脉相连/)
-  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-lung-exchange-off-model.png'), fullPage: true })
+  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-lung-exchange-off-model.png'), fullPage: false, timeout: 30000 })
 
   await phaseButtons.nth(3).click()
   await page.locator('.heart-canvas-host').evaluate((host) => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
@@ -101,7 +100,7 @@ try {
   assert.ok(activeMeshes.includes('VH_M_pulmonary_vein_L_sup'))
   assert.ok(activeMeshes.includes('VH_M_pulmonary_vein_R_inf'))
   assert.ok(!activeMeshes.includes('VH_M_heart_left_ventricle'))
-  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-pulmonary-veins-left-atrium.png'), fullPage: true })
+  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-pulmonary-veins-left-atrium.png'), fullPage: false, timeout: 30000 })
 
   await phaseButtons.nth(4).click()
   await page.locator('.heart-canvas-host').evaluate((host) => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
@@ -112,13 +111,13 @@ try {
   activeMeshes = (await page.locator('.heart-canvas-host').getAttribute('data-flow-route-meshes')).split(',')
   assert.ok(!activeMeshes.includes('VH_M_pulmonary_vein_R_sup'))
   assert.ok(activeMeshes.includes('VH_M_aortic_valve'))
-  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-left-heart-aortic-output.png'), fullPage: true })
+  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-left-heart-aortic-output.png'), fullPage: false, timeout: 30000 })
 
   await phaseButtons.nth(5).click()
   await page.locator('.heart-canvas-host').evaluate((host) => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-phase'), 'systemic-aortic-output')
   assert.match(await page.locator('.flow-route-card').innerText(), /头臂动脉[\s\S]*左颈总动脉[\s\S]*左锁骨下动脉[\s\S]*降主动脉/)
-  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-aortic-output.png'), fullPage: true })
+  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-aortic-output.png'), fullPage: false, timeout: 30000 })
 
   await phaseButtons.nth(6).click()
   await page.locator('.heart-canvas-host').evaluate((host) => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
@@ -126,14 +125,14 @@ try {
   assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-routes'), '0')
   assert.match(await page.locator('.flow-route-card').innerText(), /组织毛细血管[\s\S]*外周静脉[\s\S]*上、下腔静脉/)
   assert.match(await page.locator('.flow-route-card').innerText(), /不绘制虚构的躯体血管路径/)
-  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-systemic-return-off-model.png'), fullPage: true })
+  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-systemic-return-off-model.png'), fullPage: false, timeout: 30000 })
 
-  await page.getByRole('button', { name: '冠脉供血' }).click()
+  await page.getByRole('button', { name: '冠脉循环' }).click()
   await page.locator('.heart-canvas-host').evaluate((host) => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-phase'), 'coronary-arterial-supply')
   assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-routes'), '3')
   assert.match(await page.locator('.flow-route-card').innerText(), /左前降支[\s\S]*右冠状动脉[\s\S]*左心室心肌在收缩期受压[\s\S]*后室间支未能[\s\S]*52\.1 毫米网格断档/)
-  await page.screenshot({ path: resolve(screenshotDir, 'coronary-arterial-supply.png'), fullPage: true })
+  await page.screenshot({ path: resolve(screenshotDir, 'coronary-arterial-supply.png'), fullPage: false, timeout: 30000 })
 
   const stenosisPanel = page.locator('.coronary-stenosis-panel')
   const stenosisButtons = stenosisPanel.getByRole('list', { name: '冠脉狭窄原理步骤' }).getByRole('button')
@@ -147,7 +146,7 @@ try {
   assert.match(await stenosisPanel.innerText(), /不代表真实病灶、狭窄比例、定量供血或流体仿真/)
   assert.equal(await stenosisPanel.locator('a[href="https://www.nhlbi.nih.gov/health/coronary-heart-disease/causes"]').count(), 1)
   await stenosisPanel.scrollIntoViewIfNeeded()
-  await page.screenshot({ path: resolve(screenshotDir, 'coronary-stenosis-principle.png'), fullPage: true })
+  await page.screenshot({ path: resolve(screenshotDir, 'coronary-stenosis-principle.png'), fullPage: false, timeout: 30000 })
 
   const coronaryPhases = page.locator('.flow-phase-nav button')
   await coronaryPhases.nth(1).click()
@@ -158,7 +157,7 @@ try {
   assert.match(await page.locator('.flow-route-card').innerText(), /冠脉小动脉和毛细血管/)
   assert.match(await page.locator('.flow-route-card').innerText(), /不把冠状动脉与冠状静脉直接连接/)
   await page.locator('.flow-route-card').scrollIntoViewIfNeeded()
-  await page.screenshot({ path: resolve(screenshotDir, 'coronary-microcirculation-off-model.png'), fullPage: true })
+  await page.screenshot({ path: resolve(screenshotDir, 'coronary-microcirculation-off-model.png'), fullPage: false, timeout: 30000 })
 
   await coronaryPhases.nth(2).click()
   await page.locator('.heart-canvas-host').evaluate((host) => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
@@ -183,15 +182,20 @@ try {
   await page.getByRole('button', { name: '2×' }).click()
   assert.equal(await page.getByRole('button', { name: '2×' }).getAttribute('aria-pressed'), 'true')
   await page.getByRole('button', { name: '播放动画' }).click()
+  await page.getByRole('button', { name: '暂停动画' }).waitFor()
   const resumedTime = await page.locator('.flow-time-label').innerText()
-  await page.waitForTimeout(400)
-  assert.notEqual(await page.locator('.flow-time-label').innerText(), resumedTime, 'HRA path animation should advance after resume')
+  await page.waitForFunction(
+    (previousTime) => document.querySelector('.flow-time-label')?.textContent !== previousTime,
+    resumedTime,
+    { timeout: 10000 },
+  )
 
-  await page.screenshot({ path: resolve(screenshotDir, 'heart-flow-coronary-venous-return.png'), fullPage: true })
+  await page.screenshot({ path: resolve(screenshotDir, 'heart-flow-coronary-venous-return.png'), fullPage: false, timeout: 30000 })
   await page.goto(`${baseUrl}/mechanism?sceneId=scene.coronary_stenosis`, { waitUntil: 'domcontentloaded' })
-  await page.waitForURL((url) => url.pathname === '/explore' && url.searchParams.get('demo') === 'heart_flow')
+  await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'whole')
   assert.equal(await page.locator('.heart-flow-demo').count(), 1, 'legacy mechanism route should redirect to the heart-flow demo')
   await page.goto(`${baseUrl}/explore?mode=previous&demo=coronary_stenosis`, { waitUntil: 'domcontentloaded' })
+  await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'whole')
   await page.locator('.heart-flow-demo').waitFor()
   assert.equal(await page.locator('.heart-flow-demo').count(), 1, 'legacy coronary demo query should open the heart-flow demo')
   assert.ok(assetResponses.length >= 2)
@@ -203,7 +207,7 @@ try {
     result: 'PASS',
     modelAsset: 'HRA heart.glb',
     flowScope: ['systemic venous return', 'right heart and pulmonary artery branches', 'pulmonary gas exchange', 'four pulmonary veins and left atrium', 'left-heart outflow to aorta', 'aortic branches', 'systemic tissue exchange and venous return', 'coronary arterial supply', 'myocardial microcirculation', 'coronary venous return'],
-    navigation: '血流演示主导航、旧 /mechanism 深链和 coronary_stenosis 查询兼容',
+    navigation: '独立 /flow 工作区、旧 /mechanism 深链和 coronary_stenosis 查询兼容',
     phases: 10,
     wholeCirculationPhases: 7,
     coronaryPhases: 3,

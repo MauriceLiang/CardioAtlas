@@ -102,7 +102,7 @@ await page.route('**/api/v1/**', async (route) => {
 })
 
 try {
-  await page.goto(`${baseUrl}/present?topicId=topic.fixture&audience=patient`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${baseUrl}/atlas/topics?topicId=topic.fixture&audience=patient`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: 'QA fixture: 固定讲义打印检查' }).waitFor()
   await page.getByText('通用版夹具段落，用于版式检查。').waitFor()
   await page.locator('.source-list summary').click()
@@ -111,7 +111,7 @@ try {
   await page.screenshot({ path: screenshotPath, fullPage: true })
 
   await page.getByLabel('讲解版本').selectOption('professional')
-  await page.waitForURL((url) => url.pathname === '/present' && url.searchParams.get('audience') === 'professional')
+  await page.waitForURL((url) => url.pathname === '/atlas/topics' && url.searchParams.get('audience') === 'professional')
   await page.getByText('专业版夹具段落，用于版式检查。').waitFor()
   await page.reload({ waitUntil: 'domcontentloaded' })
   await page.getByText('专业版夹具段落，用于版式检查。').waitFor()
@@ -131,7 +131,7 @@ try {
     result: 'PASS',
     fixtureOnly: true,
     checkedAt: new Date().toISOString(),
-    deepLink: '/present?topicId=topic.fixture&audience=patient',
+    deepLink: '/atlas/topics?topicId=topic.fixture&audience=patient',
     audienceRouteValues: detailAudiences,
     sourceCard: 'fixture title, URL, license note, and check date rendered',
     print: { format: 'A4', pdfInfo: info.stdout.trim(), path: pdfPath },

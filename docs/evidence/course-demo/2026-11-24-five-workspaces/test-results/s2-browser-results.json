@@ -1,0 +1,50 @@
+{
+  "result": "PASS",
+  "timestamp": "2026-11-24T12:43:54.301Z",
+  "baseUrl": "http://127.0.0.1:5174",
+  "desktopViewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "pages": [
+    "/atlas/symptoms",
+    "/flow",
+    "/atlas/topics"
+  ],
+  "contentMode": "course_demo",
+  "availableContentCounts": {
+    "symptoms": 3,
+    "presentationTopics": 3
+  },
+  "apiResponses": [
+    {
+      "path": "/api/v1/symptoms",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/present/topics",
+      "status": 200
+    }
+  ],
+  "apiCallCount": 2,
+  "mobileWidths": [
+    {
+      "path": "/atlas/symptoms",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/flow?mode=whole&phase=systemic-venous-return",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/atlas/topics",
+      "viewport": 390,
+      "document": 390
+    }
+  ],
+  "personalHealthInputFields": 0,
+  "emergencyNotice": "generic local emergency services prompt shown on symptom page",
+  "pageErrors": []
+}

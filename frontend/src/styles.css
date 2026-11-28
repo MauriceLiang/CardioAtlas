@@ -1314,3 +1314,212 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .topic-detail-panel .section-heading { align-items: flex-start; flex-direction: column; }
   .topic-handout-actions { align-items: flex-start; flex-direction: column; }
 }
+
+@media screen {
+  .site-header {
+    display: grid;
+    grid-template-columns: minmax(172px, auto) minmax(0, 1fr) auto;
+    gap: 18px;
+  }
+  .brand { min-width: 0; }
+  .main-nav { min-width: 0; justify-content: center; flex-wrap: nowrap; gap: 3px; }
+  .main-nav .workspace-nav-link {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 10px;
+    color: var(--ca-ink-2);
+    white-space: nowrap;
+  }
+  .main-nav .workspace-nav-link:hover,
+  .main-nav .workspace-nav-link.is-current {
+    color: var(--ca-ink);
+    background: var(--ca-surface-hover);
+  }
+  .main-nav .workspace-nav-link.is-current { font-weight: 650; }
+  .nav-search { white-space: nowrap; }
+
+  .atlas-workspace { min-width: 0; }
+  .atlas-workspace-header {
+    width: min(1440px, 100%);
+    margin: 0 auto;
+    padding: 0 clamp(20px, 5vw, 64px);
+  }
+  .atlas-workspace-intro h1 { margin: 0 0 6px; font-size: clamp(26px, 2.5vw, 32px); }
+  .atlas-workspace-intro p { margin: 0; color: var(--ca-ink-2); font-size: 13px; line-height: 1.65; }
+  .atlas-section-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    border-bottom: 1px solid var(--ca-line);
+  }
+  .atlas-section-link {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 13px;
+    border-radius: 8px 8px 0 0;
+    color: var(--ca-ink-2);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .atlas-section-link:hover,
+  .atlas-section-link.is-current { color: var(--ca-ink); background: var(--ca-surface-hover); }
+  .atlas-section-link.is-current { font-weight: 650; }
+  .atlas-workspace-content { min-width: 0; }
+  .atlas-workspace-content .atlas-view,
+  .atlas-workspace-content .education-page {
+    width: min(1440px, 100%);
+    margin: 0 auto;
+    padding: 20px clamp(20px, 5vw, 64px) 42px;
+  }
+  .atlas-workspace-content .page-heading h2 { margin: 0; font-size: 22px; }
+  .catalog-clear-filters { justify-self: start; }
+
+  .flow-view { min-width: 0; }
+  .flow-layout {
+    display: grid;
+    grid-template-columns: minmax(210px, 240px) minmax(0, 1fr) minmax(300px, 360px);
+    gap: 14px;
+    align-items: stretch;
+    min-height: min(760px, calc(100svh - 186px));
+  }
+  .flow-navigation,
+  .flow-details {
+    min-width: 0;
+    max-height: calc(100svh - 186px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--ca-line);
+    border-radius: 14px;
+    background: var(--ca-surface);
+  }
+  .flow-navigation {
+    display: grid;
+    align-content: start;
+    gap: 18px;
+    padding: 18px 14px;
+  }
+  .flow-navigation-heading h1 { margin: 0 0 8px; font-size: 25px; }
+  .flow-navigation-heading p,
+  .flow-navigation-note { margin: 0; color: var(--ca-ink-3); font-size: 11px; line-height: 1.7; }
+  .flow-navigation-group { display: grid; gap: 8px; min-width: 0; }
+  .flow-navigation-group h2 { margin: 0; color: var(--ca-ink-2); font-size: 12px; font-weight: 650; }
+  .flow-navigation .flow-phase-nav {
+    max-height: min(430px, calc(100svh - 420px));
+    margin: 0;
+    padding: 0 2px 0 0;
+    list-style: none;
+  }
+  .flow-navigation .flow-phase-nav li { min-width: 0; }
+  .flow-navigation .flow-phase-nav button {
+    grid-template-columns: 22px minmax(0, 1fr);
+    min-height: 42px;
+    border-color: var(--ca-line-strong);
+    color: var(--ca-ink-2);
+    background: var(--ca-surface-2);
+  }
+  .flow-navigation .flow-phase-nav button strong { color: inherit; font-size: 11px; line-height: 1.45; }
+  .flow-navigation .flow-phase-nav button[aria-current="step"] { color: var(--ca-ink); background: var(--ca-accent-surface); }
+  .flow-viewer {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+  }
+  .flow-viewer-toolbar { align-items: flex-start; flex-direction: column; }
+  .flow-view-actions { flex-wrap: wrap; }
+  .flow-canvas-stage { position: relative; flex: 1; min-height: 480px; overflow: hidden; background: var(--ca-bg-2); }
+  .flow-canvas-stage > .heart-canvas-wrap,
+  .flow-canvas-stage .heart-canvas-host { height: 100%; min-height: 0; }
+  .flow-canvas-stage .heart-canvas-host { background: var(--ca-bg-2); }
+  .flow-canvas-stage .heart-flow-overlay { top: 12px; right: 12px; width: min(320px, calc(100% - 24px)); }
+  .flow-asset-notice { margin: 10px 12px 0; }
+  .flow-details.heart-flow-demo {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    padding: 16px;
+    border-color: var(--ca-line);
+    background: var(--ca-surface);
+  }
+  .flow-details .flow-demo-heading h2 { margin: 0; color: var(--ca-ink); font-size: 17px; }
+  .flow-details .flow-demo-heading p { margin: 5px 0 0; color: var(--ca-ink-3); font-size: 11px; line-height: 1.6; }
+  .flow-details .flow-route-card { padding: 12px; border-color: var(--ca-line-strong); background: var(--ca-surface-2); }
+  .flow-details .flow-route-card h3 { color: var(--ca-ink); line-height: 1.45; }
+  .flow-details .flow-phase-summary,
+  .flow-details .flow-phase-boundary,
+  .flow-details .flow-route-list li strong,
+  .flow-details .flow-demo-current > p { color: var(--ca-ink-2); }
+  .flow-details .flow-route-list { border-color: var(--ca-line-strong); }
+  .flow-details .flow-phase-boundary { border-color: var(--ca-line-strong); }
+  .flow-details .flow-demo-controls { display: flex; }
+  .flow-details .flow-speed-controls { flex-wrap: wrap; }
+  .flow-details .coronary-stenosis-panel { margin-top: 0; }
+  .flow-details .flow-source { overflow-wrap: anywhere; }
+  .toolbar-flow-link {
+    min-height: 28px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 8px;
+    border: 1px solid var(--ca-line-strong);
+    border-radius: 6px;
+    color: var(--ca-accent-soft);
+    font-size: 11px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .toolbar-flow-link:hover { background: var(--ca-surface-hover); }
+}
+
+@media screen and (max-width: 1100px) {
+  .site-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 38px 40px;
+    grid-template-areas: "brand search" "nav nav";
+    gap: 4px 10px;
+  }
+  .brand { grid-area: brand; }
+  .main-nav { grid-area: nav; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .main-nav::-webkit-scrollbar { display: none; }
+  .nav-search { grid-area: search; }
+  .flow-layout { grid-template-columns: minmax(190px, 220px) minmax(0, 1fr); grid-template-rows: minmax(560px, auto) auto; }
+  .flow-navigation { grid-column: 1; grid-row: 1; max-height: 680px; }
+  .flow-viewer { grid-column: 2; grid-row: 1; min-height: 620px; }
+  .flow-details { grid-column: 1 / -1; grid-row: 2; max-height: none; }
+  .flow-navigation .flow-phase-nav { max-height: 370px; }
+}
+
+@media screen and (max-width: 760px) {
+  .site-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 42px 42px;
+    grid-template-areas: "brand search" "nav nav";
+  }
+  .main-nav { flex-wrap: nowrap; }
+  .atlas-workspace-header { padding: 0 16px; }
+  .atlas-workspace-intro h1 { font-size: 25px; }
+  .atlas-section-nav { gap: 2px; overflow-x: auto; }
+  .atlas-section-link { min-height: 42px; padding: 0 10px; font-size: 12px; }
+  .atlas-workspace-content .atlas-view,
+  .atlas-workspace-content .education-page { padding: 18px 16px 32px; }
+  .flow-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 12px; }
+  .flow-navigation { grid-column: 1; grid-row: 1; order: 1; max-height: none; }
+  .flow-viewer { grid-column: 1; grid-row: 2; order: 2; min-height: 0; }
+  .flow-canvas-stage { min-height: 420px; }
+  .flow-navigation .flow-phase-nav { grid-auto-flow: column; grid-auto-columns: minmax(180px, 75%); grid-template-columns: none; max-height: none; overflow-x: auto; }
+  .flow-navigation-note { max-width: 60ch; }
+  .flow-details { grid-column: 1; grid-row: 3; order: 3; }
+  .flow-details.heart-flow-demo { padding: 14px; }
+  .flow-view-actions .el-button { min-height: 38px; }
+}
+
+@media print {
+  .atlas-workspace-header { display: none !important; }
+  .atlas-workspace-content { display: block !important; width: auto; margin: 0; padding: 0; }
+  .atlas-workspace-content .education-page { width: auto; margin: 0; padding: 0; }
+  .atlas-workspace-content .education-page > *:not(.print-handout) { display: none !important; }
+  .atlas-workspace-content .education-page > .print-handout { display: block !important; }
+  .flow-view, .flow-navigation, .flow-viewer, .flow-details { display: none !important; }
+}

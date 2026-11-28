@@ -14,10 +14,12 @@
     "test:unit": "node --test tests/unit/*.test.mjs",
     "test:g0": "node scripts/g0-browser-smoke.mjs",
     "test:heart-flow": "node scripts/heart-flow-smoke.mjs",
+    "test:s2": "node scripts/s2-browser-smoke.mjs",
     "test:coronary-flow": "npm run test:heart-flow",
     "test:cfd-flow": "npm run test:heart-flow",
     "test:mechanism-fixture": "npm run test:heart-flow",
     "test:print-fixture": "node scripts/s5-presentation-fixture-smoke.mjs",
+    "test:workspaces": "node scripts/workspace-navigation-smoke.mjs",
     "test:recovery": "node scripts/s6-recovery-accessibility-smoke.mjs",
     "test:journey-fixture": "node scripts/s7-review-flow-fixture-smoke.mjs",
     "test:course-demo-journey": "node scripts/course-demo-journey.mjs"

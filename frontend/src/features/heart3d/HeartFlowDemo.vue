@@ -13,8 +13,6 @@ const props = defineProps<{
   ready: boolean
 }>()
 const emit = defineEmits<{
-  modeChange: [mode: FlowMode]
-  phaseChange: [phaseId: string]
   togglePlayback: []
   reset: []
   speedChange: [speed: number]
@@ -22,8 +20,8 @@ const emit = defineEmits<{
 
 const speedOptions = [0.5, 1, 2]
 const allPhases = flowManifest.routes.phases
-const phases = computed(() => allPhases.filter((phase) => phase.mode === props.mode))
-const phase = computed(() => phases.value.find((item) => item.phaseId === props.phaseId) || phases.value[0])
+const phase = computed(() => allPhases.find((item) => item.phaseId === props.phaseId && item.mode === props.mode)
+  || allPhases.find((item) => item.mode === props.mode))
 const progress = computed(() => Math.min(Math.max(props.timeSeconds / flowManifest.routes.animationDurationSeconds, 0), 1))
 const hasAnimatedRoutes = computed(() => Boolean(phase.value?.routes.length))
 const stenosisStepIndex = ref(0)
@@ -41,10 +39,6 @@ const stenosisLumenPath = computed(() => {
   return `M 20 52 H 145 C 172 52 182 ${top} 210 ${top} C 238 ${top} 248 52 275 52 H 400 V 98 H 275 C 248 98 238 ${bottom} 210 ${bottom} C 182 ${bottom} 172 98 145 98 H 20 Z`
 })
 const stenosisPlaqueRadius = computed(() => stenosisStepIndex.value === 0 ? 0 : 18 + stenosisStepIndex.value * 5)
-const modeOptions: { value: FlowMode; label: string }[] = [
-  { value: 'whole', label: '全心循环' },
-  { value: 'coronary', label: '冠脉供血' },
-]
 </script>
 
 <template>
@@ -53,29 +47,6 @@ const modeOptions: { value: FlowMode; label: string }[] = [
       <h2>心脏血液循环</h2>
       <p>沿当前 3D 心脏与血管网格逐段演示；肺部、全身组织和心肌微循环作为模型外环节讲解。</p>
     </div>
-
-    <div class="flow-mode-switch" role="group" aria-label="血流学习内容">
-      <button
-        v-for="option in modeOptions"
-        :key="option.value"
-        type="button"
-        :aria-pressed="mode === option.value"
-        @click="emit('modeChange', option.value)"
-      >{{ option.label }}</button>
-    </div>
-
-    <nav class="flow-phase-nav" aria-label="血流讲解步骤">
-      <button
-        v-for="item in phases"
-        :key="item.phaseId"
-        type="button"
-        :aria-current="phase?.phaseId === item.phaseId ? 'step' : undefined"
-        @click="emit('phaseChange', item.phaseId)"
-      >
-        <span>{{ String(item.step).padStart(2, '0') }}</span>
-        <strong>{{ item.title }}</strong>
-      </button>
-    </nav>
 
     <article v-if="phase" class="flow-route-card" aria-live="polite">
       <h3>{{ phase.title }}</h3>

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import SourceList from '../components/SourceList.vue'
-import { getSymptomAssociations, getVisualManifest, listSymptoms } from '../api/graph'
-import type { Entity, SymptomAssociations } from '../api/graph'
-import { createMeshEntityIds } from '../lib/visualTargets.mjs'
+import SourceList from '../../components/SourceList.vue'
+import { getSymptomAssociations, getVisualManifest, listSymptoms } from '../../api/graph'
+import type { Entity, SymptomAssociations } from '../../api/graph'
+import { createMeshEntityIds } from '../../lib/visualTargets.mjs'
 
 const route = useRoute()
 const router = useRouter()
@@ -72,7 +72,7 @@ async function selectSymptom(item: Entity) {
     await loadAssociations(item)
     return
   }
-  await router.push({ path: '/symptoms', query: { symptomId: item.id } })
+  await router.push({ path: '/atlas/symptoms', query: { symptomId: item.id } })
   if (selected.value?.id !== item.id) await loadAssociations(item)
 }
 
@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
   <section class="education-page">
     <div class="page-heading">
       <div>
-        <h1>症状与表现学习</h1>
+        <h2>症状与表现学习</h2>
         <p class="page-lead">查看当前可用的一般性教学关联。系统不收集个人健康描述，也不会从表现推断病因。</p>
       </div>
       <RouterLink class="secondary-link" to="/atlas">浏览知识目录</RouterLink>
@@ -143,7 +143,7 @@ onBeforeUnmount(() => {
               <h2>{{ selected.zhName }}</h2>
               <p class="symptom-scope-meta">一般知识关联 · 非诊断</p>
             </div>
-            <button class="text-action" type="button" @click="router.push({ path: '/symptoms' })">清除选择</button>
+            <button class="text-action" type="button" @click="router.push({ path: '/atlas/symptoms' })">清除选择</button>
           </div>
           <p v-if="associationLoading" class="education-empty" role="status">正在读取关联与来源…</p>
           <p v-else-if="associationError" class="inline-error" role="alert">

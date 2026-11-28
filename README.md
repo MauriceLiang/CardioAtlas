@@ -44,9 +44,19 @@
 
 随后由后端 Agent 阅读整个 `docs/backend/`，前端 Agent 阅读整个 `docs/frontend/`，知识/素材负责人阅读 `docs/data/` 与 `docs/quality/`。
 
-## 3. 冻结的 P0 页面（8 个）
+## 3. 五个一级工作区与 P0 路由
 
-`/` 首页、`/explore` 3D 解剖与冠脉机制演示、`/symptoms` 症状交互、`/graph` 关系图谱、`/assistant` AI 讲解、`/atlas` 医学百科、`/present` 医护宣教工作台。`/mechanism` 保留兼容入口并跳转至 `/explore?mode=previous&demo=coronary_stenosis`，不再创建独立机制页。`/circulation` 作为 P1 导览（旧版独立页合并到探索/专题内容），`/quiz` P1。**不能为了页面数量复刻后台管理界面。**
+首页 `/` 位于一级导航之外。五个导航入口分别是：
+
+| 工作区 | 规范路由 | 主要任务 |
+|---|---|---|
+| 心脏探索 | `/explore` | 静态解剖浏览、网格定位与结构详情 |
+| 血流演示 | `/flow?mode=whole\|coronary&phase=...` | 沿 HRA 参考模型查看全心或冠脉路径及原理讲解；阶段必须来自流动 manifest |
+| 医学百科 | `/atlas`、`/atlas/symptoms`、`/atlas/topics` | 知识目录、一般症状关联学习、固定专题与讲义 |
+| 知识图谱 | `/graph` | 浏览实体、关系和证据 |
+| 智能问答 | `/assistant` | 查询教学资料、查看证据与安全拦截 |
+
+旧路由保留兼容：`/symptoms` → `/atlas/symptoms`、`/present` → `/atlas/topics`、`/mechanism` → `/flow`；`/mechanism` 上明确有效的模式/阶段按 manifest 校验后保留。`/explore?mode=reference&demo=heart_flow` 及旧冠脉演示值统一转到 `/flow?mode=whole`。废弃的 `sceneId`、`mechanismId`、`step` 不恢复为不存在的仿真状态。`/circulation` 与 `/quiz` 仍属 P1。**不能为了页面数量复刻后台管理界面。**
 
 ## 4. 真正的端到端闭环（验收重点）
 
@@ -80,6 +90,8 @@ CARDIOATLAS_DEMO_MODE=true
 ## 6. 当前实现与本地启动
 
 截至 2026-11-18，课程版提供 8 个路由、Neo4j 图谱、独立课程 FTS5 索引、固定专题和讲义 API、急症输入拦截及来源摘录。课程展示范围集中记录于 `data/demo/course_content_manifest.json`，100 条底层候选仍全部为 `draft`。本次 M1 Pro/Chrome 实测完成 Metal WebGL、G0 画布拾取、60 FPS、10 轮资源复位、连续课程旅程和六份 A4 PDF 检查；具体结果见 `docs/delivery/45_课程展示交付阻塞与完成清单.md` 和 `docs/evidence/course-demo/`。本机没有 Docker CLI，Compose 冷启动/停止和 Windows PowerShell 仍未测；当前分支 CI 需以提交后的实际 workflow 为准。旧的 G1/生产发布风险记录仅用于未来正式产品评估，不是课程演示的签收门槛。
+
+2026-11-24 的前端信息架构重构将上述功能整理为五个一级工作区，并把医学百科拆为三个嵌套路由；`/explore` 只承担解剖浏览，血流演示使用独立 `/flow` 深链接。当前分支的浏览器验收结果和截图见 [`docs/evidence/course-demo/2026-11-24-five-workspaces/`](docs/evidence/course-demo/2026-11-24-five-workspaces/)。导航专用测试使用空数据 fixture；同目录另有真实 `course_demo` API/Neo4j 连续旅程、画布拾取、八路由恢复检查和六份新生成的 A4 PDF 证据。当前分支使用 SwiftShader 浏览器，Metal/目标设备性能未复测；所有候选医学内容仍为 `draft`，课程 allowlist 展示不代表正式批准或临床审核。
 
 本地工具版本固定为 Node `24.22.1`（[`frontend/.nvmrc`](frontend/.nvmrc)）、npm `11.19.1`、Python `3.11.16`、uv `0.13.8`；前后端依赖通过 `frontend/package-lock.json` 和 `backend/uv.lock` 锁定。本次实测使用 Node `24.22.3`、npm `11.19.1`、Python `3.11.16`、uv `0.13.9`、Neo4j `2026.10.2 Community` 与 Chrome 158。Compose Neo4j 镜像固定为 `neo4j:5.26.33-community-ubi10`，本机因缺少 Docker CLI 未验证该容器版本路径。
 

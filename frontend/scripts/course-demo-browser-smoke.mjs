@@ -31,7 +31,7 @@ try {
   assert.equal(status.data.services.content, 'course_demo', 'must only run against an explicit local course preview')
 
   await visit('/')
-  await page.waitForFunction(() => document.querySelector('.home-heart-card [data-testid="asset-loading"]')?.getAttribute('data-state') === 'ready', null, { timeout: 45000 })
+  await page.waitForFunction(() => document.querySelector('.home-showcase [data-testid="asset-loading"]')?.getAttribute('data-state') === 'ready', null, { timeout: 45000 })
   await page.screenshot({ path: resolve(evidenceDir, 'home.png') })
 
   await visit('/atlas')
@@ -39,7 +39,7 @@ try {
   await page.locator('.entity-row').first().click()
   await page.locator('.entity-detail-panel h2').waitFor({ state: 'visible' })
 
-  await visit('/symptoms')
+  await visit('/atlas/symptoms')
   await page.locator('.symptom-list .topic-choice').first().waitFor({ state: 'visible', timeout: 15000 })
   await page.locator('.symptom-list .topic-choice').first().click()
   await page.locator('.association-item').first().waitFor({ state: 'visible', timeout: 15000 })
@@ -49,12 +49,17 @@ try {
   await page.locator('.graph-accessible-index button').first().waitFor({ state: 'visible', timeout: 20000 })
   await page.screenshot({ path: resolve(evidenceDir, 'graph.png') })
 
-  await visit('/mechanism?mechanismId=mechanism.coronary_stenosis')
+  await visit('/flow?mode=whole&phase=systemic-venous-return')
   await page.locator('.heart-flow-demo').waitFor({ state: 'visible', timeout: 15000 })
   await page.locator('.heart-canvas-host[data-state="ready"]').waitFor({ timeout: 30000 })
   assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-model-mode'), 'reference')
   assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-path-points'), '560')
-  assert.match(await page.locator('.flow-route-card').innerText(), /下腔静脉[\s\S]*右心室[\s\S]*肺动脉干/)
+  const venousReturnText = await page.locator('.flow-route-card').innerText()
+  assert.match(venousReturnText, /下腔静脉[\s\S]*右心房/)
+  assert.doesNotMatch(venousReturnText, /右心室|肺动脉干/, 'systemic venous return must not jump ahead to pulmonary outflow')
+  await page.getByRole('button', { name: /右心流出/ }).click()
+  await page.waitForFunction(() => location.search.includes('phase=right-heart-pulmonary-outflow'))
+  assert.match(await page.locator('.flow-route-card').innerText(), /右心室[\s\S]*肺动脉干/)
   await page.getByRole('button', { name: '暂停动画' }).click()
   await page.getByRole('button', { name: '从入口重播' }).click()
   assert.match(await page.locator('.flow-demo-current').innerText(), /0\.0 \/ 5\.0 秒/)
@@ -65,7 +70,7 @@ try {
   await page.locator('[data-testid="assistant-result"]').waitFor({ state: 'visible', timeout: 15000 })
   await page.locator('.assistant-evidence-list li').first().waitFor({ state: 'visible', timeout: 15000 })
 
-  await visit('/present?topicId=topic.coronary_stenosis&audience=patient')
+  await visit('/atlas/topics?topicId=topic.coronary_stenosis&audience=patient')
   await page.locator('.topic-step').waitFor({ state: 'visible', timeout: 15000 })
   await page.locator('.topic-handout-actions button').waitFor({ state: 'visible' })
   await page.getByLabel('讲解版本').selectOption('professional')
@@ -81,7 +86,7 @@ try {
   const printedTopics = []
   for (const topic of availableTopics) {
     for (const audience of ['patient', 'professional']) {
-      await visit('/present?topicId=' + encodeURIComponent(topic.id) + '&audience=' + audience)
+      await visit('/atlas/topics?topicId=' + encodeURIComponent(topic.id) + '&audience=' + audience)
       await page.locator('.topic-step').waitFor({ state: 'visible', timeout: 15000 })
       await page.locator('.topic-handout-actions button').waitFor({ state: 'visible', timeout: 15000 })
       await page.emulateMedia({ media: 'print' })

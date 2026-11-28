@@ -31,29 +31,45 @@ page.on('response', (response) => {
   }
 })
 
-await page.goto(`${baseUrl}/symptoms`, { waitUntil: 'domcontentloaded' })
+async function waitForAnyVisible(selectors) {
+  await Promise.race(selectors.map((selector) => page.locator(selector).first().waitFor({ state: 'visible' })))
+}
+
+const healthResponse = await page.request.get(`${baseUrl}/api/v1/health`)
+assert.equal(healthResponse.status(), 200)
+const health = await healthResponse.json()
+
+await page.goto(`${baseUrl}/atlas/symptoms`, { waitUntil: 'domcontentloaded' })
 await page.getByRole('heading', { name: '症状与表现学习' }).waitFor()
-await page.getByTestId('symptoms-empty').waitFor()
+await waitForAnyVisible(['[data-testid="symptoms-empty"]', '.symptom-list .topic-choice'])
+const symptomCount = await page.locator('.symptom-list .topic-choice').count()
 assert.match(await page.locator('.education-notice').innerText(), /若急症正在发生，请联系当地急救服务/)
 assert.equal(await page.locator('main input, main textarea').count(), 0)
 await page.screenshot({ path: resolve(screenshotDir, 's2-symptoms.png'), fullPage: true })
 
-await page.goto(`${baseUrl}/mechanism`, { waitUntil: 'domcontentloaded' })
-await page.waitForURL((url) => url.pathname === '/explore' && url.searchParams.get('demo') === 'heart_flow')
+await page.goto(`${baseUrl}/flow`, { waitUntil: 'domcontentloaded' })
+await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'whole' && url.searchParams.get('phase') === 'systemic-venous-return')
 await page.getByRole('heading', { name: '心脏血液循环' }).waitFor()
 await page.locator('.heart-canvas-host[data-state="ready"]').waitFor({ timeout: 30000 })
 assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-model-mode'), 'reference')
 assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-path-points'), '560')
-assert.match(await page.locator('.flow-route-card').innerText(), /下腔静脉[\s\S]*右心室[\s\S]*肺动脉干/)
+assert.match(await page.locator('.flow-route-card').innerText(), /下腔静脉 → 右心房/)
+await page.locator('.flow-phase-nav button').filter({ hasText: '右心流出' }).click()
+await page.locator('.heart-canvas-host[data-flow-phase="right-heart-pulmonary-outflow"]').waitFor({ state: 'visible' })
+assert.match(await page.locator('.flow-route-card').innerText(), /右心房[\s\S]*右心室[\s\S]*肺动脉干/)
 await page.screenshot({ path: resolve(screenshotDir, 's2-whole-heart-flow-3d.png'), fullPage: true })
 
-await page.goto(`${baseUrl}/present`, { waitUntil: 'domcontentloaded' })
+await page.goto(`${baseUrl}/atlas/topics`, { waitUntil: 'domcontentloaded' })
 await page.getByRole('heading', { name: '专题讲解与讲义' }).waitFor()
-await page.getByTestId('presentation-empty').waitFor()
-const presentationEmptyText = await page.getByTestId('presentation-empty').innerText()
-assert.match(presentationEmptyText, /暂无当前可用的讲解脚本/)
-assert.doesNotMatch(presentationEmptyText, /候选提示|draft|审核|批准|待审/i)
-await page.screenshot({ path: resolve(screenshotDir, 's2-present.png'), fullPage: true })
+await waitForAnyVisible(['[data-testid="presentation-empty"]', '.education-list .topic-choice'])
+const topicCount = await page.locator('.education-list .topic-choice').count()
+const presentationEmpty = page.getByTestId('presentation-empty')
+if (topicCount === 0) {
+  const presentationEmptyText = await presentationEmpty.innerText()
+  assert.match(presentationEmptyText, /暂无当前可用的讲解脚本/)
+  assert.doesNotMatch(presentationEmptyText, /候选提示|draft|审核|批准|待审/i)
+}
+await page.screenshot({ path: resolve(screenshotDir, 's2-atlas-topics.png'), fullPage: true })
 
 assert.deepEqual(apiResponses, [
   { path: '/api/v1/symptoms', status: 200 },
@@ -61,10 +77,10 @@ assert.deepEqual(apiResponses, [
 ])
 
 const mobileWidths = []
-for (const path of ['/symptoms', '/explore?mode=reference&demo=heart_flow', '/present']) {
+for (const path of ['/atlas/symptoms', '/flow?mode=whole&phase=systemic-venous-return', '/atlas/topics']) {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${baseUrl}${path}`, { waitUntil: 'domcontentloaded' })
-  await page.locator(path.startsWith('/explore') ? '.viewer-card' : '.education-panel').first().waitFor()
+  await page.locator(path.startsWith('/flow') ? '.flow-viewer' : '.education-panel').first().waitFor()
   const width = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth }))
   assert.ok(width.document <= width.viewport, `${path} 横向溢出：${JSON.stringify(width)}`)
   mobileWidths.push({ path, ...width })
@@ -81,8 +97,9 @@ const result = {
   timestamp: new Date().toISOString(),
   baseUrl,
   desktopViewport: { width: 1440, height: 900 },
-  pages: ['/symptoms', '/mechanism', '/present'],
-  approvedContentCounts: { symptoms: 0, mechanisms: 0, presentationTopics: 0 },
+  pages: ['/atlas/symptoms', '/flow', '/atlas/topics'],
+  contentMode: health.data.services.content,
+  availableContentCounts: { symptoms: symptomCount, presentationTopics: topicCount },
   apiResponses: uniqueApiResponses,
   apiCallCount: apiResponses.length,
   mobileWidths,
