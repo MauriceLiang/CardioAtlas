@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { ElSelect, ElOption } from 'element-plus'
+import 'element-plus/theme-chalk/el-select.css'
+import 'element-plus/theme-chalk/el-option.css'
+import './catalog-calibration.css'
 import SourceList from '../../components/SourceList.vue'
 import { getEntity, getVisualManifest, listEntities } from '../../api/graph'
 import type { Entity, EntityKind } from '../../api/graph'
@@ -173,12 +177,9 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="atlas-view">
-    <div class="page-heading atlas-heading">
-      <div>
-        <h2>知识目录</h2>
-        <p class="page-lead">浏览当前模式可用的冠心病通用教育实体与资料。这里不是症状自测入口。</p>
-      </div>
-          <RouterLink class="secondary-link" to="/explore">打开 3D 参考模型</RouterLink>
+    <div class="catalog-context">
+      <p>浏览冠心病通用教育知识及其来源。这里不是症状自测入口。</p>
+      <RouterLink class="secondary-link" to="/explore">打开 3D 参考模型</RouterLink>
     </div>
 
     <div class="atlas-layout">
@@ -188,14 +189,14 @@ onBeforeUnmount(() => {
             <span>按知识名称搜索</span>
             <input ref="searchInputElement" v-model="searchInput" maxlength="100" placeholder="例如：冠状动脉" autocomplete="off" />
           </label>
-          <label class="kind-field">
-            <span>内容类型</span>
-            <select v-model="kind" @change="search">
-              <option value="">全部类型</option>
-              <option v-for="(label, value) in kindLabels" :key="value" :value="value">{{ label }}</option>
-            </select>
-          </label>
-          <button class="primary-button" type="submit" :disabled="loading">{{ loading ? '查询中…' : '查询' }}</button>
+          <div class="kind-field">
+            <span id="catalog-kind-label">内容类型</span>
+            <ElSelect v-model="kind" aria-label="内容类型" placeholder="全部类型" popper-class="catalog-kind-popper" @change="search">
+              <ElOption label="全部类型" value="" />
+              <ElOption v-for="(label, value) in kindLabels" :key="value" :label="label" :value="value" />
+            </ElSelect>
+          </div>
+          <button class="primary-button catalog-submit" type="submit" :disabled="loading">{{ loading ? '查询中…' : '查询' }}</button>
         </form>
 
         <p v-if="error" class="inline-error" role="alert">{{ error }} <button class="text-action" type="button" @click="retry">重试</button></p>
@@ -213,7 +214,6 @@ onBeforeUnmount(() => {
             <button class="entity-row" :class="{ selected: selected?.id === entity.id }" type="button" :aria-pressed="selected?.id === entity.id" @click="selectEntity(entity)">
               <span class="entity-row-main">
                 <strong>{{ entity.zhName }}</strong>
-                <small>{{ entity.id }}</small>
               </span>
               <span class="entity-kind-tag">{{ kindLabels[entity.kind] }}</span>
             </button>
@@ -236,19 +236,18 @@ onBeforeUnmount(() => {
           <p v-if="selected.enName" class="english-name">{{ selected.enName }}</p>
           <p class="entity-description">{{ selected.summary }}</p>
           <dl class="entity-meta">
-            <div><dt>实体 ID</dt><dd>{{ selected.id }}</dd></div>
           <div><dt>关联来源</dt><dd>{{ sourceIds.length }} 项</dd></div>
           </dl>
           <div class="detail-links">
             <RouterLink :to="{ path: '/graph', query: { entityId: selected.id } }">查看关系邻域</RouterLink>
             <RouterLink v-if="selected.kind === 'anatomy' && mappedMeshIds.has(selected.id)" :to="{ path: '/explore', query: { entityId: selected.id } }">在 3D 模型中定位</RouterLink>
-            <span v-else-if="selected.kind === 'anatomy'" class="not-modeled-note">该结构暂无可定位的独立三维映射</span>
+            <span v-else-if="selected.kind === 'anatomy'" class="not-modeled-note">暂不支持在三维模型中定位</span>
           </div>
           <SourceList :source-ids="sourceIds" label="查看来源资料" />
         </template>
         <div v-else class="detail-placeholder">
           <strong>{{ detailLoading ? '正在读取实体…' : '选择一个知识条目' }}</strong>
-          <p>详情展示当前模式可用的实体、定义和来源。</p>
+          <p>选择左侧条目，查看介绍和来源。</p>
         </div>
       </aside>
     </div>
