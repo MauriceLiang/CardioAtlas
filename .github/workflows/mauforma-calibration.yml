@@ -1,0 +1,47 @@
+name: MauForma real-route calibration
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  catalog-calibration:
+    if: github.head_ref == 'experiment/mauforma-design-first-calibration' || github.ref_name == 'experiment/mauforma-design-first-calibration'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        if: matrix.variant == 'before'
+        with:
+          ref: ad837890c28bd707920ed6fd611b32b70349b909
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.0'
+      - name: Prepare identical test
+        if: matrix.variant == 'before'
+        run: cp frontend/scripts/mauforma-calibration.mjs baseline/frontend/scripts/
+      - name: Build and exercise actual app
+        env:
+          CALIBRATION_MODE: ${{ matrix.variant }}
+          CALIBRATION_OUTPUT: ${{ github.workspace }}/calibration-artifacts
+        run: |
+          if [ "$CALIBRATION_MODE" = before ]; then cd baseline/frontend; else cd frontend; fi
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run dev > /tmp/catalog-vite.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:5174/ >/dev/null && break; sleep 1; done
+          node scripts/mauforma-calibration.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalog-${{ matrix.variant }}-evidence
+          path: calibration-artifacts/
+          if-no-files-found: warn
