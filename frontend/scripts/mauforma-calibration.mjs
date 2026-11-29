@@ -40,7 +40,9 @@ try{
  if(mode==='after'){
   assert.equal(await native.count(),0)
   const combo=page.getByRole('combobox',{name:'内容类型'})
-  await combo.click()
+  await combo.waitFor({state:'visible'})
+  // Element Plus exposes an input for accessibility; the wrapper is the pointer target.
+  await page.locator('.catalog-filters .el-select__wrapper').click()
   await page.getByRole('option',{name:'疾病主题'}).waitFor({state:'visible'})
   await capture('desktop-open-select')
   await page.getByRole('option',{name:'疾病主题'}).click()
