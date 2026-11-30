@@ -40,6 +40,12 @@ const filteredEntityOptions = computed(() => {
 })
 const visibleNodes = computed(() => graph.value?.nodes ?? pathNodes.value)
 const visibleEdges = computed(() => graph.value?.edges ?? pathEdges.value)
+const selectedNodeEdges = computed(() => {
+  const selectedId = selectedNode.value?.id
+  return selectedId
+    ? visibleEdges.value.filter((edge) => edge.fromId === selectedId || edge.toId === selectedId)
+    : []
+})
 
 const nodeLabel: Record<GraphNode['kind'], string> = {
   anatomy: '解剖',
@@ -59,6 +65,14 @@ const relationLabels: Record<string, string> = {
 
 function relationLabel(type: string) {
   return relationLabels[type] || type
+}
+
+function filterEntityOptions(query: string) {
+  entitySearch.value = query
+}
+
+function resetEntitySearch() {
+  entitySearch.value = ''
 }
 
 function graphNodeLabel(id: string) {
@@ -211,8 +225,8 @@ function renderGraph() {
   if (!elements.length) return
   cy.resize()
   cy.add(elements)
-  cy.layout({ name: 'breadthfirst', directed: true, fit: true, padding: 40, spacingFactor: 0.9 }).run()
-  cy.fit(cy.elements(), 40)
+  cy.layout({ name: 'breadthfirst', directed: true, fit: true, padding: 56, spacingFactor: 1.08, nodeDimensionsIncludeLabels: true }).run()
+  cy.fit(cy.elements(), 56)
 }
 
 function selectEdge(edge: GraphEdge) {
@@ -241,12 +255,12 @@ onMounted(() => {
     minZoom: 0.35,
     maxZoom: 2.2,
     style: [
-      { selector: 'node', style: { label: 'data(label)', 'text-wrap': 'wrap', 'text-max-width': '120px', 'font-size': '12px', color: palette.text, 'text-valign': 'center', 'text-halign': 'center', width: '120px', height: '50px', shape: 'round-rectangle', 'background-color': palette.node, 'border-width': '1px', 'border-color': palette.border } },
+      { selector: 'node', style: { label: 'data(label)', 'text-wrap': 'wrap', 'text-max-width': '152px', 'font-size': '14px', color: palette.text, 'text-valign': 'center', 'text-halign': 'center', width: '168px', height: '64px', shape: 'round-rectangle', 'background-color': palette.node, 'border-width': '1px', 'border-color': palette.border } },
       { selector: 'edge', style: { label: '', width: '1.5px', 'line-color': palette.edge, 'target-arrow-color': palette.edge, 'target-arrow-shape': 'triangle', 'curve-style': 'bezier' } },
-      { selector: 'edge:selected', style: { label: 'data(label)', 'font-size': '12px', color: palette.text, 'text-background-color': palette.canvas, 'text-background-opacity': 1, 'text-background-padding': '4px' } },
+      { selector: 'edge:selected', style: { label: 'data(label)', 'font-size': '13px', color: palette.text, 'text-background-color': palette.canvas, 'text-background-opacity': 1, 'text-background-padding': '5px' } },
       { selector: ':selected', style: { 'border-width': '3px', 'border-color': palette.accent, 'line-color': palette.accent, 'target-arrow-color': palette.accent } },
     ],
-    layout: { name: 'breadthfirst', directed: true, fit: true, padding: 40, spacingFactor: 0.9 },
+    layout: { name: 'breadthfirst', directed: true, fit: true, padding: 56, spacingFactor: 1.08, nodeDimensionsIncludeLabels: true },
   })
   cy.on('tap', 'edge', (event) => {
     selectedEdge.value = event.target.data('relation') as GraphEdge
@@ -300,42 +314,69 @@ onBeforeUnmount(() => {
       </header>
 
       <section class="graph-search-panel" aria-label="关系查询">
-        <p class="graph-section-label">起始结构</p>
-        <div class="graph-input-group graph-input-stacked">
-          <label>
-            <span>搜索知识实体</span>
-            <input v-model="entitySearch" maxlength="100" placeholder="按名称或 ID 筛选" autocomplete="off" />
-          </label>
-          <label>
-            <span>中心实体</span>
-            <select v-model="startId">
-              <option value="">选择知识实体</option>
-              <option v-for="entity in filteredEntityOptions" :key="entity.id" :value="entity.id" :title="`${entity.enName || entity.zhName} · ${entity.id}`">{{ entity.zhName }}</option>
-            </select>
-          </label>
-          <button class="primary-button" type="button" :disabled="loading" @click="loadNeighborhood">{{ loading ? '查询中…' : '查询 2 跳邻域' }}</button>
+        <div class="graph-query-block">
+          <div class="graph-query-heading">
+            <h2 class="graph-section-label">查询邻域</h2>
+            <span>2 跳</span>
+          </div>
+          <div class="graph-input-group graph-input-stacked">
+            <label>
+              <span>中心实体</span>
+              <el-select
+                v-model="startId"
+                class="graph-entity-select"
+                aria-label="中心实体"
+                placeholder="搜索知识实体"
+                filterable
+                clearable
+                :filter-method="filterEntityOptions"
+                popper-class="graph-select-popper"
+                @change="resetEntitySearch"
+              >
+                <el-option v-for="entity in filteredEntityOptions" :key="entity.id" :value="entity.id" :label="entity.zhName" :title="`${entity.enName || entity.zhName} · ${entity.id}`" />
+              </el-select>
+            </label>
+            <button class="primary-button" type="button" :disabled="loading" @click="loadNeighborhood">{{ loading ? '查询中…' : '查看 2 跳邻域' }}</button>
+          </div>
         </div>
 
-        <p class="graph-section-label graph-section-gap">有向路径</p>
-        <div class="graph-input-group graph-input-stacked">
-          <label>
-            <span>终点实体</span>
-            <select v-model="targetId">
-              <option value="">选择终点实体</option>
-              <option v-for="entity in entityOptions" :key="entity.id" :value="entity.id" :title="`${entity.enName || entity.zhName} · ${entity.id}`">{{ entity.zhName }}</option>
-            </select>
-          </label>
-          <button class="secondary-button" type="button" :disabled="loading" @click="findPath">查找最多 3 跳路径</button>
+        <div class="graph-query-block graph-path-query">
+          <div class="graph-query-heading">
+            <h2 class="graph-section-label">有向路径</h2>
+            <span>最多 3 跳</span>
+          </div>
+          <p class="graph-path-context">起点使用当前中心实体</p>
+          <div class="graph-input-group graph-input-stacked">
+            <label>
+              <span>终点实体</span>
+              <el-select
+                v-model="targetId"
+                class="graph-entity-select"
+                aria-label="终点实体"
+                placeholder="搜索终点实体"
+                filterable
+                clearable
+                :filter-method="filterEntityOptions"
+                popper-class="graph-select-popper"
+                @change="resetEntitySearch"
+              >
+                <el-option v-for="entity in filteredEntityOptions" :key="entity.id" :value="entity.id" :label="entity.zhName" :title="`${entity.enName || entity.zhName} · ${entity.id}`" />
+              </el-select>
+            </label>
+            <button class="secondary-button" type="button" :disabled="loading" @click="findPath">查找关系路径</button>
+          </div>
         </div>
 
         <p class="field-note">仅可选择当前模式提供的知识实体。请勿输入个人健康描述、病历或正在发生的症状。</p>
       </section>
 
       <section class="graph-rail-stats" aria-label="知识图谱统计">
-        <p class="graph-section-label">图谱统计</p>
-        <div><span>实体</span><strong>{{ stats?.entityCount ?? '—' }}</strong></div>
-        <div><span>关系</span><strong>{{ stats?.relationCount ?? '—' }}</strong></div>
-        <div><span>来源</span><strong>{{ stats?.sourceCount ?? '—' }}</strong></div>
+        <p class="graph-section-label">当前数据</p>
+        <div class="graph-stat-grid">
+          <div><strong>{{ stats?.entityCount ?? '—' }}</strong><span>实体</span></div>
+          <div><strong>{{ stats?.relationCount ?? '—' }}</strong><span>关系</span></div>
+          <div><strong>{{ stats?.sourceCount ?? '—' }}</strong><span>来源</span></div>
+        </div>
       </section>
 
       <p v-if="error" class="inline-error graph-error" role="alert">
@@ -347,48 +388,50 @@ onBeforeUnmount(() => {
     <main class="graph-network-panel" aria-label="知识关系网络">
       <header class="graph-network-heading">
         <div>
-          <strong>{{ graph?.nodes.length ? '查询结果' : '关系网络' }}</strong>
-          <span>{{ loading ? '正在查询…' : graph?.graphVersion ? `图谱版本 ${graph.graphVersion}` : '仅显示当前模式可查询的关系' }}</span>
+          <strong>{{ queryMode === 'path' ? '有向关系路径' : graph?.nodes.length ? `${graphNodeLabel(startId)}关系网络` : '关系网络' }}</strong>
+          <span>{{ loading ? '正在查询…' : graph?.graphVersion ? `数据版本 ${graph.graphVersion}` : '仅显示当前模式可查询的关系' }}</span>
         </div>
         <div v-if="graph || pathNodes.length" class="graph-result-counts">
-          <span>{{ graph?.nodes.length ?? pathNodes.length }} 个节点</span>
-          <span>{{ graph?.edges.length ?? pathEdges.length }} 条关系</span>
+          <span><strong>{{ graph?.nodes.length ?? pathNodes.length }}</strong> 个节点</span>
+          <span><strong>{{ graph?.edges.length ?? pathEdges.length }}</strong> 条关系</span>
         </div>
       </header>
 
       <section class="graph-workspace" aria-label="知识关系可视化">
         <div class="cytoscape-canvas" ref="cyHost" data-testid="graph-canvas"></div>
         <div v-if="(graph?.nodes.length ?? pathNodes.length) === 0" class="graph-empty" data-testid="graph-empty">
-          <span class="graph-empty-mark" aria-hidden="true">↗</span>
           <strong>{{ loading ? '正在读取图谱关系…' : queryMode ? '当前查询没有可展示的关系' : '选择中心实体查看关系' }}</strong>
           <p v-if="stats">当前可查询数据包含 {{ stats.entityCount }} 个实体、{{ stats.relationCount }} 条关系。</p>
           <p v-else>正在读取实际图谱统计；连接失败时不会回退到预绘制的示例数据。</p>
         </div>
       </section>
-      <nav v-if="visibleNodes.length || visibleEdges.length" class="graph-accessible-index" aria-label="键盘可操作的图谱内容">
-        <div v-if="visibleNodes.length" class="graph-accessible-group">
-          <span>节点</span>
-          <button v-for="node in visibleNodes" :key="node.id" type="button" @click="loadNodeDetails(node)">{{ node.label }}</button>
-        </div>
-        <div v-if="visibleEdges.length" class="graph-accessible-group">
-          <span>关系</span>
-          <button
-            v-for="edge in visibleEdges"
-            :key="edge.id"
-            type="button"
-            :title="`${edge.fromId} → ${edge.toId}`"
-            :aria-label="`${relationLabel(edge.type)}：${graphNodeLabel(edge.fromId)}到${graphNodeLabel(edge.toId)}，${edge.fromId}到${edge.toId}`"
-            @click="selectEdge(edge)"
-          >{{ relationLabel(edge.type) }} · {{ graphNodeLabel(edge.fromId) }} → {{ graphNodeLabel(edge.toId) }}</button>
-        </div>
-      </nav>
+      <details v-if="visibleNodes.length || visibleEdges.length" class="graph-accessible-index">
+        <summary>用列表浏览节点与关系 <span>{{ visibleNodes.length }} 个节点 · {{ visibleEdges.length }} 条关系</span></summary>
+        <nav class="graph-accessible-list" aria-label="键盘可操作的图谱内容">
+          <div v-if="visibleNodes.length" class="graph-accessible-group">
+            <span>节点</span>
+            <button v-for="node in visibleNodes" :key="node.id" type="button" @click="loadNodeDetails(node)">{{ node.label }}</button>
+          </div>
+          <div v-if="visibleEdges.length" class="graph-accessible-group">
+            <span>关系</span>
+            <button
+              v-for="edge in visibleEdges"
+              :key="edge.id"
+              type="button"
+              :title="`${edge.fromId} → ${edge.toId}`"
+              :aria-label="`${relationLabel(edge.type)}：${graphNodeLabel(edge.fromId)}到${graphNodeLabel(edge.toId)}，${edge.fromId}到${edge.toId}`"
+              @click="selectEdge(edge)"
+            >{{ relationLabel(edge.type) }} · {{ graphNodeLabel(edge.fromId) }} → {{ graphNodeLabel(edge.toId) }}</button>
+          </div>
+        </nav>
+      </details>
       <footer class="graph-network-footer">
         <span>关系依据来源引用链绘制</span>
         <span>拖动画布以调整视图</span>
       </footer>
     </main>
 
-    <aside class="graph-relation-rail" aria-label="关系详情与来源">
+    <aside class="graph-relation-rail" :class="{ 'is-detail-selected': selectedNode || selectedEdge }" aria-label="关系详情与来源">
       <header class="graph-rail-heading relation-rail-heading">
         <h2>{{ selectedNode ? '实体详情' : '关系详情' }}</h2>
       </header>
@@ -401,9 +444,30 @@ onBeforeUnmount(() => {
           <div class="graph-selected-relation">
             <span class="relation-kind">{{ nodeLabel[selectedEntity.kind] }}</span>
             <strong>{{ selectedEntity.zhName }}</strong>
-            <small>{{ selectedEntity.id }}</small>
+            <small v-if="selectedEntity.enName" class="graph-entity-en-name">{{ selectedEntity.enName }}</small>
+            <small class="graph-entity-id">{{ selectedEntity.id }}</small>
           </div>
           <p class="graph-node-summary">{{ selectedEntity.summary }}</p>
+          <section class="graph-node-relations" aria-label="当前图谱中的直接关系">
+            <header class="graph-node-section-heading">
+              <h3>直接关系</h3>
+              <span>{{ selectedNodeEdges.length }} 条</span>
+            </header>
+            <button
+              v-for="edge in selectedNodeEdges"
+              :key="edge.id"
+              class="graph-node-relation"
+              type="button"
+              :aria-label="`${relationLabel(edge.type)}：${graphNodeLabel(edge.fromId)}到${graphNodeLabel(edge.toId)}，查看来源`"
+              @click="selectEdge(edge)"
+            >
+              <span class="graph-node-relation-kind">{{ relationLabel(edge.type) }}</span>
+              <span class="graph-node-relation-flow">
+                {{ graphNodeLabel(edge.fromId) }} <span aria-hidden="true">→</span> {{ graphNodeLabel(edge.toId) }}
+              </span>
+            </button>
+            <p v-if="!selectedNodeEdges.length" class="graph-node-relations-empty">当前查询结果中没有与此实体直接相连的关系。</p>
+          </section>
           <div class="detail-links">
             <RouterLink :to="{ path: '/atlas', query: { entityId: selectedEntity.id } }">打开百科详情</RouterLink>
             <RouterLink v-if="meshEntityIds.has(selectedEntity.id)" :to="{ path: '/explore', query: { entityId: selectedEntity.id } }">在 3D 中定位</RouterLink>
@@ -422,16 +486,19 @@ onBeforeUnmount(() => {
           <small>{{ selectedEdge.toId }}</small>
         </div>
         <dl class="graph-relation-meta">
-          <div><dt>Statement</dt><dd>{{ selectedEdge.statementId }}</dd></div>
+          <div><dt>陈述 ID</dt><dd>{{ selectedEdge.statementId }}</dd></div>
           <div><dt>来源</dt><dd>{{ selectedEdge.sourceIds.join('、') }}</dd></div>
         </dl>
         <SourceList :source-ids="selectedEdge.sourceIds" label="查看关系来源" />
         <p class="graph-relation-note">关系方向和语义可通过来源条目追踪；结构相邻不表示血液会直接流过。</p>
       </template>
       <div v-else class="graph-relation-empty">
-        <span aria-hidden="true">⌁</span>
-        <strong>选择一条关系</strong>
-        <p>运行查询后，在网络中选择边，查看对应的陈述与来源 ID。</p>
+        <strong>从关系开始阅读</strong>
+        <p>点击画布中的连线，可查看关系方向、陈述 ID 与可追溯来源。</p>
+        <ol class="graph-detail-steps" aria-label="查看关系步骤">
+          <li><span>01</span>选中一条关系</li>
+          <li><span>02</span>核对来源引用</li>
+        </ol>
       </div>
       <div class="graph-relation-legend">
         <p class="graph-section-label">阅读图谱</p>

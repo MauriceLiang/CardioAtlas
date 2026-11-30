@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-29",
+  "route": "/atlas",
+  "scope": "医学百科知识目录顶部间距、搜索筛选控件和响应式布局",
+  "chromium": {
+    "desktop": {
+      "viewport": { "width": 1440, "height": 900, "scrollWidth": 1440 },
+      "workspaceHeader": { "x": 0, "y": 72, "width": 1440, "height": 105 },
+      "sectionNav": { "x": 64, "y": 140, "width": 1312, "height": 37 },
+      "pageHeading": { "x": 64, "y": 189, "width": 1312, "height": 65 },
+      "searchInput": { "x": 85, "y": 311, "width": 486, "height": 40 },
+      "select": { "x": 581, "y": 311, "width": 170, "height": 40 },
+      "submit": { "x": 761, "y": 311, "width": 60, "height": 40 }
+    },
+    "mobile": {
+      "viewport": { "width": 390, "height": 844, "scrollWidth": 390 },
+      "workspaceHeader": { "x": 0, "y": 112, "width": 390, "height": 94 },
+      "sectionNav": { "x": 16, "y": 169, "width": 358, "height": 37 },
+      "pageHeading": { "x": 12, "y": 216, "width": 366, "height": 143 },
+      "searchInput": { "x": 23, "y": 404, "width": 344, "height": 36 },
+      "select": { "x": 23, "y": 466, "width": 280, "height": 36 },
+      "submit": { "x": 311, "y": 466, "width": 56, "height": 36 },
+      "menu": { "x": 24, "y": 514.98, "width": 278, "height": 184.02 }
+    },
+    "menuOptions": ["全部类型", "解剖结构", "疾病主题", "病理机制", "常见表现"],
+    "interactions": {
+      "keyboardSelection": {
+        "keys": ["ArrowDown", "Return"],
+        "selectedKind": "anatomy",
+        "url": "/atlas?kind=anatomy",
+        "resultCount": 15
+      },
+      "search": {
+        "query": "冠状动脉",
+        "kind": "anatomy",
+        "url": "/atlas?q=冠状动脉&kind=anatomy",
+        "resultCount": 3
+      },
+      "clearFilters": { "url": "/atlas", "resultCount": 23 }
+    },
+    "pageErrors": []
+  },
+  "safari": {
+    "route": "/atlas?entityId=condition.coronary_heart_disease",
+    "visualReview": "PASS",
+    "observations": [
+      "医学百科页面正确显示在现有 Safari 标签页。",
+      "顶部标题、子导航、筛选卡片与右侧详情的紧凑布局生效。",
+      "搜索框和内容类型控件等高，查询按钮不再占据过宽/过高空间。"
+    ]
+  }
+}

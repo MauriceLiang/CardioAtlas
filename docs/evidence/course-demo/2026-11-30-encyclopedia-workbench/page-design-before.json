@@ -1,0 +1,111 @@
+{
+  "verification": "NOT_VERIFIED",
+  "status": "REVIEW_REQUIRED",
+  "composition": {
+    "verification": "NOT_VERIFIED",
+    "status": "REVIEW_REQUIRED",
+    "coverage": {
+      "rootFound": true,
+      "controls": 24,
+      "fields": 1,
+      "regions": 1,
+      "surfaces": 4,
+      "headings": 4
+    },
+    "candidates": [
+      {
+        "code": "ACTION_PROPORTION_REVIEW",
+        "paths": [
+          "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > form:nth-child(1) > button:nth-child(3)"
+        ],
+        "detail": "Short text action has a tall capsule or near-square silhouette; compare real label, padding, target size and neighboring controls.",
+        "metrics": {
+          "height": 40,
+          "textHeight": 15,
+          "width": 60,
+          "pill": false
+        }
+      },
+      {
+        "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+        "paths": [
+          "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+          "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+        ],
+        "detail": "Global navigation and main use different horizontal extents; review full-page alignment rather than force matching widths.",
+        "metrics": {
+          "leftDelta": 311,
+          "rightDelta": -237
+        }
+      },
+      {
+        "code": "STRETCHED_PEER_SURFACE_REVIEW",
+        "paths": [
+          "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > aside:nth-child(2)",
+          "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1)"
+        ],
+        "detail": "Equal-height side-by-side surfaces contain substantial unused space; review master/detail, sticky/scroll behavior and content-driven height.",
+        "metrics": {
+          "unusedBottom": 283,
+          "height": 689
+        }
+      },
+      {
+        "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+        "paths": [
+          "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)"
+        ],
+        "detail": "Review visible page/section title independently of navigation: what task information would be lost without its visual header? Check semantic heading and route orientation.",
+        "metrics": {}
+      },
+      {
+        "code": "PAGE_INTRO_NECESSITY_REVIEW",
+        "paths": [
+          "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > p:nth-child(2)"
+        ],
+        "detail": "Review each clause of introductory copy against the task, navigation and controls; preserve unique constraints, sources, guidance and warnings.",
+        "metrics": {}
+      },
+      {
+        "code": "DUPLICATE_NAV_ENTRY_REVIEW",
+        "paths": [
+          "body > div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2) > a:nth-child(1)",
+          "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > a:nth-child(2)"
+        ],
+        "detail": "Same internal destination exists in navigation and content; verify contextual shortcut value before retaining or removing it.",
+        "metrics": {}
+      }
+    ],
+    "scope": "Whole-page heuristic review; visual design intent, source ownership, real data and screenshot judgment still required.",
+    "informationNecessity": {
+      "headings": 1,
+      "activeNavigation": 2,
+      "introductions": 1,
+      "notices": 0,
+      "documentTitlePresent": true
+    }
+  },
+  "forms": {
+    "verification": "NOT_VERIFIED",
+    "status": "NO_CANDIDATES_OBSERVED",
+    "coverage": {
+      "controls": 24,
+      "pairs": 0,
+      "rootFound": true
+    },
+    "candidates": [],
+    "pairs": [],
+    "selectionInventory": {
+      "nativeSelect": 0,
+      "customOrLibrarySelection": 1
+    },
+    "selectionControls": [
+      {
+        "path": "#el-id-7467-7",
+        "implementation": "custom_or_library_selection"
+      }
+    ],
+    "scope": "Geometry and ownership candidates only; actual platform popup, semantics, interaction and screenshots require review."
+  },
+  "scope": "Whole-page and control candidates; separate semantic, source, interaction and visual review required."
+}

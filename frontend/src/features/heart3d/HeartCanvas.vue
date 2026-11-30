@@ -56,6 +56,7 @@ type FlowRouteVisual = { route: HraFlowRoute; points: [number, number, number][]
 const props = defineProps<{
   entityId: string | null
   mode: ModelMode
+  hideCredit?: boolean
   flowDemo?: boolean
   flowPlaying?: boolean
   flowSpeed?: number
@@ -909,7 +910,7 @@ defineExpose({
         <span>{{ errorMessage }}</span>
         <el-button size="small" @click="init">重试</el-button>
       </div>
-      <span v-if="state === 'ready'" class="canvas-credit">
+      <span v-if="state === 'ready' && !props.hideCredit" class="canvas-credit">
         {{ props.flowDemo ? 'Human Reference Atlas · 同一 HRA 心脏模型叠加冠脉路径' : props.mode === 'showcase' ? 'neshallads · Sketchfab · CC BY 4.0 · 整体外观' : 'HRA · CC BY 4.0 · 静态细部定位' }}
       </span>
     </div>

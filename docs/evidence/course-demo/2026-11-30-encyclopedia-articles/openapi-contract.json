@@ -1,0 +1,27 @@
+{
+  "result": "PASS",
+  "checkedPaths": [
+    "/api/v1/health",
+    "/api/v1/catalog/entities",
+    "/api/v1/catalog/entities/{entity_id}",
+    "/api/v1/catalog/sources",
+    "/api/v1/catalog/sources/{source_id}",
+    "/api/v1/symptoms",
+    "/api/v1/symptoms/{symptom_id}/associations",
+    "/api/v1/mechanisms",
+    "/api/v1/mechanisms/{mechanism_id}",
+    "/api/v1/present/topics",
+    "/api/v1/present/topics/{topic_id}",
+    "/api/v1/present/topics/{topic_id}/handout",
+    "/api/v1/visual/manifest",
+    "/api/v1/visual/mesh-education",
+    "/api/v1/visual/scenes/{scene_id}",
+    "/api/v1/graph/neighborhood",
+    "/api/v1/graph/path",
+    "/api/v1/graph/stats",
+    "/api/v1/retrieval/search",
+    "/api/v1/assistant/explain"
+  ],
+  "checkedOperationCount": 20,
+  "unimplementedContractPaths": 0
+}

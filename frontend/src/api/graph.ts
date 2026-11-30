@@ -14,6 +14,18 @@ export interface Entity {
   aliases?: string[]
 }
 
+export interface CourseEducationSection {
+  heading: string
+  paragraphs: string[]
+}
+
+export interface CourseEducation {
+  revision: string
+  checkedAt: string
+  sourceIds: string[]
+  sections: CourseEducationSection[]
+}
+
 export interface Source {
   id: string
   title: string
@@ -63,6 +75,15 @@ export interface VisualManifest {
   meshMappings: { entityId: string; meshNames: string[]; renderMode: 'mesh' | 'diagram' | 'none' }[]
   sceneIds: string[]
   license: string
+}
+
+export interface MeshEducation {
+  sourceConceptId: string
+  title: string
+  textZh: string
+  sourceIds: string[]
+  sources: Source[]
+  disclaimer: string
 }
 
 export interface GraphStats {
@@ -187,7 +208,7 @@ export function listEntities(options: {
 }
 
 export function getEntity(id: string, signal?: AbortSignal) {
-  return get<{ entity: Entity; sourceIds: string[]; visual: Record<string, unknown> }>(
+  return get<{ entity: Entity; sourceIds: string[]; visual: Record<string, unknown>; courseEducation?: CourseEducation | null }>(
     `/catalog/entities/${encodeURIComponent(id)}`,
     signal,
   )
@@ -224,6 +245,11 @@ export function getSymptomAssociations(id: string, depth = 2, signal?: AbortSign
 
 export function getVisualManifest(signal?: AbortSignal) {
   return get<VisualManifest>('/visual/manifest', signal)
+}
+
+export function getMeshEducation(sourceConceptId: string, signal?: AbortSignal) {
+  const params = new URLSearchParams({ source_concept_id: sourceConceptId })
+  return get<MeshEducation>(`/visual/mesh-education?${params}`, signal)
 }
 
 export function listSymptoms(signal?: AbortSignal) {

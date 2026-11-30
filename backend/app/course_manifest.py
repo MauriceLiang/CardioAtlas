@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import json
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,16 @@ def load_course_manifest(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
             raise ValueError(f"课程内容 manifest 的 {field} 存在重复 ID")
     if not isinstance(payload.get("meshMappings"), list):
         raise ValueError("课程内容 manifest 缺少 meshMappings")
+    mesh_education_ids = payload.get("meshEducationConceptIds")
+    if (
+        not isinstance(mesh_education_ids, list)
+        or any(
+            not isinstance(value, str) or not re.fullmatch(r"(?:UBERON|FMA):\d+", value)
+            for value in mesh_education_ids
+        )
+        or len(mesh_education_ids) != len(set(mesh_education_ids))
+    ):
+        raise ValueError("课程内容 manifest 的 meshEducationConceptIds 必须为不重复的外部概念编号列表")
     if not isinstance(payload.get("sourceHostAllowlist"), list):
         raise ValueError("课程内容 manifest 缺少来源域名 allowlist")
     return payload

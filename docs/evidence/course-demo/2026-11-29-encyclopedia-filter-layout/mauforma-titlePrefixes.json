@@ -1,0 +1,7 @@
+{
+  "status": "NO_CANDIDATES_OBSERVED",
+  "verification": "NOT_VERIFIED",
+  "inspected_headings": 2,
+  "candidates": [],
+  "scope": "Rendered DOM structural hints; style-independent, not semantic classification or full visual coverage"
+}

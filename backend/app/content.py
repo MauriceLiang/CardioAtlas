@@ -10,6 +10,8 @@ from pydantic import ConfigDict, Field, ValidationError
 from app.assets import MESH_MAP_PATH, verify_model_asset
 from app.contracts import (
     CanonicalId,
+    CourseEducationData,
+    CourseEducationSection,
     PublicSource,
     ReviewStatus,
     SceneData,
@@ -62,6 +64,25 @@ class TeachingTopicRecord(StrictContract):
     steps: list[TeachingStep] = Field(min_length=1)
     teachBackQuestions: list[str]
     disclaimer: str = Field(min_length=1)
+
+
+class MeshEducationRecord(StrictContract):
+    sourceConceptId: str = Field(pattern=r"^(UBERON|FMA):\d+$")
+    title: str = Field(min_length=1, max_length=120)
+    textZh: str = Field(min_length=1, max_length=1000)
+    sourceIds: list[CanonicalId] = Field(min_length=1)
+    reviewStatus: ReviewStatus
+    checkedAt: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    revision: str = Field(min_length=1, max_length=40)
+
+
+class CourseEducationRecord(StrictContract):
+    entityId: CanonicalId
+    revision: str = Field(min_length=1, max_length=40)
+    reviewStatus: ReviewStatus
+    checkedAt: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    sourceIds: list[CanonicalId] = Field(min_length=1)
+    sections: list[CourseEducationSection] = Field(min_length=2, max_length=6)
 
 
 def _read_json_records(directory: Path, model: type[StrictContract]) -> list[StrictContract]:
@@ -371,3 +392,78 @@ class ContentCatalog:
 
     def has_unapproved_scene(self, scene_id: str) -> bool:
         return scene_id in self._snapshot()["allSceneIds"]
+
+    def mesh_education(self, source_concept_id: str) -> dict[str, object] | None:
+        """Return source-backed structure education only when the publication gates allow it."""
+        manifest = self.course_manifest
+        if manifest is not None and source_concept_id not in set(manifest.get("meshEducationConceptIds", [])):
+            return None
+
+        records = _read_jsonl(self.data_root / "demo" / "heart_mesh_education.jsonl", MeshEducationRecord)
+        record = next((item for item in records if item.sourceConceptId == source_concept_id), None)
+        if record is None or not self._is_visible(record.reviewStatus):
+            return None
+        if manifest is not None and not set(record.sourceIds).issubset(course_id_set(manifest, "sourceIds")):
+            return None
+
+        sources = _read_jsonl(self.data_root / "seeds" / "sources.jsonl", SourceRecord)
+        public_sources = {
+            item.id: item
+            for item in sources
+            if self._is_visible(item.reviewStatus)
+            and (manifest is None or item.id in course_id_set(manifest, "sourceIds"))
+        }
+        if not set(record.sourceIds).issubset(public_sources):
+            return None
+
+        return {
+            "sourceConceptId": record.sourceConceptId,
+            "title": record.title,
+            "textZh": record.textZh,
+            "sourceIds": record.sourceIds,
+            "sources": [
+                PublicSource(
+                    id=public_sources[source_id].id,
+                    title=public_sources[source_id].title,
+                    url=public_sources[source_id].url,
+                    licenseNote=public_sources[source_id].licenseNote,
+                    checkedAt=public_sources[source_id].checkedAt.isoformat(),
+                )
+                for source_id in record.sourceIds
+            ],
+            "disclaimer": "一般解剖知识，仅供学习；参考模型不代表个体解剖，也不用于诊断或判断个人血流。",
+        }
+
+    def encyclopedia_article(self, entity_id: str) -> dict[str, object] | None:
+        """Return source-backed encyclopedia detail only for the course manifest allowlist."""
+        manifest = self.course_manifest
+        if manifest is None or entity_id not in course_id_set(manifest, "entityIds"):
+            return None
+
+        records = _read_jsonl(self.data_root / "demo" / "encyclopedia_articles.jsonl", CourseEducationRecord)
+        matches = [record for record in records if record.entityId == entity_id]
+        if len(matches) > 1:
+            raise ValueError(f"课程百科介绍存在重复实体记录：{entity_id}")
+        if not matches:
+            return None
+
+        record = matches[0]
+        allowed_sources = course_id_set(manifest, "sourceIds")
+        if not self._is_visible(record.reviewStatus) or not set(record.sourceIds).issubset(allowed_sources):
+            return None
+
+        sources = _read_jsonl(self.data_root / "seeds" / "sources.jsonl", SourceRecord)
+        public_source_ids = {
+            source.id
+            for source in sources
+            if self._is_visible(source.reviewStatus) and source.id in allowed_sources
+        }
+        if not set(record.sourceIds).issubset(public_source_ids):
+            return None
+
+        return CourseEducationData(
+            revision=record.revision,
+            checkedAt=record.checkedAt,
+            sourceIds=record.sourceIds,
+            sections=record.sections,
+        ).model_dump(mode="json")

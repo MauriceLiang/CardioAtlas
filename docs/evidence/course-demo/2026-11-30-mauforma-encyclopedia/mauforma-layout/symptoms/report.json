@@ -1,0 +1,744 @@
+{
+  "url": "http://127.0.0.1:5174/atlas/symptoms",
+  "generated_at": "2026-11-30T00:20:56.572Z",
+  "scope": "real browser geometry only; NOT visual aesthetics, WCAG or data quality",
+  "viewports": [
+    {
+      "viewport": "1440x900",
+      "status": "REVIEW_REQUIRED",
+      "issues": [],
+      "warnings": [
+        "Small visible ending gap (0px): inspect page-end padding and safe area",
+        "Small visible ending gap (0px): inspect page-end padding and safe area"
+      ],
+      "screenshots": [
+        "1440x900-initial.png",
+        "1440x900-end.png"
+      ],
+      "labelCollisionAudit": {
+        "initial": {
+          "passed": true,
+          "status": "NO_COLLISIONS_OBSERVED",
+          "issues": [],
+          "coverage": {
+            "compactLabels": 5,
+            "textFragments": 19,
+            "pairsChecked": 10,
+            "limited": false
+          },
+          "scope": "Rendered DOM geometry for compact labels and text only; no Canvas/image-text OCR, no proof of correct meaning or visual quality"
+        },
+        "end": {
+          "passed": true,
+          "status": "NO_COLLISIONS_OBSERVED",
+          "issues": [],
+          "coverage": {
+            "compactLabels": 5,
+            "textFragments": 19,
+            "pairsChecked": 10,
+            "limited": false
+          },
+          "scope": "Rendered DOM geometry for compact labels and text only; no Canvas/image-text OCR, no proof of correct meaning or visual quality"
+        }
+      },
+      "surfaceEdgeAudit": {
+        "initial": {
+          "passed": true,
+          "issues": [],
+          "coverage": {
+            "surfaces": 7
+          },
+          "scope": "Rendered heuristic candidates; review screenshots, warnings, unscanned states and semantic roles before verification."
+        },
+        "end": {
+          "passed": true,
+          "issues": [],
+          "coverage": {
+            "surfaces": 7
+          },
+          "scope": "Rendered heuristic candidates; review screenshots, warnings, unscanned states and semantic roles before verification."
+        }
+      },
+      "formControlReview": {
+        "initial": {
+          "verification": "NOT_VERIFIED",
+          "status": "NO_CANDIDATES_OBSERVED",
+          "coverage": {
+            "controls": 3,
+            "pairs": 0,
+            "rootFound": true
+          },
+          "candidates": [],
+          "pairs": [],
+          "selectionInventory": {
+            "nativeSelect": 0,
+            "customOrLibrarySelection": 0
+          },
+          "selectionControls": [],
+          "scope": "Geometry and ownership candidates only; actual platform popup, semantics, interaction and screenshots require review."
+        },
+        "end": {
+          "verification": "NOT_VERIFIED",
+          "status": "NO_CANDIDATES_OBSERVED",
+          "coverage": {
+            "controls": 3,
+            "pairs": 0,
+            "rootFound": true
+          },
+          "candidates": [],
+          "pairs": [],
+          "selectionInventory": {
+            "nativeSelect": 0,
+            "customOrLibrarySelection": 0
+          },
+          "selectionControls": [],
+          "scope": "Geometry and ownership candidates only; actual platform popup, semantics, interaction and screenshots require review."
+        }
+      },
+      "pageCompositionReview": {
+        "initial": {
+          "verification": "NOT_VERIFIED",
+          "status": "REVIEW_REQUIRED",
+          "coverage": {
+            "rootFound": true,
+            "controls": 3,
+            "fields": 0,
+            "regions": 1,
+            "surfaces": 4,
+            "headings": 4
+          },
+          "candidates": [
+            {
+              "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+              "paths": [
+                "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+              ],
+              "detail": "Global navigation and main use different horizontal extents; review full-page alignment rather than force matching widths.",
+              "metrics": {
+                "leftDelta": 311,
+                "rightDelta": -237
+              }
+            },
+            {
+              "code": "STRETCHED_PEER_SURFACE_REVIEW",
+              "paths": [
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(3) > section:nth-child(1)",
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(3) > section:nth-child(2)"
+              ],
+              "detail": "Equal-height side-by-side surfaces contain substantial unused space; review master/detail, sticky/scroll behavior and content-driven height.",
+              "metrics": {
+                "unusedBottom": 290,
+                "height": 637
+              }
+            },
+            {
+              "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)"
+              ],
+              "detail": "Review visible page/section title independently of navigation: what task information would be lost without its visual header? Check semantic heading and route orientation.",
+              "metrics": {}
+            },
+            {
+              "code": "NAV_HEADING_SEMANTIC_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)",
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > header:nth-child(1) > nav:nth-child(1) > a:nth-child(2)"
+              ],
+              "detail": "Active navigation and heading share wording; compare their actual information roles, including paraphrases, not just literal duplicates.",
+              "metrics": {}
+            },
+            {
+              "code": "PAGE_INTRO_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > p:nth-child(2)"
+              ],
+              "detail": "Review each clause of introductory copy against the task, navigation and controls; preserve unique constraints, sources, guidance and warnings.",
+              "metrics": {}
+            }
+          ],
+          "scope": "Whole-page heuristic review; visual design intent, source ownership, real data and screenshot judgment still required.",
+          "informationNecessity": {
+            "headings": 2,
+            "activeNavigation": 2,
+            "introductions": 1,
+            "notices": 0,
+            "documentTitlePresent": true
+          }
+        },
+        "end": {
+          "verification": "NOT_VERIFIED",
+          "status": "REVIEW_REQUIRED",
+          "coverage": {
+            "rootFound": true,
+            "controls": 3,
+            "fields": 0,
+            "regions": 1,
+            "surfaces": 4,
+            "headings": 4
+          },
+          "candidates": [
+            {
+              "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+              "paths": [
+                "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+              ],
+              "detail": "Global navigation and main use different horizontal extents; review full-page alignment rather than force matching widths.",
+              "metrics": {
+                "leftDelta": 311,
+                "rightDelta": -237
+              }
+            },
+            {
+              "code": "STRETCHED_PEER_SURFACE_REVIEW",
+              "paths": [
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(3) > section:nth-child(1)",
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(3) > section:nth-child(2)"
+              ],
+              "detail": "Equal-height side-by-side surfaces contain substantial unused space; review master/detail, sticky/scroll behavior and content-driven height.",
+              "metrics": {
+                "unusedBottom": 290,
+                "height": 637
+              }
+            },
+            {
+              "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)"
+              ],
+              "detail": "Review visible page/section title independently of navigation: what task information would be lost without its visual header? Check semantic heading and route orientation.",
+              "metrics": {}
+            },
+            {
+              "code": "NAV_HEADING_SEMANTIC_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)",
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > header:nth-child(1) > nav:nth-child(1) > a:nth-child(2)"
+              ],
+              "detail": "Active navigation and heading share wording; compare their actual information roles, including paraphrases, not just literal duplicates.",
+              "metrics": {}
+            },
+            {
+              "code": "PAGE_INTRO_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > p:nth-child(2)"
+              ],
+              "detail": "Review each clause of introductory copy against the task, navigation and controls; preserve unique constraints, sources, guidance and warnings.",
+              "metrics": {}
+            }
+          ],
+          "scope": "Whole-page heuristic review; visual design intent, source ownership, real data and screenshot judgment still required.",
+          "informationNecessity": {
+            "headings": 2,
+            "activeNavigation": 2,
+            "introductions": 1,
+            "notices": 0,
+            "documentTitlePresent": true
+          }
+        }
+      },
+      "errors": [],
+      "scrollOwner": "document",
+      "viewportHeight": 900,
+      "viewportWidth": 1440,
+      "endingGap": 0,
+      "finalContentTag": "SECTION",
+      "finalContentText": "知识目录症状学习专题讲解症状与表现学习浏览预设症状主题及其一般关联；不收集个人健康信息，也不据此推断病因。安全说明症状表现可能与多种情况相关；本页面仅供一般教育",
+      "annotatedGroups": 0
+    },
+    {
+      "viewport": "1280x720",
+      "status": "REVIEW_REQUIRED",
+      "issues": [],
+      "warnings": [
+        "Small visible ending gap (0px): inspect page-end padding and safe area",
+        "Small visible ending gap (0px): inspect page-end padding and safe area"
+      ],
+      "screenshots": [
+        "1280x720-initial.png",
+        "1280x720-end.png"
+      ],
+      "labelCollisionAudit": {
+        "initial": {
+          "passed": true,
+          "status": "NO_COLLISIONS_OBSERVED",
+          "issues": [],
+          "coverage": {
+            "compactLabels": 5,
+            "textFragments": 20,
+            "pairsChecked": 10,
+            "limited": false
+          },
+          "scope": "Rendered DOM geometry for compact labels and text only; no Canvas/image-text OCR, no proof of correct meaning or visual quality"
+        },
+        "end": {
+          "passed": true,
+          "status": "NO_COLLISIONS_OBSERVED",
+          "issues": [],
+          "coverage": {
+            "compactLabels": 5,
+            "textFragments": 20,
+            "pairsChecked": 10,
+            "limited": false
+          },
+          "scope": "Rendered DOM geometry for compact labels and text only; no Canvas/image-text OCR, no proof of correct meaning or visual quality"
+        }
+      },
+      "surfaceEdgeAudit": {
+        "initial": {
+          "passed": true,
+          "issues": [],
+          "coverage": {
+            "surfaces": 7
+          },
+          "scope": "Rendered heuristic candidates; review screenshots, warnings, unscanned states and semantic roles before verification."
+        },
+        "end": {
+          "passed": true,
+          "issues": [],
+          "coverage": {
+            "surfaces": 7
+          },
+          "scope": "Rendered heuristic candidates; review screenshots, warnings, unscanned states and semantic roles before verification."
+        }
+      },
+      "formControlReview": {
+        "initial": {
+          "verification": "NOT_VERIFIED",
+          "status": "NO_CANDIDATES_OBSERVED",
+          "coverage": {
+            "controls": 3,
+            "pairs": 0,
+            "rootFound": true
+          },
+          "candidates": [],
+          "pairs": [],
+          "selectionInventory": {
+            "nativeSelect": 0,
+            "customOrLibrarySelection": 0
+          },
+          "selectionControls": [],
+          "scope": "Geometry and ownership candidates only; actual platform popup, semantics, interaction and screenshots require review."
+        },
+        "end": {
+          "verification": "NOT_VERIFIED",
+          "status": "NO_CANDIDATES_OBSERVED",
+          "coverage": {
+            "controls": 3,
+            "pairs": 0,
+            "rootFound": true
+          },
+          "candidates": [],
+          "pairs": [],
+          "selectionInventory": {
+            "nativeSelect": 0,
+            "customOrLibrarySelection": 0
+          },
+          "selectionControls": [],
+          "scope": "Geometry and ownership candidates only; actual platform popup, semantics, interaction and screenshots require review."
+        }
+      },
+      "pageCompositionReview": {
+        "initial": {
+          "verification": "NOT_VERIFIED",
+          "status": "REVIEW_REQUIRED",
+          "coverage": {
+            "rootFound": true,
+            "controls": 3,
+            "fields": 0,
+            "regions": 1,
+            "surfaces": 4,
+            "headings": 4
+          },
+          "candidates": [
+            {
+              "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+              "paths": [
+                "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+              ],
+              "detail": "Global navigation and main use different horizontal extents; review full-page alignment rather than force matching widths.",
+              "metrics": {
+                "leftDelta": 231,
+                "rightDelta": -157
+              }
+            },
+            {
+              "code": "STRETCHED_PEER_SURFACE_REVIEW",
+              "paths": [
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(3) > section:nth-child(1)",
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(3) > section:nth-child(2)"
+              ],
+              "detail": "Equal-height side-by-side surfaces contain substantial unused space; review master/detail, sticky/scroll behavior and content-driven height.",
+              "metrics": {
+                "unusedBottom": 169,
+                "height": 457
+              }
+            },
+            {
+              "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)"
+              ],
+              "detail": "Review visible page/section title independently of navigation: what task information would be lost without its visual header? Check semantic heading and route orientation.",
+              "metrics": {}
+            },
+            {
+              "code": "NAV_HEADING_SEMANTIC_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)",
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > header:nth-child(1) > nav:nth-child(1) > a:nth-child(2)"
+              ],
+              "detail": "Active navigation and heading share wording; compare their actual information roles, including paraphrases, not just literal duplicates.",
+              "metrics": {}
+            },
+            {
+              "code": "PAGE_INTRO_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > p:nth-child(2)"
+              ],
+              "detail": "Review each clause of introductory copy against the task, navigation and controls; preserve unique constraints, sources, guidance and warnings.",
+              "metrics": {}
+            }
+          ],
+          "scope": "Whole-page heuristic review; visual design intent, source ownership, real data and screenshot judgment still required.",
+          "informationNecessity": {
+            "headings": 2,
+            "activeNavigation": 2,
+            "introductions": 1,
+            "notices": 0,
+            "documentTitlePresent": true
+          }
+        },
+        "end": {
+          "verification": "NOT_VERIFIED",
+          "status": "REVIEW_REQUIRED",
+          "coverage": {
+            "rootFound": true,
+            "controls": 3,
+            "fields": 0,
+            "regions": 1,
+            "surfaces": 4,
+            "headings": 4
+          },
+          "candidates": [
+            {
+              "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+              "paths": [
+                "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+              ],
+              "detail": "Global navigation and main use different horizontal extents; review full-page alignment rather than force matching widths.",
+              "metrics": {
+                "leftDelta": 231,
+                "rightDelta": -157
+              }
+            },
+            {
+              "code": "STRETCHED_PEER_SURFACE_REVIEW",
+              "paths": [
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(3) > section:nth-child(1)",
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(3) > section:nth-child(2)"
+              ],
+              "detail": "Equal-height side-by-side surfaces contain substantial unused space; review master/detail, sticky/scroll behavior and content-driven height.",
+              "metrics": {
+                "unusedBottom": 169,
+                "height": 457
+              }
+            },
+            {
+              "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)"
+              ],
+              "detail": "Review visible page/section title independently of navigation: what task information would be lost without its visual header? Check semantic heading and route orientation.",
+              "metrics": {}
+            },
+            {
+              "code": "NAV_HEADING_SEMANTIC_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)",
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > header:nth-child(1) > nav:nth-child(1) > a:nth-child(2)"
+              ],
+              "detail": "Active navigation and heading share wording; compare their actual information roles, including paraphrases, not just literal duplicates.",
+              "metrics": {}
+            },
+            {
+              "code": "PAGE_INTRO_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > p:nth-child(2)"
+              ],
+              "detail": "Review each clause of introductory copy against the task, navigation and controls; preserve unique constraints, sources, guidance and warnings.",
+              "metrics": {}
+            }
+          ],
+          "scope": "Whole-page heuristic review; visual design intent, source ownership, real data and screenshot judgment still required.",
+          "informationNecessity": {
+            "headings": 2,
+            "activeNavigation": 2,
+            "introductions": 1,
+            "notices": 0,
+            "documentTitlePresent": true
+          }
+        }
+      },
+      "errors": [],
+      "scrollOwner": "document",
+      "viewportHeight": 720,
+      "viewportWidth": 1280,
+      "endingGap": 0,
+      "finalContentTag": "SECTION",
+      "finalContentText": "知识目录症状学习专题讲解症状与表现学习浏览预设症状主题及其一般关联；不收集个人健康信息，也不据此推断病因。安全说明症状表现可能与多种情况相关；本页面仅供一般教育",
+      "annotatedGroups": 0
+    },
+    {
+      "viewport": "390x844",
+      "status": "FAIL",
+      "issues": [
+        "TEXT_OBSCURED_BY_COMPACT_SURFACE: div > section > div:nth-of-type(2) > section:nth-of-type(2) > div > strong versus section > div:nth-of-type(2) > section:nth-of-type(1) > ul > li:nth-of-type(3) > button"
+      ],
+      "warnings": [
+        "Small visible ending gap (0px): inspect page-end padding and safe area",
+        "Small visible ending gap (0px): inspect page-end padding and safe area"
+      ],
+      "screenshots": [
+        "390x844-initial.png",
+        "390x844-end.png"
+      ],
+      "labelCollisionAudit": {
+        "initial": {
+          "passed": false,
+          "status": "GEOMETRY_RISKS",
+          "issues": [
+            {
+              "code": "TEXT_OBSCURED_BY_COMPACT_SURFACE",
+              "severity": "error",
+              "first": "div > section > div:nth-of-type(2) > section:nth-of-type(2) > div > strong",
+              "second": "section > div:nth-of-type(2) > section:nth-of-type(1) > ul > li:nth-of-type(3) > button",
+              "firstText": "选择一个教学主题",
+              "secondText": "颈部疼痛或不适 NHLBI 将其列为冠心病相关表现之一；颈部不适也可能有其他原因，不能用于个人诊断。",
+              "overlapX": 112,
+              "overlapY": 7.3,
+              "detail": "Readable text enters an unrelated painted compact surface; the text may be obscured or visually fused"
+            }
+          ],
+          "coverage": {
+            "compactLabels": 5,
+            "textFragments": 23,
+            "pairsChecked": 10,
+            "limited": false
+          },
+          "scope": "Rendered DOM geometry for compact labels and text only; no Canvas/image-text OCR, no proof of correct meaning or visual quality"
+        },
+        "end": {
+          "passed": false,
+          "status": "GEOMETRY_RISKS",
+          "issues": [
+            {
+              "code": "TEXT_OBSCURED_BY_COMPACT_SURFACE",
+              "severity": "error",
+              "first": "div > section > div:nth-of-type(2) > section:nth-of-type(2) > div > strong",
+              "second": "section > div:nth-of-type(2) > section:nth-of-type(1) > ul > li:nth-of-type(3) > button",
+              "firstText": "选择一个教学主题",
+              "secondText": "颈部疼痛或不适 NHLBI 将其列为冠心病相关表现之一；颈部不适也可能有其他原因，不能用于个人诊断。",
+              "overlapX": 112,
+              "overlapY": 7.3,
+              "detail": "Readable text enters an unrelated painted compact surface; the text may be obscured or visually fused"
+            }
+          ],
+          "coverage": {
+            "compactLabels": 5,
+            "textFragments": 23,
+            "pairsChecked": 10,
+            "limited": false
+          },
+          "scope": "Rendered DOM geometry for compact labels and text only; no Canvas/image-text OCR, no proof of correct meaning or visual quality"
+        }
+      },
+      "surfaceEdgeAudit": {
+        "initial": {
+          "passed": true,
+          "issues": [],
+          "coverage": {
+            "surfaces": 7
+          },
+          "scope": "Rendered heuristic candidates; review screenshots, warnings, unscanned states and semantic roles before verification."
+        },
+        "end": {
+          "passed": true,
+          "issues": [],
+          "coverage": {
+            "surfaces": 7
+          },
+          "scope": "Rendered heuristic candidates; review screenshots, warnings, unscanned states and semantic roles before verification."
+        }
+      },
+      "formControlReview": {
+        "initial": {
+          "verification": "NOT_VERIFIED",
+          "status": "NO_CANDIDATES_OBSERVED",
+          "coverage": {
+            "controls": 3,
+            "pairs": 0,
+            "rootFound": true
+          },
+          "candidates": [],
+          "pairs": [],
+          "selectionInventory": {
+            "nativeSelect": 0,
+            "customOrLibrarySelection": 0
+          },
+          "selectionControls": [],
+          "scope": "Geometry and ownership candidates only; actual platform popup, semantics, interaction and screenshots require review."
+        },
+        "end": {
+          "verification": "NOT_VERIFIED",
+          "status": "NO_CANDIDATES_OBSERVED",
+          "coverage": {
+            "controls": 3,
+            "pairs": 0,
+            "rootFound": true
+          },
+          "candidates": [],
+          "pairs": [],
+          "selectionInventory": {
+            "nativeSelect": 0,
+            "customOrLibrarySelection": 0
+          },
+          "selectionControls": [],
+          "scope": "Geometry and ownership candidates only; actual platform popup, semantics, interaction and screenshots require review."
+        }
+      },
+      "pageCompositionReview": {
+        "initial": {
+          "verification": "NOT_VERIFIED",
+          "status": "REVIEW_REQUIRED",
+          "coverage": {
+            "rootFound": true,
+            "controls": 3,
+            "fields": 0,
+            "regions": 1,
+            "surfaces": 4,
+            "headings": 4
+          },
+          "candidates": [
+            {
+              "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+              "paths": [
+                "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+              ],
+              "detail": "Global navigation and main use different horizontal extents; review full-page alignment rather than force matching widths.",
+              "metrics": {
+                "leftDelta": 22,
+                "rightDelta": -22
+              }
+            },
+            {
+              "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)"
+              ],
+              "detail": "Review visible page/section title independently of navigation: what task information would be lost without its visual header? Check semantic heading and route orientation.",
+              "metrics": {}
+            },
+            {
+              "code": "NAV_HEADING_SEMANTIC_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)",
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > header:nth-child(1) > nav:nth-child(1) > a:nth-child(2)"
+              ],
+              "detail": "Active navigation and heading share wording; compare their actual information roles, including paraphrases, not just literal duplicates.",
+              "metrics": {}
+            },
+            {
+              "code": "PAGE_INTRO_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > p:nth-child(2)"
+              ],
+              "detail": "Review each clause of introductory copy against the task, navigation and controls; preserve unique constraints, sources, guidance and warnings.",
+              "metrics": {}
+            }
+          ],
+          "scope": "Whole-page heuristic review; visual design intent, source ownership, real data and screenshot judgment still required.",
+          "informationNecessity": {
+            "headings": 2,
+            "activeNavigation": 2,
+            "introductions": 1,
+            "notices": 0,
+            "documentTitlePresent": true
+          }
+        },
+        "end": {
+          "verification": "NOT_VERIFIED",
+          "status": "REVIEW_REQUIRED",
+          "coverage": {
+            "rootFound": true,
+            "controls": 3,
+            "fields": 0,
+            "regions": 1,
+            "surfaces": 4,
+            "headings": 4
+          },
+          "candidates": [
+            {
+              "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+              "paths": [
+                "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+              ],
+              "detail": "Global navigation and main use different horizontal extents; review full-page alignment rather than force matching widths.",
+              "metrics": {
+                "leftDelta": 22,
+                "rightDelta": -22
+              }
+            },
+            {
+              "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)"
+              ],
+              "detail": "Review visible page/section title independently of navigation: what task information would be lost without its visual header? Check semantic heading and route orientation.",
+              "metrics": {}
+            },
+            {
+              "code": "NAV_HEADING_SEMANTIC_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)",
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > header:nth-child(1) > nav:nth-child(1) > a:nth-child(2)"
+              ],
+              "detail": "Active navigation and heading share wording; compare their actual information roles, including paraphrases, not just literal duplicates.",
+              "metrics": {}
+            },
+            {
+              "code": "PAGE_INTRO_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > p:nth-child(2)"
+              ],
+              "detail": "Review each clause of introductory copy against the task, navigation and controls; preserve unique constraints, sources, guidance and warnings.",
+              "metrics": {}
+            }
+          ],
+          "scope": "Whole-page heuristic review; visual design intent, source ownership, real data and screenshot judgment still required.",
+          "informationNecessity": {
+            "headings": 2,
+            "activeNavigation": 2,
+            "introductions": 1,
+            "notices": 0,
+            "documentTitlePresent": true
+          }
+        }
+      },
+      "errors": [],
+      "scrollOwner": "document",
+      "viewportHeight": 844,
+      "viewportWidth": 390,
+      "endingGap": 0,
+      "finalContentTag": "SECTION",
+      "finalContentText": "知识目录症状学习专题讲解症状与表现学习浏览预设症状主题及其一般关联；不收集个人健康信息，也不据此推断病因。安全说明症状表现可能与多种情况相关；本页面仅供一般教育",
+      "annotatedGroups": 0
+    }
+  ]
+}

@@ -34,6 +34,7 @@ from app.contracts import (
     GraphViewData,
     HandoutData,
     HealthData,
+    MeshEducationData,
     MechanismData,
     MechanismListData,
     Meta,
@@ -288,6 +289,7 @@ def get_entity(
             status = repository.entity_review_status(entity_id)
             code = ErrorCode.CONTENT_NOT_APPROVED if status else ErrorCode.NOT_FOUND
             raise ServiceFailure(404, code, "该实体尚未发布或不存在")
+        data["courseEducation"] = ContentCatalog(Path(__file__).resolve().parents[2]).encyclopedia_article(entity_id)
         return _success(request, data)
     except Neo4jError as exc:
         raise ServiceFailure(503, ErrorCode.GRAPH_UNAVAILABLE, "知识图谱暂不可用") from exc
@@ -677,6 +679,26 @@ def get_visual_manifest(request: Request) -> SuccessEnvelope[VisualManifestData]
         return _success(request, data)
     except (OSError, KeyError, ValueError, json.JSONDecodeError) as exc:
         raise ServiceFailure(503, ErrorCode.ASSET_NOT_VERIFIED, "视觉资产校验失败") from exc
+
+
+@app.get(
+    f"{API_PREFIX}/visual/mesh-education",
+    response_model=SuccessEnvelope[MeshEducationData],
+    operation_id="getVisualMeshEducation",
+    responses={422: {"model": FailureEnvelope}, 404: {"model": FailureEnvelope}, 503: {"model": FailureEnvelope}},
+)
+def get_visual_mesh_education(
+    request: Request,
+    source_concept_id: str = Query(pattern=r"^(UBERON|FMA):\d+$"),
+) -> SuccessEnvelope[MeshEducationData]:
+    try:
+        catalog = ContentCatalog(Path(__file__).resolve().parents[2])
+        data = catalog.mesh_education(source_concept_id)
+        if data is None:
+            raise ServiceFailure(404, ErrorCode.CONTENT_NOT_APPROVED, "该结构的介绍当前不可用")
+        return _success(request, data)
+    except (OSError, ValueError) as exc:
+        raise ServiceFailure(503, ErrorCode.INTERNAL_ERROR, "结构介绍目录暂不可用") from exc
 
 
 @app.get(

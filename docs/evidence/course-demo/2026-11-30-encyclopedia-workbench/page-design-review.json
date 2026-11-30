@@ -1,0 +1,117 @@
+{
+  "scope": "Desktop /atlas, Chrome 1440x900 matched against the prior catalog screenshot; 1280x800 is also checked for full-width geometry.",
+  "activeSkillEvidence": "Read the active project skill at .agents/skills/MauForma/SKILL.md and followed its design, implementation, and rendered critique workflow.",
+  "productTask": "Learners search the course knowledge directory, select an entity, then read its summary, connected entities, and real source references.",
+  "layoutContract": "The directory occupies 34 percent and detail 66 percent of the available desktop width; each long region owns its own scroll area.",
+  "shapeContract": "The two columns share one uninterrupted dark workspace with a thin divider; list rows remain compact and the detail uses plain section headings.",
+  "actionProportions": "Search and type selection share one row at 36px; search is debounced and there is no oversized query button or catalog pagination.",
+  "wholePageEvidence": "Real Chrome screenshots show the 1440x900 and 1280x800 layouts aligned at viewport x=0 with no root scroll overflow.",
+  "contentReview": "Only the selected entity summary, live graph neighbors, and API-provided sources render; generic directory description was removed and safety text retained.",
+  "scrollAndResponsiveEvidence": "Desktop-only review per user instruction: list content scrolls inside its own region, the detail scrolls internally when needed, and root document height equals viewport height.",
+  "informationNecessity": {
+    "orientationEvidence": "The persistent child navigation identifies the current encyclopedia section; the selected entity H1 names the actual article.",
+    "semanticStructureEvidence": "One H1 identifies the selected entity; the entity type and English name follow it as metadata, with H2 headings for relations and sources.",
+    "protectedMeaningEvidence": "The general education and non-diagnostic boundary remains next to the count, with entity sources and graph links preserved."
+  },
+  "decisions": [
+    {
+      "code": "ACTION_PROPORTION_REVIEW",
+      "paths": [
+        "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > form:nth-child(1) > button:nth-child(3)"
+      ],
+      "decision": "fixed",
+      "reason": "The oversized 查询 action was removed after search became debounced and the keyboard Enter key submits immediately.",
+      "evidence": "Before and after desktop screenshots show the bright standalone button replaced by a 36px search field and type selector."
+    },
+    {
+      "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+      "paths": [
+        "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+        "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+      ],
+      "decision": "intentional",
+      "reason": "The global header groups branding, module navigation, and search while the encyclopedia work area fills the viewport beneath it.",
+      "evidence": "Chrome screenshots at 1440x900 and 1280x800 show the work area aligned to both viewport edges without an outer gutter.",
+      "taskNecessity": "A full-width detail stage gives the selected medical topic and its relationship list the available reading width."
+    },
+    {
+      "code": "STRETCHED_PEER_SURFACE_REVIEW",
+      "paths": [
+        "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > aside:nth-child(2)",
+        "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1)"
+      ],
+      "decision": "fixed",
+      "reason": "The old empty placeholder card was replaced with one continuous master-detail workspace that opens a real selected entity.",
+      "evidence": "Before screenshot shows an empty right card; current screenshots show a selected entity, summary, live associations, and sources."
+    },
+    {
+      "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+      "paths": [
+        "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)"
+      ],
+      "decision": "fixed",
+      "reason": "The generic 浏览知识条目 heading repeated the active 知识目录 destination and added no entity information.",
+      "evidence": "The current shared content navigation names 知识目录, while the right panel now titles the actual selected entity."
+    },
+    {
+      "code": "PAGE_INTRO_NECESSITY_REVIEW",
+      "paths": [
+        "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > p:nth-child(2)"
+      ],
+      "decision": "fixed",
+      "reason": "The generic directory introduction repeated navigation and list purpose; its unique safety boundary moved beside the result count.",
+      "evidence": "Current list summary retains 一般知识教育 · 非自测或诊断 next to the result count, and source links remain on each detail.",
+      "preservationEvidence": "The non-diagnostic education boundary remains visible beside the result total; entity sources remain in the detail panel."
+    },
+    {
+      "code": "DUPLICATE_NAV_ENTRY_REVIEW",
+      "paths": [
+        "body > div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2) > a:nth-child(1)",
+        "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > a:nth-child(2)"
+      ],
+      "decision": "fixed",
+      "reason": "The generic open-reference-model shortcut duplicated global exploration navigation and was removed from the catalog header.",
+      "evidence": "Current screenshot shows no generic 3D shortcut; a mapped anatomy entity keeps only its contextual 3D location action."
+    },
+    {
+      "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+      "paths": [
+        "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > aside:nth-child(2) > header:nth-child(2) > h1:nth-child(1)"
+      ],
+      "decision": "intentional",
+      "reason": "This heading is the actual Chinese name of the entity currently selected in the directory.",
+      "evidence": "Chrome 1440x900 shows 主动脉; selecting 冠心病 updates the heading and entityId deep link.",
+      "taskNecessity": "The selected entity name identifies which definition and relationships occupy the detail panel.",
+      "informationLoss": "Removing the heading would hide the selected entity name from its detail view.",
+      "placementReason": "The entity name leads the right-hand article, followed by its type and English name."
+    },
+    {
+      "code": "PAGE_INTRO_NECESSITY_REVIEW",
+      "paths": [
+        "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > aside:nth-child(2) > p:nth-child(3)"
+      ],
+      "decision": "intentional",
+      "reason": "This is the stored summary of the selected entity, displayed as the article body beneath its heading.",
+      "evidence": "The detail API returns this summary; the visible entity-specific paragraph precedes live relationships and source references.",
+      "taskNecessity": "Readers need the entity description before interpreting its graph relationships or references.",
+      "informationLoss": "Removing the summary would remove the only body description supplied for this entity by the current course data.",
+      "placementReason": "The summary belongs directly below the entity name and its type metadata."
+    }
+  ],
+  "forms": {
+    "scope": "Desktop /atlas at 1440x900; closed selector, actual open menu, keyboard change, route update, and refreshed result list were observed in Chrome.",
+    "interactionEvidence": "Opened the Element Plus selector, pressed ArrowDown and Enter to choose 解剖结构, then observed kind=anatomy and 15 results.",
+    "decisions": []
+  },
+  "selectionImplementations": [
+    {
+      "path": "#el-id-233-7",
+      "strategy": "component",
+      "componentOwner": "Element Plus ElSelect in the Vue encyclopedia catalog view.",
+      "importOrPrimitiveEvidence": "AtlasCatalogView.vue uses the imported Element Plus el-select with v-model, four el-option rows, aria-label, and changeKind handler.",
+      "sourceEvidence": "The actual rendered selector maps to frontend/src/views/atlas/AtlasCatalogView.vue and its ElSelect import.",
+      "openEvidence": "The desktop-type-open-1440x900.png screenshot shows the real dark Element Plus option popup open beside the catalog.",
+      "behaviorEvidence": "Keyboard ArrowDown and Enter select 解剖结构 and update the URL plus the 15-row API result."
+    }
+  ]
+}

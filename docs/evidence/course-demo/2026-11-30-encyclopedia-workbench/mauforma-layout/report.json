@@ -1,0 +1,515 @@
+{
+  "url": "http://127.0.0.1:5174/atlas",
+  "generated_at": "2026-11-30T02:03:34.869Z",
+  "scope": "real browser geometry only; NOT visual aesthetics, WCAG or data quality",
+  "viewports": [
+    {
+      "viewport": "1440x900",
+      "status": "FAIL",
+      "issues": [
+        "READABLE_TEXT_COLLISION: div > section > div > div > p:nth-of-type(1) versus section > ul > li:nth-of-type(7) > button > span:nth-of-type(1) > strong",
+        "READABLE_TEXT_COLLISION: div > section > div > div > p:nth-of-type(1) > strong versus section > ul > li:nth-of-type(7) > button > span:nth-of-type(1) > strong",
+        "READABLE_TEXT_COLLISION: div > section > div > div > p:nth-of-type(2) versus section > ul > li:nth-of-type(7) > button > span:nth-of-type(1) > strong",
+        "TEXT_OBSCURED_BY_COMPACT_SURFACE: section > ul > li:nth-of-type(6) > button > span:nth-of-type(1) > strong versus div > section > div > form > label:nth-of-type(1)",
+        "TEXT_OBSCURED_BY_COMPACT_SURFACE: div > section > ul > li:nth-of-type(6) > button > span:nth-of-type(2) versus section > div > form > label:nth-of-type(2) > div > div"
+      ],
+      "warnings": [],
+      "screenshots": [
+        "1440x900-initial.png",
+        "1440x900-end.png"
+      ],
+      "labelCollisionAudit": {
+        "initial": {
+          "passed": true,
+          "status": "NO_COLLISIONS_OBSERVED",
+          "issues": [],
+          "coverage": {
+            "compactLabels": 5,
+            "textFragments": 70,
+            "pairsChecked": 10,
+            "limited": false
+          },
+          "scope": "Rendered DOM geometry for compact labels and text only; no Canvas/image-text OCR, no proof of correct meaning or visual quality"
+        },
+        "end": {
+          "passed": false,
+          "status": "GEOMETRY_RISKS",
+          "issues": [
+            {
+              "code": "READABLE_TEXT_COLLISION",
+              "severity": "error",
+              "first": "div > section > div > div > p:nth-of-type(1)",
+              "second": "section > ul > li:nth-of-type(7) > button > span:nth-of-type(1) > strong",
+              "firstText": "个条目",
+              "secondText": "右冠状动脉",
+              "overlapX": 33,
+              "overlapY": 10.1,
+              "detail": "Independent rendered text fragments intersect; check occlusion, line breaking and reading order"
+            },
+            {
+              "code": "READABLE_TEXT_COLLISION",
+              "severity": "error",
+              "first": "div > section > div > div > p:nth-of-type(1) > strong",
+              "second": "section > ul > li:nth-of-type(7) > button > span:nth-of-type(1) > strong",
+              "firstText": "23",
+              "secondText": "右冠状动脉",
+              "overlapX": 8.1,
+              "overlapY": 11.1,
+              "detail": "Independent rendered text fragments intersect; check occlusion, line breaking and reading order"
+            },
+            {
+              "code": "READABLE_TEXT_COLLISION",
+              "severity": "error",
+              "first": "div > section > div > div > p:nth-of-type(2)",
+              "second": "section > ul > li:nth-of-type(7) > button > span:nth-of-type(1) > strong",
+              "firstText": "一般知识教育 · 非自测或诊断",
+              "secondText": "右冠状动脉",
+              "overlapX": 11.9,
+              "overlapY": 9.1,
+              "detail": "Independent rendered text fragments intersect; check occlusion, line breaking and reading order"
+            },
+            {
+              "code": "TEXT_OBSCURED_BY_COMPACT_SURFACE",
+              "severity": "error",
+              "first": "section > ul > li:nth-of-type(6) > button > span:nth-of-type(1) > strong",
+              "second": "div > section > div > form > label:nth-of-type(1)",
+              "firstText": "动脉粥样硬化",
+              "secondText": "搜索本目录中的知识条目",
+              "overlapX": 78,
+              "overlapY": 15.1,
+              "detail": "Readable text enters an unrelated painted compact surface; the text may be obscured or visually fused"
+            },
+            {
+              "code": "TEXT_OBSCURED_BY_COMPACT_SURFACE",
+              "severity": "error",
+              "first": "div > section > ul > li:nth-of-type(6) > button > span:nth-of-type(2)",
+              "second": "section > div > form > label:nth-of-type(2) > div > div",
+              "firstText": "病理机制",
+              "secondText": "全部类型",
+              "overlapX": 44,
+              "overlapY": 13,
+              "detail": "Readable text enters an unrelated painted compact surface; the text may be obscured or visually fused"
+            }
+          ],
+          "coverage": {
+            "compactLabels": 5,
+            "textFragments": 70,
+            "pairsChecked": 10,
+            "limited": false
+          },
+          "scope": "Rendered DOM geometry for compact labels and text only; no Canvas/image-text OCR, no proof of correct meaning or visual quality"
+        }
+      },
+      "surfaceEdgeAudit": {
+        "initial": {
+          "passed": true,
+          "issues": [],
+          "coverage": {
+            "surfaces": 5
+          },
+          "scope": "Rendered heuristic candidates; review screenshots, warnings, unscanned states and semantic roles before verification."
+        },
+        "end": {
+          "passed": true,
+          "issues": [],
+          "coverage": {
+            "surfaces": 5
+          },
+          "scope": "Rendered heuristic candidates; review screenshots, warnings, unscanned states and semantic roles before verification."
+        }
+      },
+      "formControlReview": {
+        "initial": {
+          "verification": "NOT_VERIFIED",
+          "status": "NO_CANDIDATES_OBSERVED",
+          "coverage": {
+            "controls": 24,
+            "pairs": 0,
+            "rootFound": true
+          },
+          "candidates": [],
+          "pairs": [],
+          "selectionInventory": {
+            "nativeSelect": 0,
+            "customOrLibrarySelection": 1
+          },
+          "selectionControls": [
+            {
+              "path": "#el-id-2904-7",
+              "implementation": "custom_or_library_selection"
+            }
+          ],
+          "scope": "Geometry and ownership candidates only; actual platform popup, semantics, interaction and screenshots require review."
+        },
+        "end": {
+          "verification": "NOT_VERIFIED",
+          "status": "NO_CANDIDATES_OBSERVED",
+          "coverage": {
+            "controls": 24,
+            "pairs": 0,
+            "rootFound": true
+          },
+          "candidates": [],
+          "pairs": [],
+          "selectionInventory": {
+            "nativeSelect": 0,
+            "customOrLibrarySelection": 1
+          },
+          "selectionControls": [
+            {
+              "path": "#el-id-2904-7",
+              "implementation": "custom_or_library_selection"
+            }
+          ],
+          "scope": "Geometry and ownership candidates only; actual platform popup, semantics, interaction and screenshots require review."
+        }
+      },
+      "pageCompositionReview": {
+        "initial": {
+          "verification": "NOT_VERIFIED",
+          "status": "REVIEW_REQUIRED",
+          "coverage": {
+            "rootFound": true,
+            "controls": 24,
+            "fields": 1,
+            "regions": 1,
+            "surfaces": 4,
+            "headings": 6
+          },
+          "candidates": [
+            {
+              "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+              "paths": [
+                "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+              ],
+              "detail": "Global navigation and main use different horizontal extents; review full-page alignment rather than force matching widths.",
+              "metrics": {
+                "leftDelta": 266,
+                "rightDelta": -200
+              }
+            },
+            {
+              "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > aside:nth-child(2) > header:nth-child(2) > h1:nth-child(1)"
+              ],
+              "detail": "Review visible page/section title independently of navigation: what task information would be lost without its visual header? Check semantic heading and route orientation.",
+              "metrics": {}
+            },
+            {
+              "code": "PAGE_INTRO_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > aside:nth-child(2) > p:nth-child(3)"
+              ],
+              "detail": "Review each clause of introductory copy against the task, navigation and controls; preserve unique constraints, sources, guidance and warnings.",
+              "metrics": {}
+            }
+          ],
+          "scope": "Whole-page heuristic review; visual design intent, source ownership, real data and screenshot judgment still required.",
+          "informationNecessity": {
+            "headings": 3,
+            "activeNavigation": 2,
+            "introductions": 1,
+            "notices": 0,
+            "documentTitlePresent": true
+          }
+        },
+        "end": {
+          "verification": "NOT_VERIFIED",
+          "status": "REVIEW_REQUIRED",
+          "coverage": {
+            "rootFound": true,
+            "controls": 24,
+            "fields": 1,
+            "regions": 1,
+            "surfaces": 4,
+            "headings": 6
+          },
+          "candidates": [
+            {
+              "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+              "paths": [
+                "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+              ],
+              "detail": "Global navigation and main use different horizontal extents; review full-page alignment rather than force matching widths.",
+              "metrics": {
+                "leftDelta": 266,
+                "rightDelta": -200
+              }
+            },
+            {
+              "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > aside:nth-child(2) > header:nth-child(2) > h1:nth-child(1)"
+              ],
+              "detail": "Review visible page/section title independently of navigation: what task information would be lost without its visual header? Check semantic heading and route orientation.",
+              "metrics": {}
+            },
+            {
+              "code": "PAGE_INTRO_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > aside:nth-child(2) > p:nth-child(3)"
+              ],
+              "detail": "Review each clause of introductory copy against the task, navigation and controls; preserve unique constraints, sources, guidance and warnings.",
+              "metrics": {}
+            }
+          ],
+          "scope": "Whole-page heuristic review; visual design intent, source ownership, real data and screenshot judgment still required.",
+          "informationNecessity": {
+            "headings": 3,
+            "activeNavigation": 2,
+            "introductions": 1,
+            "notices": 0,
+            "documentTitlePresent": true
+          }
+        }
+      },
+      "errors": [],
+      "scrollOwner": "UL",
+      "viewportHeight": 900,
+      "viewportWidth": 1440,
+      "endingGap": 16,
+      "finalContentTag": "LI",
+      "finalContentText": "颈部疼痛或不适常见表现",
+      "annotatedGroups": 0
+    },
+    {
+      "viewport": "1280x800",
+      "status": "FAIL",
+      "issues": [
+        "TEXT_OBSCURED_BY_COMPACT_SURFACE: section > ul > li:nth-of-type(9) > button > span:nth-of-type(1) > strong versus div > section > div > form > label:nth-of-type(1)",
+        "TEXT_OBSCURED_BY_COMPACT_SURFACE: div > section > ul > li:nth-of-type(9) > button > span:nth-of-type(2) versus section > div > form > label:nth-of-type(2) > div > div"
+      ],
+      "warnings": [],
+      "screenshots": [
+        "1280x800-initial.png",
+        "1280x800-end.png"
+      ],
+      "labelCollisionAudit": {
+        "initial": {
+          "passed": true,
+          "status": "NO_COLLISIONS_OBSERVED",
+          "issues": [],
+          "coverage": {
+            "compactLabels": 5,
+            "textFragments": 70,
+            "pairsChecked": 10,
+            "limited": false
+          },
+          "scope": "Rendered DOM geometry for compact labels and text only; no Canvas/image-text OCR, no proof of correct meaning or visual quality"
+        },
+        "end": {
+          "passed": false,
+          "status": "GEOMETRY_RISKS",
+          "issues": [
+            {
+              "code": "TEXT_OBSCURED_BY_COMPACT_SURFACE",
+              "severity": "error",
+              "first": "section > ul > li:nth-of-type(9) > button > span:nth-of-type(1) > strong",
+              "second": "div > section > div > form > label:nth-of-type(1)",
+              "firstText": "右心房",
+              "secondText": "搜索本目录中的知识条目",
+              "overlapX": 39,
+              "overlapY": 7.9,
+              "detail": "Readable text enters an unrelated painted compact surface; the text may be obscured or visually fused"
+            },
+            {
+              "code": "TEXT_OBSCURED_BY_COMPACT_SURFACE",
+              "severity": "error",
+              "first": "div > section > ul > li:nth-of-type(9) > button > span:nth-of-type(2)",
+              "second": "section > div > form > label:nth-of-type(2) > div > div",
+              "firstText": "解剖结构",
+              "secondText": "全部类型",
+              "overlapX": 44,
+              "overlapY": 7,
+              "detail": "Readable text enters an unrelated painted compact surface; the text may be obscured or visually fused"
+            }
+          ],
+          "coverage": {
+            "compactLabels": 5,
+            "textFragments": 70,
+            "pairsChecked": 10,
+            "limited": false
+          },
+          "scope": "Rendered DOM geometry for compact labels and text only; no Canvas/image-text OCR, no proof of correct meaning or visual quality"
+        }
+      },
+      "surfaceEdgeAudit": {
+        "initial": {
+          "passed": true,
+          "issues": [],
+          "coverage": {
+            "surfaces": 5
+          },
+          "scope": "Rendered heuristic candidates; review screenshots, warnings, unscanned states and semantic roles before verification."
+        },
+        "end": {
+          "passed": true,
+          "issues": [],
+          "coverage": {
+            "surfaces": 5
+          },
+          "scope": "Rendered heuristic candidates; review screenshots, warnings, unscanned states and semantic roles before verification."
+        }
+      },
+      "formControlReview": {
+        "initial": {
+          "verification": "NOT_VERIFIED",
+          "status": "NO_CANDIDATES_OBSERVED",
+          "coverage": {
+            "controls": 24,
+            "pairs": 0,
+            "rootFound": true
+          },
+          "candidates": [],
+          "pairs": [],
+          "selectionInventory": {
+            "nativeSelect": 0,
+            "customOrLibrarySelection": 1
+          },
+          "selectionControls": [
+            {
+              "path": "#el-id-4116-7",
+              "implementation": "custom_or_library_selection"
+            }
+          ],
+          "scope": "Geometry and ownership candidates only; actual platform popup, semantics, interaction and screenshots require review."
+        },
+        "end": {
+          "verification": "NOT_VERIFIED",
+          "status": "NO_CANDIDATES_OBSERVED",
+          "coverage": {
+            "controls": 24,
+            "pairs": 0,
+            "rootFound": true
+          },
+          "candidates": [],
+          "pairs": [],
+          "selectionInventory": {
+            "nativeSelect": 0,
+            "customOrLibrarySelection": 1
+          },
+          "selectionControls": [
+            {
+              "path": "#el-id-4116-7",
+              "implementation": "custom_or_library_selection"
+            }
+          ],
+          "scope": "Geometry and ownership candidates only; actual platform popup, semantics, interaction and screenshots require review."
+        }
+      },
+      "pageCompositionReview": {
+        "initial": {
+          "verification": "NOT_VERIFIED",
+          "status": "REVIEW_REQUIRED",
+          "coverage": {
+            "rootFound": true,
+            "controls": 24,
+            "fields": 1,
+            "regions": 1,
+            "surfaces": 4,
+            "headings": 6
+          },
+          "candidates": [
+            {
+              "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+              "paths": [
+                "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+              ],
+              "detail": "Global navigation and main use different horizontal extents; review full-page alignment rather than force matching widths.",
+              "metrics": {
+                "leftDelta": 266,
+                "rightDelta": -200
+              }
+            },
+            {
+              "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > aside:nth-child(2) > header:nth-child(2) > h1:nth-child(1)"
+              ],
+              "detail": "Review visible page/section title independently of navigation: what task information would be lost without its visual header? Check semantic heading and route orientation.",
+              "metrics": {}
+            },
+            {
+              "code": "PAGE_INTRO_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > aside:nth-child(2) > p:nth-child(3)"
+              ],
+              "detail": "Review each clause of introductory copy against the task, navigation and controls; preserve unique constraints, sources, guidance and warnings.",
+              "metrics": {}
+            }
+          ],
+          "scope": "Whole-page heuristic review; visual design intent, source ownership, real data and screenshot judgment still required.",
+          "informationNecessity": {
+            "headings": 3,
+            "activeNavigation": 2,
+            "introductions": 1,
+            "notices": 0,
+            "documentTitlePresent": true
+          }
+        },
+        "end": {
+          "verification": "NOT_VERIFIED",
+          "status": "REVIEW_REQUIRED",
+          "coverage": {
+            "rootFound": true,
+            "controls": 24,
+            "fields": 1,
+            "regions": 1,
+            "surfaces": 4,
+            "headings": 6
+          },
+          "candidates": [
+            {
+              "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+              "paths": [
+                "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+                "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+              ],
+              "detail": "Global navigation and main use different horizontal extents; review full-page alignment rather than force matching widths.",
+              "metrics": {
+                "leftDelta": 266,
+                "rightDelta": -200
+              }
+            },
+            {
+              "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > aside:nth-child(2) > header:nth-child(2) > h1:nth-child(1)"
+              ],
+              "detail": "Review visible page/section title independently of navigation: what task information would be lost without its visual header? Check semantic heading and route orientation.",
+              "metrics": {}
+            },
+            {
+              "code": "PAGE_INTRO_NECESSITY_REVIEW",
+              "paths": [
+                "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > aside:nth-child(2) > p:nth-child(3)"
+              ],
+              "detail": "Review each clause of introductory copy against the task, navigation and controls; preserve unique constraints, sources, guidance and warnings.",
+              "metrics": {}
+            }
+          ],
+          "scope": "Whole-page heuristic review; visual design intent, source ownership, real data and screenshot judgment still required.",
+          "informationNecessity": {
+            "headings": 3,
+            "activeNavigation": 2,
+            "introductions": 1,
+            "notices": 0,
+            "documentTitlePresent": true
+          }
+        }
+      },
+      "errors": [],
+      "scrollOwner": "UL",
+      "viewportHeight": 800,
+      "viewportWidth": 1280,
+      "endingGap": 16,
+      "finalContentTag": "LI",
+      "finalContentText": "颈部疼痛或不适常见表现",
+      "annotatedGroups": 0
+    }
+  ]
+}

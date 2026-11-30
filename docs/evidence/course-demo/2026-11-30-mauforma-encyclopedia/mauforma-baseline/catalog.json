@@ -1,0 +1,203 @@
+{
+  "pageDesign": {
+    "verification": "NOT_VERIFIED",
+    "status": "REVIEW_REQUIRED",
+    "composition": {
+      "verification": "NOT_VERIFIED",
+      "status": "REVIEW_REQUIRED",
+      "coverage": {
+        "rootFound": true,
+        "controls": 24,
+        "fields": 1,
+        "regions": 1,
+        "surfaces": 4,
+        "headings": 4
+      },
+      "candidates": [
+        {
+          "code": "ACTION_PROPORTION_REVIEW",
+          "paths": [
+            "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > form:nth-child(1) > button:nth-child(3)"
+          ],
+          "detail": "Short text action has a tall capsule or near-square silhouette; compare real label, padding, target size and neighboring controls.",
+          "metrics": {
+            "height": 40,
+            "textHeight": 15,
+            "width": 60,
+            "pill": false
+          }
+        },
+        {
+          "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+          "paths": [
+            "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+            "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+          ],
+          "detail": "Global navigation and main use different horizontal extents; review full-page alignment rather than force matching widths.",
+          "metrics": {
+            "leftDelta": 311,
+            "rightDelta": -237
+          }
+        },
+        {
+          "code": "STRETCHED_PEER_SURFACE_REVIEW",
+          "paths": [
+            "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > aside:nth-child(2)",
+            "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1)"
+          ],
+          "detail": "Equal-height side-by-side surfaces contain substantial unused space; review master/detail, sticky/scroll behavior and content-driven height.",
+          "metrics": {
+            "unusedBottom": 283,
+            "height": 689
+          }
+        },
+        {
+          "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+          "paths": [
+            "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)"
+          ],
+          "detail": "Review visible page/section title independently of navigation: what task information would be lost without its visual header? Check semantic heading and route orientation.",
+          "metrics": {}
+        },
+        {
+          "code": "PAGE_INTRO_NECESSITY_REVIEW",
+          "paths": [
+            "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > p:nth-child(2)"
+          ],
+          "detail": "Review each clause of introductory copy against the task, navigation and controls; preserve unique constraints, sources, guidance and warnings.",
+          "metrics": {}
+        },
+        {
+          "code": "DUPLICATE_NAV_ENTRY_REVIEW",
+          "paths": [
+            "body > div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2) > a:nth-child(1)",
+            "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > a:nth-child(2)"
+          ],
+          "detail": "Same internal destination exists in navigation and content; verify contextual shortcut value before retaining or removing it.",
+          "metrics": {}
+        }
+      ],
+      "scope": "Whole-page heuristic review; visual design intent, source ownership, real data and screenshot judgment still required.",
+      "informationNecessity": {
+        "headings": 1,
+        "activeNavigation": 2,
+        "introductions": 1,
+        "notices": 0,
+        "documentTitlePresent": true
+      }
+    },
+    "forms": {
+      "verification": "NOT_VERIFIED",
+      "status": "NO_CANDIDATES_OBSERVED",
+      "coverage": {
+        "controls": 24,
+        "pairs": 0,
+        "rootFound": true
+      },
+      "candidates": [],
+      "pairs": [],
+      "selectionInventory": {
+        "nativeSelect": 0,
+        "customOrLibrarySelection": 1
+      },
+      "selectionControls": [
+        {
+          "path": "#el-id-7467-7",
+          "implementation": "custom_or_library_selection"
+        }
+      ],
+      "scope": "Geometry and ownership candidates only; actual platform popup, semantics, interaction and screenshots require review."
+    },
+    "scope": "Whole-page and control candidates; separate semantic, source, interaction and visual review required."
+  },
+  "titlePrefixes": {
+    "status": "CANDIDATES_FOR_REVIEW",
+    "verification": "NOT_VERIFIED",
+    "inspected_headings": 1,
+    "candidates": [
+      {
+        "code": "TITLE_PREFIX_CANDIDATE",
+        "title": "浏览知识条目",
+        "title_level": 2,
+        "title_path": "main > section > div > section > div:nth-of-type(1) > div > h2",
+        "prefix": "知识目录 症状学习 专题讲解",
+        "prefix_path": "#app > div > main > section > header",
+        "signals": {
+          "preceding_in_group": true,
+          "near_title": true,
+          "contains_navigation": true,
+          "contains_link": true,
+          "depth": 4
+        },
+        "semantic_decision": "UNREVIEWED",
+        "note": "Review information value AND whether a separate pre-title line is justified. Never auto-delete."
+      }
+    ],
+    "scope": "Rendered DOM structural hints; style-independent, not semantic classification or full visual coverage"
+  },
+  "labelCollisions": {
+    "passed": false,
+    "status": "GEOMETRY_RISKS",
+    "issues": [
+      {
+        "code": "COMPACT_LABEL_SURFACE_OVERLAP",
+        "severity": "error",
+        "first": "div:nth-of-type(2) > section > ul > li:nth-of-type(9) > button > span:nth-of-type(2)",
+        "second": "section > div:nth-of-type(2) > section > div > div > button:nth-of-type(1)",
+        "firstText": "解剖结构",
+        "secondText": "上一页",
+        "overlapX": 12,
+        "overlapY": 19.5,
+        "detail": "Independent compact readable surfaces physically overlap; inspect painted stacking, lost text and accessible hit targets"
+      },
+      {
+        "code": "COMPACT_LABEL_SURFACE_OVERLAP",
+        "severity": "error",
+        "first": "div:nth-of-type(2) > section > ul > li:nth-of-type(9) > button > span:nth-of-type(2)",
+        "second": "section > div:nth-of-type(2) > section > div > div > button:nth-of-type(2)",
+        "firstText": "解剖结构",
+        "secondText": "下一页",
+        "overlapX": 47,
+        "overlapY": 19.5,
+        "detail": "Independent compact readable surfaces physically overlap; inspect painted stacking, lost text and accessible hit targets"
+      },
+      {
+        "code": "READABLE_TEXT_COLLISION",
+        "severity": "error",
+        "first": "section > ul > li:nth-of-type(9) > button > span:nth-of-type(1) > strong",
+        "second": "div > section > div:nth-of-type(2) > section > div > span",
+        "firstText": "右心房",
+        "secondText": "第 1 页",
+        "overlapX": 24.3,
+        "overlapY": 4,
+        "detail": "Independent rendered text fragments intersect; check occlusion, line breaking and reading order"
+      },
+      {
+        "code": "TEXT_OBSCURED_BY_COMPACT_SURFACE",
+        "severity": "error",
+        "first": "div:nth-of-type(2) > section > ul > li:nth-of-type(9) > button > span:nth-of-type(2)",
+        "second": "section > div:nth-of-type(2) > section > div > div > button:nth-of-type(2)",
+        "firstText": "解剖结构",
+        "secondText": "下一页",
+        "overlapX": 36,
+        "overlapY": 12.5,
+        "detail": "Readable text enters an unrelated painted compact surface; the text may be obscured or visually fused"
+      }
+    ],
+    "coverage": {
+      "compactLabels": 31,
+      "textFragments": 67,
+      "pairsChecked": 465,
+      "limited": false
+    },
+    "scope": "Rendered DOM geometry for compact labels and text only; no Canvas/image-text OCR, no proof of correct meaning or visual quality"
+  },
+  "surfaceEdges": {
+    "passed": true,
+    "issues": [],
+    "coverage": {
+      "surfaces": 31
+    },
+    "scope": "Rendered heuristic candidates; review screenshots, warnings, unscanned states and semantic roles before verification."
+  }
+}

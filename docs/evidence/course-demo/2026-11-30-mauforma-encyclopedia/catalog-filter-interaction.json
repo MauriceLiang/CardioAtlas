@@ -1,0 +1,16 @@
+{
+  "options": [
+    "全部类型",
+    "解剖结构",
+    "疾病主题",
+    "病理机制",
+    "常见表现"
+  ],
+  "result": {
+    "url": "http://127.0.0.1:5174/atlas?kind=condition",
+    "selectedType": "",
+    "rows": 1,
+    "count": "1 条知识条目"
+  },
+  "errors": []
+}

@@ -32,7 +32,7 @@ FastAPI + Pydantic
    └── Three.js：GLB 网格加载、结构显隐和定位
 ```
 
-Compose 部署包含 Neo4j、FastAPI 和 Nginx 静态 Web。网络仅绑定本机回环地址；浏览器通过统一 `/api/v1` 契约访问后端。响应遵循 `{data, meta}` 或 `{error, meta}`，并包含 request ID。
+本机运行由 Neo4j Community、FastAPI 和 Vite 提供服务。服务只绑定本机回环地址；浏览器通过统一 `/api/v1` 契约访问后端。响应遵循 `{data, meta}` 或 `{error, meta}`，并包含 request ID。
 
 ## 4. 数据模型和隔离
 
@@ -61,7 +61,7 @@ API 前缀为 `/api/v1`，包括健康检查、图谱/目录、症状关联、�
 
 ## 8. 测试与交付证据
 
-本次实测环境为 MacBook Pro M1 Pro、macOS 15.7.7、Chrome 158、Node 24.22.3/npm 11.19.1、Python 3.11.16/uv 0.13.9、Neo4j Community 2026.10.2。服务使用隔离的临时 Neo4j 数据目录；Docker CLI 不可用，因此本机 Compose 冷启动未测。运行记录、原始 JSON、截图、录屏、PDF 和审查清单见 [`docs/evidence/course-demo/`](../../evidence/course-demo/)。本报告不宣称真实教师/患者用户研究或临床审核。
+本次实测环境为 MacBook Pro M1 Pro、macOS 15.7.7、Chrome 158、Node 24.22.3/npm 11.19.1、Python 3.11.16/uv 0.13.9、Neo4j Community 2026.10.2。服务使用隔离的本机 Neo4j 数据目录。运行记录、原始 JSON、截图、录屏、PDF 和审查清单见 [`docs/evidence/course-demo/`](../../evidence/course-demo/)。本报告不宣称真实教师/患者用户研究或临床审核。
 
 | 检查项 | 当前证据位置 | 状态 |
 |---|---|---|
@@ -71,14 +71,14 @@ API 前缀为 `/api/v1`，包括健康检查、图谱/目录、症状关联、�
 | 连续 UI 旅程与当前提交录屏 | `course-demo-journey.json`、`ui-journey/`、`video/` | **通过**；页面错误、控制台错误、失败请求和 HTTP 错误均为 0 |
 | 当前 Mac 的硬件 3D/G0 | `g0/test-results/g0-browser-results.json`、`g0/screenshots/`、`g0/traces/g0-demo.webm` | **Metal renderer 通过**；60 FPS、真实画布拾取通过、10 轮重置材质计数稳定 |
 | 六份 A4 PDF 尺寸与视觉检查 | `print/`、`print/pdf-visual-inspection.md` | **6/6 通过**；各 1 页、A4、来源与用途说明可读，页面渲染已逐份查看 |
-| Docker Compose 冷启动与 Windows PowerShell | `docs/evidence/course-demo/README.md` | **未测**；本机缺少 Docker CLI，未安装 Windows/PowerShell 环境 |
-| npm 开发依赖安全审计 | `npm-audit-production.json` 与 README 风险记录 | 生产依赖审计为 **0 项**；全依赖有 6 项 high，均来自构建期开发工具链的 `picomatch`，暂无非破坏性修复；不在最终 Nginx runtime image 中 |
+| 2026-11-28 本机启动器改造回归 | `docs/evidence/course-demo/2026-11-28-native-startup/` | Shell 语法、帮助信息、后端/前端回归通过；本机 Neo4j/API/Web 完整启动因沙箱禁止 loopback socket 操作而未执行 |
+| npm 开发依赖安全审计 | `npm-audit-production.json` 与 README 风险记录 | 生产依赖审计为 **0 项**；全依赖有 6 项 high，均来自构建期开发工具链的 `picomatch`，暂无非破坏性修复；项目当前以本机 Vite 启动，不构建 Nginx 运行镜像 |
 
 ## 9. 启动和恢复
 
-教师使用 `scripts/start-course-demo.sh`（macOS/Linux）或 `scripts/start-course-demo.ps1`（Windows）启动；停止使用配对 stop 脚本。启动脚本保留已有 `.env`、不结束未知端口进程、执行迁移/seed/manifest 校验/课程索引构建并检查健康端点。重置仅提供 macOS/Linux 脚本，需完整确认词。
+教师确认本机 Neo4j 已运行且课程数据/索引已准备后，在 macOS/Linux/WSL 仓库根目录执行 `python3 scripts/start-course-demo.py`。启动器检查端口与依赖，并行启动 FastAPI 和 Vite、检查健康端点；不执行迁移、seed 或索引构建，也不会停止 Neo4j。按 `Ctrl+C` 同时停止 API 和网页。
 
-脚本已做 Bash 语法检查；Compose 启动命令因本机没有 Docker CLI 而未实测，PowerShell 文件也未在 Windows 上执行。教师快速开始页要求先准备 Docker Desktop 与 Compose，并明确失败时检查方式。已在目标 Mac 上以单独临时 Neo4j 服务启动 API 和 Vite 前端完成 C2–C4/G0 实测，这不能替代 Compose 脚本验收。
+新版一键启动器只连接已运行的本机 Neo4j，并同时启动 API 与 Vite；它不启动或写入数据库。脚本改造的命令、回归和未测项记录在 `docs/evidence/course-demo/2026-11-28-native-startup/`。该结果不替代目标展示机性能、课程连续旅程或六份讲义检查。
 
 ## 10. 模型许可与来源
 
@@ -90,7 +90,7 @@ API 前缀为 `/api/v1`，包括健康检查、图谱/目录、症状关联、�
 - HRA 网格为静态男性参考模型，不包含患者病灶、心动周期或血流仿真。
 - 原理动画仅概念示意，不计算狭窄百分比或实际血流。
 - 课程内容保留 `draft` 状态；课程 allowlist 不代表正式发布或临床审核。
-- Docker Compose 冷启动/停止、PowerShell 启动以及当前分支 GitHub Actions 仍需验收；仓库已有的历史 workflow 成绩不能当作本分支结果。
-- `npm audit` 的 6 项 high 来自 build/development dependency tree，涉及 ReDoS 风险的 `picomatch`；生产依赖审计为 0，最终 Nginx 镜像只复制静态 `dist`。依赖风险和未修复原因需随交付保留。
+- 目标展示机性能与现场演示仍需按本次提交的证据重新验收。
+- `npm audit` 的 6 项 high 来自 build/development dependency tree，涉及 ReDoS 风险的 `picomatch`；生产依赖审计为 0。课程运行使用本机 Vite 开发服务器，不构建静态站点运行镜像。依赖风险和未修复原因需随交付保留。
 - 本次 FPS、内存和实际网格拾取证据只代表当前 M1 Pro/Chrome 测试环境；现场硬件或浏览器不同应重新测量。
-- 任何未测项继续标记“未测”，不以本机手动运行冒充跨平台或 Compose 验收。
+- 任何未测项继续标记“未测”，不以本机手动运行冒充其他操作系统验收。

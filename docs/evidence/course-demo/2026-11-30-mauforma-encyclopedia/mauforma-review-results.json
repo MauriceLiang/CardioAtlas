@@ -1,0 +1,432 @@
+{
+  "generated": "2026-11-30",
+  "scope": "初始页面状态：Chromium 1440×900，基线与当前页面匹配；另在当前代码上独立检查 390×844、1280×720 与选中状态。",
+  "pageDesign": {
+    "catalog": {
+      "result": {
+        "passed": true,
+        "status": "REVIEW_COMPLETE_NOT_VISUALLY_VERIFIED",
+        "issues": [],
+        "counts": {
+          "before": 6,
+          "after": 5,
+          "decisions": 6
+        },
+        "note": "Review completeness only. Actual source integration, screenshots, browser interaction and semantic judgment require independent verification."
+      },
+      "review": {
+        "scope": "医学百科 /atlas；Chromium 1440×900 匹配基线/当前初始态；另行检查 390×844、1280×720 和真实选中态。",
+        "activeSkillEvidence": "实际读取项目内 .agents/skills/MauForma/SKILL.md；执行其五阶段循环、标题、页面组合、布局和表面边缘相关审查。",
+        "productTask": "学习者在医学百科搜索知识条目、查看症状关联或阅读固定专题，并根据来源/安全边界学习一般医学知识。",
+        "layoutContract": "桌面使用目录/详情双栏；症状与专题页采用主从分栏；窄屏上下堆叠。保持应用视口无整页滚动，长列表和详情各自内部滚动。",
+        "shapeContract": "深色 CardioAtlas 面板与轻分隔线构成内容层级；筛选器与紧凑动作统一 36–40px 高度；专题步进按钮改为 8px 方圆角，胶囊形只用于导航与状态。",
+        "actionProportions": "查询动作维持与 40px 输入/选择器同高，宽度仅容纳两字标签；移动端缩至 36px 高并保持点击区域。",
+        "wholePageEvidence": "对照本目录 before/after 整页截图；当前 390×844、1280×720、1440×900 空态与选中态截图/尺寸在 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/。",
+        "contentReview": "移除了目录/症状/专题区与常驻子导航重复的快捷链接；保留用途与急症 notice、来源披露、条目说明、专题脚本、版本切换、逐步阅读及打印动作。",
+        "scrollAndResponsiveEvidence": "三页当前页面在 1440×900、1280×720、390×844 均无根级横向溢出或纵向滚动；用户内容滚动限定在目录/详情面板。",
+        "informationNecessity": {
+          "orientationEvidence": "医学百科三级子导航持续可见；各深链页面仍有“浏览知识条目”“症状与表现学习”“专题讲解与讲义”局部标题。",
+          "semanticStructureEvidence": "子导航保留 nav 语义，页面/面板使用 h2 与 aria-label；分步状态由 aria-live 呈现。",
+          "protectedMeaningEvidence": "非诊断说明、隐私提示、急症安全说明、资料来源链接和讲义打印说明均保留且未更改医学事实。"
+        },
+        "decisions": [
+          {
+            "code": "ACTION_PROPORTION_REVIEW",
+            "paths": [
+              "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > form:nth-child(1) > button:nth-child(3)"
+            ],
+            "decision": "intentional",
+            "reason": "查询是筛选行中的短提交动作，当前高度与输入框、选择器同为 40px，按钮横向紧凑且边角收敛。",
+            "taskNecessity": "提交搜索与类型筛选需要一个可发现的主动作，并与相邻筛选控件保持同一基线。",
+            "evidence": "当前查询按钮在搜索行中与输入和 ElSelect 对齐，尺寸为 60×40；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/catalog-desktop.png。"
+          },
+          {
+            "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+            "paths": [
+              "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+              "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+            ],
+            "decision": "intentional",
+            "reason": "顶栏与内容区采用各自的居中最大宽度，顶栏维持品牌导航的紧凑框架，工作区留出百科列表与详情的阅读宽度。",
+            "taskNecessity": "百科需要桌面双栏和手机堆叠布局，导航与内容拥有不同宽度有助于维持主工作区容量。",
+            "evidence": "桌面与手机整页截图均显示两侧留白平衡，子导航从内容区起点对齐；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/catalog-desktop.png 和 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/catalog-mobile.png。"
+          },
+          {
+            "code": "STRETCHED_PEER_SURFACE_REVIEW",
+            "paths": [
+              "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > aside:nth-child(2)",
+              "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1)"
+            ],
+            "decision": "intentional",
+            "reason": "左右面板是主从浏览工作区，等高便于维持目录和详情的固定视口，长内容只在对应面板内部滚动。",
+            "taskNecessity": "页面必须在单屏显示主要工具，并允许用户独立滚动长目录或详情内容。",
+            "evidence": "1440×900、1280×720 与 390×844 版面均无整页滚动；目录和详情面板在长内容时内部滚动。见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/browser-review.json。"
+          },
+          {
+            "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+            "paths": [
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)"
+            ],
+            "decision": "intentional",
+            "reason": "此标题标识当前工作任务或右侧专题列表，所表达内容比常驻导航标签更具体。",
+            "taskNecessity": "深链打开后，页面标题与面板标题仍需说明当前浏览目标，避免只依赖导航高亮。",
+            "informationLoss": "删除后会失去“浏览条目”“症状与表现”或“固定讲解专题”等当前区域的任务说明。",
+            "placementReason": "标题位于各页内容起始处或局部面板顶部，紧邻相关内容并保持语义层级。",
+            "evidence": "截图显示标题与其所辖筛选/条目列表或详情并列，未再重复通用“医学百科”大标题；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/catalog-desktop.png。"
+          },
+          {
+            "code": "PAGE_INTRO_NECESSITY_REVIEW",
+            "paths": [
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > p:nth-child(2)"
+            ],
+            "decision": "intentional",
+            "reason": "这行短说明提供导航标签无法表达的页面范围、数据来源或学习版本信息，安全与隐私提醒仍由独立 notice 承担。",
+            "taskNecessity": "帮助用户在开始搜索或选择内容前理解当前数据和学习任务范围。",
+            "informationLoss": "删除后会丢失当前模式、预设关联或可追溯讲解能力中的独有提示。",
+            "placementReason": "短说明保留在页面标题下，安全与隐私条款单独放在 notice，避免重复。",
+            "evidence": "对照当前页面标题、notice 与列表，摘要只保留其独有范围说明；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/catalog-desktop.png。"
+          },
+          {
+            "code": "DUPLICATE_NAV_ENTRY_REVIEW",
+            "paths": [
+              "body > div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2) > a:nth-child(1)",
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > a:nth-child(2)"
+            ],
+            "decision": "fixed",
+            "reason": "页面标题旁的快捷链接重复了医学百科的常驻子导航，移除后每种浏览目的只保留一个入口。",
+            "evidence": "移除后截图可见“知识目录、症状学习、专题讲解”常驻导航仍在，标题区不再出现重复快捷按钮；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/catalog-desktop.png。"
+          }
+        ],
+        "forms": {
+          "scope": "/atlas 的真实控件状态；目录控件覆盖展开菜单及键盘筛选，其余页面覆盖对应交互或无选中态说明。",
+          "interactionEvidence": "实际展开类型 ElSelect，检查五个选项与定位；用 ArrowDown/Enter 选中疾病主题并确认筛选结果与 URL 更新。",
+          "decisions": []
+        },
+        "selectionImplementations": [
+          {
+            "path": "#el-id-7524-7",
+            "strategy": "component",
+            "componentOwner": "Element Plus ElSelect",
+            "importOrPrimitiveEvidence": "frontend/src/main.ts 导入并注册 ElSelect；AtlasCatalogView.vue 使用 <el-select class=\"catalog-kind-select\">。",
+            "sourceEvidence": "frontend/src/views/atlas/AtlasCatalogView.vue 与 frontend/src/main.ts；类型筛选由现有 Element Plus 组件承载。",
+            "openEvidence": "docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/catalog-type-open.png 显示实际展开的 5 个菜单项，菜单与触发器对齐且没有裁切。",
+            "behaviorEvidence": "键盘选择“疾病主题”后路由变为 /atlas?kind=condition，结果为 1 条知识条目，浏览器页面错误为 0。"
+          }
+        ]
+      }
+    },
+    "symptoms": {
+      "result": {
+        "passed": true,
+        "status": "REVIEW_COMPLETE_NOT_VISUALLY_VERIFIED",
+        "issues": [],
+        "counts": {
+          "before": 6,
+          "after": 5,
+          "decisions": 6
+        },
+        "note": "Review completeness only. Actual source integration, screenshots, browser interaction and semantic judgment require independent verification."
+      },
+      "review": {
+        "scope": "医学百科 /atlas/symptoms；Chromium 1440×900 匹配基线/当前初始态；另行检查 390×844、1280×720 和真实选中态。",
+        "activeSkillEvidence": "实际读取项目内 .agents/skills/MauForma/SKILL.md；执行其五阶段循环、标题、页面组合、布局和表面边缘相关审查。",
+        "productTask": "学习者在医学百科搜索知识条目、查看症状关联或阅读固定专题，并根据来源/安全边界学习一般医学知识。",
+        "layoutContract": "桌面使用目录/详情双栏；症状与专题页采用主从分栏；窄屏上下堆叠。保持应用视口无整页滚动，长列表和详情各自内部滚动。",
+        "shapeContract": "深色 CardioAtlas 面板与轻分隔线构成内容层级；筛选器与紧凑动作统一 36–40px 高度；专题步进按钮改为 8px 方圆角，胶囊形只用于导航与状态。",
+        "actionProportions": "查询动作维持与 40px 输入/选择器同高，宽度仅容纳两字标签；移动端缩至 36px 高并保持点击区域。",
+        "wholePageEvidence": "对照本目录 before/after 整页截图；当前 390×844、1280×720、1440×900 空态与选中态截图/尺寸在 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/。",
+        "contentReview": "移除了目录/症状/专题区与常驻子导航重复的快捷链接；保留用途与急症 notice、来源披露、条目说明、专题脚本、版本切换、逐步阅读及打印动作。",
+        "scrollAndResponsiveEvidence": "三页当前页面在 1440×900、1280×720、390×844 均无根级横向溢出或纵向滚动；用户内容滚动限定在目录/详情面板。",
+        "informationNecessity": {
+          "orientationEvidence": "医学百科三级子导航持续可见；各深链页面仍有“浏览知识条目”“症状与表现学习”“专题讲解与讲义”局部标题。",
+          "semanticStructureEvidence": "子导航保留 nav 语义，页面/面板使用 h2 与 aria-label；分步状态由 aria-live 呈现。",
+          "protectedMeaningEvidence": "非诊断说明、隐私提示、急症安全说明、资料来源链接和讲义打印说明均保留且未更改医学事实。"
+        },
+        "decisions": [
+          {
+            "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+            "paths": [
+              "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+              "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+            ],
+            "decision": "intentional",
+            "reason": "顶栏与内容区采用各自的居中最大宽度，顶栏维持品牌导航的紧凑框架，工作区留出百科列表与详情的阅读宽度。",
+            "taskNecessity": "百科需要桌面双栏和手机堆叠布局，导航与内容拥有不同宽度有助于维持主工作区容量。",
+            "evidence": "桌面与手机整页截图均显示两侧留白平衡，子导航从内容区起点对齐；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/symptoms-desktop.png 和 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/symptoms-mobile.png。"
+          },
+          {
+            "code": "STRETCHED_PEER_SURFACE_REVIEW",
+            "paths": [
+              "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(3) > section:nth-child(1)",
+              "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(3) > section:nth-child(2)"
+            ],
+            "decision": "intentional",
+            "reason": "左右面板是主从浏览工作区，等高便于维持目录和详情的固定视口，长内容只在对应面板内部滚动。",
+            "taskNecessity": "页面必须在单屏显示主要工具，并允许用户独立滚动长目录或详情内容。",
+            "evidence": "1440×900、1280×720 与 390×844 版面均无整页滚动；目录和详情面板在长内容时内部滚动。见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/browser-review.json。"
+          },
+          {
+            "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+            "paths": [
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)"
+            ],
+            "decision": "intentional",
+            "reason": "此标题标识当前工作任务或右侧专题列表，所表达内容比常驻导航标签更具体。",
+            "taskNecessity": "深链打开后，页面标题与面板标题仍需说明当前浏览目标，避免只依赖导航高亮。",
+            "informationLoss": "删除后会失去“浏览条目”“症状与表现”或“固定讲解专题”等当前区域的任务说明。",
+            "placementReason": "标题位于各页内容起始处或局部面板顶部，紧邻相关内容并保持语义层级。",
+            "evidence": "截图显示标题与其所辖筛选/条目列表或详情并列，未再重复通用“医学百科”大标题；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/symptoms-desktop.png。"
+          },
+          {
+            "code": "NAV_HEADING_SEMANTIC_REVIEW",
+            "paths": [
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)",
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > header:nth-child(1) > nav:nth-child(1) > a:nth-child(2)"
+            ],
+            "decision": "intentional",
+            "reason": "子导航提供短路由名称，内容标题说明页面功能或面板任务；两者分别承担路由切换与内容组织。",
+            "taskNecessity": "保留可访问名称与可见局部标题，让鼠标、键盘和辅助技术用户都能定位工作区域。",
+            "informationLoss": "移除局部标题会丢失本面板显示主题/专题列表的说明，并让内容只依赖导航高亮。",
+            "placementReason": "将语义标题放在其对应内容上方或面板标题行，局部导航仍位于页面之前。",
+            "evidence": "当前整页截图中的子导航和面板标题位置、文字及分组清晰可辨；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/symptoms-desktop.png。"
+          },
+          {
+            "code": "PAGE_INTRO_NECESSITY_REVIEW",
+            "paths": [
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > p:nth-child(2)"
+            ],
+            "decision": "intentional",
+            "reason": "这行短说明提供导航标签无法表达的页面范围、数据来源或学习版本信息，安全与隐私提醒仍由独立 notice 承担。",
+            "taskNecessity": "帮助用户在开始搜索或选择内容前理解当前数据和学习任务范围。",
+            "informationLoss": "删除后会丢失当前模式、预设关联或可追溯讲解能力中的独有提示。",
+            "placementReason": "短说明保留在页面标题下，安全与隐私条款单独放在 notice，避免重复。",
+            "evidence": "对照当前页面标题、notice 与列表，摘要只保留其独有范围说明；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/symptoms-desktop.png。"
+          },
+          {
+            "code": "DUPLICATE_NAV_ENTRY_REVIEW",
+            "paths": [
+              "body > div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2) > a:nth-child(3)",
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > a:nth-child(2)"
+            ],
+            "decision": "fixed",
+            "reason": "页面标题旁的快捷链接重复了医学百科的常驻子导航，移除后每种浏览目的只保留一个入口。",
+            "evidence": "移除后截图可见“知识目录、症状学习、专题讲解”常驻导航仍在，标题区不再出现重复快捷按钮；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/symptoms-desktop.png。"
+          }
+        ],
+        "forms": {
+          "scope": "/atlas/symptoms 的真实控件状态；目录控件覆盖展开菜单及键盘筛选，其余页面覆盖对应交互或无选中态说明。",
+          "interactionEvidence": "该路线初始态没有表单选择器；专题版本 ElSelect 在选中专题后另行展开并通过键盘切换。",
+          "decisions": []
+        },
+        "selectionImplementations": []
+      }
+    },
+    "topics": {
+      "result": {
+        "passed": true,
+        "status": "REVIEW_COMPLETE_NOT_VISUALLY_VERIFIED",
+        "issues": [],
+        "counts": {
+          "before": 8,
+          "after": 7,
+          "decisions": 8
+        },
+        "note": "Review completeness only. Actual source integration, screenshots, browser interaction and semantic judgment require independent verification."
+      },
+      "review": {
+        "scope": "医学百科 /atlas/topics；Chromium 1440×900 匹配基线/当前初始态；另行检查 390×844、1280×720 和真实选中态。",
+        "activeSkillEvidence": "实际读取项目内 .agents/skills/MauForma/SKILL.md；执行其五阶段循环、标题、页面组合、布局和表面边缘相关审查。",
+        "productTask": "学习者在医学百科搜索知识条目、查看症状关联或阅读固定专题，并根据来源/安全边界学习一般医学知识。",
+        "layoutContract": "桌面使用目录/详情双栏；症状与专题页采用主从分栏；窄屏上下堆叠。保持应用视口无整页滚动，长列表和详情各自内部滚动。",
+        "shapeContract": "深色 CardioAtlas 面板与轻分隔线构成内容层级；筛选器与紧凑动作统一 36–40px 高度；专题步进按钮改为 8px 方圆角，胶囊形只用于导航与状态。",
+        "actionProportions": "查询动作维持与 40px 输入/选择器同高，宽度仅容纳两字标签；移动端缩至 36px 高并保持点击区域。",
+        "wholePageEvidence": "对照本目录 before/after 整页截图；当前 390×844、1280×720、1440×900 空态与选中态截图/尺寸在 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/。",
+        "contentReview": "移除了目录/症状/专题区与常驻子导航重复的快捷链接；保留用途与急症 notice、来源披露、条目说明、专题脚本、版本切换、逐步阅读及打印动作。",
+        "scrollAndResponsiveEvidence": "三页当前页面在 1440×900、1280×720、390×844 均无根级横向溢出或纵向滚动；用户内容滚动限定在目录/详情面板。",
+        "informationNecessity": {
+          "orientationEvidence": "医学百科三级子导航持续可见；各深链页面仍有“浏览知识条目”“症状与表现学习”“专题讲解与讲义”局部标题。",
+          "semanticStructureEvidence": "子导航保留 nav 语义，页面/面板使用 h2 与 aria-label；分步状态由 aria-live 呈现。",
+          "protectedMeaningEvidence": "非诊断说明、隐私提示、急症安全说明、资料来源链接和讲义打印说明均保留且未更改医学事实。"
+        },
+        "decisions": [
+          {
+            "code": "SHELL_CONTENT_ALIGNMENT_REVIEW",
+            "paths": [
+              "div:nth-child(1) > div:nth-child(1) > header:nth-child(1) > nav:nth-child(2)",
+              "div:nth-child(1) > div:nth-child(1) > main:nth-child(2)"
+            ],
+            "decision": "intentional",
+            "reason": "顶栏与内容区采用各自的居中最大宽度，顶栏维持品牌导航的紧凑框架，工作区留出百科列表与详情的阅读宽度。",
+            "taskNecessity": "百科需要桌面双栏和手机堆叠布局，导航与内容拥有不同宽度有助于维持主工作区容量。",
+            "evidence": "桌面与手机整页截图均显示两侧留白平衡，子导航从内容区起点对齐；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/topics-desktop.png 和 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/topics-mobile.png。"
+          },
+          {
+            "code": "STRETCHED_PEER_SURFACE_REVIEW",
+            "paths": [
+              "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(3) > section:nth-child(1)",
+              "div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(3) > section:nth-child(2)"
+            ],
+            "decision": "intentional",
+            "reason": "左右面板是主从浏览工作区，等高便于维持目录和详情的固定视口，长内容只在对应面板内部滚动。",
+            "taskNecessity": "页面必须在单屏显示主要工具，并允许用户独立滚动长目录或详情内容。",
+            "evidence": "1440×900、1280×720 与 390×844 版面均无整页滚动；目录和详情面板在长内容时内部滚动。见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/browser-review.json。"
+          },
+          {
+            "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+            "paths": [
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)"
+            ],
+            "decision": "intentional",
+            "reason": "此标题标识当前工作任务或右侧专题列表，所表达内容比常驻导航标签更具体。",
+            "taskNecessity": "深链打开后，页面标题与面板标题仍需说明当前浏览目标，避免只依赖导航高亮。",
+            "informationLoss": "删除后会失去“浏览条目”“症状与表现”或“固定讲解专题”等当前区域的任务说明。",
+            "placementReason": "标题位于各页内容起始处或局部面板顶部，紧邻相关内容并保持语义层级。",
+            "evidence": "截图显示标题与其所辖筛选/条目列表或详情并列，未再重复通用“医学百科”大标题；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/topics-desktop.png。"
+          },
+          {
+            "code": "NAV_HEADING_SEMANTIC_REVIEW",
+            "paths": [
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > h2:nth-child(1)",
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > header:nth-child(1) > nav:nth-child(1) > a:nth-child(3)"
+            ],
+            "decision": "intentional",
+            "reason": "子导航提供短路由名称，内容标题说明页面功能或面板任务；两者分别承担路由切换与内容组织。",
+            "taskNecessity": "保留可访问名称与可见局部标题，让鼠标、键盘和辅助技术用户都能定位工作区域。",
+            "informationLoss": "移除局部标题会丢失本面板显示主题/专题列表的说明，并让内容只依赖导航高亮。",
+            "placementReason": "将语义标题放在其对应内容上方或面板标题行，局部导航仍位于页面之前。",
+            "evidence": "当前整页截图中的子导航和面板标题位置、文字及分组清晰可辨；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/topics-desktop.png。"
+          },
+          {
+            "code": "PAGE_INTRO_NECESSITY_REVIEW",
+            "paths": [
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > div:nth-child(1) > p:nth-child(2)"
+            ],
+            "decision": "intentional",
+            "reason": "这行短说明提供导航标签无法表达的页面范围、数据来源或学习版本信息，安全与隐私提醒仍由独立 notice 承担。",
+            "taskNecessity": "帮助用户在开始搜索或选择内容前理解当前数据和学习任务范围。",
+            "informationLoss": "删除后会丢失当前模式、预设关联或可追溯讲解能力中的独有提示。",
+            "placementReason": "短说明保留在页面标题下，安全与隐私条款单独放在 notice，避免重复。",
+            "evidence": "对照当前页面标题、notice 与列表，摘要只保留其独有范围说明；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/topics-desktop.png。"
+          },
+          {
+            "code": "PAGE_IDENTITY_NECESSITY_REVIEW",
+            "paths": [
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(3) > section:nth-child(1) > div:nth-child(1) > h2:nth-child(1)"
+            ],
+            "decision": "intentional",
+            "reason": "此标题标识当前工作任务或右侧专题列表，所表达内容比常驻导航标签更具体。",
+            "taskNecessity": "深链打开后，页面标题与面板标题仍需说明当前浏览目标，避免只依赖导航高亮。",
+            "informationLoss": "删除后会失去“浏览条目”“症状与表现”或“固定讲解专题”等当前区域的任务说明。",
+            "placementReason": "标题位于各页内容起始处或局部面板顶部，紧邻相关内容并保持语义层级。",
+            "evidence": "截图显示标题与其所辖筛选/条目列表或详情并列，未再重复通用“医学百科”大标题；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/topics-desktop.png。"
+          },
+          {
+            "code": "NAV_HEADING_SEMANTIC_REVIEW",
+            "paths": [
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(3) > section:nth-child(1) > div:nth-child(1) > h2:nth-child(1)",
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > header:nth-child(1) > nav:nth-child(1) > a:nth-child(3)"
+            ],
+            "decision": "intentional",
+            "reason": "子导航提供短路由名称，内容标题说明页面功能或面板任务；两者分别承担路由切换与内容组织。",
+            "taskNecessity": "保留可访问名称与可见局部标题，让鼠标、键盘和辅助技术用户都能定位工作区域。",
+            "informationLoss": "移除局部标题会丢失本面板显示主题/专题列表的说明，并让内容只依赖导航高亮。",
+            "placementReason": "将语义标题放在其对应内容上方或面板标题行，局部导航仍位于页面之前。",
+            "evidence": "当前整页截图中的子导航和面板标题位置、文字及分组清晰可辨；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/topics-desktop.png。"
+          },
+          {
+            "code": "DUPLICATE_NAV_ENTRY_REVIEW",
+            "paths": [
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(1) > a:nth-child(2)",
+              "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > section:nth-child(1) > header:nth-child(1) > nav:nth-child(1) > a:nth-child(2)"
+            ],
+            "decision": "fixed",
+            "reason": "页面标题旁的快捷链接重复了医学百科的常驻子导航，移除后每种浏览目的只保留一个入口。",
+            "evidence": "移除后截图可见“知识目录、症状学习、专题讲解”常驻导航仍在，标题区不再出现重复快捷按钮；见 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/topics-desktop.png。"
+          }
+        ],
+        "forms": {
+          "scope": "/atlas/topics 的真实控件状态；目录控件覆盖展开菜单及键盘筛选，其余页面覆盖对应交互或无选中态说明。",
+          "interactionEvidence": "该路线初始态没有表单选择器；专题版本 ElSelect 在选中专题后另行展开并通过键盘切换。",
+          "decisions": []
+        },
+        "selectionImplementations": []
+      }
+    }
+  },
+  "titlePrefixes": {
+    "catalog": {
+      "result": {
+        "passed": true,
+        "status": "STATIC_REVIEW_COMPLETE_NOT_VISUALLY_VERIFIED",
+        "issues": [],
+        "counts": {
+          "before": 1,
+          "after": 1,
+          "decisions": 2,
+          "resolved": 2
+        },
+        "note": "Requires human/Agent semantic judgment and real rendered QA. This is review-completeness checking, not automatic design or behavior verification."
+      },
+      "review": {
+        "decisions": [
+          {
+            "title_path": "main > section > div > section > div:nth-of-type(1) > div > h2",
+            "prefix_path": "#app > div > main > section > header",
+            "title": "浏览知识条目",
+            "prefix": "知识目录 症状学习 专题讲解",
+            "decision": "delete",
+            "role": "superseded audit grouping",
+            "reason": "基线扫描器使用了旧的页面根路径，导航和页面标题当前已由医学百科主区域的新 DOM 结构重新分组。",
+            "evidence": "当前根路径扫描结果保留在 docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/mauforma-audits.json，基线定位不再出现。"
+          },
+          {
+            "title_path": "section > div > section > div:nth-of-type(1) > div > h2",
+            "prefix_path": "section > header",
+            "title": "浏览知识条目",
+            "prefix": "知识目录 症状学习 专题讲解",
+            "decision": "keep",
+            "role": "local navigation",
+            "reason": "此处被扫描为前置文字的内容实际是医学百科的三级子导航，不是装饰性眉题。它提供知识目录、症状学习和专题讲解之间的真实路由切换。",
+            "information_loss": "移除会删除三个百科子页面之间唯一常驻的直接切换控件。",
+            "placement_reason": "把子导航放在具体页面标题之前符合先选子页面、再读页面任务的顺序；导航作为独立 nav 分组呈现。",
+            "evidence": "实际页面截图显示该区域含三个可点击子页面链接并与内容标题分组；docs/evidence/course-demo/2026-11-30-mauforma-encyclopedia/catalog-desktop.png。"
+          }
+        ]
+      }
+    },
+    "symptoms": {
+      "result": {
+        "passed": true,
+        "status": "STATIC_REVIEW_COMPLETE_NOT_VISUALLY_VERIFIED",
+        "issues": [],
+        "counts": {
+          "before": 0,
+          "after": 0,
+          "decisions": 0,
+          "resolved": 0
+        },
+        "note": "Requires human/Agent semantic judgment and real rendered QA. This is review-completeness checking, not automatic design or behavior verification."
+      },
+      "review": {
+        "decisions": []
+      }
+    },
+    "topics": {
+      "result": {
+        "passed": true,
+        "status": "STATIC_REVIEW_COMPLETE_NOT_VISUALLY_VERIFIED",
+        "issues": [],
+        "counts": {
+          "before": 0,
+          "after": 0,
+          "decisions": 0,
+          "resolved": 0
+        },
+        "note": "Requires human/Agent semantic judgment and real rendered QA. This is review-completeness checking, not automatic design or behavior verification."
+      },
+      "review": {
+        "decisions": []
+      }
+    }
+  }
+}

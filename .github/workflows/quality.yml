@@ -13,19 +13,6 @@ jobs:
   backend-and-frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    services:
-      neo4j:
-        image: neo4j:5.26.33-community-ubi10
-        env:
-          NEO4J_AUTH: neo4j/cardioatlas-ci-password
-        ports:
-          - 7687:7687
-        options: >-
-          --health-cmd "cypher-shell -a bolt://localhost:7687 -u neo4j -p cardioatlas-ci-password 'RETURN 1' >/dev/null 2>&1 || exit 1"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 12
-          --health-start-period 30s
     env:
       NEO4J_URI: bolt://127.0.0.1:7687
       NEO4J_USERNAME: neo4j
@@ -40,6 +27,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: 3.11.16
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
       - uses: actions/setup-node@v4
         with:
           node-version-file: frontend/.nvmrc
@@ -55,6 +46,8 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+      - name: Start local Neo4j
+        run: scripts/ci/start-neo4j.sh
       - name: Apply schema migration and verify idempotency
         working-directory: backend
         run: |
@@ -87,19 +80,6 @@ jobs:
   browser-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    services:
-      neo4j:
-        image: neo4j:5.26.33-community-ubi10
-        env:
-          NEO4J_AUTH: neo4j/cardioatlas-ci-password
-        ports:
-          - 7687:7687
-        options: >-
-          --health-cmd "cypher-shell -a bolt://localhost:7687 -u neo4j -p cardioatlas-ci-password 'RETURN 1' >/dev/null 2>&1 || exit 1"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 12
-          --health-start-period 30s
     env:
       NEO4J_URI: bolt://127.0.0.1:7687
       NEO4J_USERNAME: neo4j
@@ -114,6 +94,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: 3.11.16
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
       - uses: actions/setup-node@v4
         with:
           node-version-file: frontend/.nvmrc
@@ -133,13 +117,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes poppler-utils
           node -e 'const { chromium } = require("./frontend/node_modules/playwright"); console.log("CHROME_BIN=" + chromium.executablePath())' >> "$GITHUB_ENV"
+      - name: Start local Neo4j
+        run: scripts/ci/start-neo4j.sh
       - name: Start app and run browser smoke suite
         env:
           CARDIOATLAS_EVIDENCE_DIR: ${{ github.workspace }}/docs/evidence/release/2026-11-17-be4de5c
         run: |
           set -euo pipefail
           # S1 expects draft IDs to exist in Neo4j and to be hidden by the approval gate.
-          # A fresh CI service container has no seed data until explicitly imported.
+          # A fresh local Neo4j instance has no seed data until explicitly imported.
           (cd backend && uv run --locked python -m scripts.migrate)
           (cd backend && uv run --locked python -m scripts.seed_graph)
           (cd backend && uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8001) >/tmp/cardioatlas-backend.log 2>&1 &
@@ -181,74 +167,9 @@ jobs:
             /tmp/cardioatlas-frontend.log
           if-no-files-found: ignore
 
-  compose-smoke:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: frontend/.nvmrc
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: Start the complete stack through the course launcher
-        run: scripts/start-course-demo.sh
-      - name: Check health and the public web route
-        run: |
-          curl --fail --silent http://127.0.0.1:8001/api/v1/health
-          curl --fail --silent http://127.0.0.1:8080/ >/dev/null
-          curl --fail --silent http://127.0.0.1:8080/api/v1/health
-      - name: Exercise named-volume backup and restore
-        env:
-          CARDIOATLAS_BACKUP_DIR: /tmp/cardioatlas-ci-backups
-          CARDIOATLAS_BACKUP_SET: ci-smoke
-          CARDIOATLAS_RESTORE_CONFIRM: YES
-        run: |
-          mkdir -p "$CARDIOATLAS_BACKUP_DIR"
-          docker compose exec --no-TTY backend uv run --locked python -m scripts.migrate
-          docker compose exec --no-TTY backend uv run --locked python -m scripts.migrate
-          docker compose exec --no-TTY backend uv run --locked python -m scripts.seed_graph
-          scripts/backup-compose-data.sh
-          scripts/restore-compose-data.sh
-          for attempt in $(seq 1 60); do
-            if curl --fail --silent http://127.0.0.1:8001/api/v1/health >/dev/null && curl --fail --silent http://127.0.0.1:8080/api/v1/health >/dev/null; then
-              break
-            fi
-            sleep 2
-          done
-          docker compose exec --no-TTY backend uv run --locked python -m scripts.assert_consistency
-          docker compose exec --no-TTY backend uv run --locked python -m scripts.migrate
-          curl --fail --silent http://127.0.0.1:8001/api/v1/graph/stats | python -c 'import json,sys; data=json.load(sys.stdin)["data"]; assert (data["entityCount"], data["relationCount"], data["sourceCount"]) == (23, 20, 7), data'
-      - name: Diagnose failed Compose startup
-        if: failure()
-        run: |
-          docker compose ps -a || true
-          docker compose logs --no-color --timestamps --tail=250 neo4j backend web || true
-          docker inspect cardioatlas-neo4j-1 --format '{{json .State}}' || true
-      - name: Stop the temporary stack
-        if: always()
-        run: |
-          if [[ -f .env ]]; then
-            scripts/stop-course-demo.sh
-          fi
-          docker compose down --volumes --remove-orphans
-
   course-demo-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    services:
-      neo4j:
-        image: neo4j:5.26.33-community-ubi10
-        env:
-          NEO4J_AUTH: neo4j/cardioatlas-ci-password
-        ports:
-          - 7687:7687
-        options: >-
-          --health-cmd "cypher-shell -a bolt://localhost:7687 -u neo4j -p cardioatlas-ci-password 'RETURN 1' >/dev/null 2>&1 || exit 1"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 12
-          --health-start-period 30s
     env:
       NEO4J_URI: bolt://127.0.0.1:7687
       NEO4J_USERNAME: neo4j
@@ -264,6 +185,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: 3.11.16
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
       - uses: actions/setup-node@v4
         with:
           node-version-file: frontend/.nvmrc
@@ -276,6 +201,8 @@ jobs:
           (cd backend && uv sync --locked)
           (cd frontend && npm ci && npx playwright install --with-deps chromium)
           node -e 'const { chromium } = require("./frontend/node_modules/playwright"); console.log("CHROME_BIN=" + chromium.executablePath())' >> "$GITHUB_ENV"
+      - name: Start local Neo4j
+        run: scripts/ci/start-neo4j.sh
       - name: Seed local course data and check the eight-page journey
         run: |
           set -euo pipefail

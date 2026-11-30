@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 1.3.0-native-course-launcher — 2026-11-28
+
+- 将课程演示入口改为 Python 脚本 `scripts/start-course-demo.py`，连接已运行的本机 Neo4j，一条命令并行启动 FastAPI 与 Vite，并检查服务健康状态；启动器不迁移或写入 Neo4j。
+- 移除旧部署文件及配套启动、停止、备份和恢复脚本；快速开始、运维文档和 CI 数据库回归同步调整为本机运行方式，CI 固定校验 Neo4j Community 发行包 SHA-256 后启动。
+- 更新 `.env.example` 的本机 Neo4j 配置；启动脚本使用 Python 标准库管理进程、健康检查与退出清理。
+
 ## 1.3.0-model-showcase-restoration — 2026-11-22
 
 - 按用户澄清恢复 Realistic Human Heart 写实模型至首页和 3D 探索“整体外观”，首页恢复双栏模型门面、用途说明和来源/许可署名。
@@ -41,7 +47,7 @@
 - 增加跨种子、检索片段、场景、专题、视觉 mesh 与 canonical ID registry 的交叉校验；导出含 100 条内容候选的人工复核 CSV 和摘要，审核人/日期未填且未伪造审核结论。
 - 检索和问答证据补充 `statementIds`；问答 API 返回证据片段、检索模式和索引版本。FTS5 只允许来源、Statement、实体及 chunk 均 approved 的证据入索引。
 - 机制页增加分步骤冠脉狭窄静态原理图；未审核场景仍由 API 门禁隐藏。问答页显示实际命中证据片段。
-- 内容扩展后后端测试 23/23、Neo4j 一致性、OpenAPI 19/19、内容引用校验、前端类型检查/生产构建及 S1/S2/S3 浏览器 smoke 通过；机制图 4 阶段使用 mock fixture 完成交互 smoke。无 approved chunk，真实内容 E2E、打印、用户任务和 Compose 复现未完成。
+- 内容扩展后后端测试 23/23、Neo4j 一致性、OpenAPI 19/19、内容引用校验、前端类型检查/生产构建及 S1/S2/S3 浏览器 smoke 通过；机制图 4 阶段使用 mock fixture 完成交互 smoke。无 approved chunk，真实内容 E2E、打印、用户任务和干净环境复现未完成。
 
 ## 1.3.0-sprint2-3-in-progress — 2026-11-15
 

@@ -1,0 +1,98 @@
+[
+  {
+    "key": "catalog",
+    "route": "/atlas",
+    "heading": "主动脉",
+    "hasSelection": true,
+    "mobile": {
+      "documentWidth": 390,
+      "documentHeight": 844,
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "pageVerticalOverflow": false,
+      "horizontalOverflow": false,
+      "panels": [
+        {
+          "label": "知识实体目录",
+          "scrollable": false,
+          "scrollHeight": 348,
+          "clientHeight": 348
+        },
+        {
+          "label": "实体详情",
+          "scrollable": true,
+          "scrollHeight": 362,
+          "clientHeight": 204
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "key": "symptoms",
+    "route": "/atlas/symptoms",
+    "heading": "气促",
+    "hasSelection": true,
+    "mobile": {
+      "documentWidth": 390,
+      "documentHeight": 844,
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "pageVerticalOverflow": false,
+      "horizontalOverflow": false,
+      "panels": [
+        {
+          "label": "症状教学主题",
+          "scrollable": true,
+          "scrollHeight": 358,
+          "clientHeight": 181
+        },
+        {
+          "label": "症状关联与来源",
+          "scrollable": true,
+          "scrollHeight": 359,
+          "clientHeight": 273
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "key": "topics",
+    "route": "/atlas/topics",
+    "heading": "斑块与冠状动脉狭窄",
+    "hasSelection": true,
+    "versionControl": {
+      "options": [
+        "通用版",
+        "专业版"
+      ],
+      "keyboardSelected": true,
+      "audienceUrl": "http://127.0.0.1:5174/atlas/topics?topicId=topic.coronary_stenosis&audience=professional",
+      "stepAfterNext": "第 2 / 4 步"
+    },
+    "mobile": {
+      "documentWidth": 390,
+      "documentHeight": 844,
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "pageVerticalOverflow": false,
+      "horizontalOverflow": false,
+      "panels": [
+        {
+          "label": "教学讲解专题",
+          "scrollable": true,
+          "scrollHeight": 327,
+          "clientHeight": 199
+        },
+        {
+          "label": "固定专题内容",
+          "scrollable": true,
+          "scrollHeight": 739,
+          "clientHeight": 287
+        }
+      ]
+    },
+    "errors": []
+  }
+]

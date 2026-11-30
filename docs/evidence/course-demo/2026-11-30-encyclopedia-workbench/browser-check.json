@@ -1,0 +1,121 @@
+{
+  "browser": "Google Chrome 158.0.8127.37 / Playwright 1.64.1",
+  "health": "API 200; graph ok; course_demo; visual_asset verified",
+  "desktop1440": {
+    "viewport": "1440x900",
+    "document": "1440x900",
+    "view": {
+      "x": 0,
+      "y": 97,
+      "width": 1440,
+      "height": 803
+    },
+    "layout": {
+      "x": 0,
+      "y": 97,
+      "width": 1440,
+      "height": 803
+    },
+    "left": {
+      "x": 0,
+      "y": 98,
+      "width": 489.6,
+      "height": 802
+    },
+    "right": {
+      "x": 489.6,
+      "y": 98,
+      "width": 950.4,
+      "height": 802
+    },
+    "search": {
+      "x": 14,
+      "y": 111,
+      "width": 311.6,
+      "height": 36
+    },
+    "type": {
+      "x": 332.6,
+      "y": 111,
+      "width": 142,
+      "height": 36
+    },
+    "count": 23,
+    "title": "主动脉"
+  },
+  "desktop1280": {
+    "viewport": "1280x800",
+    "document": "1280x800",
+    "view": {
+      "x": 0,
+      "y": 97,
+      "width": 1280,
+      "height": 703
+    },
+    "layout": {
+      "x": 0,
+      "y": 97,
+      "width": 1280,
+      "height": 703
+    },
+    "left": {
+      "x": 0,
+      "y": 98,
+      "width": 435.2,
+      "height": 702
+    },
+    "right": {
+      "x": 435.2,
+      "y": 98,
+      "width": 844.8,
+      "height": 702
+    },
+    "search": {
+      "x": 14,
+      "y": 111,
+      "width": 257.2,
+      "height": 36
+    },
+    "type": {
+      "x": 278.2,
+      "y": 111,
+      "width": 142,
+      "height": 36
+    },
+    "count": 23
+  },
+  "keyboardTypeFilter": {
+    "selected": "anatomy",
+    "count": 15
+  },
+  "search": {
+    "query": "冠状动脉",
+    "count": 5,
+    "titles": [
+      "冠心病",
+      "冠状动脉",
+      "冠状动脉狭窄",
+      "右冠状动脉",
+      "左冠状动脉"
+    ]
+  },
+  "selectedDisease": {
+    "title": "冠心病",
+    "metadata": [
+      "疾病主题",
+      "·",
+      "Coronary heart disease"
+    ],
+    "summary": "用于通用知识学习的主题实体；本系统不根据症状判断个人是否患病。",
+    "relations": [
+      "胸部不适 · 可能伴随 →",
+      "颈部疼痛或不适 · 可能伴随 →",
+      "气促 · 可能伴随 →",
+      "动脉粥样斑块累积 · 可能促成 ←"
+    ],
+    "source": "查看引用与原始链接 (2)",
+    "url": "/atlas?q=%E5%86%A0%E7%8A%B6%E5%8A%A8%E8%84%89&entityId=condition.coronary_heart_disease"
+  },
+  "pageErrors": [],
+  "failedResponses": []
+}

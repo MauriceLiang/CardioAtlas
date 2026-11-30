@@ -23,6 +23,8 @@ let associationGeneration = 0
 
 const nodeLabels = computed(() => new Map((associations.value?.graph.nodes ?? []).map((node) => [node.id, node.label])))
 const associationEdges = computed(() => associations.value?.graph.edges ?? [])
+const relationshipLabels: Record<string, string> = { MAY_PRESENT_WITH: '可能伴随' }
+const relationshipLabel = (type: string) => relationshipLabels[type] || '相关关系'
 
 async function loadSymptoms() {
   loading.value = true
@@ -100,26 +102,27 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="education-page">
+  <section class="education-page education-symptoms-page">
     <div class="page-heading">
       <div>
         <h2>症状与表现学习</h2>
-        <p class="page-lead">查看当前可用的一般性教学关联。系统不收集个人健康描述，也不会从表现推断病因。</p>
+        <p class="page-lead">浏览预设症状主题及其一般关联；不收集个人健康信息，也不据此推断病因。</p>
       </div>
-      <RouterLink class="secondary-link" to="/atlas">浏览知识目录</RouterLink>
     </div>
 
-    <aside class="education-notice" role="note">
-      <strong>安全说明</strong>
-      <p>{{ safetyNotice }}</p>
-    </aside>
-
-    <p v-if="error" class="inline-error" role="alert">
-      {{ error }} <button class="text-action" type="button" @click="loadSymptoms">重试</button>
-    </p>
-    <div class="symptom-layout">
-      <section class="education-panel" aria-label="症状教学主题">
-        <h2 class="education-panel-title">教学主题</h2>
+    <div class="symptom-layout" :class="{ 'has-selection': !!selected }">
+      <section class="education-panel symptom-list-panel" aria-label="症状教学主题">
+        <div class="education-panel-title-row">
+          <h2 class="education-panel-title">教学主题</h2>
+          <span v-if="items.length" class="topic-count">{{ items.length }} 个主题</span>
+        </div>
+        <aside class="education-notice" role="note">
+          <strong>安全说明</strong>
+          <p>{{ safetyNotice }}</p>
+        </aside>
+        <p v-if="error" class="inline-error" role="alert">
+          {{ error }} <button class="text-action" type="button" @click="loadSymptoms">重试</button>
+        </p>
         <div v-if="loading && !items.length" class="education-empty" role="status">正在读取症状教育主题…</div>
         <div v-else-if="!items.length" class="education-empty" data-testid="symptoms-empty">
           <strong>暂无当前模式可用的症状主题</strong>
@@ -130,7 +133,6 @@ onBeforeUnmount(() => {
             <button class="topic-choice" :class="{ 'topic-choice-active': selected?.id === item.id }" type="button" :aria-pressed="selected?.id === item.id" @click="selectSymptom(item)">
               <strong>{{ item.zhName }}</strong>
               <span>{{ item.summary || '查看通用知识关联' }}</span>
-              <small>{{ item.id }}</small>
             </button>
           </li>
         </ul>
@@ -155,7 +157,7 @@ onBeforeUnmount(() => {
               <article v-for="edge in associationEdges" :key="edge.id" class="association-item">
                 <div class="association-direction">
                   <span>{{ nodeLabels.get(edge.fromId) || edge.fromId }}</span>
-                  <span class="association-arrow">{{ edge.type }} →</span>
+                  <span class="association-arrow">{{ relationshipLabel(edge.type) }} →</span>
                   <span>{{ nodeLabels.get(edge.toId) || edge.toId }}</span>
                 </div>
                 <div class="association-entity-links">
@@ -170,7 +172,10 @@ onBeforeUnmount(() => {
                     @click="openEntity(entityId, '/explore')"
                   >在 3D 中定位 {{ nodeLabels.get(entityId) || entityId }}</button>
                 </div>
-                <p class="statement-reference">陈述 {{ edge.statementId }}</p>
+                <details class="technical-reference">
+                  <summary>查看关系编号</summary>
+                  <code>{{ edge.statementId }}</code>
+                </details>
                 <SourceList :source-ids="edge.sourceIds" label="查看该关联的来源" />
               </article>
             </div>

@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "status": "STATIC_REVIEW_COMPLETE_NOT_VISUALLY_VERIFIED",
+  "issues": [],
+  "counts": {
+    "before": 1,
+    "after": 0,
+    "decisions": 1,
+    "resolved": 1
+  },
+  "note": "Requires human/Agent semantic judgment and real rendered QA. This is review-completeness checking, not automatic design or behavior verification."
+}

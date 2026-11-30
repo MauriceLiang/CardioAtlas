@@ -1,0 +1,67 @@
+{
+  "verification": "NOT_VERIFIED",
+  "status": "REVIEW_REQUIRED",
+  "composition": {
+    "verification": "NOT_VERIFIED",
+    "status": "REVIEW_REQUIRED",
+    "coverage": {
+      "rootFound": true,
+      "controls": 24,
+      "fields": 1,
+      "regions": 1,
+      "surfaces": 2,
+      "headings": 3
+    },
+    "candidates": [
+      {
+        "code": "ACTION_PROPORTION_REVIEW",
+        "paths": [
+          "section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > form:nth-child(1) > button:nth-child(3)"
+        ],
+        "detail": "Short text action has a tall capsule or near-square silhouette; compare real label, padding, target size and neighboring controls.",
+        "metrics": {
+          "height": 40,
+          "textHeight": 15,
+          "width": 60,
+          "pill": false
+        }
+      },
+      {
+        "code": "STRETCHED_PEER_SURFACE_REVIEW",
+        "paths": [
+          "section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > aside:nth-child(2)",
+          "section:nth-child(1) > div:nth-child(2) > section:nth-child(1) > div:nth-child(2) > section:nth-child(1)"
+        ],
+        "detail": "Equal-height side-by-side surfaces contain substantial unused space; review master/detail, sticky/scroll behavior and content-driven height.",
+        "metrics": {
+          "unusedBottom": 249,
+          "height": 621
+        }
+      }
+    ],
+    "scope": "Whole-page heuristic review; visual design intent, source ownership, real data and screenshot judgment still required."
+  },
+  "forms": {
+    "verification": "NOT_VERIFIED",
+    "status": "NO_CANDIDATES_OBSERVED",
+    "coverage": {
+      "controls": 24,
+      "pairs": 0,
+      "rootFound": true
+    },
+    "candidates": [],
+    "pairs": [],
+    "selectionInventory": {
+      "nativeSelect": 0,
+      "customOrLibrarySelection": 1
+    },
+    "selectionControls": [
+      {
+        "path": "#el-id-2306-7",
+        "implementation": "custom_or_library_selection"
+      }
+    ],
+    "scope": "Geometry and ownership candidates only; actual platform popup, semantics, interaction and screenshots require review."
+  },
+  "scope": "Whole-page and control candidates; separate semantic, source, interaction and visual review required."
+}

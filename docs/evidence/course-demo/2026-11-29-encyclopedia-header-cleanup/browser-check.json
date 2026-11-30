@@ -1,0 +1,59 @@
+{
+  "desktop": {
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440
+    },
+    "workspaceHeader": {
+      "x": 0,
+      "y": 72,
+      "width": 1440,
+      "height": 37
+    },
+    "sectionNav": {
+      "x": 64,
+      "y": 72,
+      "width": 1312,
+      "height": 37
+    },
+    "pageHeading": {
+      "x": 64,
+      "y": 121,
+      "width": 1312,
+      "height": 64.5
+    },
+    "introRemoved": true,
+    "workspaceName": "医学百科",
+    "childTitle": "浏览知识条目"
+  },
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390
+    },
+    "workspaceHeader": {
+      "x": 0,
+      "y": 112,
+      "width": 390,
+      "height": 37
+    },
+    "sectionNav": {
+      "x": 16,
+      "y": 112,
+      "width": 358,
+      "height": 37
+    },
+    "pageHeading": {
+      "x": 12,
+      "y": 159,
+      "width": 366,
+      "height": 143
+    },
+    "introRemoved": true,
+    "workspaceName": "医学百科",
+    "childTitle": "浏览知识条目"
+  },
+  "pageErrors": []
+}

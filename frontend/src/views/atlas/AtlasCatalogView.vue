@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import SourceList from '../../components/SourceList.vue'
-import { getEntity, getVisualManifest, listEntities } from '../../api/graph'
-import type { Entity, EntityKind } from '../../api/graph'
+import { getEntity, getNeighborhood, getVisualManifest, listEntities } from '../../api/graph'
+import type { CourseEducation, Entity, EntityKind, GraphView as GraphViewData } from '../../api/graph'
 import { createMeshEntityIds } from '../../lib/visualTargets.mjs'
 
 const route = useRoute()
@@ -12,20 +12,29 @@ const searchInputElement = ref<HTMLInputElement | null>(null)
 const searchInput = ref('')
 const submittedQuery = ref('')
 const kind = ref<EntityKind | ''>('')
-const page = ref(1)
-const pageSize = 20
+const pageSize = 100
+const nextPage = ref(2)
 const items = ref<Entity[]>([])
 const total = ref(0)
 const selected = ref<Entity | null>(null)
 const sourceIds = ref<string[]>([])
+const courseEducation = ref<CourseEducation | null>(null)
 const mappedMeshIds = ref(new Set<string>())
+const neighborhood = ref<GraphViewData | null>(null)
 const loading = ref(false)
+const loadingMore = ref(false)
 const detailLoading = ref(false)
+const relationshipsLoading = ref(false)
 const error = ref('')
+const detailError = ref('')
+const relationshipsError = ref('')
+const mobileDetailOpen = ref(false)
 let listController: AbortController | null = null
 let detailController: AbortController | null = null
 let listGeneration = 0
 let detailGeneration = 0
+let searchTimer: ReturnType<typeof setTimeout> | null = null
+let mobileQuery: MediaQueryList | null = null
 
 const kindLabels: Record<EntityKind, string> = {
   anatomy: '解剖结构',
@@ -33,6 +42,36 @@ const kindLabels: Record<EntityKind, string> = {
   mechanism: '病理机制',
   symptom: '常见表现',
 }
+
+const relationLabels: Record<string, string> = {
+  PART_OF: '属于',
+  SUPPLIES: '供血至',
+  MAY_CONTRIBUTE_TO: '可能促成',
+  MAY_PRESENT_WITH: '可能伴随',
+  ILLUSTRATED_BY: '示意图',
+  SUPPORTED_BY: '来源支持',
+  ABOUT: '关于',
+}
+
+const relatedEntities = computed(() => {
+  if (!selected.value || !neighborhood.value) return []
+  const labels = new Map(neighborhood.value.nodes.map((node) => [node.id, node.label]))
+  return neighborhood.value.edges.flatMap((edge) => {
+    const isSource = edge.fromId === selected.value?.id
+    const isTarget = edge.toId === selected.value?.id
+    if (!isSource && !isTarget) return []
+    const entityId = isSource ? edge.toId : edge.fromId
+    const label = labels.get(entityId)
+    if (!label) return []
+    return [{
+      id: edge.id,
+      entityId,
+      label,
+      relation: relationLabels[edge.type] || '相关',
+      direction: isSource ? '→' : '←',
+    }]
+  })
+})
 
 function readQueryString(value: unknown) {
   return typeof value === 'string' ? value : ''
@@ -42,64 +81,143 @@ function readKind(value: unknown): EntityKind | '' {
   return value === 'anatomy' || value === 'condition' || value === 'mechanism' || value === 'symptom' ? value : ''
 }
 
-function readPage(value: unknown) {
-  const parsed = Number(readQueryString(value))
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1
+function makeCatalogQuery(query = submittedQuery.value, selectedId = readQueryString(route.query.entityId), selectedKind = kind.value) {
+  return {
+    ...(query ? { q: query } : {}),
+    ...(selectedKind ? { kind: selectedKind } : {}),
+    ...(selectedId ? { entityId: selectedId } : {}),
+  }
 }
 
 async function loadEntities() {
   listController?.abort()
+  detailController?.abort()
+  detailGeneration += 1
   const controller = new AbortController()
   listController = controller
   const generation = ++listGeneration
   loading.value = true
+  loadingMore.value = false
   error.value = ''
-  const [entityResult, visualResult] = await Promise.allSettled([
-    listEntities({ q: submittedQuery.value, kind: kind.value, page: page.value, size: pageSize }, controller.signal),
-    getVisualManifest(controller.signal),
-  ])
-  if (generation !== listGeneration) return
-  if (entityResult.status === 'fulfilled') {
-    items.value = entityResult.value.data.items
-    total.value = entityResult.value.data.total
-    const entityId = typeof route.query.entityId === 'string' ? route.query.entityId : ''
-    if (entityId) {
-      void loadEntityDetail(entityId)
-    } else {
+  items.value = []
+  total.value = 0
+  nextPage.value = 2
+
+  try {
+    const response = await listEntities({
+      q: submittedQuery.value,
+      kind: kind.value,
+      page: 1,
+      size: pageSize,
+    }, controller.signal)
+    if (generation !== listGeneration) return
+    items.value = response.data.items
+    total.value = response.data.total
+
+    const requestedId = readQueryString(route.query.entityId)
+    const previousId = selected.value?.id || ''
+    const current = items.value.find((item) => item.id === requestedId)
+      || items.value.find((item) => item.id === previousId)
+      || items.value[0]
+      || null
+
+    if (!current) {
       selected.value = null
       sourceIds.value = []
+      courseEducation.value = null
+      neighborhood.value = null
+      detailLoading.value = false
+      mobileDetailOpen.value = false
+      return
     }
-  } else if (!(entityResult.reason instanceof DOMException && entityResult.reason.name === 'AbortError')) {
-    error.value = entityResult.reason instanceof Error ? entityResult.reason.message : '知识目录暂不可用'
+
+    selected.value = current
+    mobileDetailOpen.value = Boolean(mobileQuery?.matches)
+    if (current.id !== requestedId) {
+      void router.replace({ path: '/atlas', query: makeCatalogQuery(submittedQuery.value, current.id, kind.value) })
+    } else {
+      void loadEntityDetail(current.id)
+    }
+  } catch (cause) {
+    if (cause instanceof DOMException && cause.name === 'AbortError') return
+    if (generation === listGeneration) {
+      error.value = cause instanceof Error ? cause.message : '知识目录暂不可用'
+      selected.value = null
+      sourceIds.value = []
+      courseEducation.value = null
+      neighborhood.value = null
+    }
+  } finally {
+    if (generation === listGeneration) loading.value = false
   }
-  if (visualResult.status === 'fulfilled') {
-    mappedMeshIds.value = createMeshEntityIds(visualResult.value.data.meshMappings)
+}
+
+async function loadMoreEntities() {
+  if (loading.value || loadingMore.value || items.value.length >= total.value) return
+  const controller = listController
+  const generation = listGeneration
+  const requestedPage = nextPage.value
+  loadingMore.value = true
+  try {
+    const response = await listEntities({
+      q: submittedQuery.value,
+      kind: kind.value,
+      page: requestedPage,
+      size: pageSize,
+    }, controller?.signal)
+    if (generation !== listGeneration) return
+    const existingIds = new Set(items.value.map((item) => item.id))
+    items.value.push(...response.data.items.filter((item) => !existingIds.has(item.id)))
+    total.value = response.data.total
+    nextPage.value += 1
+  } catch (cause) {
+    if (!(cause instanceof DOMException && cause.name === 'AbortError') && generation === listGeneration) {
+      error.value = cause instanceof Error ? cause.message : '更多知识条目暂不可用'
+    }
+  } finally {
+    if (generation === listGeneration) loadingMore.value = false
   }
-  loading.value = false
+}
+
+function handleListScroll(event: Event) {
+  const list = event.currentTarget as HTMLUListElement
+  if (list.scrollTop + list.clientHeight >= list.scrollHeight - 96) void loadMoreEntities()
+}
+
+function clearSearchTimer() {
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = null
+}
+
+function applySearch(immediate = false) {
+  clearSearchTimer()
+  submittedQuery.value = searchInput.value.trim().slice(0, 100)
+  const nextQuery = makeCatalogQuery(submittedQuery.value)
+  if (immediate) void router.push({ path: '/atlas', query: nextQuery })
+  else void router.replace({ path: '/atlas', query: nextQuery })
 }
 
 function search() {
-  const query = {
-    ...(searchInput.value.trim() ? { q: searchInput.value.trim().slice(0, 100) } : {}),
-    ...(kind.value ? { kind: kind.value } : {}),
-  }
-  void router.push({ path: '/atlas', query })
+  applySearch(true)
 }
 
-function changePage(nextPage: number) {
-  const query = {
-    ...(submittedQuery.value ? { q: submittedQuery.value } : {}),
-    ...(kind.value ? { kind: kind.value } : {}),
-    ...(nextPage > 1 ? { page: String(nextPage) } : {}),
-    ...(typeof route.query.entityId === 'string' ? { entityId: route.query.entityId } : {}),
-  }
-  void router.push({ path: '/atlas', query })
+function changeKind() {
+  applySearch(false)
 }
 
 function clearFilters() {
+  clearSearchTimer()
   searchInput.value = ''
+  submittedQuery.value = ''
   kind.value = ''
-  void router.push({ path: '/atlas' })
+  void router.replace({
+    path: '/atlas',
+    query: makeCatalogQuery('', readQueryString(route.query.entityId), ''),
+  })
+}
+
+function focusSearch() {
+  void nextTick(() => searchInputElement.value?.focus())
 }
 
 async function loadEntityDetail(entityId: string) {
@@ -107,47 +225,105 @@ async function loadEntityDetail(entityId: string) {
   const controller = new AbortController()
   detailController = controller
   const generation = ++detailGeneration
+  const listEntity = items.value.find((item) => item.id === entityId)
+  if (listEntity) selected.value = listEntity
   detailLoading.value = true
-  error.value = ''
-  try {
-    const response = await getEntity(entityId, controller.signal)
-    if (generation !== detailGeneration) return
-    selected.value = response.data.entity
-    sourceIds.value = response.data.sourceIds
-  } catch (cause) {
-    if (cause instanceof DOMException && cause.name === 'AbortError') return
-    if (generation === detailGeneration) error.value = cause instanceof Error ? cause.message : '实体详情暂不可用'
-  } finally {
-    if (generation === detailGeneration) detailLoading.value = false
+  detailError.value = ''
+  relationshipsError.value = ''
+  relationshipsLoading.value = true
+  sourceIds.value = []
+  courseEducation.value = null
+  neighborhood.value = null
+
+  const [entityResult, neighborhoodResult] = await Promise.allSettled([
+    getEntity(entityId, controller.signal),
+    getNeighborhood(entityId, 1, controller.signal),
+  ])
+  if (generation !== detailGeneration) return
+
+  if (entityResult.status === 'fulfilled') {
+    selected.value = entityResult.value.data.entity
+    courseEducation.value = entityResult.value.data.courseEducation || null
+    sourceIds.value = [...new Set([
+      ...entityResult.value.data.sourceIds,
+      ...(courseEducation.value?.sourceIds || []),
+    ])]
+  } else if (!(entityResult.reason instanceof DOMException && entityResult.reason.name === 'AbortError')) {
+    detailError.value = entityResult.reason instanceof Error ? entityResult.reason.message : '实体详情暂不可用'
+    if (!listEntity && items.value.length) {
+      const fallback = items.value[0]
+      selected.value = fallback
+      void router.replace({ path: '/atlas', query: makeCatalogQuery(submittedQuery.value, fallback.id, kind.value) })
+      return
+    }
   }
+
+  if (neighborhoodResult.status === 'fulfilled') neighborhood.value = neighborhoodResult.value.data
+  else if (!(neighborhoodResult.reason instanceof DOMException && neighborhoodResult.reason.name === 'AbortError')) {
+    relationshipsError.value = neighborhoodResult.reason instanceof Error ? neighborhoodResult.reason.message : '知识关联暂不可用'
+  }
+  detailLoading.value = false
+  relationshipsLoading.value = false
+}
+
+function retryDetail() {
+  const entityId = readQueryString(route.query.entityId)
+  if (entityId) void loadEntityDetail(entityId)
+}
+
+function retryRelationships() {
+  const entityId = readQueryString(route.query.entityId)
+  if (!entityId) return
+  void loadEntityDetail(entityId)
 }
 
 async function selectEntity(entity: Entity) {
-  if (route.query.entityId === entity.id) {
+  clearSearchTimer()
+  submittedQuery.value = searchInput.value.trim().slice(0, 100)
+  mobileDetailOpen.value = Boolean(mobileQuery?.matches)
+  if (route.query.entityId === entity.id && submittedQuery.value === readQueryString(route.query.q) && kind.value === readKind(route.query.kind)) {
     void loadEntityDetail(entity.id)
     return
   }
-  await router.push({ path: '/atlas', query: { ...route.query, entityId: entity.id } })
+  await router.push({
+    path: '/atlas',
+    query: makeCatalogQuery(submittedQuery.value, entity.id, kind.value),
+  })
 }
 
-function retry() {
-  if (typeof route.query.entityId === 'string') void loadEntityDetail(route.query.entityId)
-  else void loadEntities()
+function openRelatedEntity(entityId: string) {
+  clearSearchTimer()
+  submittedQuery.value = ''
+  searchInput.value = ''
+  kind.value = ''
+  mobileDetailOpen.value = Boolean(mobileQuery?.matches)
+  void router.push({ path: '/atlas', query: { entityId } })
 }
+
+function relationTargetLabel(item: (typeof relatedEntities.value)[number]) {
+  return `${item.label} · ${item.relation} ${item.direction}`
+}
+
+function updateMobileQuery() {
+  mobileDetailOpen.value = Boolean(mobileQuery?.matches && selected.value)
+}
+
+watch(searchInput, (value) => {
+  const normalized = value.trim().slice(0, 100)
+  if (normalized === submittedQuery.value) return
+  clearSearchTimer()
+  searchTimer = setTimeout(() => applySearch(false), 300)
+})
 
 watch(
-  () => [route.query.q, route.query.kind, route.query.page, route.query.entityId, route.query.focusSearch] as const,
-  async ([query, requestedKind, requestedPage, entityId, focusSearch], previous) => {
-    const filtersChanged = !previous
-      || query !== previous[0]
-      || requestedKind !== previous[1]
-      || requestedPage !== previous[2]
+  () => [route.query.q, route.query.kind, route.query.entityId, route.query.focusSearch] as const,
+  async ([query, requestedKind, entityId, focusSearch], previous) => {
+    const filtersChanged = !previous || query !== previous[0] || requestedKind !== previous[1]
     searchInput.value = readQueryString(query).slice(0, 100)
     submittedQuery.value = searchInput.value
     kind.value = readKind(requestedKind)
-    page.value = readPage(requestedPage)
 
-    if (focusSearch === '1' && previous?.[4] !== '1') {
+    if (focusSearch === '1' && previous?.[3] !== '1') {
       await nextTick()
       searchInputElement.value?.focus()
     }
@@ -156,99 +332,165 @@ watch(
       void loadEntities()
       return
     }
-    if (typeof entityId === 'string' && entityId) void loadEntityDetail(entityId)
-    else {
-      detailController?.abort()
-      selected.value = null
-      sourceIds.value = []
+    if (typeof entityId === 'string' && entityId) {
+      const entity = items.value.find((item) => item.id === entityId)
+      if (entity) selected.value = entity
+      mobileDetailOpen.value = Boolean(mobileQuery?.matches)
+      void loadEntityDetail(entityId)
     }
   },
   { immediate: true },
 )
+
+onMounted(() => {
+  mobileQuery = window.matchMedia('(max-width: 767px)')
+  mobileQuery.addEventListener('change', updateMobileQuery)
+  updateMobileQuery()
+  void getVisualManifest()
+    .then((response) => { mappedMeshIds.value = createMeshEntityIds(response.data.meshMappings) })
+    .catch(() => { /* The catalog remains usable when visual mappings are unavailable. */ })
+})
+
 onBeforeUnmount(() => {
+  clearSearchTimer()
   listController?.abort()
   detailController?.abort()
+  mobileQuery?.removeEventListener('change', updateMobileQuery)
 })
 </script>
 
 <template>
-  <section class="atlas-view">
-    <div class="page-heading atlas-heading">
-      <div>
-        <h2>知识目录</h2>
-        <p class="page-lead">浏览当前模式可用的冠心病通用教育实体与资料。这里不是症状自测入口。</p>
-      </div>
-          <RouterLink class="secondary-link" to="/explore">打开 3D 参考模型</RouterLink>
-    </div>
-
+  <section class="atlas-view atlas-catalog-view" :class="{ 'mobile-detail-open': mobileDetailOpen }">
     <div class="atlas-layout">
       <section class="catalog-panel" aria-label="知识实体目录">
-        <form class="catalog-filters" @submit.prevent="search">
-          <label class="search-field">
-            <span>按知识名称搜索</span>
-            <input ref="searchInputElement" v-model="searchInput" maxlength="100" placeholder="例如：冠状动脉" autocomplete="off" />
-          </label>
-          <label class="kind-field">
-            <span>内容类型</span>
-            <select v-model="kind" @change="search">
-              <option value="">全部类型</option>
-              <option v-for="(label, value) in kindLabels" :key="value" :value="value">{{ label }}</option>
-            </select>
-          </label>
-          <button class="primary-button" type="submit" :disabled="loading">{{ loading ? '查询中…' : '查询' }}</button>
-        </form>
-
-        <p v-if="error" class="inline-error" role="alert">{{ error }} <button class="text-action" type="button" @click="retry">重试</button></p>
-        <button v-if="submittedQuery || kind" class="text-action catalog-clear-filters" type="button" @click="clearFilters">清除筛选</button>
-        <p class="result-count">{{ total }} 条知识条目</p>
-
-        <div v-if="loading && !items.length" class="catalog-empty">正在加载知识目录…</div>
-        <div v-else-if="!items.length" class="catalog-empty" data-testid="catalog-empty">
-          <span class="empty-icon" aria-hidden="true">i</span>
-          <strong>当前没有可查询的知识条目</strong>
-          <p>课程演示条目通过来源 ID 关联公开机构资料。若列表为空，请检查课程数据服务和来源索引。</p>
+        <div class="catalog-toolbar">
+          <form class="catalog-filters" role="search" @submit.prevent="search">
+            <label class="catalog-search-field">
+              <span class="visually-hidden">搜索本目录中的知识条目</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" /><path d="m12.75 12.75 4 4" /></svg>
+              <input
+                ref="searchInputElement"
+                v-model="searchInput"
+                maxlength="100"
+                placeholder="搜索本目录中的知识条目"
+                autocomplete="off"
+                aria-label="搜索本目录中的知识条目"
+              />
+              <button v-if="searchInput" class="catalog-clear-search" type="button" aria-label="清除搜索文字" @click="searchInput = ''; focusSearch()">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+              </button>
+            </label>
+            <label class="catalog-kind-field">
+              <span class="visually-hidden">按类型筛选知识条目</span>
+              <el-select
+                v-model="kind"
+                class="catalog-kind-select"
+                aria-label="按类型筛选知识条目"
+                placeholder="全部类型"
+                popper-class="catalog-kind-popper"
+                @change="changeKind"
+              >
+                <el-option label="全部类型" value="" />
+                <el-option v-for="(label, value) in kindLabels" :key="value" :label="label" :value="value" />
+              </el-select>
+            </label>
+          </form>
+          <div class="catalog-summary-row">
+            <p class="result-count"><strong>{{ total }}</strong> 个条目</p>
+            <p class="catalog-purpose-note" role="note">一般知识教育 · 非自测或诊断</p>
+            <button v-if="submittedQuery || kind" class="catalog-clear-filters" type="button" @click="clearFilters">清除筛选</button>
+          </div>
         </div>
-        <ul v-else class="entity-list">
+
+        <p v-if="error" class="inline-error" role="alert">{{ error }} <button class="text-action" type="button" @click="loadEntities">重试</button></p>
+        <div v-if="loading && !items.length" class="catalog-state" role="status">正在加载知识目录…</div>
+        <div v-else-if="!items.length" class="catalog-state catalog-empty" data-testid="catalog-empty">
+          <strong>{{ submittedQuery || kind ? '没有符合条件的条目' : '当前没有可用的知识条目' }}</strong>
+          <p v-if="!error">{{ submittedQuery || kind ? '调整关键词或类型筛选后再试。' : '课程资料暂时没有可展示的目录条目。' }}</p>
+          <button v-if="submittedQuery || kind" class="text-action" type="button" @click="clearFilters">清除筛选</button>
+        </div>
+        <ul
+          v-else
+          class="entity-list"
+          aria-label="知识条目"
+          :aria-busy="loadingMore"
+          @scroll.passive="handleListScroll"
+        >
           <li v-for="entity in items" :key="entity.id">
-            <button class="entity-row" :class="{ selected: selected?.id === entity.id }" type="button" :aria-pressed="selected?.id === entity.id" @click="selectEntity(entity)">
-              <span class="entity-row-main">
-                <strong>{{ entity.zhName }}</strong>
-                <small>{{ entity.id }}</small>
-              </span>
+            <button
+              class="entity-row"
+              :class="{ selected: selected?.id === entity.id }"
+              type="button"
+              :aria-pressed="selected?.id === entity.id"
+              @click="selectEntity(entity)"
+            >
+              <span class="entity-row-main"><strong>{{ entity.zhName }}</strong></span>
               <span class="entity-kind-tag">{{ kindLabels[entity.kind] }}</span>
             </button>
           </li>
+          <li v-if="loadingMore" class="catalog-load-more" role="status">正在加载更多条目…</li>
         </ul>
-
-        <div class="catalog-pagination" aria-label="分页">
-          <span>第 {{ page }} 页</span>
-          <div>
-            <button type="button" :disabled="page <= 1 || loading" @click="changePage(page - 1)">上一页</button>
-            <button type="button" :disabled="page * pageSize >= total || loading" @click="changePage(page + 1)">下一页</button>
-          </div>
-        </div>
       </section>
 
-      <aside class="entity-detail-panel" aria-label="实体详情">
-        <template v-if="selected">
-          <h2>{{ selected.zhName }}</h2>
-          <p class="entity-kind-meta">{{ kindLabels[selected.kind] }}</p>
-          <p v-if="selected.enName" class="english-name">{{ selected.enName }}</p>
-          <p class="entity-description">{{ selected.summary }}</p>
-          <dl class="entity-meta">
-            <div><dt>实体 ID</dt><dd>{{ selected.id }}</dd></div>
-          <div><dt>关联来源</dt><dd>{{ sourceIds.length }} 项</dd></div>
-          </dl>
-          <div class="detail-links">
-            <RouterLink :to="{ path: '/graph', query: { entityId: selected.id } }">查看关系邻域</RouterLink>
+      <aside class="entity-detail-panel" aria-label="知识条目详情" :aria-busy="detailLoading">
+        <button class="catalog-back-button" type="button" @click="mobileDetailOpen = false">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5" /></svg>
+          返回知识目录
+        </button>
+        <p v-if="detailLoading" class="catalog-state" role="status">正在读取条目详情…</p>
+        <p v-else-if="detailError" class="inline-error" role="alert">
+          {{ detailError }} <button class="text-action" type="button" @click="retryDetail">重试</button>
+        </p>
+        <template v-else-if="selected">
+          <header class="entity-detail-heading">
+            <h1>{{ selected.zhName }}</h1>
+            <div class="entity-detail-meta">
+              <p class="entity-kind-meta">{{ kindLabels[selected.kind] }}</p>
+              <span v-if="selected.enName" aria-hidden="true">·</span>
+              <p v-if="selected.enName" class="english-name">{{ selected.enName }}</p>
+            </div>
+          </header>
+          <p class="entity-description">{{ selected.summary || '该知识条目暂未提供说明。' }}</p>
+
+          <section v-if="relatedEntities.length || relationshipsLoading || relationshipsError" class="entity-relations" aria-labelledby="entity-relations-title">
+            <div class="catalog-section-heading">
+              <h2 id="entity-relations-title">知识关联</h2>
+              <RouterLink :to="{ path: '/graph', query: { entityId: selected.id } }">查看图谱</RouterLink>
+            </div>
+            <p v-if="relationshipsLoading" class="catalog-subtle-state" role="status">正在读取关联…</p>
+            <p v-else-if="relationshipsError" class="catalog-subtle-state" role="alert">
+              {{ relationshipsError }} <button class="text-action" type="button" @click="retryRelationships">重试</button>
+            </p>
+            <ul v-else-if="relatedEntities.length" class="related-entity-list">
+              <li v-for="item in relatedEntities" :key="item.id">
+                <button type="button" @click="openRelatedEntity(item.entityId)">{{ relationTargetLabel(item) }}</button>
+              </li>
+            </ul>
+            <p v-else class="catalog-subtle-state">当前条目没有可展示的直接关联。</p>
+          </section>
+
+          <section v-if="courseEducation" class="catalog-article" aria-label="医学知识介绍">
+            <article v-for="section in courseEducation.sections" :key="section.heading" class="catalog-article-section">
+              <h2>{{ section.heading }}</h2>
+              <p v-for="(paragraph, index) in section.paragraphs" :key="`${section.heading}-${index}`">{{ paragraph }}</p>
+            </article>
+          </section>
+
+          <div class="catalog-detail-links">
             <RouterLink v-if="selected.kind === 'anatomy' && mappedMeshIds.has(selected.id)" :to="{ path: '/explore', query: { entityId: selected.id } }">在 3D 模型中定位</RouterLink>
-            <span v-else-if="selected.kind === 'anatomy'" class="not-modeled-note">该结构暂无可定位的独立三维映射</span>
+            <span v-else-if="selected.kind === 'anatomy'" class="not-modeled-note">暂无独立三维映射</span>
           </div>
-          <SourceList :source-ids="sourceIds" label="查看来源资料" />
+
+          <section class="entity-sources" aria-label="来源资料">
+            <h2>来源资料</h2>
+            <SourceList :source-ids="sourceIds" label="查看引用与原始链接" />
+          </section>
         </template>
-        <div v-else class="detail-placeholder">
-          <strong>{{ detailLoading ? '正在读取实体…' : '选择一个知识条目' }}</strong>
-          <p>详情展示当前模式可用的实体、定义和来源。</p>
+        <div v-else class="catalog-state catalog-empty-detail">
+          <strong>{{ error ? '目录暂不可用' : '没有可显示的详情' }}</strong>
+          <p v-if="error">确认知识服务后重试。</p>
+          <button v-if="error" class="text-action" type="button" @click="loadEntities">重试</button>
+          <p v-else-if="!loading">选择一条知识，查看说明、关联和来源。</p>
         </div>
       </aside>
     </div>

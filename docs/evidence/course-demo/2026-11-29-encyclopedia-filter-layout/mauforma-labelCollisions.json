@@ -1,0 +1,46 @@
+{
+  "passed": false,
+  "status": "GEOMETRY_RISKS",
+  "issues": [
+    {
+      "code": "COMPACT_LABEL_SURFACE_OVERLAP",
+      "severity": "error",
+      "first": "div:nth-of-type(2) > section > ul > li:nth-of-type(8) > button > span:nth-of-type(2)",
+      "second": "section > div:nth-of-type(2) > section > div > div > button:nth-of-type(1)",
+      "firstText": "解剖结构",
+      "secondText": "上一页",
+      "overlapX": 12,
+      "overlapY": 15,
+      "detail": "Independent compact readable surfaces physically overlap; inspect painted stacking, lost text and accessible hit targets"
+    },
+    {
+      "code": "COMPACT_LABEL_SURFACE_OVERLAP",
+      "severity": "error",
+      "first": "div:nth-of-type(2) > section > ul > li:nth-of-type(8) > button > span:nth-of-type(2)",
+      "second": "section > div:nth-of-type(2) > section > div > div > button:nth-of-type(2)",
+      "firstText": "解剖结构",
+      "secondText": "下一页",
+      "overlapX": 47,
+      "overlapY": 15,
+      "detail": "Independent compact readable surfaces physically overlap; inspect painted stacking, lost text and accessible hit targets"
+    },
+    {
+      "code": "TEXT_OBSCURED_BY_COMPACT_SURFACE",
+      "severity": "error",
+      "first": "div:nth-of-type(2) > section > ul > li:nth-of-type(8) > button > span:nth-of-type(2)",
+      "second": "section > div:nth-of-type(2) > section > div > div > button:nth-of-type(2)",
+      "firstText": "解剖结构",
+      "secondText": "下一页",
+      "overlapX": 36,
+      "overlapY": 8,
+      "detail": "Readable text enters an unrelated painted compact surface; the text may be obscured or visually fused"
+    }
+  ],
+  "coverage": {
+    "compactLabels": 29,
+    "textFragments": 62,
+    "pairsChecked": 406,
+    "limited": false
+  },
+  "scope": "Rendered DOM geometry for compact labels and text only; no Canvas/image-text OCR, no proof of correct meaning or visual quality"
+}

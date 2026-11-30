@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -50,14 +51,17 @@ def build_course_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
         scenes = _json_records(data_root / "scenes")
         topics = _json_records(data_root / "teaching")
         mesh_map = json.loads((data_root / "assets" / "mesh_map.json").read_text(encoding="utf-8"))
+        asset_manifest = json.loads((data_root / "assets" / "model_asset_manifest.json").read_text(encoding="utf-8"))
         model = verify_model_asset()
+        mesh_education = _jsonl(data_root / "demo" / "heart_mesh_education.jsonl")
+        encyclopedia_articles = _jsonl(data_root / "demo" / "encyclopedia_articles.jsonl")
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         return {"result": "FAIL", "errors": [*errors, f"无法读取课程交付数据：{exc}"], "reviewStatusMutationAllowed": False}
 
     for field in ID_FIELDS:
         if not manifest[field]:
             errors.append(f"课程 manifest 的 {field} 不能为空")
-    if set(manifest["sourceHostAllowlist"]) != {"www.nhlbi.nih.gov", "www.heart.org", "www.ahrq.gov"}:
+    if set(manifest["sourceHostAllowlist"]) != {"www.nhlbi.nih.gov", "www.heart.org", "www.ahrq.gov", "www.ncbi.nlm.nih.gov"}:
         errors.append("sourceHostAllowlist 与本次核对的官方来源域名不一致")
     if manifest["emergencyContactPolicy"] != "local_emergency_services":
         errors.append("急救联系策略必须使用地区中性表达")
@@ -156,6 +160,55 @@ def build_course_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
                 errors.append(f"{scene_id}/{step['stepId']} 引用了不在课程 manifest 的来源")
 
     actual_meshes = set(model["meshNames"])
+    expected_education_ids = {
+        item.get("sourceConceptId")
+        for item in asset_manifest["asset"].get("meshes", [])
+        if item.get("sourceConceptId")
+    }
+    metadata_meshes = asset_manifest["asset"].get("meshes", [])
+    if any(not item.get("sourceConceptId") for item in metadata_meshes):
+        errors.append("每个真实模型网格都必须包含可用于介绍映射的 HRA sourceConceptId")
+    declared_education_ids = set(manifest["meshEducationConceptIds"])
+    education_by_id = {item.get("sourceConceptId"): item for item in mesh_education}
+    if len(education_by_id) != len(mesh_education):
+        errors.append("heart_mesh_education.jsonl 的 sourceConceptId 存在重复项")
+    if declared_education_ids != expected_education_ids:
+        errors.append("meshEducationConceptIds 必须完整覆盖实际模型中的每个唯一 HRA 概念编号")
+    if set(education_by_id) != declared_education_ids:
+        errors.append("网格介绍记录必须与课程 manifest 的 meshEducationConceptIds 完全一致")
+    for concept_id, item in education_by_id.items():
+        if item.get("reviewStatus") != "draft":
+            errors.append(f"{concept_id} 的课程网格介绍必须保持 draft 状态")
+        if not set(item.get("sourceIds", [])).issubset(source_ids):
+            errors.append(f"{concept_id} 引用了不在课程 manifest 中的来源")
+        if not item.get("title") or not item.get("textZh"):
+            errors.append(f"{concept_id} 缺少标题或医学知识介绍")
+
+    article_by_entity = {item.get("entityId"): item for item in encyclopedia_articles}
+    if len(article_by_entity) != len(encyclopedia_articles):
+        errors.append("encyclopedia_articles.jsonl 的 entityId 存在重复项")
+    if set(article_by_entity) != entity_ids:
+        missing_articles = sorted(entity_ids - set(article_by_entity))
+        unexpected_articles = sorted(set(article_by_entity) - entity_ids)
+        errors.append(
+            "课程百科介绍必须完整且仅覆盖 manifest 实体 "
+            f"(缺少={missing_articles}, 越界={unexpected_articles})"
+        )
+    for entity_id, item in article_by_entity.items():
+        if item.get("reviewStatus") != "draft":
+            errors.append(f"{entity_id} 的课程百科介绍必须保持 draft 状态")
+        article_sources = set(item.get("sourceIds", []))
+        if not article_sources or not article_sources.issubset(source_ids):
+            errors.append(f"{entity_id} 的课程百科介绍必须引用 manifest 来源")
+        sections = item.get("sections", [])
+        if not 2 <= len(sections) <= 6:
+            errors.append(f"{entity_id} 的课程百科介绍必须包含 2–6 个章节")
+        for section in sections:
+            if not section.get("heading") or not section.get("paragraphs"):
+                errors.append(f"{entity_id} 的课程百科介绍存在空标题或段落")
+            if any(not isinstance(paragraph, str) or not paragraph.strip() for paragraph in section.get("paragraphs", [])):
+                errors.append(f"{entity_id} 的课程百科介绍存在空段落")
+
     actual_mappings = {
         (item["entityId"], mesh_name)
         for item in mesh_map["mappings"]
@@ -177,7 +230,7 @@ def build_course_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
         if mesh_name not in actual_meshes:
             errors.append(f"mesh 名称不在真实 GLB 中：{mesh_name}")
 
-    copy_records = [*chunks, *scenes, *topics]
+    copy_records = [*chunks, *scenes, *topics, *mesh_education, *encyclopedia_articles]
     for record in copy_records:
         copy_text = " ".join(_visible_copy(record))
         if re.search(r"(?<!\d)(?:911|9[\s-]?1[\s-]?1|999|112|120|119|000)(?!\d)", copy_text):
@@ -198,6 +251,14 @@ def build_course_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
         "reviewStatusCounts": base.get("reviewStatusCounts", {}),
         "seedHash": seed["seedHash"],
         "meshAssetSha256": manifest["meshAssetSha256"],
+        "meshEducationConceptCount": len(education_by_id),
+        "meshEducationCoveredMeshes": sum(
+            1 for item in metadata_meshes if item.get("sourceConceptId") in education_by_id
+        ),
+        "encyclopediaArticleCount": len(article_by_entity),
+        "encyclopediaArticleSha256": hashlib.sha256(
+            (data_root / "demo" / "encyclopedia_articles.jsonl").read_bytes()
+        ).hexdigest(),
         "sourceDomains": sorted(hosts),
         "sourceCheck": "HTTPS、域名 allowlist、引用链、实际 GLB 网格及已知文案风险已由脚本检查；医学内容仍为 draft，不代表临床审核。",
     }

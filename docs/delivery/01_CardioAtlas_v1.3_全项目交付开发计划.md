@@ -110,7 +110,7 @@ Agent 必须：
 
 - 前端 8 个 P0 页面均可直接访问、刷新、前进后退；
 - 后端 API 正常启动并提供 OpenAPI；
-- Neo4j 能通过 Compose 或明确的本地安装方式启动；
+- Neo4j 使用本机已安装服务；统一启动脚本一条命令并行启动前后端；
 - 数据 seed、内容校验、FTS5 索引构建可重复执行；
 - GLB 模型可加载、交互和释放资源；
 - 无 LLM Key 时固定专题、图谱和关键词 RAG 仍可运行；
@@ -164,7 +164,7 @@ Agent 必须：
 
 - 前后端依赖锁定；
 - `.env.example` 完整，无真实密钥；
-- `docker-compose.yml` 或等价启动方式可用；
+- 本机启动脚本及其依赖说明可用；
 - 有 seed、索引、校验、测试、启动和健康检查命令；
 - 从干净 checkout 按 README 能复现；
 - 资产来源、许可、版本和 SHA-256 可追溯。
@@ -540,7 +540,7 @@ Agent 必须按顺序执行，但**不得每完成一个阶段就停下来等待
 | P5 | RAG + LLM | FTS5、可选 Chroma、Provider、证据和动作验证 | 检索/问答实现和测试 | Fake Provider 测试通过；真实调用有配置时执行 |
 | P6 | 质量回归 | 全量单测、集成、契约、E2E、安全、打印、性能 | QA 报告和证据 | P0 测试全部通过或有明确 blocker |
 | P7 | 用户任务验证 | U1–U5、可用性和反馈 | 原始记录、总结 | 不编造参与者或结果 |
-| P8 | 部署与复现 | Compose、锁文件、环境变量、干净 checkout | README、复现日志 | 新环境可按文档启动 |
+| P8 | 部署与复现 | 本机 Neo4j 启动脚本、锁文件、环境变量、干净 checkout | README、复现日志 | 新环境可按文档启动 |
 | P9 | 课程交付 | 书稿、截图、演示脚本、录屏清单、CHANGELOG | 交付目录 | 所有陈述与真实状态一致 |
 
 ### 11.1 阶段依赖图
@@ -614,7 +614,7 @@ CardioAtlas/
     delivery/
     evidence/
   .env.example
-  docker-compose.yml              # 若项目采用 Compose
+  scripts/start-course-demo.py   # 本机课程演示启动入口
   AGENTS.md
   README.md
   CHANGELOG.md

@@ -85,15 +85,27 @@ function resetFlow() {
 
       <section class="viewer-card flow-viewer" aria-label="HRA 心脏血流路径模型">
         <div class="viewer-toolbar flow-viewer-toolbar">
-          <div class="toolbar-title">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span>当前路径叠加到 HRA 心脏参考模型</span>
-          </div>
-          <div class="toolbar-actions flow-view-actions">
-            <el-button size="small" @click="viewer?.setView('front')">前向</el-button>
-            <el-button size="small" @click="viewer?.setView('back')">后向</el-button>
-            <el-button size="small" @click="viewer?.setView('left')">左侧</el-button>
-            <el-button size="small" @click="viewer?.reset()">重置视角</el-button>
+          <div class="viewer-toolbar-main">
+            <div class="toolbar-title">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>当前路径叠加到 HRA 心脏参考模型</span>
+            </div>
+            <div class="toolbar-actions flow-view-actions">
+              <el-button
+                size="small"
+                circle
+                class="toolbar-reset-button"
+                aria-label="重置视角"
+                title="重置视角"
+                @click="viewer?.reset()"
+              >
+                <svg class="toolbar-reset-icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M16.3 8.2A6.6 6.6 0 0 0 4.8 5.1L3.4 6.6" />
+                  <path d="M3.4 3.8v2.8h2.8M3.7 11.8a6.6 6.6 0 0 0 11.5 3.1l1.4-1.5" />
+                  <path d="M16.6 16.2v-2.8h-2.8" />
+                </svg>
+              </el-button>
+            </div>
           </div>
         </div>
         <p v-if="fallbackNotice" class="model-fallback-notice flow-asset-notice" role="alert">
@@ -109,6 +121,7 @@ function resetFlow() {
             :flow-playing="flowPlaying"
             :flow-speed="flowSpeed"
             :flow-phase-id="flowState.phaseId"
+            hide-credit
             @asset-ready="onAssetReady"
             @asset-error="onAssetError"
             @flow-progress="flowTimeSeconds = $event"
@@ -119,9 +132,6 @@ function resetFlow() {
             <small v-if="currentFlowPhase.routes.length > 2">另有 {{ currentFlowPhase.routes.length - 2 }} 条同阶段路径，详见讲解面板。</small>
             <small v-else-if="!currentFlowPhase.routes.length">本阶段为模型外环节，不绘制虚构连线。</small>
           </div>
-        </div>
-        <div class="viewer-credit">
-          Human Reference Atlas 心脏与血管模型 · CC BY 4.0；血流路线为方向示意，不代表 CFD 或实测流速。
         </div>
       </section>
 

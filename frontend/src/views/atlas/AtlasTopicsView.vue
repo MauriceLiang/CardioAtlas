@@ -112,81 +112,108 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="education-page">
+  <section class="education-page education-topics-page">
     <div class="page-heading">
       <div>
         <h2>专题讲解与讲义</h2>
-        <p class="page-lead">固定讲解专题使用可追溯来源，支持通用版和专业版切换；不读取个人健康资料。</p>
+        <p class="page-lead">固定专题提供可追溯资料，并支持通用版与专业版讲解。</p>
       </div>
-      <RouterLink class="secondary-link" to="/atlas/symptoms">症状知识</RouterLink>
     </div>
 
-    <section class="education-panel" aria-label="教学讲解专题">
-      <div class="education-panel-title-row">
-        <h2 class="education-panel-title">固定讲解专题</h2>
-        <span class="education-method-badge">固定脚本 · 不调用大模型</span>
-      </div>
-      <p v-if="error" class="inline-error" role="alert">{{ error }} <button class="text-action" type="button" @click="retry">重试</button></p>
-      <div v-if="loading && !items.length" class="education-empty" role="status">正在读取讲解专题…</div>
-      <div v-else-if="!items.length" class="education-empty" data-testid="presentation-empty">
-        <strong>暂无当前可用的讲解脚本</strong>
-        <p>固定脚本支持通用版与专业版讲解，可离线查看来源并打印 A4 讲义。若列表为空，请检查 API 与课程演示数据。</p>
-      </div>
-      <ul v-else class="education-list">
-        <li v-for="item in items" :key="item.id">
-          <button class="topic-choice" type="button" :aria-pressed="selectedId === item.id" @click="openTopic(item.id)">
-            <strong>{{ item.title }}</strong>
-            <span v-if="item.purpose">{{ item.purpose }}</span>
-            <small>版本 {{ item.revision }}</small>
-          </button>
-        </li>
-      </ul>
-    </section>
+    <div class="topic-workspace" :class="{ 'has-selection': !!selectedId }">
+      <section class="education-panel topic-list-panel" aria-label="教学讲解专题">
+        <div class="education-panel-title-row">
+          <h2 class="education-panel-title">固定讲解专题</h2>
+          <span v-if="items.length" class="topic-count">{{ items.length }} 个主题</span>
+        </div>
+        <aside class="education-notice topic-safety-notice" role="note">
+          <strong>用途说明</strong>
+          <p>本页面用于一般知识教育，不提供病情判断或个体化治疗建议；请勿录入姓名、病历或个人健康描述。</p>
+        </aside>
+        <p v-if="error && !selectedId" class="inline-error" role="alert">{{ error }} <button class="text-action" type="button" @click="retry">重试</button></p>
+        <div v-if="loading && !items.length" class="education-empty" role="status">正在读取讲解专题…</div>
+        <div v-else-if="!items.length" class="education-empty" data-testid="presentation-empty">
+          <strong>暂无当前可用的讲解脚本</strong>
+          <p>固定脚本支持通用版与专业版讲解，可查看来源并打印 A4 讲义。若列表为空，请检查 API 与课程演示数据。</p>
+        </div>
+        <ul v-else class="education-list topic-index">
+          <li v-for="item in items" :key="item.id">
+            <button class="topic-choice" type="button" :aria-pressed="selectedId === item.id" @click="openTopic(item.id)">
+              <strong>{{ item.title }}</strong>
+              <span v-if="item.purpose">{{ item.purpose }}</span>
+            </button>
+          </li>
+        </ul>
+      </section>
 
-    <section v-if="selectedId" class="education-panel topic-detail-panel" aria-label="固定专题内容">
-      <div class="section-heading">
-        <div>
-          <h2>{{ topic?.title || '正在读取专题…' }}</h2>
-          <p class="topic-detail-meta">通用版与专业版沿用同一组事实 ID。</p>
+      <section class="education-panel topic-detail-panel" aria-label="固定专题内容">
+        <div v-if="selectedId" class="section-heading">
+          <div>
+            <h2>{{ topic?.title || (detailLoading ? '正在读取专题…' : error ? '专题暂不可用' : '讲解内容') }}</h2>
+            <p class="topic-detail-meta">通用版与专业版共享同一组事实依据。</p>
+          </div>
+          <label v-if="selectedId" class="audience-select">
+            讲解版本
+            <el-select
+              v-model="audience"
+              class="audience-version-select"
+              aria-label="讲解版本"
+              :disabled="detailLoading"
+              popper-class="audience-version-popper"
+              @change="changeAudience"
+            >
+              <el-option label="通用版" value="patient" />
+              <el-option label="专业版" value="professional" />
+            </el-select>
+          </label>
         </div>
-        <label class="audience-select">
-          讲解版本
-          <select v-model="audience" :disabled="detailLoading" @change="changeAudience">
-            <option value="patient">通用版</option>
-            <option value="professional">专业版</option>
-          </select>
-        </label>
-      </div>
-      <p v-if="detailLoading" role="status" class="topic-loading">正在读取讲解内容…</p>
-      <div v-else-if="topic && currentStep" class="topic-step">
-        <div class="topic-step-count">第 {{ stepIndex + 1 }} / {{ topic.steps.length }} 步</div>
-        <p>{{ currentStep.text }}</p>
-        <dl class="topic-evidence">
-          <div><dt>事实 ID</dt><dd>{{ currentStep.factIds.join('、') }}</dd></div>
-          <div><dt>来源 ID</dt><dd>{{ currentStep.sourceIds.join('、') }}</dd></div>
-        </dl>
-        <SourceList :source-ids="topic.sourceIds" label="查看专题引用来源" />
-        <RouterLink
-          v-if="currentStep.visualAction.sceneId"
-          class="secondary-link"
-          :to="{ path: '/flow', query: { mode: 'whole' } }"
-        >在当前 3D 心脏模型中查看心脏血流路径</RouterLink>
-        <div class="topic-step-controls">
-          <button class="secondary-button" type="button" :disabled="stepIndex === 0" @click="stepIndex -= 1">上一步</button>
-          <button class="secondary-button" type="button" :disabled="stepIndex + 1 >= topic.steps.length" @click="stepIndex += 1">下一步</button>
+        <p v-if="detailLoading" role="status" class="topic-loading">正在读取讲解内容…</p>
+        <div v-else-if="topic && currentStep" class="topic-step">
+          <div class="topic-step-count" aria-live="polite">第 {{ stepIndex + 1 }} / {{ topic.steps.length }} 步</div>
+          <p>{{ currentStep.text }}</p>
+          <details class="technical-reference topic-evidence-disclosure">
+            <summary>查看内容引用编号</summary>
+            <dl class="topic-evidence">
+              <div><dt>事实编号</dt><dd>{{ currentStep.factIds.join('、') }}</dd></div>
+              <div><dt>来源编号</dt><dd>{{ currentStep.sourceIds.join('、') }}</dd></div>
+            </dl>
+          </details>
+          <SourceList :source-ids="topic.sourceIds" label="查看专题引用来源" />
+          <RouterLink
+            v-if="currentStep.visualAction.sceneId"
+            class="secondary-link"
+            :to="{ path: '/flow', query: { mode: 'whole' } }"
+          >在当前 3D 心脏模型中查看心脏血流路径</RouterLink>
+          <div class="topic-step-controls">
+            <button class="secondary-button" type="button" :disabled="stepIndex === 0" @click="stepIndex -= 1">上一步</button>
+            <button class="secondary-button" type="button" :disabled="stepIndex + 1 >= topic.steps.length" @click="stepIndex += 1">下一步</button>
+          </div>
+          <div v-if="topic.teachBackQuestions.length" class="teach-back">
+            <strong>理解确认</strong>
+            <ul><li v-for="question in topic.teachBackQuestions" :key="question">{{ question }}</li></ul>
+          </div>
+          <p class="topic-disclaimer">{{ topic.disclaimer }}</p>
         </div>
-        <div v-if="topic.teachBackQuestions.length" class="teach-back">
-          <strong>理解确认</strong>
-          <ul><li v-for="question in topic.teachBackQuestions" :key="question">{{ question }}</li></ul>
+        <p v-else-if="error && selectedId" class="inline-error" role="alert">
+          {{ error }} <button class="text-action" type="button" @click="retry">重试</button>
+        </p>
+        <div v-else class="detail-placeholder topic-detail-placeholder">
+          <div class="detail-placeholder-copy">
+            <strong>选择一个专题</strong>
+            <p>点击左侧专题，开始阅读讲解内容。</p>
+          </div>
+          <div class="detail-placeholder-features" aria-label="专题功能">
+            <span>分步讲解</span>
+            <span>资料来源</span>
+            <span>A4 讲义</span>
+          </div>
         </div>
-        <p class="topic-disclaimer">{{ topic.disclaimer }}</p>
-      </div>
-      <p v-else-if="error" class="inline-error" role="alert">{{ error }}</p>
-      <div v-if="handout" class="topic-handout-actions">
-        <span>讲义版本 {{ handout.revision }} · {{ handout.sources.length }} 个引用来源</span>
-        <button class="primary-button" type="button" @click="printHandout">打印 A4 讲义</button>
-      </div>
-    </section>
+        <div v-if="handout" class="topic-handout-actions">
+          <span>讲义版本 {{ handout.revision }} · {{ handout.sources.length }} 个引用来源</span>
+          <button class="primary-button" type="button" @click="printHandout">打印 A4 讲义</button>
+        </div>
+      </section>
+    </div>
 
     <article v-if="handout" class="print-handout" aria-hidden="true">
       <header>
@@ -205,9 +232,5 @@ onBeforeUnmount(() => {
       </footer>
     </article>
 
-    <aside class="education-notice" role="note">
-      <strong>隐私与用途</strong>
-      <p>本页面不提供病情判断或个体化治疗建议；请勿录入姓名、病历或个人健康描述。</p>
-    </aside>
   </section>
 </template>

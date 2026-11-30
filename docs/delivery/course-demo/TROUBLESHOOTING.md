@@ -1,21 +1,17 @@
 # 课程演示故障排查
 
-| 现象 | 检查方法 | 处理方式 |
+| 现象 | 检查方式 | 处理方法 |
 |---|---|---|
-| `docker` 未找到 | `docker --version`、`docker compose version` | 安装并启动 Docker Desktop，再重试。Windows/macOS 上确认 Docker 引擎已完成启动。 |
-| Docker 服务不可用 | `docker info` | 启动 Docker Desktop；等待引擎就绪后再运行 start 脚本。 |
-| 端口被占用 | macOS/Linux：`lsof -nP -iTCP:8080 -sTCP:LISTEN`；PowerShell：`Get-NetTCPConnection -LocalPort 8080 -State Listen`。其他端口为 8001、7474、7687。 | 确认占用进程后自行释放或修改部署端口。脚本不会结束未知进程。 |
-| `.env` 课程模式不是 `true` | 查看 `.env` 中 `CARDIOATLAS_DEMO_MODE` | 脚本为保护已有配置会退出。确认用途后在本机手动将其设为 `true`，再重试。不要提交 `.env`。 |
-| Neo4j 密码仍为示例值 | 查看 `.env` 中密码是否为空或保留示例占位值 | 在本机设置随机强密码。密码不会打印在启动输出中。 |
-| Neo4j 容器不健康 | `docker compose ps -a`、`docker compose logs neo4j` | 检查 Docker 资源、密码和 7474/7687 端口；修复后再次运行 start。不要禁用 healthcheck 伪造通过。 |
-| API 显示 `graph: unavailable` | `docker compose logs backend neo4j` | 等待 Neo4j 健康；确认 seed 和认证成功。需要时重新运行 `docker compose exec backend uv run --locked python -m scripts.seed_graph`。 |
-| API 的 `content` 为 `invalid` | `docker compose logs backend`，执行内容校验 | 修复 JSON/ID/source/mesh manifest 的具体报错；不要更改 `draft` 状态来消除错误。 |
-| API `retrieval` 不为 `ready` | 运行 `docker compose exec backend uv run --locked python -m scripts.build_course_index` | 检查课程 manifest 和 FTS5 支持，重新打开健康端点确认。 |
-| 启用向量后启动索引失败 | 检查 `.env` 中 `VECTOR_SEARCH_ENABLED=true`，执行 `docker compose run --rm --no-deps backend uv run --locked python -m scripts.prepare_local_embedding_model` | 确认本地模型 SHA-256 校验通过；缺少文件时此命令会下载固定版本。否则将向量开关设回 `false`，课程仍可使用 FTS5。 |
-| 容器启动时找不到模型文件 | 用 `docker compose config` 检查 backend 的 `local-embedding-model` 卷，再运行本地模型准备命令 | 模型运行时只从挂载卷加载，不请求 embedding API；不要把模型目录提交到 Git。 |
-| Web 可访问但请求失败 | 查看浏览器 Network/Console、API health | 检查 8080/8001 端口、Web API 代理和 Compose 日志；重启相关容器前保存错误信息。 |
-| 3D 模型空白 | 浏览器控制台、GLB 请求状态、WebGL renderer | 点击映射/模型重试；若 renderer 是 SwiftShader，仅记录为软件渲染兼容性。不要把它写作硬件 GPU 通过。 |
-| 画布拾取失败 | 确认 `/explore` 使用“细部定位”并等资产 ready | 用结构列表选择验证清单和映射；列表选择不等于画布拾取已通过，需单独记录。 |
-| 打印版面裁切 | 重新生成 PDF，检查页数、文字、来源和页脚 | 查看 `@media print` 样式和 A4 分页；保留修复前后文件及检查结果。 |
+| 启动器找不到 `uv`、`node` 或 `npm` | `command -v uv node npm` | 安装项目要求的本机工具；Node 需为 24.x，npm 需为 11.x。 |
+| 根目录没有 `.env` | 重新运行 `python3 scripts/start-course-demo.py` | 启动器会生成模板。按提示将 `NEO4J_PASSWORD` 设置为本机 Neo4j 密码后重试。 |
+| Neo4j Bolt 端口不可访问 | 检查 Neo4j Desktop/本机服务状态和 `.env` 中的 Bolt 地址 | 启动本机 Neo4j Community；启动脚本不会启动数据库。 |
+| Neo4j 登录失败 | 核对 `.env` 的 `NEO4J_USERNAME`、`NEO4J_PASSWORD` 和本机 Neo4j 初始化设置 | 修正本机 `.env`，然后重新运行启动器。不要把密码发到聊天或提交到仓库。 |
+| 端口 `8001` 或 `5174` 已占用 | `lsof -nP -iTCP:8001 -sTCP:LISTEN`、`lsof -nP -iTCP:5174 -sTCP:LISTEN` | 确认占用进程后自行停止。启动器不会结束未知进程。 |
+| API 显示 `graph` 不可用 | 查看启动器输出的后端日志目录 | 检查 Neo4j 服务和账号配置。启动器不执行迁移或种子导入。 |
+| API 的 `content` 为 `invalid` | 运行 `cd backend && uv run --env-file ../.env --locked python -m scripts.validate_course_content` | 按具体错误修复 manifest、ID、来源链或 mesh 映射；不要更改 `draft` 状态来消除错误。 |
+| API 的 `retrieval` 不是 `ready` | 查看后端日志；检查课程索引状态 | 启动器不会构建索引。确认课程模式后，按运维文档的数据准备步骤构建课程索引。 |
+| 网页打开但 API 请求失败 | 浏览器 Network/Console 与 `/api/v1/health` | 确认 API 在 `8001`、Vite 在 `5174` 正常运行；检查后端日志。 |
+| 3D 不显示 | 浏览器控制台、WebGL 支持和模型资源请求 | 检查资产完整性与本机浏览器 WebGL；按页面提供的重试入口恢复。 |
+| PDF 打印裁切 | 浏览器打印预览 | 确认使用 A4 纸张，并检查来源和用途说明是否完整。 |
 
-普通重启不会删除数据卷。只有明确需要清空本地演示数据库和索引时，才按 [快速开始](QUICK_START.md) 的 reset 命令和确认流程操作。
+启动脚本会在输出中给出本次 API、网页日志位置。停止服务时回到运行启动脚本的终端按 `Ctrl+C`；已运行的本机 Neo4j 保持运行。

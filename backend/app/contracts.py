@@ -168,10 +168,23 @@ class TopicListData(StrictContract):
     items: list[PresentationTopicSummary]
 
 
+class CourseEducationSection(StrictContract):
+    heading: str = Field(min_length=1, max_length=80)
+    paragraphs: list[str] = Field(min_length=1, max_length=5)
+
+
+class CourseEducationData(StrictContract):
+    revision: str = Field(min_length=1, max_length=40)
+    checkedAt: date
+    sourceIds: list[CanonicalId] = Field(min_length=1)
+    sections: list[CourseEducationSection] = Field(min_length=2, max_length=6)
+
+
 class EntityData(StrictContract):
     entity: Entity
     sourceIds: list[CanonicalId]
     visual: dict[str, object]
+    courseEducation: CourseEducationData | None = Field(default=None)
 
 
 class SourceListData(StrictContract):
@@ -189,6 +202,15 @@ class VisualManifestData(StrictContract):
     meshMappings: list[VisualMeshMapping]
     sceneIds: list[SceneId]
     license: str
+
+
+class MeshEducationData(StrictContract):
+    sourceConceptId: str = Field(pattern=r"^(UBERON|FMA):\d+$")
+    title: str = Field(min_length=1, max_length=120)
+    textZh: str = Field(min_length=1, max_length=1000)
+    sourceIds: list[CanonicalId] = Field(min_length=1)
+    sources: list[PublicSource] = Field(min_length=1)
+    disclaimer: str = Field(min_length=1, max_length=300)
 
 
 class Relation(StrictContract):

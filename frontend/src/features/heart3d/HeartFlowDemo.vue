@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { ElPopover } from 'element-plus'
+import { InfoFilled } from '@element-plus/icons-vue'
 import flowManifest from '../../../../data/assets/hra_heart_flow_manifest.json'
 import modelManifest from '../../../../data/assets/model_asset_manifest.json'
 
@@ -142,12 +144,31 @@ const stenosisPlaqueRadius = computed(() => stenosisStepIndex.value === 0 ? 0 : 
     <p class="flow-demo-boundary" role="note">
       血管路线贴合 HRA 源网格表面；心腔和瓣膜连接处采用几何中心引导的方向示意线，未做腔内中心线验证。源模型没有可验证的血管管腔分割，因此动画不表示管腔内实测血流或 CFD，也不模拟冠脉舒张期灌注差异。
     </p>
-    <div class="flow-source" aria-label="医学内容参考来源">
-      <span>资料来源：</span>
-      <a v-for="source in flowManifest.routes.references" :key="source.url" :href="source.url" target="_blank" rel="noreferrer">{{ source.title }}</a>
-      <span>·</span>
-      <a :href="modelManifest.asset.sourceRepo" target="_blank" rel="noreferrer">HRA 模型来源</a>
-      <span>· CC BY 4.0</span>
-    </div>
+    <ElPopover
+      placement="top-end"
+      trigger="click"
+      :width="420"
+      :show-arrow="true"
+      :teleported="true"
+      popper-class="flow-sources-popover"
+    >
+      <template #reference>
+        <button class="flow-source-trigger" type="button" aria-label="查看资料来源" title="查看资料来源">
+          <InfoFilled aria-hidden="true" />
+        </button>
+      </template>
+      <div class="flow-source-popover-content">
+        <h3>资料来源</h3>
+        <ul class="flow-source-list" aria-label="医学内容参考来源">
+          <li v-for="source in flowManifest.routes.references" :key="source.url">
+            <a :href="source.url" target="_blank" rel="noreferrer">{{ source.title }}</a>
+          </li>
+          <li>
+            <a :href="modelManifest.asset.sourceRepo" target="_blank" rel="noreferrer">HRA 模型来源</a>
+            <span>CC BY 4.0</span>
+          </li>
+        </ul>
+      </div>
+    </ElPopover>
   </section>
 </template>

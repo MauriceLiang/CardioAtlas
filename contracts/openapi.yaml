@@ -348,6 +348,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Failure'
+  /visual/mesh-education:
+    get:
+      tags:
+      - Visual
+      operationId: getVisualMeshEducation
+      summary: Get source-backed educational text for an HRA mesh concept.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetVisualMeshEducation'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Error 404
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      parameters:
+      - name: source_concept_id
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: '^(UBERON|FMA):\d+$'
   /visual/scenes/{scene_id}:
     get:
       tags:
@@ -1165,10 +1203,55 @@ components:
         visual:
           type: object
           additionalProperties: true
+        courseEducation:
+          anyOf:
+          - $ref: '#/components/schemas/CourseEducationData'
+          - type: 'null'
+          default: null
       required:
       - entity
       - sourceIds
       - visual
+      additionalProperties: false
+    CourseEducationData:
+      type: object
+      properties:
+        revision:
+          type: string
+          minLength: 1
+          maxLength: 40
+        checkedAt:
+          type: string
+          format: date
+        sourceIds: *id006
+        sections:
+          type: array
+          minItems: 2
+          maxItems: 6
+          items:
+            $ref: '#/components/schemas/CourseEducationSection'
+      required:
+      - revision
+      - checkedAt
+      - sourceIds
+      - sections
+      additionalProperties: false
+    CourseEducationSection:
+      type: object
+      properties:
+        heading:
+          type: string
+          minLength: 1
+          maxLength: 80
+        paragraphs:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items:
+            type: string
+      required:
+      - heading
+      - paragraphs
       additionalProperties: false
     SourceListData:
       type: object
@@ -1273,6 +1356,41 @@ components:
       - meshMappings
       - sceneIds
       - license
+      additionalProperties: false
+    MeshEducationData:
+      type: object
+      properties:
+        sourceConceptId:
+          type: string
+          pattern: '^(UBERON|FMA):\d+$'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        textZh:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        sourceIds:
+          type: array
+          items: *id002
+          minItems: 1
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/Source'
+          minItems: 1
+        disclaimer:
+          type: string
+          minLength: 1
+          maxLength: 300
+      required:
+      - sourceConceptId
+      - title
+      - textZh
+      - sourceIds
+      - sources
+      - disclaimer
       additionalProperties: false
     GraphPathData:
       type: object
@@ -1486,6 +1604,17 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/VisualManifestData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_GetVisualMeshEducation:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/MeshEducationData'
         meta:
           $ref: '#/components/schemas/Meta'
       required:

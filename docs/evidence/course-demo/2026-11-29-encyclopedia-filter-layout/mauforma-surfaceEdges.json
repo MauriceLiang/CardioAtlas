@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "issues": [],
+  "coverage": {
+    "surfaces": 31
+  },
+  "scope": "Rendered heuristic candidates; review screenshots, warnings, unscanned states and semantic roles before verification."
+}

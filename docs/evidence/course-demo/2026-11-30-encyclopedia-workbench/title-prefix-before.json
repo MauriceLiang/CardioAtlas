@@ -1,0 +1,25 @@
+{
+  "status": "CANDIDATES_FOR_REVIEW",
+  "verification": "NOT_VERIFIED",
+  "inspected_headings": 1,
+  "candidates": [
+    {
+      "code": "TITLE_PREFIX_CANDIDATE",
+      "title": "浏览知识条目",
+      "title_level": 2,
+      "title_path": "main > section > div > section > div:nth-of-type(1) > div > h2",
+      "prefix": "知识目录 症状学习 专题讲解",
+      "prefix_path": "#app > div > main > section > header",
+      "signals": {
+        "preceding_in_group": true,
+        "near_title": true,
+        "contains_navigation": true,
+        "contains_link": true,
+        "depth": 4
+      },
+      "semantic_decision": "UNREVIEWED",
+      "note": "Review information value AND whether a separate pre-title line is justified. Never auto-delete."
+    }
+  ],
+  "scope": "Rendered DOM structural hints; style-independent, not semantic classification or full visual coverage"
+}

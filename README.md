@@ -4,19 +4,19 @@
 >
 > **课程定位**：医学垂直领域；3D 可视化 + 知识图谱 + 关键词/向量混合 RAG + 受控大模型；不训练临床诊断模型，不采集患者数据。
 
-## 快速启动（macOS 本地运行，不使用 Docker）
+## 快速启动（macOS / Linux / WSL 本机运行）
 
-前置条件：本机已安装并初始化 Neo4j Community，`neo4j` 命令可用；仓库根目录 `.env` 已设置 `CARDIOATLAS_DEMO_MODE=true`，并且 `NEO4J_PASSWORD` 与本机 Neo4j 密码一致。首次运行会安装锁定的前后端依赖、启动本机 Neo4j（若尚未启动）、执行迁移和幂等种子导入、构建课程检索索引，然后启动 API 与网页。
+前置条件：本机 Neo4j Community 已安装、正在运行，且课程图谱与索引已准备；另外需要 Node.js 24、npm 11、Python 3.11 和 uv。首次启动会创建本机 `.env` 并提示配置 Neo4j 密码。
 
 在仓库根目录执行：
 
 ```bash
-./scripts/start-course-demo-local.sh
+python3 scripts/start-course-demo.py
 ```
 
-浏览器入口：<http://127.0.0.1:5174/>；API 健康检查：<http://127.0.0.1:8001/api/v1/health>。按 `Ctrl+C` 停止 API 和前端；本机 Neo4j 会继续运行。API 和前端运行日志保存在脚本打印的临时目录中。密钥只从被 Git 忽略的本机 `.env` 读取，不要提交或截图。
+这条命令会检查依赖与端口，安装缺失依赖，然后同时启动 FastAPI 和 Vite。它连接你已运行的 Neo4j，不会启动、迁移或写入数据库。浏览器入口：<http://127.0.0.1:5174/>；API 健康检查：<http://127.0.0.1:8001/api/v1/health>。按 `Ctrl+C` 同时停止 API 和前端；Neo4j 保持运行。运行日志保存在脚本打印的临时目录中。密钥只从被 Git 忽略的本机 `.env` 读取，不要提交或截图。
 
-如果你的电脑尚未安装或初始化 Neo4j，请先按 [本地运行说明](#6-当前实现与本地启动) 准备数据库。Docker Compose 的独立启动命令见后文。
+如果 API 健康检查显示图谱或检索未就绪，先确认 Neo4j 正在运行，并按[运维文档](docs/delivery/32_从零复现与部署运维.md)准备数据库、种子和课程索引；启动命令不会改动这些数据。
 
 ## 0. 一句话定义
 
@@ -69,7 +69,7 @@
 - 前端：Vue 3、TypeScript、Vite、Vue Router、Pinia、Three.js、Cytoscape.js、Element Plus（表单/对话框/下拉框等组件优先使用成熟组件）、Lucide icons。
 - 后端：Python 3.11、FastAPI、Pydantic v2、Neo4j Community 5.x、SQLite FTS5，以及可选的本地 FastEmbed/ONNX `BAAI/bge-small-zh-v1.5` + SQLite 精确 cosine/RRF；不调用 embedding API。小型配置驱动的聊天 LLM Adapter 可独立关闭。当前选型及规模边界见 [ADR-009 与 ADR-010](docs/architecture/09_架构决策记录_ADR.md)。
 - **运行不需要 GPU**；LLM 可配置远端或本地兼容接口。离线时 **P0 的 3D、图谱、症状关联、机制动画、专题讲解应继续可用**；AI 问答明确降级为来源摘录/固定 FAQ，不能伪装成 LLM 已回答。
-- Python、Node/npm、前后端依赖与 Neo4j Compose tag 已固定；Docker Compose 的本机运行仍需在具备 Docker 的机器上实测。
+- Python、Node/npm、前后端依赖和本机 Neo4j 连接配置均有锁定或明确说明；Python 一键启动器位于 `scripts/start-course-demo.py`。
 
 ## 5.1 课程展示模式（非医疗应用）
 
@@ -77,7 +77,7 @@
 
 **正式模式**仍只展示 `approved` 资料，当前课程演示记录保持 `draft`。课堂演示通过显式开关启用；仅 `data/demo/course_content_manifest.json` 列出的来源链完整资料可以展示，未经 allowlist 的数据不会因状态或数据库中存在而自动进入课程页面。课程展示不改变正式审核状态，也不提供医疗服务。
 
-启用步骤：在前后端运行前配置 `CARDIOATLAS_DEMO_MODE=true`。使用本 README 的 macOS 本地一键脚本或 Docker Compose 时，配置放在仓库根目录 `.env`；若按下方手动启动后端，则配置放在 `backend/.env`：
+启用步骤：在前后端运行前配置 `CARDIOATLAS_DEMO_MODE=true`。使用一键启动脚本时，配置放在仓库根目录 `.env`；若按下方手动启动后端，则配置放在 `backend/.env`：
 
 ```env
 CARDIOATLAS_DEMO_MODE=true
@@ -89,11 +89,11 @@ CARDIOATLAS_DEMO_MODE=true
 
 ## 6. 当前实现与本地启动
 
-截至 2026-11-18，课程版提供 8 个路由、Neo4j 图谱、独立课程 FTS5 索引、固定专题和讲义 API、急症输入拦截及来源摘录。课程展示范围集中记录于 `data/demo/course_content_manifest.json`，100 条底层候选仍全部为 `draft`。本次 M1 Pro/Chrome 实测完成 Metal WebGL、G0 画布拾取、60 FPS、10 轮资源复位、连续课程旅程和六份 A4 PDF 检查；具体结果见 `docs/delivery/45_课程展示交付阻塞与完成清单.md` 和 `docs/evidence/course-demo/`。本机没有 Docker CLI，Compose 冷启动/停止和 Windows PowerShell 仍未测；当前分支 CI 需以提交后的实际 workflow 为准。旧的 G1/生产发布风险记录仅用于未来正式产品评估，不是课程演示的签收门槛。
+截至 2026-11-18，课程版提供 8 个路由、Neo4j 图谱、独立课程 FTS5 索引、固定专题和讲义 API、急症输入拦截及来源摘录。课程展示范围集中记录于 `data/demo/course_content_manifest.json`，100 条底层候选仍全部为 `draft`。M1 Pro/Chrome 的 Metal、拾取、连续课程旅程和六份 A4 PDF 记录见 `docs/delivery/45_课程展示交付阻塞与完成清单.md` 和 `docs/evidence/course-demo/`。启动方式现统一为本机 Neo4j、FastAPI 和 Vite；旧的 G1/生产发布风险记录仅用于未来正式产品评估，不是课程演示的签收门槛。
 
 2026-11-24 的前端信息架构重构将上述功能整理为五个一级工作区，并把医学百科拆为三个嵌套路由；`/explore` 只承担解剖浏览，血流演示使用独立 `/flow` 深链接。当前分支的浏览器验收结果和截图见 [`docs/evidence/course-demo/2026-11-24-five-workspaces/`](docs/evidence/course-demo/2026-11-24-five-workspaces/)。导航专用测试使用空数据 fixture；同目录另有真实 `course_demo` API/Neo4j 连续旅程、画布拾取、八路由恢复检查和六份新生成的 A4 PDF 证据。当前分支使用 SwiftShader 浏览器，Metal/目标设备性能未复测；所有候选医学内容仍为 `draft`，课程 allowlist 展示不代表正式批准或临床审核。
 
-本地工具版本固定为 Node `24.22.1`（[`frontend/.nvmrc`](frontend/.nvmrc)）、npm `11.19.1`、Python `3.11.16`、uv `0.13.8`；前后端依赖通过 `frontend/package-lock.json` 和 `backend/uv.lock` 锁定。本次实测使用 Node `24.22.3`、npm `11.19.1`、Python `3.11.16`、uv `0.13.9`、Neo4j `2026.10.2 Community` 与 Chrome 158。Compose Neo4j 镜像固定为 `neo4j:5.26.33-community-ubi10`，本机因缺少 Docker CLI 未验证该容器版本路径。
+本地工具版本固定为 Node `24.22.1`（[`frontend/.nvmrc`](frontend/.nvmrc)）、npm `11.19.1`、Python `3.11.16`、uv `0.13.8`；前后端依赖通过 `frontend/package-lock.json` 和 `backend/uv.lock` 锁定。既有实测使用 Node `24.22.3`、npm `11.19.1`、Python `3.11.16`、uv `0.13.9`、Neo4j `2026.10.2 Community` 与 Chrome 158。
 
 手动启动时，Neo4j 连接配置存放于 `backend/.env`；使用前面的 macOS 本地一键脚本时，则从仓库根目录 `.env` 读取。已有 `.env` 时不要覆盖；首次手动安装按以下步骤准备环境、校验并导入草稿种子，然后启动后端：
 
@@ -131,14 +131,6 @@ uv run --locked python -m scripts.build_index
 
 前端纯函数单元检查：`cd frontend && npm run test:unit`；类型与生产构建：`npm run build`。浏览器回归需服务已启动，脚本列于 `frontend/package.json`，包括 G0–S7 smoke 和连续课程旅程。隔离 fixture 的成功结果不等于医学资料或目标设备验收。正式索引仅包含已发布资料；显式课程演示使用单独的 `data/index/cardioatlas-demo.sqlite3`，由 manifest 中的 KnowledgeChunk 构建。没有真实 Provider 凭据时问答使用带来源的检索摘录，不声称完成真实 LLM/Embedding 调用。Neo4j 查询证据使用 `cd backend && uv run --env-file .env --locked python -m scripts.export_cypher_evidence`，结果应保存在本次课程证据目录。
 
-### 课程演示一键启动（Docker Compose）
+### 本机启动与停止
 
-需要 Docker Desktop（含 Compose）。在仓库根目录运行：
-
-```bash
-./scripts/start-course-demo.sh
-```
-
-Web 入口为 `http://127.0.0.1:8080/`，API 健康接口为 `http://127.0.0.1:8001/api/v1/health`。停止服务运行 `./scripts/stop-course-demo.sh`，该命令保留数据卷。数据重置运行 `./scripts/reset-course-demo.sh` 并按提示输入完整确认词；不要把重置当作普通停止步骤。已有 `.env` 不会被覆盖，密钥和个人配置不要提交。
-
-本地开发可按下列说明手动运行前后端；Compose 入口不要求老师安装 Node 或 Python。本机启动状态与运行证据以 [`docs/delivery/course-demo/QUICK_START.md`](docs/delivery/course-demo/QUICK_START.md) 和 [`docs/evidence/course-demo/`](docs/evidence/course-demo/) 为准。GitHub Actions 工作流位于 [quality.yml](.github/workflows/quality.yml)。正式模式只展示 `approved` 内容；课程模式仅展示 manifest allowlist 中有来源链的数据，不得把 fixture 当作审核数据或真实临床数据。
+一键启动、手动开发和故障排查步骤见[课程演示快速开始](docs/delivery/course-demo/QUICK_START.md)。课程启动器只管理 FastAPI 与 Vite 两个进程，使用已运行的本机 Neo4j。按启动终端里的 `Ctrl+C` 同时停止 API 和网页；Neo4j 保持运行。GitHub Actions 工作流位于 [quality.yml](.github/workflows/quality.yml)。正式模式只展示 `approved` 内容；课程模式仅展示 manifest allowlist 中有来源链的数据，不得把 fixture 当作审核数据或真实临床数据。

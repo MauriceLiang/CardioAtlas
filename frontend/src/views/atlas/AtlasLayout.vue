@@ -10,12 +10,8 @@ const sections = [
 </script>
 
 <template>
-  <section class="atlas-workspace" aria-labelledby="atlas-workspace-title">
+  <section class="atlas-workspace" aria-label="医学百科">
     <header class="atlas-workspace-header">
-      <div class="atlas-workspace-intro">
-        <h1 id="atlas-workspace-title">医学百科</h1>
-        <p>从知识实体、一般关联和固定专题中查看带来源的教学内容。</p>
-      </div>
       <nav class="atlas-section-nav" aria-label="医学百科内容">
         <RouterLink
           v-for="section in sections"

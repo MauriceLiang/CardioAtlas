@@ -83,7 +83,7 @@ uv run --env-file .env --locked python -m scripts.export_cypher_evidence
 - **S1-01：** 三个来源地址及原创摘要完成初步来源核查，但冠脉供血区域、斑块与供血的关系、症状摘要及中文表述仍未由医护审核。指定审核人并逐条记录审核意见/日期前，所有记录必须维持 draft。
 - **S1-03：** `/visual/manifest` 只返回 approved mesh mapping；当前结果为空。Explore 的本地映射文件仍作为待审核预览使用，尚未接通审核通过后的 manifest 发布路径；3D 与图谱完整双向业务联动未验收。
 - OpenAPI 仍有 10 个契约路径未实现；症状与机制服务、FTS5/Chroma、RAG/LLM、安全拦截、固定讲解专题、打印工作台及剩余 P0 页面待后续 Sprint。
-- Compose 锁定 Neo4j `5.26.33`，本次只在本机 Neo4j `2026.10.2` 完成测试；空数据库、干净环境及目标 Compose tag 尚未复现。
+- 当时的启动配置预期 Neo4j `5.26.33`，本次只在本机 Neo4j `2026.10.2` 完成测试；空数据库、干净环境及预期版本尚未复现。
 - 生产构建有 `ExploreView` 大 chunk 提示；TestClient 有 Starlette `httpx` 弃用提示。均如实记录，未隐藏或误报为失败。
 - 3D 资产仍按 G0 记录标注 CC BY 4.0；资产映射、医学内容都不代表临床验证。没有录入真实病历或向模型发送个人健康描述。
 
