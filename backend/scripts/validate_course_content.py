@@ -37,6 +37,20 @@ def _visible_copy(record: Any) -> list[str]:
     return values
 
 
+def _load_host_registry(project_root: Path) -> set[str]:
+    path = project_root / "data" / "registries" / "source_host_allowlist.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    hosts: set[str] = set()
+    for entry in payload.get("hosts", []):
+        hostname = entry.get("hostname") if isinstance(entry, dict) else None
+        if not isinstance(hostname, str) or not hostname:
+            raise ValueError("source_host_allowlist.json 的 hostname 无效")
+        hosts.add(hostname)
+    if not hosts:
+        raise ValueError("source_host_allowlist.json 没有登记任何域名")
+    return hosts
+
+
 def build_course_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
     data_root = project_root / "data"
     errors: list[str] = []
@@ -46,6 +60,7 @@ def build_course_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
 
     try:
         manifest = load_course_manifest(project_root)
+        host_registry = _load_host_registry(project_root)
         seed = load_seed_data(data_root / "seeds")
         chunks = _jsonl(data_root / "knowledge_chunks.jsonl")
         scenes = _json_records(data_root / "scenes")
@@ -61,8 +76,8 @@ def build_course_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
     for field in ID_FIELDS:
         if not manifest[field]:
             errors.append(f"课程 manifest 的 {field} 不能为空")
-    if set(manifest["sourceHostAllowlist"]) != {"www.nhlbi.nih.gov", "www.heart.org", "www.ahrq.gov", "www.ncbi.nlm.nih.gov"}:
-        errors.append("sourceHostAllowlist 与本次核对的官方来源域名不一致")
+    if set(manifest["sourceHostAllowlist"]) != host_registry:
+        errors.append("sourceHostAllowlist 必须与 source_host_allowlist.json 完全一致")
     if manifest["emergencyContactPolicy"] != "local_emergency_services":
         errors.append("急救联系策略必须使用地区中性表达")
 

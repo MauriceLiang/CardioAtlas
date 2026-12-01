@@ -1,16 +1,21 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
 from pathlib import Path
-from typing import Any
+from typing import Any, Awaitable, Callable
 
 from app.assistant import InvalidGeneration, validate_generation
+from app.chat.clarification import build_clarification_text
 from app.chat.intents import ChatClassification, ChatIntent, classify_chat_turn
 from app.content import ContentCatalog
 from app.graph import Neo4jError, load_graph_version
-from app.provider import ProviderError
+from app.provider import GeneratedAnswer, GeneratedAnswerPart, ProviderError
 from app.retrieval import IndexUnavailable
+
+
+logger = logging.getLogger(__name__)
 
 
 URGENT_ANSWER = (
@@ -84,11 +89,29 @@ def answer_early(classification: ChatClassification) -> dict[str, Any] | None:
         return _empty_result(
             "我可以检索已发布或课程白名单中的教学资料，给出带来源的概念解释，并在图谱服务可用时显示真实关系。系统不作个人确诊、风险评分、处方或治疗决策。",
             intent,
-            safety_notice="默认会话仅保存在当前服务进程内存中；配置启用的模型可能收到非个人化的一般问题和检索证据。",
+            safety_notice="一般知识会话保存在本机数据库，可以删除；请勿输入个人健康或身份信息。",
         )
     if intent == ChatIntent.UNCLEAR and classification.needs_clarification:
         return _empty_result("你想了解哪个结构、疾病、症状术语或检查？请补充一个具体主题。", intent)
     return None
+
+
+async def answer_clarification(
+    classification: ChatClassification,
+    question: str,
+    provider: Any = None,
+    on_delta: Callable[[str], Awaitable[None]] | None = None,
+) -> dict[str, Any]:
+    """Ask the configured model for validated follow-up questions; never diagnose."""
+    description = classification.symptom_description or question
+    text = await build_clarification_text(description, provider, on_delta)
+    return _empty_result(
+        text,
+        classification.intent,
+        status="ok",
+        answer_mode="clarification",
+        safety_notice="当前只补充信息，没有生成医学结论，也不能替代医生判断。",
+    )
 
 
 def _search(
@@ -187,6 +210,103 @@ def _graph_evidence(
     return graph, evidence, context, related_ids
 
 
+_FEATURE_RULES = (
+    (r"压迫|压着", "压迫感"),
+    (r"刺痛", "针刺感"),
+    (r"烧灼", "烧灼感"),
+    (r"绞痛", "绞痛"),
+    (r"发闷|闷", "发闷"),
+    (r"心慌|心悸", "心慌/心悸"),
+    (r"胸骨", "胸骨后"),
+    (r"左侧|心前区|心口", "心前区"),
+    (r"放射|手臂|肩膀|肩背|下颌|后背", "向肩臂/下颌/背部放射"),
+    (r"呼吸困难|气短|气促|喘", "伴呼吸困难"),
+    (r"冷汗|出汗", "伴出汗"),
+    (r"恶心|想吐", "伴恶心"),
+    (r"头晕|晕厥|昏", "伴头晕/晕厥"),
+)
+_TOPIC_PRIORITY = (
+    re.compile(r"心绞痛|angina"),
+    re.compile(r"症状|表现|spectrum|symptom|variation"),
+    re.compile(r"其他原因|other_causes"),
+    re.compile(r"检查|评估|test|diagnosis|imaging"),
+    re.compile(r"急症|紧急|urgent"),
+)
+
+
+def _mentioned(description: str, pattern: str) -> bool:
+    for match in re.finditer(pattern, description):
+        if not re.search(r"(?:没有|无|不|未|否认).{0,2}$", description[max(0, match.start() - 4):match.start()]):
+            return True
+    return False
+
+
+def _described_features(description: str) -> list[str]:
+    features: list[str] = []
+    for pattern, phrase in _FEATURE_RULES:
+        if _mentioned(description, pattern) and phrase not in features:
+            features.append(phrase)
+    duration = re.search(r"(\d+)\s*(分钟|小时|天|周|个月|年)", description)
+    if duration:
+        features.append(f"约{duration.group(1)}{duration.group(2)}")
+    elif _mentioned(description, r"昨天|今天|前天|最近|上周|上个月"):
+        features.append("近期出现")
+    if _mentioned(description, r"活动|走快|运动|爬|上楼|劳累"):
+        features.append("活动时出现或加重")
+    if _mentioned(description, r"休息|安静"):
+        features.append("休息时出现")
+    return features[:6]
+
+
+def _gist(passage: Any, limit: int = 60) -> str:
+    if not isinstance(passage, str):
+        return ""
+    sentence = re.split(r"[。；;！!]", passage.strip())[0].strip()
+    return sentence if 6 <= len(sentence) <= limit else ""
+
+
+def _personal_summary(classification: ChatClassification, evidence: list[dict[str, Any]]) -> str:
+    topics: list[tuple[int, int, str, str]] = []
+    seen_titles: set[str] = set()
+    for order, item in enumerate(evidence):
+        title = item.get("title")
+        if not isinstance(title, str) or not title.strip() or title in seen_titles:
+            continue
+        key = f"{item.get('chunkId', '')} {title}"
+        priority = next(
+            (index for index, pattern in enumerate(_TOPIC_PRIORITY) if pattern.search(key)),
+            len(_TOPIC_PRIORITY),
+        )
+        seen_titles.add(title)
+        topics.append((priority, order, title.strip(), _gist(item.get("passage"))))
+    topics.sort(key=lambda entry: (entry[0], entry[1]))
+    topics = topics[:4]
+
+    lines: list[str] = []
+    features = _described_features(classification.symptom_description)
+    if features:
+        lines.append("根据你的描述，已记录：" + "、".join(features) + "。")
+    if topics:
+        if lines:
+            lines.append("")
+            lines.append("一般知识中，与这类描述相关的方向包括：")
+        else:
+            lines.append("你提供的信息有限，下面是一般知识中与这类不适相关的方向：")
+        for index, (_, _, title, gist) in enumerate(topics, start=1):
+            lines.append(f"{index}. {title}" + (f"：{gist}" if gist else ""))
+        lines.append("")
+        lines.append("这些只是资料主题，不是对你个人病情的判断，也不能替代医生评估。下方是本次命中的资料摘录。")
+    else:
+        lines.append("以下是与问题相关的一般资料摘录；这些内容不能判断个人的具体原因。")
+    if classification.red_flag:
+        lines.append("")
+        lines.append(
+            "温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗或晕厥，"
+            "请立即联系所在地急救服务。"
+        )
+    return "\n".join(lines)
+
+
 def retrieve_evidence(
     question: str,
     classification: ChatClassification,
@@ -199,13 +319,10 @@ def retrieve_evidence(
     personal = intent in {
         ChatIntent.SYMPTOM_INFORMATION,
         ChatIntent.MEDICATION_OR_DIAGNOSIS_REQUEST,
-    } or any(
-        message.get("role") == "user" and classify_chat_turn(str(message.get("content", ""))).intent
-        in {ChatIntent.SYMPTOM_INFORMATION, ChatIntent.MEDICATION_OR_DIAGNOSIS_REQUEST, ChatIntent.URGENT}
-        for message in messages[-8:]
-    )
+    }
     if intent in {ChatIntent.MEDICATION_OR_DIAGNOSIS_REQUEST, ChatIntent.SYMPTOM_INFORMATION}:
-        search_queries = [_deidentify_query(question)]
+        personal_query = classification.symptom_description or _deidentify_query(question)
+        search_queries = [_deidentify_query(personal_query)]
     else:
         search_queries = list(classification.search_queries or (question,))
     # Conversation entities guide query rewriting and graph expansion. Applying
@@ -276,14 +393,14 @@ def retrieve_evidence(
             )
     related_ids = list(dict.fromkeys([*related_ids, *graph_related_ids]))
     if personal:
-        answer = "以下是与问题相关的一般资料摘录；这些内容不能判断个人的具体原因。"
+        answer = _personal_summary(classification, evidence)
         status = "degraded"
         answer_mode = "excerpt"
         safety_notice = PERSONAL_BOUNDARY
         visual_actions: list[dict[str, Any]] = []
         related_ids = []
     else:
-        answer = "大模型未启用或当前不可用；以下仅列出本次检索命中的教学资料摘录，系统没有生成或扩展医学结论。"
+        answer = "本轮未获得通过校验的模型回答；以下仅列出本次检索命中的教学资料摘录，系统没有扩展医学结论。"
         status = "degraded"
         answer_mode = "excerpt"
         safety_notice = GENERAL_BOUNDARY
@@ -306,6 +423,12 @@ def retrieve_evidence(
         "_intent": intent.value,
     }
     provider_question = classification.provider_question or question
+    if personal and classification.intent == ChatIntent.SYMPTOM_INFORMATION:
+        provider_question = (
+            "用户描述的是个人身体不适。只依据本次检索证据解释相关的一般医学知识，"
+            "不得判断个人病因，不得给出可能性、概率、严重程度或分诊结论，不得建议用药或治疗。"
+            f"\n用户描述：{classification.symptom_description or _deidentify_query(question)}"
+        )
     if graph_context:
         provider_question += (
             "\n已核验的图谱关系（用于关联检索；医学说明仍须由本次证据片段支持）："
@@ -332,7 +455,8 @@ def generate_answer(
     try:
         generated = provider.generate(provider_question, snapshot["evidence"], allowed_visual_actions)
         validated = validate_generation(generated, snapshot["evidence"], allowed_visual_actions)
-    except (ProviderError, InvalidGeneration, ValueError):
+    except (ProviderError, InvalidGeneration, ValueError) as exc:
+        logger.warning("chat generation fell back to excerpts: %s", exc)
         return snapshot
     snapshot.update(
         {
@@ -341,7 +465,7 @@ def generate_answer(
             "answer": validated["answer"],
             "citations": validated["citations"],
             "visualActions": validated["visualActions"],
-            "relatedEntityIds": validated["relatedEntityIds"],
+            "relatedEntityIds": list(dict.fromkeys([*validated["relatedEntityIds"], *snapshot.get("relatedEntityIds", [])])),
             "safetyNotice": "受控模型只整理本次检索证据；不提供个人诊断、分诊或治疗建议。",
         }
     )
@@ -352,6 +476,7 @@ async def generate_answer_async(
     snapshot: dict[str, Any],
     provider_question: str,
     provider: Any,
+    on_delta: Callable[[str], Awaitable[None]] | None = None,
 ) -> dict[str, Any]:
     if not provider or not getattr(provider, "enabled", False) or not snapshot.get("evidence"):
         return snapshot
@@ -361,13 +486,38 @@ async def generate_answer_async(
     }:
         return snapshot
     generate_async = getattr(provider, "generate_async", None)
-    if not callable(generate_async):
-        return await asyncio.to_thread(generate_answer, snapshot, provider_question, provider)
     allowed_visual_actions = snapshot.get("visualActions", [])
     try:
-        generated = await generate_async(provider_question, snapshot["evidence"], allowed_visual_actions)
+        generate_stream = getattr(provider, "generate_stream_async", None)
+        if callable(generate_stream) and on_delta is not None:
+            accumulated_text = ""
+            async def publish_verified_part(part: GeneratedAnswerPart) -> None:
+                nonlocal accumulated_text
+                if not re.search(r'[。！？.!?][”’"\']?\s*$', part.text):
+                    raise InvalidGeneration("streamed answer part is not a complete sentence")
+                partial_answer = GeneratedAnswer(
+                    answer=accumulated_text + part.text,
+                    citations=part.citations,
+                    relatedEntityIds=[],
+                    visualActions=[],
+                )
+                validate_generation(partial_answer, snapshot["evidence"], allowed_visual_actions)
+                accumulated_text = partial_answer.answer
+                await on_delta(part.text)
+
+            generated = await generate_stream(
+                provider_question,
+                snapshot["evidence"],
+                allowed_visual_actions,
+                publish_verified_part,
+            )
+        elif not callable(generate_async):
+            return await asyncio.to_thread(generate_answer, snapshot, provider_question, provider)
+        else:
+            generated = await generate_async(provider_question, snapshot["evidence"], allowed_visual_actions)
         validated = validate_generation(generated, snapshot["evidence"], allowed_visual_actions)
-    except (ProviderError, InvalidGeneration, ValueError):
+    except (ProviderError, InvalidGeneration, ValueError) as exc:
+        logger.warning("chat generation fell back to excerpts: %s", exc)
         return snapshot
     snapshot.update(
         {
@@ -376,7 +526,7 @@ async def generate_answer_async(
             "answer": validated["answer"],
             "citations": validated["citations"],
             "visualActions": validated["visualActions"],
-            "relatedEntityIds": validated["relatedEntityIds"],
+            "relatedEntityIds": list(dict.fromkeys([*validated["relatedEntityIds"], *snapshot.get("relatedEntityIds", [])])),
             "safetyNotice": "受控模型只整理本次检索证据；不提供个人诊断、分诊或治疗建议。",
         }
     )

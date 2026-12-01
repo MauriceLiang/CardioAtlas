@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-12-01T04:51:15+00:00",
+  "baseUrl": "http://127.0.0.1:5174",
+  "courseManifestAllowsIds": [
+    "source.ncbi_aorta",
+    "source.ncbi_heart_arteries"
+  ],
+  "responses": [
+    {
+      "path": "/api/v1/catalog/sources/source.ncbi_aorta",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "message": "该来源尚未发布或不存在",
+      "requestId": "7cb80619-31af-45b6-8e91-0cd4ca5bd02f"
+    },
+    {
+      "path": "/api/v1/catalog/sources/source.ncbi_heart_arteries",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "message": "该来源尚未发布或不存在",
+      "requestId": "c93c62f7-5206-47c8-9c86-1a52aec461e5"
+    }
+  ],
+  "note": "Both IDs appear in the explicit course manifest and data/seeds/sources.jsonl, but their metadata nodes are absent from the running Neo4j course database. Review status was not changed and the test failure was not suppressed."
+}

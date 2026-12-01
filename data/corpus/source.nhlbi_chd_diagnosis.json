@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "source.nhlbi_chd_diagnosis",
+  "title": "Coronary Heart Disease Diagnosis",
+  "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/diagnosis",
+  "checkedAt": "2026-12-01",
+  "licenseNote": "只保存官方来源元数据、项目原创短摘要与来源链接；不复制网页图片、视频或整段说明文字。",
+  "reviewStatus": "draft",
+  "revision": "0.1",
+  "sections": [
+    {
+      "sectionKey": "heart_tests",
+      "heading": "冠心病相关检查",
+      "statementIds": [
+        "statement.cad_diagnosis_may_include_ecg",
+        "statement.cad_diagnosis_may_include_stress_test",
+        "statement.cad_diagnosis_may_include_blood_tests",
+        "statement.cad_diagnosis_may_include_imaging_or_angiography"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "anatomy.heart",
+        "anatomy.coronary_arteries"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "result": "PASS",
+  "indexVersion": "fts5-5fa535a7dc0c0ca5",
+  "approvedChunkCount": 51,
+  "queryMode": "lexical_only",
+  "vectorIndex": "not_configured",
+  "vectorBackend": "sqlite"
+}

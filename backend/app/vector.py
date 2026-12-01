@@ -6,6 +6,7 @@ import math
 import os
 import sqlite3
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -208,6 +209,21 @@ class SQLiteVectorIndex:
         self.client = client
 
     @property
+    def backend(self) -> str:
+        return "sqlite"
+
+    @property
+    def build_id(self) -> str | None:
+        try:
+            with sqlite3.connect(self.database_path) as connection:
+                row = connection.execute(
+                    "SELECT value FROM index_metadata WHERE key='vector_build_id'"
+                ).fetchone()
+            return row[0] if row else None
+        except sqlite3.Error:
+            return None
+
+    @property
     def status(self) -> str:
         if self.client.status != "ready":
             return self.client.status
@@ -294,3 +310,234 @@ class SQLiteVectorIndex:
                 "matchedModes": ["vector"],
             })
         return sorted(selected, key=lambda row: (-row["score"], row["chunkId"]))[:top_k]
+
+
+def _load_chunk_metadata(database_path: Any) -> dict[str, dict[str, Any]]:
+    try:
+        with sqlite3.connect(database_path) as connection:
+            connection.row_factory = sqlite3.Row
+            rows = connection.execute(
+                "SELECT evidence_fts.chunk_id, evidence_fts.source_id, evidence_fts.title, "
+                "evidence_fts.url, evidence_fts.passage, evidence_fts.entity_ids, "
+                "evidence_metadata.statement_ids "
+                "FROM evidence_fts JOIN evidence_metadata USING (chunk_id)"
+            ).fetchall()
+    except sqlite3.Error:
+        return {}
+    return {
+        row["chunk_id"]: {
+            "chunkId": row["chunk_id"],
+            "sourceId": row["source_id"],
+            "title": row["title"],
+            "url": row["url"],
+            "passage": row["passage"],
+            "entityIds": [value for value in row["entity_ids"].strip("|").split("|") if value],
+            "statementIds": [value for value in row["statement_ids"].strip("|").split("|") if value],
+        }
+        for row in rows
+    }
+
+
+class FaissVectorIndex:
+    """Optional FAISS backend; returns the same chunk metadata contract as SQLiteVectorIndex."""
+
+    def __init__(self, database_path: Any, lexical_version: str, client: EmbeddingClient, index_dir: Path) -> None:
+        self.database_path = Path(database_path)
+        self.lexical_version = lexical_version
+        self.client = client
+        self.index_dir = Path(index_dir)
+        self.index_path = self.index_dir / f"{self.database_path.stem}.faiss"
+        self.meta_path = self.index_dir / f"{self.database_path.stem}.json"
+        self._cached_index: Any | None = None
+        self._cached_meta: dict[str, Any] | None = None
+        self._cached_mtime: int | None = None
+        try:
+            import faiss  # type: ignore
+
+            self._faiss = faiss
+        except Exception:
+            self._faiss = None
+
+    @property
+    def backend(self) -> str:
+        return "faiss"
+
+    @property
+    def faiss_available(self) -> bool:
+        return self._faiss is not None
+
+    @property
+    def build_id(self) -> str | None:
+        try:
+            meta = json.loads(self.meta_path.read_text(encoding="utf-8"))
+            return str(meta["buildId"]) if meta.get("buildId") else None
+        except (OSError, KeyError, json.JSONDecodeError):
+            return None
+
+    @property
+    def status(self) -> str:
+        if self._faiss is None:
+            return "misconfigured"
+        if self.client.status != "ready":
+            return self.client.status
+        if not self.index_path.exists() or not self.meta_path.exists():
+            return "not_indexed"
+        try:
+            meta = json.loads(self.meta_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return "not_indexed"
+        if meta.get("lexicalVersion") != self.lexical_version or meta.get("model") != self.client.model:
+            return "stale"
+        return "ready"
+
+    def _load_index(self) -> tuple[Any | None, dict[str, Any] | None]:
+        if self._faiss is None:
+            return None, None
+        try:
+            mtime = self.index_path.stat().st_mtime_ns
+        except OSError:
+            return None, None
+        if self._cached_index is not None and self._cached_mtime == mtime:
+            return self._cached_index, self._cached_meta
+        try:
+            index = self._faiss.read_index(str(self.index_path))
+            meta = json.loads(self.meta_path.read_text(encoding="utf-8"))
+        except (OSError, RuntimeError, json.JSONDecodeError):
+            return None, None
+        self._cached_index = index
+        self._cached_meta = meta
+        self._cached_mtime = mtime
+        return index, meta
+
+    def rebuild(self, chunks: list[Any]) -> dict[str, Any]:
+        if self._faiss is None:
+            raise EmbeddingUnavailable("faiss is not installed")
+        if self.client.status != "ready":
+            raise EmbeddingUnavailable("set VECTOR_SEARCH_ENABLED=true and prepare the pinned local embedding model first")
+        import numpy as np
+
+        texts = [f"{chunk.title}\n{chunk.textZh}" for chunk in chunks]
+        vectors = self.client.embed(texts)
+        if len(vectors) != len(chunks):
+            raise EmbeddingUnavailable("embedding count does not match approved chunk count")
+        array = np.asarray(vectors, dtype="float32")
+        self._faiss.normalize_L2(array)
+        index = self._faiss.IndexFlatIP(array.shape[1])
+        index.add(array)
+        digest = hashlib.sha256()
+        digest.update(self.lexical_version.encode("utf-8"))
+        digest.update(self.client.model.encode("utf-8"))
+        for chunk in chunks:
+            digest.update(chunk.chunkId.encode("utf-8"))
+        build_id = "faiss-" + digest.hexdigest()[:16]
+        metadata = {
+            "schemaVersion": "1.0.0",
+            "backend": "faiss",
+            "indexType": "IndexFlatIP",
+            "dimension": int(array.shape[1]),
+            "model": self.client.model,
+            "lexicalVersion": self.lexical_version,
+            "chunkIds": [chunk.chunkId for chunk in chunks],
+            "chunkCount": len(chunks),
+            "buildId": build_id,
+            "createdAt": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        }
+        self.index_dir.mkdir(parents=True, exist_ok=True)
+        temporary_index = self.index_path.with_name(f".{self.index_path.name}.tmp")
+        temporary_meta = self.meta_path.with_name(f".{self.meta_path.name}.tmp")
+        try:
+            self._faiss.write_index(index, str(temporary_index))
+            temporary_meta.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            os.replace(temporary_index, self.index_path)
+            os.replace(temporary_meta, self.meta_path)
+        finally:
+            for path in (temporary_index, temporary_meta):
+                if path.exists():
+                    path.unlink(missing_ok=True)
+        self._cached_index = None
+        self._cached_meta = None
+        self._cached_mtime = None
+        return {
+            "vectorVersion": build_id,
+            "model": self.client.model,
+            "indexedChunkCount": len(chunks),
+            "backend": "faiss",
+        }
+
+    def search(
+        self,
+        query: str,
+        top_k: int,
+        entity_ids: list[str] | None = None,
+        minimum_score: float = 0.25,
+    ) -> list[dict[str, Any]]:
+        if self.status != "ready":
+            return []
+        index, meta = self._load_index()
+        if index is None or meta is None:
+            return []
+        import numpy as np
+
+        query_vector = np.asarray(
+            [self.client.embed([LOCAL_QUERY_INSTRUCTION_ZH + query])[0]],
+            dtype="float32",
+        )
+        self._faiss.normalize_L2(query_vector)
+        if index.d != query_vector.shape[1]:
+            return []
+        chunk_ids = meta.get("chunkIds", [])
+        if not chunk_ids or len(chunk_ids) != index.ntotal:
+            return []
+        search_k = min(int(index.ntotal), max(top_k * 20, 100))
+        scores, positions = index.search(query_vector, search_k)
+        rows = _load_chunk_metadata(self.database_path)
+        wanted_entities = set(entity_ids or [])
+        selected: list[dict[str, Any]] = []
+        for score, position in zip(scores[0], positions[0], strict=True):
+            if position < 0 or position >= len(chunk_ids):
+                continue
+            row = rows.get(chunk_ids[position])
+            if row is None:
+                continue
+            if wanted_entities and not wanted_entities.issubset(set(row["entityIds"])):
+                continue
+            if float(score) < minimum_score:
+                continue
+            selected.append({**row, "score": round(float(score), 6), "matchedModes": ["vector"]})
+        return sorted(selected, key=lambda row: (-row["score"], row["chunkId"]))[:top_k]
+
+
+class VectorIndex(Protocol):
+    @property
+    def backend(self) -> str: ...
+
+    @property
+    def build_id(self) -> str | None: ...
+
+    @property
+    def status(self) -> str: ...
+
+    def rebuild(self, chunks: list[Any]) -> dict[str, Any]: ...
+
+    def search(
+        self,
+        query: str,
+        top_k: int,
+        entity_ids: list[str] | None = None,
+        minimum_score: float = 0.25,
+    ) -> list[dict[str, Any]]: ...
+
+
+def create_vector_index(
+    database_path: Any,
+    lexical_version: str,
+    client: EmbeddingClient,
+    index_dir: Path,
+) -> tuple[VectorIndex, str, str | None]:
+    backend = os.getenv("VECTOR_BACKEND", "sqlite").strip().casefold()
+    if backend == "faiss":
+        candidate = FaissVectorIndex(database_path, lexical_version, client, index_dir)
+        if candidate.faiss_available:
+            return candidate, "faiss", None
+        return SQLiteVectorIndex(database_path, lexical_version, client), "sqlite", "faiss is not available"
+    return SQLiteVectorIndex(database_path, lexical_version, client), "sqlite", None

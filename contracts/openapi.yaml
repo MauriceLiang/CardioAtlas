@@ -1119,6 +1119,7 @@ components:
           - excerpt
           - blocked
           - none
+          - clarification
         answer: *id001
         citations:
           type: array
@@ -1209,8 +1210,7 @@ components:
           minimum: 0
         persist:
           type: boolean
-          const: false
-          default: false
+          description: 会话是否保存在本地数据库中。
     ChatSessionData:
       type: object
       additionalProperties: false
@@ -1235,8 +1235,7 @@ components:
           minimum: 0
         persist:
           type: boolean
-          const: false
-          default: false
+          description: 会话是否保存在本地数据库中。
         messages:
           type: array
           maxItems: 80

@@ -424,7 +424,8 @@
         "model",
         "excerpt",
         "blocked",
-        "none"
+        "none",
+        "clarification"
       ],
       "title": "Answermode",
       "type": "string"

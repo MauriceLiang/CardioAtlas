@@ -1,0 +1,109 @@
+{
+  "result": "PASS",
+  "mode": "dry-run",
+  "documents": [
+    {
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "sectionCount": 4,
+      "candidateCount": 4,
+      "candidateIds": [
+        "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+        "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+        "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+        "chunk.medlineplus_coronary_artery_disease.unusual_fatigue"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_heart_attack",
+      "sectionCount": 4,
+      "candidateCount": 4,
+      "candidateIds": [
+        "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+        "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+        "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+        "chunk.medlineplus_heart_attack.additional_symptoms"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_symptoms",
+      "sectionCount": 2,
+      "candidateCount": 2,
+      "candidateIds": [
+        "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+        "chunk.nhlbi_chd_symptoms.silent_chd"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_treatment",
+      "sectionCount": 3,
+      "candidateCount": 3,
+      "candidateIds": [
+        "chunk.nhlbi_chd_treatment.treatment_overview",
+        "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+        "chunk.nhlbi_chd_treatment.procedures"
+      ]
+    }
+  ],
+  "newChunkIds": [
+    "chunk.medlineplus_coronary_artery_disease.unusual_fatigue",
+    "chunk.medlineplus_heart_attack.additional_symptoms"
+  ],
+  "newChunks": [
+    {
+      "chunkId": "chunk.medlineplus_coronary_artery_disease.unusual_fatigue",
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "statementIds": [
+        "statement.chd_may_present_with_unusual_fatigue"
+      ],
+      "title": "不寻常的疲劳",
+      "url": "https://medlineplus.gov/coronaryarterydisease.html",
+      "textZh": "冠心病相关表现可能包括不寻常的疲劳；疲劳本身非特异，不能用于个人诊断。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.fatigue"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.medlineplus_heart_attack.additional_symptoms",
+      "sourceId": "source.medlineplus_heart_attack",
+      "statementIds": [
+        "statement.chd_may_present_with_cold_sweat",
+        "statement.chd_may_present_with_nausea"
+      ],
+      "title": "其他可能伴随的表现",
+      "url": "https://medlineplus.gov/heartattack.html",
+      "textZh": "心肌梗死等冠心病相关急症可能出现冷汗；冷汗也可能有其他原因，不能用于个人诊断。\n心肌梗死等冠心病相关急症可能伴随恶心；恶心也可能有其他原因，不能用于个人诊断。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.chest_discomfort",
+        "symptom.shortness_of_breath",
+        "symptom.cold_sweat",
+        "symptom.nausea"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    }
+  ],
+  "unchangedChunkIds": [
+    "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+    "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+    "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+    "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+    "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+    "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+    "chunk.nhlbi_chd_symptoms.silent_chd",
+    "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+    "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+    "chunk.nhlbi_chd_treatment.procedures",
+    "chunk.nhlbi_chd_treatment.treatment_overview"
+  ],
+  "conflicts": [],
+  "errors": [],
+  "reviewStatusMutationAllowed": false
+}

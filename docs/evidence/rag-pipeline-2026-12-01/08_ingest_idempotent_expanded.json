@@ -1,0 +1,63 @@
+{
+  "result": "PASS",
+  "mode": "dry-run",
+  "documents": [
+    {
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "sectionCount": 3,
+      "candidateCount": 3,
+      "candidateIds": [
+        "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+        "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+        "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_heart_attack",
+      "sectionCount": 3,
+      "candidateCount": 3,
+      "candidateIds": [
+        "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+        "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+        "chunk.medlineplus_heart_attack.treatment_and_risk_factors"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_symptoms",
+      "sectionCount": 2,
+      "candidateCount": 2,
+      "candidateIds": [
+        "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+        "chunk.nhlbi_chd_symptoms.silent_chd"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_treatment",
+      "sectionCount": 3,
+      "candidateCount": 3,
+      "candidateIds": [
+        "chunk.nhlbi_chd_treatment.treatment_overview",
+        "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+        "chunk.nhlbi_chd_treatment.procedures"
+      ]
+    }
+  ],
+  "newChunkIds": [],
+  "newChunks": [],
+  "unchangedChunkIds": [
+    "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+    "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+    "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+    "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+    "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+    "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+    "chunk.nhlbi_chd_symptoms.silent_chd",
+    "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+    "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+    "chunk.nhlbi_chd_treatment.procedures",
+    "chunk.nhlbi_chd_treatment.treatment_overview"
+  ],
+  "conflicts": [],
+  "errors": [],
+  "reviewStatusMutationAllowed": false
+}

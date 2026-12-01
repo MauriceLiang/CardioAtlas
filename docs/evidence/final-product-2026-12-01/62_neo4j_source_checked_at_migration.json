@@ -1,0 +1,25 @@
+{
+  "result": "PASS",
+  "updated": [
+    {
+      "id": "source.nhlbi_heart_blood_flow",
+      "checkedAt": "2026-11-30"
+    },
+    {
+      "id": "source.nhlbi_chd_causes",
+      "checkedAt": "2026-12-01"
+    },
+    {
+      "id": "source.nhlbi_chd_symptoms",
+      "checkedAt": "2026-11-30"
+    },
+    {
+      "id": "source.nhlbi_heart_anatomy",
+      "checkedAt": "2026-11-30"
+    },
+    {
+      "id": "source.nhlbi_chd_diagnosis",
+      "checkedAt": "2026-12-01"
+    }
+  ]
+}

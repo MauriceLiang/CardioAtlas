@@ -65,14 +65,19 @@ try {
   const workspaceRoutes = [
     { label: '心脏探索', path: '/explore', heading: '解剖结构' },
     { label: '血流演示', path: '/flow', heading: '血流演示' },
-    { label: '医学百科', path: '/atlas', heading: '医学百科' },
+    { label: '医学百科', path: '/atlas', section: '知识目录' },
     { label: '知识图谱', path: '/graph', heading: '知识图谱' },
-    { label: '智能问答', path: '/assistant', heading: '与知识图谱对话' },
+    { label: '智能问答', path: '/assistant', heading: '智能问答' },
   ]
   for (const item of workspaceRoutes) {
     await page.locator('.main-nav a').filter({ hasText: item.label }).click()
     await page.waitForURL((url) => url.pathname === item.path)
-    await page.getByRole('heading', { name: item.heading, exact: true }).waitFor({ state: 'visible' })
+    if (item.heading) await page.getByRole('heading', { name: item.heading, exact: true }).waitFor({ state: 'visible' })
+    if (item.section) {
+      const sectionLink = page.locator('.atlas-section-nav a[aria-current="page"]')
+      await sectionLink.waitFor({ state: 'visible' })
+      assert.equal((await sectionLink.innerText()).trim(), item.section)
+    }
     await oneActiveWorkspace(item.label)
     await assertNoHorizontalOverflow(item.path)
   }
@@ -92,9 +97,10 @@ try {
   assert.equal(await page.locator('.atlas-section-nav a[aria-current="page"]').innerText(), '专题讲解')
   await page.screenshot({ path: resolve(screenshotDir, 'workspace-atlas-desktop.png'), fullPage: true })
 
-  await page.getByRole('link', { name: '搜索解剖结构' }).click()
+  assert.equal(await page.getByRole('link', { name: '搜索解剖结构' }).count(), 0, 'global structure search entry should be removed')
+  await page.goto(`${baseUrl}/atlas?focusSearch=1`, { waitUntil: 'domcontentloaded' })
   await page.waitForURL((url) => url.pathname === '/atlas' && url.searchParams.get('focusSearch') === '1')
-  const searchInput = page.getByLabel('按知识名称搜索')
+  const searchInput = page.getByLabel('搜索本目录中的知识条目')
   assert.equal(await searchInput.evaluate((input) => document.activeElement === input), true, 'search shortcut should focus the catalog input')
   await searchInput.fill('冠状动脉')
   await searchInput.press('Enter')
@@ -134,7 +140,7 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${baseUrl}/atlas/symptoms`, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('heading', { name: '医学百科', exact: true }).waitFor({ state: 'visible' })
+  await page.locator('.atlas-workspace').waitFor({ state: 'visible' })
   const atlasMobileSize = await assertNoHorizontalOverflow('mobile atlas')
   await page.screenshot({ path: resolve(screenshotDir, 'workspace-atlas-mobile.png'), fullPage: true })
   await page.goto(`${baseUrl}/flow?mode=coronary&phase=coronary-arterial-supply`, { waitUntil: 'domcontentloaded' })

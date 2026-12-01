@@ -1,0 +1,271 @@
+{
+  "result": "PASS",
+  "mode": "write",
+  "documents": [
+    {
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "sectionCount": 3,
+      "candidateCount": 3,
+      "candidateIds": [
+        "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+        "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+        "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_heart_attack",
+      "sectionCount": 3,
+      "candidateCount": 3,
+      "candidateIds": [
+        "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+        "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+        "chunk.medlineplus_heart_attack.treatment_and_risk_factors"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_symptoms",
+      "sectionCount": 2,
+      "candidateCount": 2,
+      "candidateIds": [
+        "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+        "chunk.nhlbi_chd_symptoms.silent_chd"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_treatment",
+      "sectionCount": 3,
+      "candidateCount": 3,
+      "candidateIds": [
+        "chunk.nhlbi_chd_treatment.treatment_overview",
+        "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+        "chunk.nhlbi_chd_treatment.procedures"
+      ]
+    }
+  ],
+  "newChunkIds": [
+    "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+    "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+    "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+    "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+    "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+    "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+    "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+    "chunk.nhlbi_chd_treatment.procedures",
+    "chunk.nhlbi_chd_treatment.treatment_overview"
+  ],
+  "newChunks": [
+    {
+      "chunkId": "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "statementIds": [
+        "statement.cad_assessment_may_use_tests",
+        "statement.cad_prevention_targets_modifiable_risk_factors"
+      ],
+      "title": "评估与预防",
+      "url": "https://medlineplus.gov/coronaryarterydisease.html",
+      "textZh": "冠状动脉疾病的评估可能结合症状、病史、风险因素和检查，例如心电图、负荷试验、影像检查或冠状动脉造影；具体项目由医疗专业人员决定。\n预防冠状动脉疾病的重点包括管理血压、胆固醇和血糖，戒烟，保持身体活动，以及选择健康饮食等一般措施。",
+      "entityIds": [
+        "condition.coronary_heart_disease"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "statementIds": [
+        "statement.cad_symptoms_vary_and_may_be_absent",
+        "statement.cad_chest_discomfort_may_spread_to_other_areas",
+        "statement.cad_may_be_associated_with_angina_and_other_heart_problems",
+        "statement.angina_is_chest_discomfort_from_reduced_myocardial_flow"
+      ],
+      "title": "症状与相关问题",
+      "url": "https://medlineplus.gov/coronaryarterydisease.html",
+      "textZh": "冠状动脉疾病的症状因人而异，有些人可能没有明显症状。\n冠状动脉疾病相关的胸部疼痛、压迫、紧缩或不适可能放射到颈部、下颌、肩部或手臂。\n冠状动脉疾病可能与心绞痛、心肌梗死、心力衰竭和心律失常等问题相关；这些是一般知识，不是对个人风险的预测。\n心绞痛是由心肌供血减少引起的胸部疼痛或不适。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.chest_discomfort",
+        "symptom.neck_pain",
+        "mechanism.reduced_myocardial_perfusion"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "statementIds": [
+        "statement.cad_is_a_common_type_of_heart_disease",
+        "statement.cad_develops_with_plaque_buildup",
+        "statement.plaque_buildup_narrows_coronary_arteries"
+      ],
+      "title": "什么是冠状动脉疾病",
+      "url": "https://medlineplus.gov/coronaryarterydisease.html",
+      "textZh": "冠状动脉疾病（CAD）是常见的心脏疾病类型，属于一般健康教育主题。\n冠状动脉疾病通常随时间缓慢发展，与冠状动脉内斑块累积有关。\n斑块增长会使冠状动脉变窄，减少流向心肌的血液和氧气。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.plaque_buildup",
+        "mechanism.atherosclerosis",
+        "mechanism.coronary_stenosis",
+        "mechanism.reduced_myocardial_perfusion",
+        "anatomy.myocardium"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+      "sourceId": "source.medlineplus_heart_attack",
+      "statementIds": [
+        "statement.coronary_spasm_can_less_commonly_cause_heart_attack",
+        "statement.heart_attack_symptoms_vary_and_may_include_multiple_signs"
+      ],
+      "title": "其他原因与表现",
+      "url": "https://medlineplus.gov/heartattack.html",
+      "textZh": "较少见的情况下，冠状动脉严重痉挛也可能导致心肌梗死。\n心肌梗死的表现可能包括胸部不适、上肢或背部/颈部/下颌/胃部疼痛、气促、冷汗、恶心或头晕等；表现因人而异。",
+      "entityIds": [
+        "mechanism.coronary_stenosis",
+        "anatomy.coronary_arteries",
+        "symptom.chest_discomfort",
+        "symptom.shortness_of_breath",
+        "symptom.neck_pain"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+      "sourceId": "source.medlineplus_heart_attack",
+      "statementIds": [
+        "statement.quick_heart_attack_treatment_can_limit_damage",
+        "statement.heart_attack_risk_factors_include_modifiable_conditions"
+      ],
+      "title": "治疗时机与风险因素",
+      "url": "https://medlineplus.gov/heartattack.html",
+      "textZh": "及时获得专业治疗可能帮助限制心肌损伤；越早评估越好。\n心肌梗死的可改变风险因素包括吸烟、高血压、高胆固醇和糖尿病等。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.reduced_myocardial_perfusion",
+        "anatomy.myocardium"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+      "sourceId": "source.medlineplus_heart_attack",
+      "statementIds": [
+        "statement.heart_attack_is_also_called_myocardial_infarction",
+        "statement.heart_attack_occurs_when_blood_flow_is_blocked",
+        "statement.heart_attack_most_often_relates_to_cad"
+      ],
+      "title": "心肌梗死时发生了什么",
+      "url": "https://medlineplus.gov/heartattack.html",
+      "textZh": "心肌梗死，也称心脏病发作，是心脏疾病的一种。\n心肌梗死发生时，流向部分心肌的血液突然受阻，心肌可能因缺氧而受损。\n心肌梗死最常见的原因是冠状动脉疾病；斑块破裂后形成血栓并阻塞冠状动脉。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.plaque_buildup",
+        "mechanism.coronary_stenosis",
+        "mechanism.reduced_myocardial_perfusion",
+        "anatomy.myocardium"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+      "sourceId": "source.nhlbi_chd_treatment",
+      "statementIds": [
+        "statement.heart_healthy_lifestyle_is_part_of_treatment",
+        "statement.chd_medicines_manage_symptoms_or_risk_factors"
+      ],
+      "title": "生活方式与药物",
+      "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/treatment",
+      "textZh": "有益心脏的生活方式通常包括选择心脏健康饮食、规律身体活动、维持健康体重、戒烟和管理压力等一般措施。\n药物可能用于缓解冠心病相关症状或管理血压、血脂、血糖等风险因素；具体药物与剂量必须由医疗专业人员决定。",
+      "entityIds": [
+        "condition.coronary_heart_disease"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "美国 NIH/NHLBI 公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.nhlbi_chd_treatment.procedures",
+      "sourceId": "source.nhlbi_chd_treatment",
+      "statementIds": [
+        "statement.pci_opens_narrowed_coronary_arteries",
+        "statement.stent_may_keep_artery_open_after_pci",
+        "statement.cabg_uses_healthy_vessels_to_bypass_blockages",
+        "statement.cabg_is_used_for_severe_multivessel_disease"
+      ],
+      "title": "介入与外科治疗",
+      "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/treatment",
+      "textZh": "经皮冠状动脉介入治疗（PCI），也称冠状动脉成形术，可用于打开被斑块狭窄或阻塞的冠状动脉。\nPCI 过程中可能放置支架，以帮助保持冠状动脉通畅。\n冠状动脉旁路移植术（CABG）使用胸部或腿部的健康血管绕过阻塞的冠状动脉，以改善心肌血流。\nCABG 通常用于治疗多支冠状动脉严重病变的患者；具体适应证由医疗专业人员评估。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.coronary_stenosis",
+        "anatomy.coronary_arteries",
+        "anatomy.myocardium"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "美国 NIH/NHLBI 公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.nhlbi_chd_treatment.treatment_overview",
+      "sourceId": "source.nhlbi_chd_treatment",
+      "statementIds": [
+        "statement.chd_treatment_plan_is_individualized",
+        "statement.chd_treatment_options_include_lifestyle_medicines_procedures"
+      ],
+      "title": "冠心病的治疗概述",
+      "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/treatment",
+      "textZh": "冠心病的治疗方案通常由医疗专业人员结合个人风险、症状和检查结果制定；本系统不提供个人治疗方案。\n冠心病的一般治疗可能包括有益心脏的生活方式、药物，以及介入或外科手术，以帮助降低并发症风险。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.coronary_stenosis"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "美国 NIH/NHLBI 公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    }
+  ],
+  "unchangedChunkIds": [
+    "chunk.nhlbi_chd_symptoms.silent_chd",
+    "chunk.nhlbi_chd_symptoms.symptom_spectrum"
+  ],
+  "conflicts": [],
+  "errors": [],
+  "reviewStatusMutationAllowed": false,
+  "applied": {
+    "writtenChunkIds": [
+      "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+      "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+      "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+      "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+      "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+      "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+      "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+      "chunk.nhlbi_chd_treatment.procedures",
+      "chunk.nhlbi_chd_treatment.treatment_overview"
+    ],
+    "knowledgeChunkCount": 34,
+    "registryChunkCount": 34,
+    "manifestChunkCount": 34
+  }
+}

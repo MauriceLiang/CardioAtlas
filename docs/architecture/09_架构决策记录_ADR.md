@@ -50,3 +50,21 @@
 - 决策：采用 `BAAI/bge-small-zh-v1.5` 的固定 Qdrant ONNX artifact，通过 FastEmbed 在本地 CPU 推理。模型 revision、来源、MIT 许可、模型维度及每个运行文件的大小/SHA-256 记录在 `data/local_embedding_model_manifest.json`。短查询向量添加模型卡推荐的中文检索 instruction，文档片段保持原文；在 ORT 初始化前关闭 ONNX Runtime 遥测。缺少或损坏模型时走 FTS5 降级，不尝试远程 embedding 服务。`VECTOR_SEARCH_ENABLED` 默认关闭。
 - 边界：首次显式准备模型需要网络下载约 95 MB artifact；下载完成后服务运行和推理可离线。本机/课程索引仍只读取正式 approved 内容或课程 manifest allowlist，绝不自动更改 `draft` 状态。DeepSeek `LLM_API_KEY` 只用于可选的聊天生成，不用于 embedding。
 - 验证：2026-11-19 在 `HF_HUB_OFFLINE=1` 下完成 hash 校验和 512 维推理；临时 SQLite 中对课程 manifest 23 个 chunk 完成建索引与混合检索，API 请求数为 0。尚未完成经核对 QA 集的 Recall/MRR 评估，不能据此声称语义召回质量已验收。
+
+## ADR-011 FAISS 可选向量后端
+
+- 日期：2026-12-01
+- 状态：已采纳
+- 背景：课程语料已扩展到 51 个 chunk；用户要求优先使用 FAISS，同时保持图谱联动和 SQLite 回退。
+- 决策：新增 `FaissVectorIndex`，使用 `IndexFlatIP` + L2 归一化（等价 cosine），索引与元数据 sidecar 原子写入；`VECTOR_BACKEND=faiss` 时启用，缺少 faiss 或索引不可用时回退 `SQLiteVectorIndex`。检索输出保持与 SQLite 相同的 chunk 元数据（`sourceId`、`statementIds`、`entityIds`），图谱扩展仍在检索后执行，FAISS 不改变图谱证据契约。
+- 边界：FAISS 仍只读取正式 approved 内容或课程 manifest allowlist；不把 draft 写入正式索引；不嵌入图谱节点/边，不做 GraphRAG 联合训练。
+- 验证：FAISS 与 SQLite 在 5 条课程查询上 Top-5 完全一致；Neo4j 联动验证得到 4 个节点、3 条有 statement 支撑的边；95 项后端测试通过。
+
+## ADR-012 模糊个人症状由受控模型追问，不做个人推断
+
+- 日期：2026-12-01
+- 状态：已采纳
+- 背景：固定澄清文案无法覆盖“我心脏难受”等口语化表达；用户要求由模型规范追问，而不是返回预设答案。此前该表达漏判为教育问题，先流式生成再回退，体验很差。
+- 决策：个人症状且信息不足时返回 `answerMode=clarification`，由已配置的 OpenAI-compatible 模型流式生成 1–3 个追问；后端逐条校验问句数量、单问结构、问号结尾和禁用词（疾病结论、概率、剂量、分诊），校验失败或模型不可用时回退本地问题库。追问最多三轮，按已提供字段自适应，不重复已问字段；`不知道/没有`、只有数字或短语、追问中反问都会停止追问，追问中换话题按新问题处理。补足信息后只做本地证据检索，先回显识别到的特征，再按证据列出最多 4 个相关方向并附证据首句。
+- 边界：追问不是诊断、分诊或治疗建议；不输出个人疾病概率；急症红旗在追问中不打断流程，但明确“现在/正在”的急症仍优先固定急救提示；不把 draft 内容升级为 approved。发送模型前删除邮箱、电话和证件号；会话只保存在当前服务进程内存和浏览器会话中。
+- 验证：`docs/evidence/final-product-2026-12-01/91_model_clarification.json` 记录多轮模型追问、红旗不打断、不规范回答、追问中换话题、急症阻断和证据摘录；后端 113 项测试、assistant smoke SAFE-04/05 通过。

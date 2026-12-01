@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "source.medlineplus_heart_attack",
+  "title": "Heart Attack | Myocardial Infarction",
+  "url": "https://medlineplus.gov/heartattack.html",
+  "checkedAt": "2026-12-01",
+  "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+  "reviewStatus": "draft",
+  "revision": "0.1",
+  "sections": [
+    {
+      "sectionKey": "what_happens_in_heart_attack",
+      "heading": "心肌梗死时发生了什么",
+      "statementIds": [
+        "statement.heart_attack_is_also_called_myocardial_infarction",
+        "statement.heart_attack_occurs_when_blood_flow_is_blocked",
+        "statement.heart_attack_most_often_relates_to_cad"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.plaque_buildup",
+        "mechanism.coronary_stenosis",
+        "mechanism.reduced_myocardial_perfusion",
+        "anatomy.myocardium"
+      ]
+    },
+    {
+      "sectionKey": "other_causes_and_symptoms",
+      "heading": "其他原因与表现",
+      "statementIds": [
+        "statement.coronary_spasm_can_less_commonly_cause_heart_attack",
+        "statement.heart_attack_symptoms_vary_and_may_include_multiple_signs"
+      ],
+      "entityIds": [
+        "mechanism.coronary_stenosis",
+        "anatomy.coronary_arteries",
+        "symptom.chest_discomfort",
+        "symptom.shortness_of_breath",
+        "symptom.neck_pain"
+      ]
+    },
+    {
+      "sectionKey": "treatment_and_risk_factors",
+      "heading": "治疗时机与风险因素",
+      "statementIds": [
+        "statement.quick_heart_attack_treatment_can_limit_damage",
+        "statement.heart_attack_risk_factors_include_modifiable_conditions"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.reduced_myocardial_perfusion",
+        "anatomy.myocardium"
+      ]
+    },
+    {
+      "sectionKey": "additional_symptoms",
+      "heading": "其他可能伴随的表现",
+      "statementIds": [
+        "statement.chd_may_present_with_cold_sweat",
+        "statement.chd_may_present_with_nausea"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.chest_discomfort",
+        "symptom.shortness_of_breath",
+        "symptom.cold_sweat",
+        "symptom.nausea"
+      ]
+    },
+    {
+      "sectionKey": "heart_attack_treatment",
+      "heading": "心肌梗死的治疗概述",
+      "statementIds": [
+        "statement.heart_attack_treatment_may_include_medicines_oxygen_and_procedures"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.reduced_myocardial_perfusion",
+        "anatomy.coronary_arteries",
+        "anatomy.myocardium"
+      ]
+    },
+    {
+      "sectionKey": "symptom_variation",
+      "heading": "症状差异与轻重",
+      "statementIds": [
+        "statement.heart_attack_symptoms_may_differ_in_women",
+        "statement.heart_attack_symptoms_can_be_mild_or_severe"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.chest_discomfort",
+        "symptom.shortness_of_breath",
+        "symptom.fatigue"
+      ]
+    }
+  ]
+}

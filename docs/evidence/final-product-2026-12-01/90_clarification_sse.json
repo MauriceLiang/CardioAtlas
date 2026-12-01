@@ -1,0 +1,42 @@
+{
+  "clientId": "client-clarification-274c483f",
+  "firstTurn": {
+    "events": [
+      "accepted",
+      "stage",
+      "stage",
+      "evidence",
+      "delta",
+      "done"
+    ],
+    "deltaCount": 1,
+    "deltaTexts": [
+      "我需要先确认几个细节，才能帮你定位到合适的知识内容。这不能替代医生判断，也不会据此诊断个人疾病。\n\n1. 这种不适是现在正在发生，还是过去/偶尔出现？\n2. 具体位置在哪里（胸骨后、左侧心前区、心口或上腹部），会不会放射到手臂、肩背、颈部或下颌？\n3. 持续多久？活动、情绪或休息时出现或加重？\n4. 有没有伴随气促、冷汗、恶心、头晕、晕厥或意识异常？\n\n如果现在有明显胸痛、呼吸困难、冷汗或晕厥，请立即联系当地急救服务。"
+    ],
+    "answerMode": "clarification",
+    "status": "completed",
+    "answer": "我需要先确认几个细节，才能帮你定位到合适的知识内容。这不能替代医生判断，也不会据此诊断个人疾病。\n\n1. 这种不适是现在正在发生，还是过去/偶尔出现？\n2. 具体位置在哪里（胸骨后、左侧心前区、心口或上腹部），会不会放射到手臂、肩背、颈部或下颌？\n3. 持续多久？活动、情绪或休息时出现或加重？\n4. 有没有伴随气促、冷汗、恶心、头晕、晕厥或意识异常？\n\n如果现在有明显胸痛、呼吸困难、冷汗或晕厥，请立即联系当地急救服务。",
+    "evidenceCount": 0,
+    "visualActions": [],
+    "relatedEntityIds": []
+  },
+  "followUp": {
+    "events": [
+      "accepted",
+      "stage",
+      "stage",
+      "stage",
+      "stage",
+      "evidence",
+      "delta",
+      "done"
+    ],
+    "deltaCount": 1,
+    "answerMode": "excerpt",
+    "status": "completed",
+    "answer": "以下是与问题相关的一般资料摘录；这些内容不能判断个人的具体原因。",
+    "evidenceCount": 6,
+    "visualActions": [],
+    "relatedEntityIds": []
+  }
+}

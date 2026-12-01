@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-12-01",
+  "chatSessionsService": "persistent",
+  "sessionId": "62285871-0c51-43a2-9c12-0a3b1e4324b8",
+  "persistFlag": true,
+  "storedUserContent": "心电图报告发到 [已移除]，怎么看？",
+  "afterRestart": {
+    "status": 200,
+    "messageCount": 2,
+    "listed": true
+  },
+  "delete": {
+    "status": 200,
+    "body": {
+      "deleted": true
+    }
+  },
+  "afterDelete": {
+    "status": 404,
+    "listed": false
+  }
+}

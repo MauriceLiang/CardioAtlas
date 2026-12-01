@@ -1,0 +1,43 @@
+{
+  "result": "PASS",
+  "outputDir": "/Users/maurice/Documents/code/CardioAtlas/docs/evidence/final-product-2026-12-01/qa-eval",
+  "backends": [
+    {
+      "backend": "lexical",
+      "vectorStatus": "not_configured",
+      "metrics": {
+        "recall@1": 0.733333,
+        "recall@3": 0.933333,
+        "recall@5": 0.933333,
+        "mrr@10": 0.892222,
+        "statementRecall@5": 0.933333
+      }
+    },
+    {
+      "backend": "sqlite",
+      "vectorStatus": "ready",
+      "metrics": {
+        "recall@1": 0.7,
+        "recall@3": 0.933333,
+        "recall@5": 0.933333,
+        "mrr@10": 0.883333,
+        "statementRecall@5": 0.933333
+      }
+    },
+    {
+      "backend": "faiss",
+      "vectorStatus": "ready",
+      "metrics": {
+        "recall@1": 0.7,
+        "recall@3": 0.933333,
+        "recall@5": 0.933333,
+        "mrr@10": 0.883333,
+        "statementRecall@5": 0.933333
+      }
+    }
+  ],
+  "safety": {
+    "passed": 3,
+    "total": 3
+  }
+}

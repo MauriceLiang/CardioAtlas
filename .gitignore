@@ -19,6 +19,7 @@ frontend/.vite/
 
 # Local runtime data
 data/chroma/
+data/chat/
 data/index/
 data/models/
 neo4j-data/
@@ -26,3 +27,10 @@ neo4j-data/
 # OS/editor
 .DS_Store
 *.swp
+
+# Local agent/IDE tooling
+.agents/
+.claude/
+.idea/
+.openidea/
+archive/agent-skills-snapshot-v1.3-package/

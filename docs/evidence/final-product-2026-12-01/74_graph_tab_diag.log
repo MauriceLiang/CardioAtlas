@@ -1,0 +1,175 @@
+visible 10
+[
+  {
+    "index": 0,
+    "tag": "a",
+    "className": "brand",
+    "name": "CardioAtlas 首页",
+    "tabindex": null,
+    "html": "<a href=\"/\" class=\"brand\" aria-label=\"CardioAtlas 首页\"><span class=\"brand-mark\" aria-hidden=\"true\"></span><span><strong>CardioAtlas</strong></span></a>"
+  },
+  {
+    "index": 1,
+    "tag": "a",
+    "className": "workspace-nav-link",
+    "name": "心脏探索",
+    "tabindex": null,
+    "html": "<a href=\"/explore\" class=\"workspace-nav-link\">心脏探索</a>"
+  },
+  {
+    "index": 2,
+    "tag": "a",
+    "className": "workspace-nav-link",
+    "name": "血流演示",
+    "tabindex": null,
+    "html": "<a href=\"/flow\" class=\"workspace-nav-link\">血流演示</a>"
+  },
+  {
+    "index": 3,
+    "tag": "a",
+    "className": "workspace-nav-link",
+    "name": "医学百科",
+    "tabindex": null,
+    "html": "<a href=\"/atlas\" class=\"workspace-nav-link\">医学百科</a>"
+  },
+  {
+    "index": 4,
+    "tag": "a",
+    "className": "workspace-nav-link is-current",
+    "name": "知识图谱",
+    "tabindex": null,
+    "html": "<a href=\"/graph\" class=\"workspace-nav-link is-current\" aria-current=\"page\">知识图谱</a>"
+  },
+  {
+    "index": 5,
+    "tag": "a",
+    "className": "workspace-nav-link",
+    "name": "智能问答",
+    "tabindex": null,
+    "html": "<a href=\"/assistant\" class=\"workspace-nav-link\">智能问答</a>"
+  },
+  {
+    "index": 6,
+    "tag": "input",
+    "className": "el-select__input",
+    "name": "中心实体",
+    "tabindex": "0",
+    "html": "<input type=\"text\" class=\"el-select__input\" autocomplete=\"off\" tabindex=\"0\" role=\"combobox\" spellcheck=\"false\" aria-activedescendant=\"\" aria-controls=\"el-id-4245-0\" aria-expanded=\"false\" aria-label=\"中心实体\" aria-autocomple"
+  },
+  {
+    "index": 7,
+    "tag": "button",
+    "className": "primary-button",
+    "name": "查看 2 跳邻域",
+    "tabindex": null,
+    "html": "<button class=\"primary-button\" type=\"button\">查看 2 跳邻域</button>"
+  },
+  {
+    "index": 8,
+    "tag": "input",
+    "className": "el-select__input",
+    "name": "终点实体",
+    "tabindex": "0",
+    "html": "<input type=\"text\" class=\"el-select__input\" autocomplete=\"off\" tabindex=\"0\" role=\"combobox\" spellcheck=\"false\" aria-activedescendant=\"\" aria-controls=\"el-id-4245-2\" aria-expanded=\"false\" aria-label=\"终点实体\" aria-autocomple"
+  },
+  {
+    "index": 9,
+    "tag": "button",
+    "className": "secondary-button",
+    "name": "查找关系路径",
+    "tabindex": null,
+    "html": "<button class=\"secondary-button\" type=\"button\">查找关系路径</button>"
+  }
+]
+reached [
+  {
+    "tag": "a",
+    "className": "brand",
+    "name": "CardioAtlas 首页",
+    "html": "<a href=\"/\" class=\"brand\" aria-label=\"CardioAtlas 首页\"><span class=\"brand-mark\" aria-hidden=\"true\"></span><span><strong>CardioAtlas</strong></span></a>"
+  },
+  {
+    "tag": "a",
+    "className": "workspace-nav-link",
+    "name": "心脏探索",
+    "html": "<a href=\"/explore\" class=\"workspace-nav-link\">心脏探索</a>"
+  },
+  {
+    "tag": "a",
+    "className": "workspace-nav-link",
+    "name": "血流演示",
+    "html": "<a href=\"/flow\" class=\"workspace-nav-link\">血流演示</a>"
+  },
+  {
+    "tag": "a",
+    "className": "workspace-nav-link",
+    "name": "医学百科",
+    "html": "<a href=\"/atlas\" class=\"workspace-nav-link\">医学百科</a>"
+  },
+  {
+    "tag": "a",
+    "className": "workspace-nav-link is-current",
+    "name": "知识图谱",
+    "html": "<a href=\"/graph\" class=\"workspace-nav-link is-current\" aria-current=\"page\">知识图谱</a>"
+  },
+  {
+    "tag": "a",
+    "className": "workspace-nav-link",
+    "name": "智能问答",
+    "html": "<a href=\"/assistant\" class=\"workspace-nav-link\">智能问答</a>"
+  },
+  {
+    "tag": "input",
+    "className": "el-select__input",
+    "name": "中心实体",
+    "html": "<input type=\"text\" class=\"el-select__input\" autocomplete=\"off\" tabindex=\"0\" role=\"combobox\" spellcheck=\"false\" aria-activedescendant=\"\" aria-controls=\"el-id-4245-0\" aria-expanded=\"false\" aria-label=\"中心实体\" aria-autocomple"
+  },
+  {
+    "tag": "button",
+    "className": "primary-button",
+    "name": "查看 2 跳邻域",
+    "html": "<button class=\"primary-button\" type=\"button\">查看 2 跳邻域</button>"
+  },
+  {
+    "tag": "input",
+    "className": "el-select__input",
+    "name": "终点实体",
+    "html": "<input type=\"text\" class=\"el-select__input\" autocomplete=\"off\" tabindex=\"0\" role=\"combobox\" spellcheck=\"false\" aria-activedescendant=\"\" aria-controls=\"el-id-4245-2\" aria-expanded=\"false\" aria-label=\"终点实体\" aria-autocomple"
+  },
+  {
+    "tag": "button",
+    "className": "secondary-button",
+    "name": "查找关系路径",
+    "html": "<button class=\"secondary-button\" type=\"button\">查找关系路径</button>"
+  },
+  {
+    "tag": "summary",
+    "className": "",
+    "name": "用列表浏览节点与关系\n9 个节点 · 8 条关系",
+    "html": "<summary>用列表浏览节点与关系 <span>9 个节点 · 8 条关系</span></summary>"
+  },
+  {
+    "tag": "body",
+    "className": "",
+    "name": "CardioAtlas\n心脏探索\n血流演示\n医学百科\n知识图谱\n智能问答\n\n课程演示模式：仅显示课程白名单内容；资料仍保持草稿状态，不代表正式发布或临床审核。\n",
+    "html": "<body tabindex=\"-1\">\n    <div id=\"app\" data-v-app=\"\"><div class=\"app-shell\"><header class=\"site-header\"><a href=\"/\" class=\"brand\" aria-label=\"CardioAtlas 首页\"><span class=\"brand-mark\" aria-hidden=\"true\"></span><span><stro"
+  },
+  {
+    "tag": "a",
+    "className": "brand",
+    "name": "CardioAtlas 首页",
+    "html": "<a href=\"/\" class=\"brand\" aria-label=\"CardioAtlas 首页\"><span class=\"brand-mark\" aria-hidden=\"true\"></span><span><strong>CardioAtlas</strong></span></a>"
+  },
+  {
+    "tag": "a",
+    "className": "workspace-nav-link",
+    "name": "心脏探索",
+    "html": "<a href=\"/explore\" class=\"workspace-nav-link\">心脏探索</a>"
+  },
+  {
+    "tag": "a",
+    "className": "workspace-nav-link",
+    "name": "血流演示",
+    "html": "<a href=\"/flow\" class=\"workspace-nav-link\">血流演示</a>"
+  }
+]

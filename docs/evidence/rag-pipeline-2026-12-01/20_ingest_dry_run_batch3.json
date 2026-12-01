@@ -1,0 +1,319 @@
+{
+  "result": "PASS",
+  "mode": "dry-run",
+  "documents": [
+    {
+      "sourceId": "source.medlineplus_angina",
+      "sectionCount": 2,
+      "candidateCount": 2,
+      "candidateIds": [
+        "chunk.medlineplus_angina.angina_types",
+        "chunk.medlineplus_angina.chest_pain_boundary"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_cardiac_rehabilitation",
+      "sectionCount": 1,
+      "candidateCount": 1,
+      "candidateIds": [
+        "chunk.medlineplus_cardiac_rehabilitation.rehab_program"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "sectionCount": 4,
+      "candidateCount": 4,
+      "candidateIds": [
+        "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+        "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+        "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+        "chunk.medlineplus_coronary_artery_disease.unusual_fatigue"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_heart_attack",
+      "sectionCount": 6,
+      "candidateCount": 6,
+      "candidateIds": [
+        "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+        "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+        "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+        "chunk.medlineplus_heart_attack.additional_symptoms",
+        "chunk.medlineplus_heart_attack.heart_attack_treatment",
+        "chunk.medlineplus_heart_attack.symptom_variation"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_causes",
+      "sectionCount": 1,
+      "candidateCount": 1,
+      "candidateIds": [
+        "chunk.nhlbi_chd_causes.risk_factors"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_diagnosis",
+      "sectionCount": 1,
+      "candidateCount": 1,
+      "candidateIds": [
+        "chunk.nhlbi_chd_diagnosis.heart_tests"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_living_with",
+      "sectionCount": 2,
+      "candidateCount": 2,
+      "candidateIds": [
+        "chunk.nhlbi_chd_living_with.rehab_and_follow_up",
+        "chunk.nhlbi_chd_living_with.lifestyle_management"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_symptoms",
+      "sectionCount": 2,
+      "candidateCount": 2,
+      "candidateIds": [
+        "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+        "chunk.nhlbi_chd_symptoms.silent_chd"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_treatment",
+      "sectionCount": 4,
+      "candidateCount": 4,
+      "candidateIds": [
+        "chunk.nhlbi_chd_treatment.treatment_overview",
+        "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+        "chunk.nhlbi_chd_treatment.procedures",
+        "chunk.nhlbi_chd_treatment.medicines_overview"
+      ]
+    }
+  ],
+  "newChunkIds": [
+    "chunk.medlineplus_angina.angina_types",
+    "chunk.medlineplus_angina.chest_pain_boundary",
+    "chunk.medlineplus_cardiac_rehabilitation.rehab_program",
+    "chunk.medlineplus_heart_attack.heart_attack_treatment",
+    "chunk.medlineplus_heart_attack.symptom_variation",
+    "chunk.nhlbi_chd_causes.risk_factors",
+    "chunk.nhlbi_chd_diagnosis.heart_tests",
+    "chunk.nhlbi_chd_living_with.lifestyle_management",
+    "chunk.nhlbi_chd_living_with.rehab_and_follow_up",
+    "chunk.nhlbi_chd_treatment.medicines_overview"
+  ],
+  "newChunks": [
+    {
+      "chunkId": "chunk.medlineplus_angina.angina_types",
+      "sourceId": "source.medlineplus_angina",
+      "statementIds": [
+        "statement.stable_angina_has_a_pattern_and_eases_with_rest",
+        "statement.unstable_angina_is_an_emergency_warning",
+        "statement.variant_angina_occurs_at_rest"
+      ],
+      "title": "心绞痛的类型",
+      "url": "https://medlineplus.gov/angina.html",
+      "textZh": "稳定型心绞痛通常有相对固定的模式，常在心脏负荷增加时出现，休息或药物后可能缓解。\n不稳定型心绞痛模式不固定，可能在休息时发生，休息或药物后不一定缓解，是需要紧急评估的信号。\n变异型心绞痛较少见，通常在休息时发生。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.chest_discomfort",
+        "mechanism.reduced_myocardial_perfusion"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.medlineplus_angina.chest_pain_boundary",
+      "sourceId": "source.medlineplus_angina",
+      "statementIds": [
+        "statement.not_all_chest_pain_is_angina"
+      ],
+      "title": "胸部不适的边界",
+      "url": "https://medlineplus.gov/angina.html",
+      "textZh": "并非所有胸痛或胸部不适都是心绞痛；胸部不适可能有其他原因，需要专业评估。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.chest_discomfort"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.medlineplus_cardiac_rehabilitation.rehab_program",
+      "sourceId": "source.medlineplus_cardiac_rehabilitation",
+      "statementIds": [
+        "statement.cardiac_rehabilitation_is_supervised_program",
+        "statement.cardiac_rehabilitation_includes_exercise_education_counseling"
+      ],
+      "title": "心脏康复项目",
+      "url": "https://medlineplus.gov/cardiacrehabilitation.html",
+      "textZh": "心脏康复是医疗监督下的项目，面向心肌梗死、PCI 或 CABG 后、心绞痛或心力衰竭等人群。\n心脏康复通常包括运动训练、心脏健康教育、风险因素管理和压力管理等内容。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "anatomy.heart"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.medlineplus_heart_attack.heart_attack_treatment",
+      "sourceId": "source.medlineplus_heart_attack",
+      "statementIds": [
+        "statement.heart_attack_treatment_may_include_medicines_oxygen_and_procedures"
+      ],
+      "title": "心肌梗死的治疗概述",
+      "url": "https://medlineplus.gov/heartattack.html",
+      "textZh": "心肌梗死的治疗可能包括帮助溶解或预防血栓的药物、氧疗，以及 PCI 或 CABG 等操作。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.reduced_myocardial_perfusion",
+        "anatomy.coronary_arteries",
+        "anatomy.myocardium"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.medlineplus_heart_attack.symptom_variation",
+      "sourceId": "source.medlineplus_heart_attack",
+      "statementIds": [
+        "statement.heart_attack_symptoms_may_differ_in_women",
+        "statement.heart_attack_symptoms_can_be_mild_or_severe"
+      ],
+      "title": "症状差异与轻重",
+      "url": "https://medlineplus.gov/heartattack.html",
+      "textZh": "MedlinePlus 指出，女性心肌梗死表现可能与男性不同，例如更可能感到没有明显原因的疲劳；表现差异不能用于自行判断。\n心肌梗死症状可从轻微到严重，不同人的表现不完全相同；胸部不适有时可能像烧心或消化不良。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.chest_discomfort",
+        "symptom.shortness_of_breath",
+        "symptom.fatigue"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.nhlbi_chd_causes.risk_factors",
+      "sourceId": "source.nhlbi_chd_causes",
+      "statementIds": [
+        "statement.chd_risk_factors_include_medical_conditions",
+        "statement.chd_risk_factors_include_smoking_and_lifestyle"
+      ],
+      "title": "冠心病的风险因素",
+      "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/causes",
+      "textZh": "冠心病的风险因素可能包括高血压、高胆固醇、糖尿病和炎症等医学情况；这些是一般风险信息，不用于预测个人风险。\n吸烟、缺乏身体活动、不健康饮食和超重或肥胖可能与冠心病风险相关。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.atherosclerosis"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "只保存来源元数据与原创短摘要；不复制网页图片、视频或整段说明文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.nhlbi_chd_diagnosis.heart_tests",
+      "sourceId": "source.nhlbi_chd_diagnosis",
+      "statementIds": [
+        "statement.cad_diagnosis_may_include_ecg",
+        "statement.cad_diagnosis_may_include_stress_test",
+        "statement.cad_diagnosis_may_include_blood_tests",
+        "statement.cad_diagnosis_may_include_imaging_or_angiography"
+      ],
+      "title": "冠心病相关检查",
+      "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/diagnosis",
+      "textZh": "心电图可记录心脏电信号的强度和时序，帮助判断心律是否规则。\n负荷试验可在心脏负荷增加时观察心脏反应，可能使用运动或药物负荷，并结合心电图或影像检查。\n诊断过程可能包括血液检查，用于评估胆固醇、甘油三酯和血糖等指标。\n心脏 CT、冠状动脉钙化扫描、心脏 MRI、PET 或有创冠状动脉造影等检查可用于观察冠状动脉和心肌血流；具体项目由医疗专业人员选择。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "anatomy.heart",
+        "anatomy.coronary_arteries"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "只保存官方来源元数据、项目原创短摘要与来源链接；不复制网页图片、视频或整段说明文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.nhlbi_chd_living_with.lifestyle_management",
+      "sourceId": "source.nhlbi_chd_living_with",
+      "statementIds": [
+        "statement.chd_heart_healthy_lifestyle_includes_sleep_and_risk_factor_checks"
+      ],
+      "title": "长期生活方式管理",
+      "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/living-with",
+      "textZh": "NHLBI 建议的心脏健康生活方式包括健康饮食、身体活动、戒烟、保证睡眠、维持健康体重，以及检查血压、胆固醇和血糖。",
+      "entityIds": [
+        "condition.coronary_heart_disease"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "美国 NIH/NHLBI 公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.nhlbi_chd_living_with.rehab_and_follow_up",
+      "sourceId": "source.nhlbi_chd_living_with",
+      "statementIds": [
+        "statement.cardiac_rehabilitation_may_reduce_hospitalization_and_death_risk",
+        "statement.chd_follow_up_includes_regular_visits_and_medication_review"
+      ],
+      "title": "康复与随访",
+      "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/living-with",
+      "textZh": "NHLBI 指出，心脏康复与降低住院和死亡风险相关，并可能改善生活质量；这是群体研究信息，不是个人预后预测。\n冠心病随访通常包括定期就诊、按医疗建议用药和与医疗专业人员讨论症状变化；不要自行改变药物剂量。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "anatomy.heart"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "美国 NIH/NHLBI 公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.nhlbi_chd_treatment.medicines_overview",
+      "sourceId": "source.nhlbi_chd_treatment",
+      "statementIds": [
+        "statement.chd_medicines_may_lower_cholesterol",
+        "statement.chd_medicines_may_reduce_clot_risk",
+        "statement.chd_medicines_may_manage_blood_pressure_or_heart_rate"
+      ],
+      "title": "药物类别概述",
+      "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/treatment",
+      "textZh": "他汀类药物可用于降低胆固醇；是否使用及剂量由医疗专业人员决定。\n抗血小板或抗凝药物可能用于降低血栓风险；具体药物和疗程必须由医疗专业人员决定。\n部分药物可用于管理血压、心率或心绞痛症状；个人用药方案需专业评估。",
+      "entityIds": [
+        "condition.coronary_heart_disease"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "美国 NIH/NHLBI 公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    }
+  ],
+  "unchangedChunkIds": [
+    "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+    "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+    "chunk.medlineplus_coronary_artery_disease.unusual_fatigue",
+    "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+    "chunk.medlineplus_heart_attack.additional_symptoms",
+    "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+    "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+    "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+    "chunk.nhlbi_chd_symptoms.silent_chd",
+    "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+    "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+    "chunk.nhlbi_chd_treatment.procedures",
+    "chunk.nhlbi_chd_treatment.treatment_overview"
+  ],
+  "conflicts": [],
+  "errors": [],
+  "reviewStatusMutationAllowed": false
+}

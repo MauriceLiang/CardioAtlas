@@ -1,0 +1,134 @@
+{
+  "chunkCount": 36,
+  "indexVersion": "fts5-24974bfeba7e8512",
+  "queries": [
+    {
+      "query": "出冷汗 恶心",
+      "queryMode": "lexical_only",
+      "items": [
+        {
+          "chunkId": "chunk.medlineplus_heart_attack.additional_symptoms",
+          "title": "其他可能伴随的表现",
+          "score": 0.161109,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+          "title": "其他原因与表现",
+          "score": 0.186499,
+          "matchedModes": [
+            "lexical"
+          ]
+        }
+      ]
+    },
+    {
+      "query": "不寻常的疲劳",
+      "queryMode": "lexical_only",
+      "items": [
+        {
+          "chunkId": "chunk.medlineplus_coronary_artery_disease.unusual_fatigue",
+          "title": "不寻常的疲劳",
+          "score": 0.052409,
+          "matchedModes": [
+            "lexical"
+          ]
+        }
+      ]
+    },
+    {
+      "query": "心肌梗死会出冷汗吗",
+      "queryMode": "lexical_only",
+      "items": [
+        {
+          "chunkId": "chunk.medlineplus_heart_attack.additional_symptoms",
+          "title": "其他可能伴随的表现",
+          "score": 0.145556,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+          "title": "其他原因与表现",
+          "score": 0.168989,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.heart_attack_urgent_signs",
+          "title": "疑似急症时寻求紧急帮助",
+          "score": 0.201411,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.nhlbi_chd_symptoms.silent_chd",
+          "title": "可能没有明显症状",
+          "score": 0.203126,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+          "title": "治疗时机与风险因素",
+          "score": 0.248334,
+          "matchedModes": [
+            "lexical"
+          ]
+        }
+      ]
+    },
+    {
+      "query": "冠心病胸痛气促",
+      "queryMode": "lexical_only",
+      "items": [
+        {
+          "chunkId": "chunk.chd_breathlessness",
+          "title": "气促与冠心病",
+          "score": 0.178752,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+          "title": "冠心病可能相关的常见表现",
+          "score": 0.224106,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+          "title": "其他原因与表现",
+          "score": 0.347591,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.chd_chest_discomfort",
+          "title": "冠心病相关的胸部表现",
+          "score": 0.412169,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.chd_silent",
+          "title": "冠心病可能没有明显症状",
+          "score": 0.420354,
+          "matchedModes": [
+            "lexical"
+          ]
+        }
+      ]
+    }
+  ]
+}

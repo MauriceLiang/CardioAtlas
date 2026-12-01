@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -8,11 +10,13 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from app.chat.intents import ChatIntent, classify_chat_turn
-from app.main import app
-from app.provider import GeneratedAnswer
+from app.chat.intents import ChatClassification, ChatIntent, classify_chat_turn
+from app.main import app, _stream_chat_turn
+from app.provider import GeneratedAnswer, GeneratedAnswerPart
 from app.retrieval import RetrievalService
-from app.chat.orchestrator import retrieve_evidence
+from app.chat.orchestrator import _personal_summary, answer_clarification, answer_early, retrieve_evidence
+from app.chat.store import ChatSessionStore
+from app.contracts import ChatTurnRequest
 
 
 CLIENT_A = "client-test-identity-00000001"
@@ -45,11 +49,12 @@ class FakeProvider:
 
     def __init__(self) -> None:
         self.calls: list[str] = []
+        self.invalid_final = False
 
     def generate(self, question, evidence, allowed_visual_actions):
         self.calls.append(question)
         return GeneratedAnswer.model_validate({
-            "answer": "仅按当前测试证据整理的一般知识说明。",
+            "answer": "仅按当前测试证据整理的一般知识说明。实时输出会随上游模型分段到达。",
             "citations": [{
                 "chunkId": "chunk.fixture",
                 "sourceId": "source.fixture",
@@ -58,6 +63,43 @@ class FakeProvider:
             "relatedEntityIds": ["anatomy.heart"],
             "visualActions": [],
         })
+
+    async def generate_stream_async(self, question, evidence, allowed_visual_actions, on_answer_part):
+        generated = self.generate(question, evidence, allowed_visual_actions)
+        citation = generated.citations[0]
+        await on_answer_part(GeneratedAnswerPart(
+            text="仅按当前测试证据整理的一般知识说明。",
+            citations=[citation],
+        ))
+        await asyncio.sleep(0.02)
+        await on_answer_part(GeneratedAnswerPart(
+            text="实时输出会随上游模型分段到达。",
+            citations=[citation],
+        ))
+        if self.invalid_final:
+            return generated.model_copy(update={
+                "citations": [citation.model_copy(update={"sourceId": "source.unapproved"})],
+            })
+        return generated
+
+
+class FakeClarificationProvider(FakeProvider):
+    def __init__(self, questions: list[str], ack: str = "心脏不舒服") -> None:
+        super().__init__()
+        self.questions = questions
+        self.ack = ack
+        self.clarify_calls: list[str] = []
+
+    async def clarify_async(self, description, answered_fields):
+        self.clarify_calls.append(description)
+        return SimpleNamespace(questions=self.questions, ack=self.ack)
+
+
+class FakeStreamingClarificationProvider(FakeClarificationProvider):
+    async def clarify_stream_async(self, description, answered_fields, on_question):
+        for line in self.questions:
+            await on_question(line)
+        return list(self.questions)
 
 
 class FakeGraphRepository:
@@ -113,6 +155,8 @@ def _send(client: TestClient, session_id: str, content: str, version: int, messa
 
 class ChatApiTests(unittest.TestCase):
     def setUp(self) -> None:
+        self.chat_env = patch.dict("os.environ", {"CHAT_DATABASE_PATH": ":memory:"})
+        self.chat_env.start()
         self.client = TestClient(app)
         self.client.__enter__()
         self.retrieval = FakeRetrievalService()
@@ -129,6 +173,7 @@ class ChatApiTests(unittest.TestCase):
         app.state.llm_provider = self.previous_provider
         app.state.graph_repository = self.previous_graph
         self.client.__exit__(None, None, None)
+        self.chat_env.stop()
 
     def create_session(self, client_id: str = CLIENT_A) -> dict:
         response = self.client.post(
@@ -230,9 +275,106 @@ class ChatApiTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200, response.text)
         self.assertIn("急救服务", response.text)
+        self.assertEqual(response.text.count("event: delta"), 1, "fixed emergency guidance should be emitted immediately")
         self.assertEqual(self.retrieval.calls, [])
         self.assertEqual(self.provider.calls, [])
         self.assertEqual(classify_chat_turn("胸口像压了东西，还在出冷汗").intent, ChatIntent.URGENT)
+
+    def test_validated_answer_streams_as_model_parts_arrive(self) -> None:
+        session = self.create_session()
+        response = _send(self.client, session["id"], "心脏有哪些结构？", 0, "message-stream-001")
+
+        self.assertEqual(response.status_code, 200, response.text)
+        blocks = [block for block in response.text.split("\n\n") if block.strip()]
+        events = []
+        for block in blocks:
+            event_name = next((line.removeprefix("event: ") for line in block.splitlines() if line.startswith("event: ")), "")
+            data_line = next((line.removeprefix("data: ") for line in block.splitlines() if line.startswith("data: ")), "{}")
+            events.append((event_name, json.loads(data_line)))
+
+        names = [name for name, _ in events]
+        delta_text = "".join(data.get("text", "") for name, data in events if name == "delta")
+        stored = self.client.get(
+            f"/api/v1/chat/sessions/{session['id']}",
+            headers={"X-Chat-Client": CLIENT_A},
+        ).json()["data"]["session"]["messages"][-1]
+        deltas = [data["text"] for name, data in events if name == "delta"]
+        self.assertEqual(deltas, ["仅按当前测试证据整理的一般知识说明。", "实时输出会随上游模型分段到达。"])
+        self.assertLess(names.index("delta"), names.index("evidence"))
+        self.assertLess(names.index("delta"), names.index("done"))
+        self.assertEqual(delta_text, stored["content"])
+        self.assertEqual(names[-1], "done")
+
+    def test_first_sse_delta_arrives_before_provider_finishes(self) -> None:
+        async def run() -> None:
+            waiting = asyncio.Event()
+            release = asyncio.Event()
+            provider = self.provider
+            generated = provider.generate("问题", EVIDENCE, [])
+
+            async def gated_stream(question, evidence, actions, on_part):
+                await on_part(GeneratedAnswerPart(text="仅按当前测试证据整理的一般知识说明。", citations=generated.citations))
+                waiting.set()
+                await release.wait()
+                await on_part(GeneratedAnswerPart(text="实时输出会随上游模型分段到达。", citations=generated.citations))
+                return generated
+
+            provider.generate_stream_async = gated_stream
+            store = ChatSessionStore()
+            session = store.create(CLIENT_A)
+            payload = ChatTurnRequest(clientMessageId="message-live-timing", content="心脏有哪些结构？", expectedVersion=0, webMode=False)
+            turn = store.begin_turn(CLIENT_A, session["id"], payload.clientMessageId, 0, payload.content)
+
+            class Request:
+                app = SimpleNamespace(state=SimpleNamespace(retrieval_service=FakeRetrievalService(), graph_repository=None, llm_provider=provider))
+
+                async def is_disconnected(self):
+                    return False
+
+            stream = _stream_chat_turn(Request(), store, CLIENT_A, session["id"], payload, turn)
+            first_delta = None
+            try:
+                async for item in stream:
+                    if item.startswith("event: delta"):
+                        first_delta = item
+                        break
+                self.assertTrue(waiting.is_set())
+                self.assertFalse(release.is_set())
+                self.assertIn("仅按当前测试证据", first_delta or "")
+                release.set()
+                remaining = [item async for item in stream]
+                self.assertTrue(any(item.startswith("event: done") for item in remaining))
+            finally:
+                release.set()
+                await stream.aclose()
+
+        asyncio.run(run())
+
+    def test_partial_stream_is_replaced_when_final_validation_fails(self) -> None:
+        session = self.create_session()
+        self.provider.invalid_final = True
+        response = _send(self.client, session["id"], "心脏有哪些结构？", 0, "message-invalid-stream-001")
+
+        self.assertEqual(response.status_code, 200, response.text)
+        blocks = [block for block in response.text.split("\n\n") if block.strip()]
+        events = []
+        for block in blocks:
+            name = next((line.removeprefix("event: ") for line in block.splitlines() if line.startswith("event: ")), "")
+            data = next((line.removeprefix("data: ") for line in block.splitlines() if line.startswith("data: ")), "{}")
+            events.append((name, json.loads(data)))
+        names = [name for name, _ in events]
+        self.assertIn("reset", names)
+        self.assertLess(names.index("delta"), names.index("reset"))
+        self.assertGreater(names.index("delta", names.index("reset")), names.index("reset"))
+        stored = self.client.get(
+            f"/api/v1/chat/sessions/{session['id']}",
+            headers={"X-Chat-Client": CLIENT_A},
+        ).json()["data"]["session"]["messages"][-1]
+        self.assertEqual(
+            stored["content"],
+            "本轮未获得通过校验的模型回答；以下仅列出本次检索命中的教学资料摘录，系统没有扩展医学结论。",
+        )
+        self.assertEqual(stored["snapshot"]["answerMode"], "excerpt")
 
     def test_intents_distinguish_greetings_negation_history_and_simulated_cases(self) -> None:
         self.assertEqual(classify_chat_turn("你好").intent, ChatIntent.GREETING)
@@ -256,7 +398,7 @@ class ChatApiTests(unittest.TestCase):
             ChatIntent.URGENT,
         )
 
-    def test_personal_symptom_turn_uses_local_excerpt_without_external_provider(self) -> None:
+    def test_personal_symptom_turn_is_saved_deidentified_and_uses_local_retrieval(self) -> None:
         session = self.create_session()
         response = _send(
             self.client,
@@ -267,9 +409,185 @@ class ChatApiTests(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 200, response.text)
-        self.assertIn("一般资料摘录", response.text)
-        self.assertEqual(self.retrieval.calls[0][0], ["偶尔心悸，想了解检查有哪些"])
+        self.assertIn("不是对你个人病情的判断", response.text)
+        self.assertNotEqual(self.retrieval.calls, [])
         self.assertEqual(self.provider.calls, [])
+        session_data = self.client.get(f"/api/v1/chat/sessions/{session['id']}", headers={"X-Chat-Client": CLIENT_A}).json()["data"]["session"]
+        self.assertEqual(session_data["messages"][0]["content"], "我最近偶尔心悸，想了解检查有哪些")
+
+    def test_vague_personal_symptom_gets_clarification_and_is_saved(self) -> None:
+        session = self.create_session()
+        response = _send(self.client, session["id"], "我心脏疼", 0, "message-clarify-001")
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertIn("我还需要确认几个细节", response.text)
+        self.assertIn('"answerMode":"clarification"', response.text)
+        self.assertEqual(self.retrieval.calls, [])
+        self.assertEqual(self.provider.calls, [])
+        session_data = self.client.get(f"/api/v1/chat/sessions/{session['id']}", headers={"X-Chat-Client": CLIENT_A}).json()["data"]["session"]
+        self.assertEqual(session_data["messages"][0]["content"], "我心脏疼")
+
+    def test_direct_identifiers_are_redacted_before_storage(self) -> None:
+        session = self.create_session()
+        response = _send(self.client, session["id"], "心电图报告发到 13800138000，怎么看？", 0, "message-ident-001")
+
+        self.assertEqual(response.status_code, 200, response.text)
+        session_data = self.client.get(f"/api/v1/chat/sessions/{session['id']}", headers={"X-Chat-Client": CLIENT_A}).json()["data"]["session"]
+        stored = session_data["messages"][0]["content"]
+        self.assertNotIn("13800138000", stored)
+        self.assertIn("[已移除]", stored)
+
+    def test_vague_symptom_classification_and_clarification_snapshot(self) -> None:
+        classification = classify_chat_turn("我心脏疼")
+        self.assertEqual(classification.intent, ChatIntent.SYMPTOM_INFORMATION)
+        self.assertTrue(classification.needs_clarification)
+        self.assertIsNone(answer_early(classification))
+        snapshot = asyncio.run(answer_clarification(classification, "我心脏疼"))
+        self.assertEqual(snapshot["answerMode"], "clarification")
+        self.assertEqual(snapshot["evidence"], [])
+        self.assertEqual(snapshot["visualActions"], [])
+        self.assertEqual(snapshot["relatedEntityIds"], [])
+        self.assertIn("现在正在发生", snapshot["answer"])
+        self.assertIn("所在地急救服务", snapshot["answer"])
+
+    def test_vague_heart_discomfort_gets_model_written_questions(self) -> None:
+        classification = classify_chat_turn("我心脏难受")
+        self.assertEqual(classification.intent, ChatIntent.SYMPTOM_INFORMATION)
+        self.assertTrue(classification.needs_clarification)
+        provider = FakeClarificationProvider(["是持续性的还是阵发性的？", "有没有放射到左臂或下颌？"])
+
+        snapshot = asyncio.run(answer_clarification(classification, "我心脏难受", provider))
+
+        self.assertEqual(snapshot["answerMode"], "clarification")
+        self.assertIn("是持续性的还是阵发性的？", snapshot["answer"])
+        self.assertIn("心脏不舒服", snapshot["answer"])
+        self.assertEqual(provider.clarify_calls, ["我心脏难受"])
+
+    def test_invalid_model_questions_fall_back_to_local_bank(self) -> None:
+        classification = classify_chat_turn("我心脏难受")
+        provider = FakeClarificationProvider(["你可能得了冠心病？"])
+
+        snapshot = asyncio.run(answer_clarification(classification, "我心脏难受", provider))
+
+        self.assertNotIn("冠心病", snapshot["answer"])
+        self.assertIn("现在正在发生", snapshot["answer"])
+
+    def test_clarification_streams_each_validated_question(self) -> None:
+        classification = classify_chat_turn("我心脏难受")
+        provider = FakeStreamingClarificationProvider([
+            "1. 这种难受持续多久了？",
+            "2. 活动时会加重吗？",
+            "你可能得了冠心病？",
+        ])
+        chunks: list[str] = []
+
+        async def collect(text: str) -> None:
+            chunks.append(text)
+
+        snapshot = asyncio.run(answer_clarification(classification, "我心脏难受", provider, collect))
+
+        self.assertGreaterEqual(len(chunks), 4)
+        self.assertEqual("".join(chunks), snapshot["answer"])
+        self.assertIn("1. 这种难受持续多久了？", snapshot["answer"])
+        self.assertIn("2. 活动时会加重吗？", snapshot["answer"])
+        self.assertNotIn("冠心病", snapshot["answer"])
+        self.assertIn("所在地急救服务", snapshot["answer"])
+
+    def test_red_flag_followup_keeps_narrowing_instead_of_blocking(self) -> None:
+        history = [
+            {"role": "user", "content": "我心脏难受"},
+            {"role": "assistant", "content": "追问", "snapshot": {"answerMode": "clarification"}},
+        ]
+        classification = classify_chat_turn("1.压迫 2.持续了3天了 3.伴随呼吸困难", history)
+
+        self.assertEqual(classification.intent, ChatIntent.SYMPTOM_INFORMATION)
+        self.assertTrue(classification.red_flag)
+        self.assertTrue(classification.needs_clarification)
+
+    def test_red_flag_followup_with_explicit_now_is_urgent(self) -> None:
+        history = [
+            {"role": "user", "content": "我心脏难受"},
+            {"role": "assistant", "content": "追问", "snapshot": {"answerMode": "clarification"}},
+        ]
+        classification = classify_chat_turn("现在呼吸困难", history)
+
+        self.assertEqual(classification.intent, ChatIntent.URGENT)
+
+    def test_red_flag_summary_ends_with_warm_reminder(self) -> None:
+        classification = ChatClassification(
+            ChatIntent.SYMPTOM_INFORMATION,
+            symptom_description="心脏难受；持续3天；伴随呼吸困难",
+            red_flag=True,
+        )
+        text = _personal_summary(classification, EVIDENCE)
+
+        self.assertIn("不是对你个人病情的判断", text)
+        self.assertTrue(text.rstrip().endswith("请立即联系所在地急救服务。"))
+        self.assertIn("温馨提示", text)
+
+    def test_messy_clarification_answers_do_not_loop(self) -> None:
+        history = [
+            {"role": "user", "content": "我心脏难受"},
+            {"role": "assistant", "content": "追问", "snapshot": {"answerMode": "clarification"}},
+        ]
+        for answer in ["不知道", "没有", "严重吗"]:
+            classification = classify_chat_turn(answer, history)
+            self.assertEqual(classification.intent, ChatIntent.SYMPTOM_INFORMATION)
+            self.assertFalse(classification.needs_clarification, answer)
+
+    def test_already_asked_fields_are_not_repeated(self) -> None:
+        history = [
+            {"role": "user", "content": "我心脏难受"},
+            {
+                "role": "assistant",
+                "content": "1. 什么时候开始的？\n2. 位置在哪里？会不会放射？\n3. 活动还是休息时加重？\n4. 有没有伴随冷汗或呼吸困难？",
+                "snapshot": {"answerMode": "clarification"},
+            },
+        ]
+        classification = classify_chat_turn("就是不舒服", history)
+
+        self.assertEqual(classification.intent, ChatIntent.SYMPTOM_INFORMATION)
+        self.assertFalse(classification.needs_clarification)
+
+    def test_summary_ignores_negated_symptoms(self) -> None:
+        classification = ChatClassification(
+            ChatIntent.SYMPTOM_INFORMATION,
+            symptom_description="胸口压迫，没有冷汗，没有晕厥",
+        )
+        text = _personal_summary(classification, EVIDENCE)
+
+        self.assertIn("压迫感", text)
+        self.assertNotIn("伴出汗", text)
+        self.assertNotIn("伴头晕", text)
+
+    def test_clarification_stops_after_three_rounds(self) -> None:
+        history = [
+            {"role": "user", "content": "我心脏难受"},
+            {"role": "assistant", "content": "追问一", "snapshot": {"answerMode": "clarification"}},
+            {"role": "user", "content": "就是闷闷的"},
+            {"role": "assistant", "content": "追问二", "snapshot": {"answerMode": "clarification"}},
+            {"role": "user", "content": "有时候还气短"},
+            {"role": "assistant", "content": "追问三", "snapshot": {"answerMode": "clarification"}},
+        ]
+        classification = classify_chat_turn("走快了会加重", history)
+
+        self.assertEqual(classification.intent, ChatIntent.SYMPTOM_INFORMATION)
+        self.assertFalse(classification.needs_clarification)
+        self.assertIn("我心脏难受", classification.symptom_description)
+        self.assertEqual(classification.clarification_rounds, 3)
+
+    def test_clarification_followup_becomes_local_symptom_information(self) -> None:
+        history = [
+            {"role": "user", "content": "我心脏疼"},
+            {"role": "assistant", "content": "需要补充信息", "snapshot": {"answerMode": "clarification"}},
+        ]
+        classification = classify_chat_turn("昨天开始的，活动时加重，没有冷汗", history)
+        self.assertEqual(classification.intent, ChatIntent.SYMPTOM_INFORMATION)
+        self.assertFalse(classification.needs_clarification)
+
+    def test_current_heart_pain_remains_urgent(self) -> None:
+        classification = classify_chat_turn("我现在心脏疼还出冷汗")
+        self.assertEqual(classification.intent, ChatIntent.URGENT)
 
     def test_graph_relation_is_returned_only_with_chunk_backed_evidence(self) -> None:
         session = self.create_session()

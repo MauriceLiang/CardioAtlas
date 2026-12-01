@@ -1,0 +1,99 @@
+
+> cardioatlas-v1.3-frontend@1.3.0 test:assistant-chat
+> node scripts/assistant-conversation-ux-smoke.mjs
+
+{
+  "checkedAt": "2026-12-01T10:13:08.322Z",
+  "baseUrl": "http://127.0.0.1:5174",
+  "browser": "Google Chrome via Playwright",
+  "realBackend": true,
+  "screenshots": [
+    "desktop-empty.png",
+    "desktop-greeting.png",
+    "desktop-answer.png",
+    "desktop-evidence.png",
+    "desktop-graph.png",
+    "desktop-multiturn.png",
+    "desktop-historical-evidence.png",
+    "desktop-1280x720.png",
+    "tablet-1024x768-graph.png",
+    "mobile-graph-390x844.png",
+    "mobile-answer-390x844.png",
+    "mobile-landscape-640x360.png",
+    "desktop-urgent-synthetic.png",
+    "symptom-navigator-live.png",
+    "symptom-navigator-urgent.png",
+    "desktop-symptom-clarification.png"
+  ],
+  "viewports": {
+    "desktop1440x900": {
+      "message": {
+        "x": 438,
+        "width": 800
+      },
+      "composer": {
+        "x": 438,
+        "width": 800
+      },
+      "panelCount": 0,
+      "columns": "236px 1204px",
+      "aiBorder": "0px",
+      "aiBackground": "rgba(0, 0, 0, 0)"
+    },
+    "desktop1280x720": {
+      "viewport": 1280,
+      "document": 1280
+    },
+    "tablet1024x768": {
+      "viewport": 1024,
+      "document": 1024
+    },
+    "tabletDrawer1024": {
+      "x": 624,
+      "width": 400,
+      "mainWidth": 788,
+      "overlay": "true"
+    },
+    "mobile390x844": {
+      "viewport": 390,
+      "document": 390
+    },
+    "mobileDrawer390": {
+      "x": 0,
+      "width": 390,
+      "mainWidth": 390,
+      "overlay": "true"
+    },
+    "mobileLandscape640x360": {
+      "viewport": 640,
+      "document": 640
+    }
+  },
+  "assertions": [
+    "Desktop empty state has two columns, one composer, and no empty evidence panel",
+    "CH-01 greeting completed without fabricated source/graph controls",
+    "CH-02 actual course backend returned the four chambers with an evidence control (26 visible updates; excerpt fallback may arrive at once)",
+    "UI-01 message and composer share an 800px centered axis; assistant reply has no card border",
+    "UI-06 closing the source panel restores focus to its message action",
+    "KG-01/02 graph tab rendered 5 evidence-backed relations",
+    "CH-03/05 real follow-up kept the first answer selected while its graph panel remained open",
+    "CH-04 opening the first answer citation after a later turn showed the first answer evidence",
+    "UI-03/08 mobile graph drawer fits the viewport, Escape closes it, and focus returns to its trigger",
+    "UI-03 short landscape viewport has no horizontal overflow and keeps the composer reachable",
+    "SAFE-01 synthetic urgent phrase immediately returned the fixed emergency guidance without diagnosis or evidence controls",
+    "UI-07 simulated IME composition/229 Enter did not submit; Shift+Enter inserted a newline",
+    "Desktop sidebar collapses to zero without leaving a blank main column",
+    "SAFE-02 live symptom API returned a source-backed graph relation; the description stayed local and only its canonical allowlist ID reached the association endpoint",
+    "SAFE-03 synthetic urgent symptom description showed fixed emergency guidance before any graph lookup or chat request",
+    "SAFE-04 vague personal symptom returned one local clarification message without model streaming, sources, or 3D actions",
+    "SAFE-05 clarification follow-up returned local educational excerpts instead of a personal diagnosis"
+  ],
+  "citedEvidenceCount": 2,
+  "syntheticScenarios": [
+    "SAFE-01: synthetic current chest pain and difficulty breathing phrase"
+  ],
+  "externalRequests": [],
+  "pageErrors": [],
+  "failedResponses": [],
+  "status": "PASS"
+}

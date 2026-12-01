@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "source.medlineplus_coronary_artery_disease",
+  "title": "Coronary Artery Disease | CAD",
+  "url": "https://medlineplus.gov/coronaryarterydisease.html",
+  "checkedAt": "2026-12-01",
+  "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+  "reviewStatus": "draft",
+  "revision": "0.1",
+  "sections": [
+    {
+      "sectionKey": "what_is_cad",
+      "heading": "什么是冠状动脉疾病",
+      "statementIds": [
+        "statement.cad_is_a_common_type_of_heart_disease",
+        "statement.cad_develops_with_plaque_buildup",
+        "statement.plaque_buildup_narrows_coronary_arteries"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.plaque_buildup",
+        "mechanism.atherosclerosis",
+        "mechanism.coronary_stenosis",
+        "mechanism.reduced_myocardial_perfusion",
+        "anatomy.myocardium"
+      ]
+    },
+    {
+      "sectionKey": "symptoms_and_related_problems",
+      "heading": "症状与相关问题",
+      "statementIds": [
+        "statement.cad_symptoms_vary_and_may_be_absent",
+        "statement.cad_chest_discomfort_may_spread_to_other_areas",
+        "statement.cad_may_be_associated_with_angina_and_other_heart_problems",
+        "statement.angina_is_chest_discomfort_from_reduced_myocardial_flow"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.chest_discomfort",
+        "symptom.neck_pain",
+        "mechanism.reduced_myocardial_perfusion"
+      ]
+    },
+    {
+      "sectionKey": "assessment_and_prevention",
+      "heading": "评估与预防",
+      "statementIds": [
+        "statement.cad_assessment_may_use_tests",
+        "statement.cad_prevention_targets_modifiable_risk_factors"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease"
+      ]
+    },
+    {
+      "sectionKey": "unusual_fatigue",
+      "heading": "不寻常的疲劳",
+      "statementIds": [
+        "statement.chd_may_present_with_unusual_fatigue"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.fatigue"
+      ]
+    }
+  ]
+}

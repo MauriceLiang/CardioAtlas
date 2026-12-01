@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "source.medlineplus_angina",
+  "title": "Angina | Angina Pectoris",
+  "url": "https://medlineplus.gov/angina.html",
+  "checkedAt": "2026-12-01",
+  "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+  "reviewStatus": "draft",
+  "revision": "0.1",
+  "sections": [
+    {
+      "sectionKey": "angina_types",
+      "heading": "心绞痛的类型",
+      "statementIds": [
+        "statement.stable_angina_has_a_pattern_and_eases_with_rest",
+        "statement.unstable_angina_is_an_emergency_warning",
+        "statement.variant_angina_occurs_at_rest"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.chest_discomfort",
+        "mechanism.reduced_myocardial_perfusion"
+      ]
+    },
+    {
+      "sectionKey": "chest_pain_boundary",
+      "heading": "胸部不适的边界",
+      "statementIds": [
+        "statement.not_all_chest_pain_is_angina"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.chest_discomfort"
+      ]
+    }
+  ]
+}

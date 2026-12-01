@@ -14,7 +14,9 @@
 python3 scripts/start-course-demo.py
 ```
 
-这条命令会检查依赖与端口，安装缺失依赖，然后同时启动 FastAPI 和 Vite。它连接你已运行的 Neo4j，不会启动、迁移或写入数据库。浏览器入口：<http://127.0.0.1:5174/>；API 健康检查：<http://127.0.0.1:8001/api/v1/health>。按 `Ctrl+C` 同时停止 API 和前端；Neo4j 保持运行。运行日志保存在脚本打印的临时目录中。密钥只从被 Git 忽略的本机 `.env` 读取，不要提交或截图。
+这条命令会检查依赖与端口，安装缺失依赖，然后同时启动 FastAPI 和 Vite。它连接你已运行的 Neo4j，不会启动、迁移或写入 Neo4j。浏览器入口：<http://127.0.0.1:5174/>；API 健康检查：<http://127.0.0.1:8001/api/v1/health>。按 `Ctrl+C` 同时停止 API 和前端；Neo4j 保持运行。运行日志保存在脚本打印的临时目录中。密钥只从被 Git 忽略的本机 `.env` 读取，不要提交或截图。
+
+问答对话保存在本机 `data/chat/` 的 SQLite 数据库，可在对话列表中删除；浏览器使用本地匿名标识找回会话，不提供跨设备同步。可以描述症状，系统会先追问再给出相关知识；请勿输入姓名、联系方式、病历或检查报告，直接标识在写入前会被移除。
 
 如果 API 健康检查显示图谱或检索未就绪，先确认 Neo4j 正在运行，并按[运维文档](docs/delivery/32_从零复现与部署运维.md)准备数据库、种子和课程索引；启动命令不会改动这些数据。
 
@@ -67,7 +69,7 @@ python3 scripts/start-course-demo.py
 ## 5. P0 技术依赖
 
 - 前端：Vue 3、TypeScript、Vite、Vue Router、Pinia、Three.js、Cytoscape.js、Element Plus（表单/对话框/下拉框等组件优先使用成熟组件）、Lucide icons。
-- 后端：Python 3.11、FastAPI、Pydantic v2、Neo4j Community 5.x、SQLite FTS5，以及可选的本地 FastEmbed/ONNX `BAAI/bge-small-zh-v1.5` + SQLite 精确 cosine/RRF；不调用 embedding API。小型配置驱动的聊天 LLM Adapter 可独立关闭。当前选型及规模边界见 [ADR-009 与 ADR-010](docs/architecture/09_架构决策记录_ADR.md)。
+- 后端：Python 3.11、FastAPI、Pydantic v2、Neo4j Community 5.x、SQLite FTS5，以及可选的本地 FastEmbed/ONNX `BAAI/bge-small-zh-v1.5` + SQLite 精确 cosine 或 FAISS 向量后端 + RRF；不调用 embedding API。小型配置驱动的聊天 LLM Adapter 可独立关闭。当前选型及规模边界见 [ADR-009、ADR-010 与 ADR-011](docs/architecture/09_架构决策记录_ADR.md)。
 - **运行不需要 GPU**；LLM 可配置远端或本地兼容接口。离线时 **P0 的 3D、图谱、症状关联、机制动画、专题讲解应继续可用**；AI 问答明确降级为来源摘录/固定 FAQ，不能伪装成 LLM 已回答。
 - Python、Node/npm、前后端依赖和本机 Neo4j 连接配置均有锁定或明确说明；Python 一键启动器位于 `scripts/start-course-demo.py`。
 
@@ -89,7 +91,7 @@ CARDIOATLAS_DEMO_MODE=true
 
 ## 6. 当前实现与本地启动
 
-截至 2026-11-18，课程版提供 8 个路由、Neo4j 图谱、独立课程 FTS5 索引、固定专题和讲义 API、急症输入拦截及来源摘录。课程展示范围集中记录于 `data/demo/course_content_manifest.json`，100 条底层候选仍全部为 `draft`。M1 Pro/Chrome 的 Metal、拾取、连续课程旅程和六份 A4 PDF 记录见 `docs/delivery/45_课程展示交付阻塞与完成清单.md` 和 `docs/evidence/course-demo/`。启动方式现统一为本机 Neo4j、FastAPI 和 Vite；旧的 G1/生产发布风险记录仅用于未来正式产品评估，不是课程演示的签收门槛。
+截至 2026-12-01，课程版提供 8 个路由、Neo4j 图谱、51 个 chunk 的 FTS5 + FAISS 混合检索、固定专题和讲义 API、急症输入拦截及来源摘录。课程展示范围集中记录于 `data/demo/course_content_manifest.json`，214 条底层候选仍全部为 `draft`；Neo4j 已导入当前语料，FAISS 与 SQLite 回退均可工作。M1 Pro/Chrome 的 Metal、拾取、连续课程旅程和六份 A4 PDF 记录见 `docs/delivery/45_课程展示交付阻塞与完成清单.md` 和 `docs/evidence/`；本轮最终成品证据见 `docs/evidence/final-product-2026-12-01/`。启动方式现统一为本机 Neo4j、FastAPI 和 Vite；旧的 G1/生产发布风险记录仅用于未来正式产品评估，不是课程演示的签收门槛。
 
 2026-11-24 的前端信息架构重构将上述功能整理为五个一级工作区，并把医学百科拆为三个嵌套路由；`/explore` 只承担解剖浏览，血流演示使用独立 `/flow` 深链接。当前分支的浏览器验收结果和截图见 [`docs/evidence/course-demo/2026-11-24-five-workspaces/`](docs/evidence/course-demo/2026-11-24-five-workspaces/)。导航专用测试使用空数据 fixture；同目录另有真实 `course_demo` API/Neo4j 连续旅程、画布拾取、八路由恢复检查和六份新生成的 A4 PDF 证据。当前分支使用 SwiftShader 浏览器，Metal/目标设备性能未复测；所有候选医学内容仍为 `draft`，课程 allowlist 展示不代表正式批准或临床审核。
 
@@ -117,6 +119,26 @@ npm run dev
 ```
 
 打开 `http://127.0.0.1:5174/`。健康接口为 `http://127.0.0.1:8001/api/v1/health`，OpenAPI 为 `http://127.0.0.1:8001/api/v1/openapi.json`。当前种子全部为 `draft`，不能据此宣称医学内容已审校或发布。
+
+### 启用 FAISS 混合检索
+
+向量检索默认关闭。首次启用需要联网下载固定 ONNX 模型（约 95 MB，保存到 gitignored 的 `data/models/`），校验 SHA-256 后构建词法与向量索引：
+
+```bash
+cd backend
+PYTHONPATH=. uv run --locked python -m scripts.prepare_local_embedding_model
+CARDIOATLAS_DEMO_MODE=true VECTOR_SEARCH_ENABLED=true VECTOR_BACKEND=faiss PYTHONPATH=. uv run --locked python -m scripts.build_index
+CARDIOATLAS_DEMO_MODE=true VECTOR_SEARCH_ENABLED=true VECTOR_BACKEND=faiss PYTHONPATH=. uv run --locked python -m scripts.build_vector_index
+```
+
+在本机 `.env` 中设置：
+
+```env
+VECTOR_SEARCH_ENABLED=true
+VECTOR_BACKEND=faiss
+```
+
+重启后端后，健康接口应显示 `vector_search=ready`、`vector_backend=faiss`。FAISS 不可用或索引缺失时自动回退 SQLite 精确 cosine；设置 `VECTOR_BACKEND=sqlite` 可显式使用回退后端。模型、索引和证据说明见 `docs/evidence/final-product-2026-12-01/`。
 
 后端检查（需要本机 Neo4j 配置）：
 

@@ -1,0 +1,458 @@
+{
+  "chunkCount": 51,
+  "lexicalVectorStatus": "not_configured",
+  "hybridVectorStatus": "ready",
+  "indexVersion": "fts5-0020fb050486f3a2",
+  "queries": [
+    {
+      "query": "心脏血管里长了油脂斑块会怎样",
+      "lexical": {
+        "queryMode": "lexical_only",
+        "items": [
+          {
+            "chunkId": "chunk.coronary_vessel_response",
+            "title": "心脏血管对供氧需求的反应",
+            "score": 0.118271,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.plaque_narrowing",
+            "title": "斑块与血管变窄",
+            "score": 0.192243,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.nhlbi_chd_treatment.procedures",
+            "title": "介入与外科治疗",
+            "score": 0.266985,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.plaque_chd_cause",
+            "title": "冠状动脉斑块与冠心病",
+            "score": 0.27178,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.mdpi_jcm_cad_review_2024.diagnostic_imaging",
+            "title": "临床综述：冠心病的多模态影像评估",
+            "score": 0.283524,
+            "matchedModes": [
+              "lexical"
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "queryMode": "hybrid",
+        "items": [
+          {
+            "chunkId": "chunk.plaque_narrowing",
+            "title": "斑块与血管变窄",
+            "score": 0.032522,
+            "matchedModes": [
+              "lexical",
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.coronary_vessel_response",
+            "title": "心脏血管对供氧需求的反应",
+            "score": 0.031778,
+            "matchedModes": [
+              "lexical",
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.plaque_chd_cause",
+            "title": "冠状动脉斑块与冠心病",
+            "score": 0.031754,
+            "matchedModes": [
+              "lexical",
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+            "title": "什么是冠状动脉疾病",
+            "score": 0.015873,
+            "matchedModes": [
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.nhlbi_chd_treatment.procedures",
+            "title": "介入与外科治疗",
+            "score": 0.015873,
+            "matchedModes": [
+              "lexical"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "query": "冠状动脉变窄之后心肌会缺血吗",
+      "lexical": {
+        "queryMode": "lexical_only",
+        "items": [
+          {
+            "chunkId": "chunk.stenosis_flow",
+            "title": "变窄可能影响心肌血流",
+            "score": 0.120171,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+            "title": "什么是冠状动脉疾病",
+            "score": 0.137954,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+            "title": "临床综述：慢性冠脉综合征的血运重建与药物治疗",
+            "score": 0.237855,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.atherosclerosis_definition",
+            "title": "动脉粥样硬化的概念",
+            "score": 0.251324,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.plaque_narrowing",
+            "title": "斑块与血管变窄",
+            "score": 0.26018,
+            "matchedModes": [
+              "lexical"
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "queryMode": "hybrid",
+        "items": [
+          {
+            "chunkId": "chunk.stenosis_flow",
+            "title": "变窄可能影响心肌血流",
+            "score": 0.032787,
+            "matchedModes": [
+              "lexical",
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.coronary_vessel_response",
+            "title": "心脏血管对供氧需求的反应",
+            "score": 0.016129,
+            "matchedModes": [
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+            "title": "什么是冠状动脉疾病",
+            "score": 0.016129,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+            "title": "临床综述：慢性冠脉综合征的血运重建与药物治疗",
+            "score": 0.015873,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+            "title": "其他原因与表现",
+            "score": 0.015873,
+            "matchedModes": [
+              "vector"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "query": "医生会用什么影像看冠脉堵没堵",
+      "lexical": {
+        "queryMode": "lexical_only",
+        "items": [
+          {
+            "chunkId": "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+            "title": "临床综述：慢性冠脉综合征的血运重建与药物治疗",
+            "score": 0.246113,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+            "title": "什么是冠状动脉疾病",
+            "score": 0.263186,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+            "title": "心肌梗死时发生了什么",
+            "score": 0.269312,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+            "title": "评估与预防",
+            "score": 0.318668,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.nhlbi_chd_diagnosis.heart_tests",
+            "title": "冠心病相关检查",
+            "score": 0.370744,
+            "matchedModes": [
+              "lexical"
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "queryMode": "hybrid",
+        "items": [
+          {
+            "chunkId": "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+            "title": "什么是冠状动脉疾病",
+            "score": 0.031754,
+            "matchedModes": [
+              "lexical",
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+            "title": "临床综述：慢性冠脉综合征的血运重建与药物治疗",
+            "score": 0.016393,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.nhlbi_chd_treatment.procedures",
+            "title": "介入与外科治疗",
+            "score": 0.016393,
+            "matchedModes": [
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.stenosis_flow",
+            "title": "变窄可能影响心肌血流",
+            "score": 0.016129,
+            "matchedModes": [
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.mdpi_jcm_cad_review_2024.diagnostic_imaging",
+            "title": "临床综述：冠心病的多模态影像评估",
+            "score": 0.015873,
+            "matchedModes": [
+              "vector"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "query": "胸痛休息一会就好了是什么情况",
+      "lexical": {
+        "queryMode": "lexical_only",
+        "items": [
+          {
+            "chunkId": "chunk.medlineplus_angina.chest_pain_boundary",
+            "title": "胸部不适的边界",
+            "score": 0.189447,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.mdpi_jcm_cad_review_2024.diagnostic_imaging",
+            "title": "临床综述：冠心病的多模态影像评估",
+            "score": 0.230516,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_angina.angina_types",
+            "title": "心绞痛的类型",
+            "score": 0.237226,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+            "title": "什么是冠状动脉疾病",
+            "score": 0.263186,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+            "title": "心肌梗死时发生了什么",
+            "score": 0.269312,
+            "matchedModes": [
+              "lexical"
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "queryMode": "hybrid",
+        "items": [
+          {
+            "chunkId": "chunk.medlineplus_angina.chest_pain_boundary",
+            "title": "胸部不适的边界",
+            "score": 0.032787,
+            "matchedModes": [
+              "lexical",
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_angina.angina_types",
+            "title": "心绞痛的类型",
+            "score": 0.031258,
+            "matchedModes": [
+              "lexical",
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.chd_chest_discomfort",
+            "title": "冠心病相关的胸部表现",
+            "score": 0.016129,
+            "matchedModes": [
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.mdpi_jcm_cad_review_2024.diagnostic_imaging",
+            "title": "临床综述：冠心病的多模态影像评估",
+            "score": 0.016129,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+            "title": "症状与相关问题",
+            "score": 0.015873,
+            "matchedModes": [
+              "vector"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "query": "心梗后怎么做康复",
+      "lexical": {
+        "queryMode": "lexical_only",
+        "items": [
+          {
+            "chunkId": "chunk.medlineplus_cardiac_rehabilitation.rehab_program",
+            "title": "心脏康复项目",
+            "score": 0.259462,
+            "matchedModes": [
+              "lexical"
+            ]
+          },
+          {
+            "chunkId": "chunk.nhlbi_chd_living_with.rehab_and_follow_up",
+            "title": "康复与随访",
+            "score": 0.287091,
+            "matchedModes": [
+              "lexical"
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "queryMode": "hybrid",
+        "items": [
+          {
+            "chunkId": "chunk.medlineplus_cardiac_rehabilitation.rehab_program",
+            "title": "心脏康复项目",
+            "score": 0.032787,
+            "matchedModes": [
+              "lexical",
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.nhlbi_chd_living_with.rehab_and_follow_up",
+            "title": "康复与随访",
+            "score": 0.032258,
+            "matchedModes": [
+              "lexical",
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+            "title": "治疗时机与风险因素",
+            "score": 0.015873,
+            "matchedModes": [
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_heart_attack.heart_attack_treatment",
+            "title": "心肌梗死的治疗概述",
+            "score": 0.015625,
+            "matchedModes": [
+              "vector"
+            ]
+          },
+          {
+            "chunkId": "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+            "title": "其他原因与表现",
+            "score": 0.015385,
+            "matchedModes": [
+              "vector"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

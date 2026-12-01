@@ -1,0 +1,29 @@
+{
+  "result": "PASS",
+  "courseManifestChunkCount": 51,
+  "reviewStatusMutationAllowed": false,
+  "vectorReport": {
+    "vectorVersion": "faiss-dcb696d3ddbc362e",
+    "model": "BAAI/bge-small-zh-v1.5@46fbe35fd437+qzh1",
+    "indexedChunkCount": 51,
+    "backend": "faiss"
+  },
+  "indexedChunkCount": 51,
+  "vectorBackend": "faiss",
+  "queryMode": "hybrid",
+  "resultCount": 5,
+  "matchedModes": [
+    "lexical",
+    "vector"
+  ],
+  "topChunkIds": [
+    "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+    "chunk.stenosis_flow",
+    "chunk.coronary_supply_myocardium",
+    "chunk.coronary_left_right",
+    "chunk.left_coronary_supply"
+  ],
+  "onnxRuntimeTelemetry": "disabled",
+  "embeddingApiRequests": 0,
+  "database": "temporary isolated SQLite"
+}

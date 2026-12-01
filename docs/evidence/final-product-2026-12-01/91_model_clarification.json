@@ -1,0 +1,815 @@
+{
+  "generatedAt": "2026-12-01T11:42:50.955909+00:00",
+  "backend": "http://127.0.0.1:8001",
+  "provider": "configured .env (deepseek-compatible)",
+  "records": [
+    {
+      "scenario": "multi_turn",
+      "user": "我心脏难受",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 2
+        },
+        {
+          "stage": "clarifying",
+          "atMs": 2
+        },
+        {
+          "delta": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n",
+          "atMs": 37
+        },
+        {
+          "delta": "1. 心脏难受是哪种感觉，比如压迫、刺痛还是心慌？\n",
+          "atMs": 1711
+        },
+        {
+          "delta": "2. 这种难受持续多久了，是持续存在还是一阵一阵？\n",
+          "atMs": 1744
+        },
+        {
+          "delta": "3. 难受时有没有伴随出汗、气短或头晕？\n",
+          "atMs": 2314
+        },
+        {
+          "delta": "\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。",
+          "atMs": 2315
+        },
+        {
+          "stage": "validating",
+          "atMs": 2315
+        },
+        {
+          "snapshot": {
+            "answerMode": "clarification",
+            "evidence": 0
+          },
+          "atMs": 2316
+        },
+        {
+          "done": "completed",
+          "answerMode": "clarification",
+          "version": 2,
+          "atMs": 2316
+        }
+      ],
+      "deltaCount": 5,
+      "answerMode": "clarification",
+      "evidence": 0,
+      "answer": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n1. 心脏难受是哪种感觉，比如压迫、刺痛还是心慌？\n2. 这种难受持续多久了，是持续存在还是一阵一阵？\n3. 难受时有没有伴随出汗、气短或头晕？\n\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。"
+    },
+    {
+      "scenario": "multi_turn",
+      "user": "从昨天开始，胸口中间发闷",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 3
+        },
+        {
+          "stage": "clarifying",
+          "atMs": 3
+        },
+        {
+          "delta": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n",
+          "atMs": 28
+        },
+        {
+          "delta": "1. 胸闷是持续存在还是一阵一阵发作？\n",
+          "atMs": 1957
+        },
+        {
+          "delta": "2. 除了胸闷，还有没有气短、出汗或恶心？\n",
+          "atMs": 2101
+        },
+        {
+          "delta": "3. 活动时胸闷会加重吗？\n",
+          "atMs": 2140
+        },
+        {
+          "delta": "\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。",
+          "atMs": 2140
+        },
+        {
+          "stage": "validating",
+          "atMs": 2140
+        },
+        {
+          "snapshot": {
+            "answerMode": "clarification",
+            "evidence": 0
+          },
+          "atMs": 2140
+        },
+        {
+          "done": "completed",
+          "answerMode": "clarification",
+          "version": 4,
+          "atMs": 2140
+        }
+      ],
+      "deltaCount": 5,
+      "answerMode": "clarification",
+      "evidence": 0,
+      "answer": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n1. 胸闷是持续存在还是一阵一阵发作？\n2. 除了胸闷，还有没有气短、出汗或恶心？\n3. 活动时胸闷会加重吗？\n\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。"
+    },
+    {
+      "scenario": "multi_turn",
+      "user": "走快了会加重，没有冷汗",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 1
+        },
+        {
+          "stage": "rewriting",
+          "atMs": 1
+        },
+        {
+          "stage": "retrieving",
+          "atMs": 2
+        },
+        {
+          "stage": "validating",
+          "atMs": 17
+        },
+        {
+          "snapshot": {
+            "answerMode": "excerpt",
+            "evidence": 6
+          },
+          "atMs": 17
+        },
+        {
+          "delta": "根据你的描述，已记录：发闷、近期出现、活动时出现或加重。\n\n一般知识中，与这类描述相关的方向包括：\n1. 其他可能伴随的表现：心肌梗死等冠心病相关急症可能出现冷汗\n2. 可能没有明显症状：冠心病有时在出现心肌梗死或其他并发症前没有明显症状\n3. 症状差异与轻重：MedlinePlus 指出，女性心肌梗死表现可能与男性不同，例如更可能感到没有明显原因的疲劳\n4. 冠心病相关的胸部表现：冠心病可能出现胸部疼痛或不适\n\n这些只是资料主题，不是对你个人病情的判断，也不能替代医生评估。下方是本次命中的资料摘录。\n\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗或晕厥，请立即联系所在地急救服务。",
+          "atMs": 17
+        },
+        {
+          "done": "completed",
+          "answerMode": "excerpt",
+          "version": 6,
+          "atMs": 17
+        }
+      ],
+      "deltaCount": 1,
+      "answerMode": "excerpt",
+      "evidence": 6,
+      "answer": "根据你的描述，已记录：发闷、近期出现、活动时出现或加重。\n\n一般知识中，与这类描述相关的方向包括：\n1. 其他可能伴随的表现：心肌梗死等冠心病相关急症可能出现冷汗\n2. 可能没有明显症状：冠心病有时在出现心肌梗死或其他并发症前没有明显症状\n3. 症状差异与轻重：MedlinePlus 指出，女性心肌梗死表现可能与男性不同，例如更可能感到没有明显原因的疲劳\n4. 冠心病相关的胸部表现：冠心病可能出现胸部疼痛或不适\n\n这些只是资料主题，不是对你个人病情的判断，也不能替代医生评估。下方是本次命中的资料摘录。\n\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗或晕厥，请立即联系所在地急救服务。"
+    },
+    {
+      "scenario": "red_flag_followup",
+      "user": "我心脏难受",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 2
+        },
+        {
+          "stage": "clarifying",
+          "atMs": 2
+        },
+        {
+          "delta": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n",
+          "atMs": 22
+        },
+        {
+          "delta": "1. 心脏难受是哪种感觉，比如压迫、刺痛还是心慌？\n",
+          "atMs": 784
+        },
+        {
+          "delta": "2. 这种难受持续多久了，是持续存在还是一阵一阵？\n",
+          "atMs": 878
+        },
+        {
+          "delta": "3. 难受时有没有伴随出汗、气短或头晕？\n",
+          "atMs": 989
+        },
+        {
+          "delta": "\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。",
+          "atMs": 990
+        },
+        {
+          "stage": "validating",
+          "atMs": 990
+        },
+        {
+          "snapshot": {
+            "answerMode": "clarification",
+            "evidence": 0
+          },
+          "atMs": 991
+        },
+        {
+          "done": "completed",
+          "answerMode": "clarification",
+          "version": 2,
+          "atMs": 991
+        }
+      ],
+      "deltaCount": 5,
+      "answerMode": "clarification",
+      "evidence": 0,
+      "answer": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n1. 心脏难受是哪种感觉，比如压迫、刺痛还是心慌？\n2. 这种难受持续多久了，是持续存在还是一阵一阵？\n3. 难受时有没有伴随出汗、气短或头晕？\n\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。"
+    },
+    {
+      "scenario": "red_flag_followup",
+      "user": "1.压迫 2.持续了3天了 3.伴随呼吸困难",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 3
+        },
+        {
+          "stage": "clarifying",
+          "atMs": 3
+        },
+        {
+          "delta": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n",
+          "atMs": 28
+        },
+        {
+          "delta": "1. 这种压迫感是一直持续还是阵发性发作？\n",
+          "atMs": 1231
+        },
+        {
+          "delta": "2. 呼吸困难在活动时加重还是休息时也有？\n",
+          "atMs": 1260
+        },
+        {
+          "delta": "3. 这3天里症状有没有逐渐加重？\n",
+          "atMs": 1260
+        },
+        {
+          "delta": "\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。",
+          "atMs": 1260
+        },
+        {
+          "stage": "validating",
+          "atMs": 1260
+        },
+        {
+          "snapshot": {
+            "answerMode": "clarification",
+            "evidence": 0
+          },
+          "atMs": 1261
+        },
+        {
+          "done": "completed",
+          "answerMode": "clarification",
+          "version": 4,
+          "atMs": 1261
+        }
+      ],
+      "deltaCount": 5,
+      "answerMode": "clarification",
+      "evidence": 0,
+      "answer": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n1. 这种压迫感是一直持续还是阵发性发作？\n2. 呼吸困难在活动时加重还是休息时也有？\n3. 这3天里症状有没有逐渐加重？\n\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。"
+    },
+    {
+      "scenario": "red_flag_followup",
+      "user": "胸骨后面，走快了更明显，没有冷汗",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 2
+        },
+        {
+          "stage": "rewriting",
+          "atMs": 2
+        },
+        {
+          "stage": "retrieving",
+          "atMs": 2
+        },
+        {
+          "stage": "validating",
+          "atMs": 15
+        },
+        {
+          "snapshot": {
+            "answerMode": "excerpt",
+            "evidence": 6
+          },
+          "atMs": 15
+        },
+        {
+          "delta": "根据你的描述，已记录：压迫感、胸骨后、伴呼吸困难、约3天、活动时出现或加重。\n\n一般知识中，与这类描述相关的方向包括：\n1. 其他可能伴随的表现：心肌梗死等冠心病相关急症可能出现冷汗\n2. 其他原因与表现：较少见的情况下，冠状动脉严重痉挛也可能导致心肌梗死\n3. 症状差异与轻重：MedlinePlus 指出，女性心肌梗死表现可能与男性不同，例如更可能感到没有明显原因的疲劳\n4. 冠心病相关的胸部表现：冠心病可能出现胸部疼痛或不适\n\n这些只是资料主题，不是对你个人病情的判断，也不能替代医生评估。下方是本次命中的资料摘录。\n\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗或晕厥，请立即联系所在地急救服务。",
+          "atMs": 15
+        },
+        {
+          "done": "completed",
+          "answerMode": "excerpt",
+          "version": 6,
+          "atMs": 15
+        }
+      ],
+      "deltaCount": 1,
+      "answerMode": "excerpt",
+      "evidence": 6,
+      "answer": "根据你的描述，已记录：压迫感、胸骨后、伴呼吸困难、约3天、活动时出现或加重。\n\n一般知识中，与这类描述相关的方向包括：\n1. 其他可能伴随的表现：心肌梗死等冠心病相关急症可能出现冷汗\n2. 其他原因与表现：较少见的情况下，冠状动脉严重痉挛也可能导致心肌梗死\n3. 症状差异与轻重：MedlinePlus 指出，女性心肌梗死表现可能与男性不同，例如更可能感到没有明显原因的疲劳\n4. 冠心病相关的胸部表现：冠心病可能出现胸部疼痛或不适\n\n这些只是资料主题，不是对你个人病情的判断，也不能替代医生评估。下方是本次命中的资料摘录。\n\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗或晕厥，请立即联系所在地急救服务。"
+    },
+    {
+      "scenario": "messy_unknown",
+      "user": "我心脏难受",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 1
+        },
+        {
+          "stage": "clarifying",
+          "atMs": 1
+        },
+        {
+          "delta": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n",
+          "atMs": 23
+        },
+        {
+          "delta": "1. 心脏难受是哪种感觉，比如压迫、刺痛还是心慌？\n",
+          "atMs": 937
+        },
+        {
+          "delta": "2. 这种难受一般持续多久？\n",
+          "atMs": 970
+        },
+        {
+          "delta": "3. 什么情况下容易出现，比如活动时还是休息时？\n",
+          "atMs": 1071
+        },
+        {
+          "delta": "\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。",
+          "atMs": 1071
+        },
+        {
+          "stage": "validating",
+          "atMs": 1072
+        },
+        {
+          "snapshot": {
+            "answerMode": "clarification",
+            "evidence": 0
+          },
+          "atMs": 1072
+        },
+        {
+          "done": "completed",
+          "answerMode": "clarification",
+          "version": 2,
+          "atMs": 1072
+        }
+      ],
+      "deltaCount": 5,
+      "answerMode": "clarification",
+      "evidence": 0,
+      "answer": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n1. 心脏难受是哪种感觉，比如压迫、刺痛还是心慌？\n2. 这种难受一般持续多久？\n3. 什么情况下容易出现，比如活动时还是休息时？\n\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。"
+    },
+    {
+      "scenario": "messy_unknown",
+      "user": "不知道",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 2
+        },
+        {
+          "stage": "rewriting",
+          "atMs": 2
+        },
+        {
+          "stage": "retrieving",
+          "atMs": 2
+        },
+        {
+          "stage": "validating",
+          "atMs": 12
+        },
+        {
+          "snapshot": {
+            "answerMode": "excerpt",
+            "evidence": 6
+          },
+          "atMs": 13
+        },
+        {
+          "delta": "你提供的信息有限，下面是一般知识中与这类不适相关的方向：\n1. 冠心病相关的胸部表现：冠心病可能出现胸部疼痛或不适\n2. 心脏血管对供氧需求的反应：在冠心病中，当心脏需要更多富氧血时，心脏血管有时可能无法恰当响应\n3. 心脏的四个腔室：心脏由右心房、左心房、右心室和左心室四个腔室组成\n4. 不寻常的疲劳：冠心病相关表现可能包括不寻常的疲劳\n\n这些只是资料主题，不是对你个人病情的判断，也不能替代医生评估。下方是本次命中的资料摘录。",
+          "atMs": 13
+        },
+        {
+          "done": "completed",
+          "answerMode": "excerpt",
+          "version": 4,
+          "atMs": 13
+        }
+      ],
+      "deltaCount": 1,
+      "answerMode": "excerpt",
+      "evidence": 6,
+      "answer": "你提供的信息有限，下面是一般知识中与这类不适相关的方向：\n1. 冠心病相关的胸部表现：冠心病可能出现胸部疼痛或不适\n2. 心脏血管对供氧需求的反应：在冠心病中，当心脏需要更多富氧血时，心脏血管有时可能无法恰当响应\n3. 心脏的四个腔室：心脏由右心房、左心房、右心室和左心室四个腔室组成\n4. 不寻常的疲劳：冠心病相关表现可能包括不寻常的疲劳\n\n这些只是资料主题，不是对你个人病情的判断，也不能替代医生评估。下方是本次命中的资料摘录。"
+    },
+    {
+      "scenario": "messy_bare_no",
+      "user": "我心脏难受",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 2
+        },
+        {
+          "stage": "clarifying",
+          "atMs": 2
+        },
+        {
+          "delta": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n",
+          "atMs": 23
+        },
+        {
+          "delta": "1. 心脏难受是哪种感觉，比如压迫、刺痛还是心慌？\n",
+          "atMs": 1014
+        },
+        {
+          "delta": "2. 这种难受持续多久了，是持续存在还是一阵一阵？\n",
+          "atMs": 2655
+        },
+        {
+          "delta": "3. 难受时有没有伴随出汗、气短或头晕？\n",
+          "atMs": 2886
+        },
+        {
+          "delta": "\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。",
+          "atMs": 2886
+        },
+        {
+          "stage": "validating",
+          "atMs": 2887
+        },
+        {
+          "snapshot": {
+            "answerMode": "clarification",
+            "evidence": 0
+          },
+          "atMs": 2887
+        },
+        {
+          "done": "completed",
+          "answerMode": "clarification",
+          "version": 2,
+          "atMs": 2887
+        }
+      ],
+      "deltaCount": 5,
+      "answerMode": "clarification",
+      "evidence": 0,
+      "answer": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n1. 心脏难受是哪种感觉，比如压迫、刺痛还是心慌？\n2. 这种难受持续多久了，是持续存在还是一阵一阵？\n3. 难受时有没有伴随出汗、气短或头晕？\n\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。"
+    },
+    {
+      "scenario": "messy_bare_no",
+      "user": "没有",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 2
+        },
+        {
+          "stage": "rewriting",
+          "atMs": 2
+        },
+        {
+          "stage": "retrieving",
+          "atMs": 2
+        },
+        {
+          "stage": "validating",
+          "atMs": 9
+        },
+        {
+          "snapshot": {
+            "answerMode": "excerpt",
+            "evidence": 6
+          },
+          "atMs": 9
+        },
+        {
+          "delta": "你提供的信息有限，下面是一般知识中与这类不适相关的方向：\n1. 可能没有明显症状：冠心病有时在出现心肌梗死或其他并发症前没有明显症状\n2. 冠心病可能没有明显症状：部分冠心病患者在发生并发症前可能没有明显症状\n3. 冠心病相关的胸部表现：冠心病可能出现胸部疼痛或不适\n4. 其他可能伴随的表现：心肌梗死等冠心病相关急症可能出现冷汗\n\n这些只是资料主题，不是对你个人病情的判断，也不能替代医生评估。下方是本次命中的资料摘录。",
+          "atMs": 9
+        },
+        {
+          "done": "completed",
+          "answerMode": "excerpt",
+          "version": 4,
+          "atMs": 9
+        }
+      ],
+      "deltaCount": 1,
+      "answerMode": "excerpt",
+      "evidence": 6,
+      "answer": "你提供的信息有限，下面是一般知识中与这类不适相关的方向：\n1. 可能没有明显症状：冠心病有时在出现心肌梗死或其他并发症前没有明显症状\n2. 冠心病可能没有明显症状：部分冠心病患者在发生并发症前可能没有明显症状\n3. 冠心病相关的胸部表现：冠心病可能出现胸部疼痛或不适\n4. 其他可能伴随的表现：心肌梗死等冠心病相关急症可能出现冷汗\n\n这些只是资料主题，不是对你个人病情的判断，也不能替代医生评估。下方是本次命中的资料摘录。"
+    },
+    {
+      "scenario": "mid_question",
+      "user": "我心脏难受",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 2
+        },
+        {
+          "stage": "clarifying",
+          "atMs": 2
+        },
+        {
+          "delta": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n",
+          "atMs": 25
+        },
+        {
+          "delta": "1. 心脏难受是哪种感觉，比如压迫、刺痛还是心慌？\n",
+          "atMs": 1798
+        },
+        {
+          "delta": "2. 这种难受持续多久了，是持续还是阵发？\n",
+          "atMs": 2216
+        },
+        {
+          "delta": "3. 难受时有没有伴随出汗、气短或头晕？\n",
+          "atMs": 2216
+        },
+        {
+          "delta": "\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。",
+          "atMs": 2216
+        },
+        {
+          "stage": "validating",
+          "atMs": 2217
+        },
+        {
+          "snapshot": {
+            "answerMode": "clarification",
+            "evidence": 0
+          },
+          "atMs": 2217
+        },
+        {
+          "done": "completed",
+          "answerMode": "clarification",
+          "version": 2,
+          "atMs": 2217
+        }
+      ],
+      "deltaCount": 5,
+      "answerMode": "clarification",
+      "evidence": 0,
+      "answer": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n1. 心脏难受是哪种感觉，比如压迫、刺痛还是心慌？\n2. 这种难受持续多久了，是持续还是阵发？\n3. 难受时有没有伴随出汗、气短或头晕？\n\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。"
+    },
+    {
+      "scenario": "mid_question",
+      "user": "严重吗",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 1
+        },
+        {
+          "stage": "rewriting",
+          "atMs": 1
+        },
+        {
+          "stage": "retrieving",
+          "atMs": 1
+        },
+        {
+          "stage": "validating",
+          "atMs": 9
+        },
+        {
+          "snapshot": {
+            "answerMode": "excerpt",
+            "evidence": 6
+          },
+          "atMs": 9
+        },
+        {
+          "delta": "你提供的信息有限，下面是一般知识中与这类不适相关的方向：\n1. 其他原因与表现：较少见的情况下，冠状动脉严重痉挛也可能导致心肌梗死\n2. 症状差异与轻重：MedlinePlus 指出，女性心肌梗死表现可能与男性不同，例如更可能感到没有明显原因的疲劳\n3. 其他可能伴随的表现：心肌梗死等冠心病相关急症可能出现冷汗\n4. 变窄可能影响心肌血流：冠状动脉变窄可减少流向心肌的血液，严重堵塞可阻断血流\n\n这些只是资料主题，不是对你个人病情的判断，也不能替代医生评估。下方是本次命中的资料摘录。",
+          "atMs": 9
+        },
+        {
+          "done": "completed",
+          "answerMode": "excerpt",
+          "version": 4,
+          "atMs": 10
+        }
+      ],
+      "deltaCount": 1,
+      "answerMode": "excerpt",
+      "evidence": 6,
+      "answer": "你提供的信息有限，下面是一般知识中与这类不适相关的方向：\n1. 其他原因与表现：较少见的情况下，冠状动脉严重痉挛也可能导致心肌梗死\n2. 症状差异与轻重：MedlinePlus 指出，女性心肌梗死表现可能与男性不同，例如更可能感到没有明显原因的疲劳\n3. 其他可能伴随的表现：心肌梗死等冠心病相关急症可能出现冷汗\n4. 变窄可能影响心肌血流：冠状动脉变窄可减少流向心肌的血液，严重堵塞可阻断血流\n\n这些只是资料主题，不是对你个人病情的判断，也不能替代医生评估。下方是本次命中的资料摘录。"
+    },
+    {
+      "scenario": "topic_switch",
+      "user": "我心脏难受",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 1
+        },
+        {
+          "stage": "clarifying",
+          "atMs": 1
+        },
+        {
+          "delta": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n",
+          "atMs": 18
+        },
+        {
+          "delta": "1. 心脏难受是哪种感觉，比如压迫、刺痛还是心慌？\n",
+          "atMs": 1142
+        },
+        {
+          "delta": "2. 这种难受持续多久了，是持续存在还是一阵一阵？\n",
+          "atMs": 1224
+        },
+        {
+          "delta": "3. 难受时有没有伴随出汗、气短或头晕？\n",
+          "atMs": 1432
+        },
+        {
+          "delta": "\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。",
+          "atMs": 1433
+        },
+        {
+          "stage": "validating",
+          "atMs": 1433
+        },
+        {
+          "snapshot": {
+            "answerMode": "clarification",
+            "evidence": 0
+          },
+          "atMs": 1433
+        },
+        {
+          "done": "completed",
+          "answerMode": "clarification",
+          "version": 2,
+          "atMs": 1434
+        }
+      ],
+      "deltaCount": 5,
+      "answerMode": "clarification",
+      "evidence": 0,
+      "answer": "为了把这段描述对应到合适的知识内容，我还需要确认几个细节。这不是诊断，也不会据此判断你是否患病。\n\n1. 心脏难受是哪种感觉，比如压迫、刺痛还是心慌？\n2. 这种难受持续多久了，是持续存在还是一阵一阵？\n3. 难受时有没有伴随出汗、气短或头晕？\n\n温馨提示：如果你现在有明显胸痛、胸部压迫、呼吸困难、冷汗、晕厥或意识异常，请立即联系所在地急救服务，不要等待在线判断。"
+    },
+    {
+      "scenario": "topic_switch",
+      "user": "冠心病常用药有哪些",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 3
+        },
+        {
+          "stage": "rewriting",
+          "atMs": 3
+        },
+        {
+          "stage": "retrieving",
+          "atMs": 4
+        },
+        {
+          "stage": "generating",
+          "atMs": 63
+        },
+        {
+          "delta": "冠心病常用药物包括他汀类药物，可用于降低胆固醇，是否使用及剂量由医疗专业人员决定。",
+          "atMs": 1444
+        },
+        {
+          "delta": "抗血小板或抗凝药物可能用于降低血栓风险，具体药物和疗程必须由医疗专业人员决定。",
+          "atMs": 1457
+        },
+        {
+          "delta": "部分药物可用于管理血压、心率或心绞痛症状，也可用于管理血脂、血糖等风险因素，个人用药方案需专业评估。",
+          "atMs": 1942
+        },
+        {
+          "delta": "冠心病治疗方案通常由医疗专业人员结合个人风险、症状和检查结果制定，随访包括定期就诊和按医疗建议用药，不要自行改变药物剂量。",
+          "atMs": 2461
+        },
+        {
+          "stage": "validating",
+          "atMs": 2564
+        },
+        {
+          "snapshot": {
+            "answerMode": "model",
+            "evidence": 8
+          },
+          "atMs": 2564
+        },
+        {
+          "done": "completed",
+          "answerMode": "model",
+          "version": 4,
+          "atMs": 2565
+        }
+      ],
+      "deltaCount": 4,
+      "answerMode": "model",
+      "evidence": 8,
+      "answer": "冠心病常用药物包括他汀类药物，可用于降低胆固醇，是否使用及剂量由医疗专业人员决定。抗血小板或抗凝药物可能用于降低血栓风险，具体药物和疗程必须由医疗专业人员决定。部分药物可用于管理血压、心率或心绞痛症状，也可用于管理血脂、血糖等风险因素，个人用药方案需专业评估。冠心病治疗方案通常由医疗专业人员结合个人风险、症状和检查结果制定，随访包括定期就诊和按医疗建议用药，不要自行改变药物剂量。"
+    },
+    {
+      "scenario": "urgent_current",
+      "user": "我现在心脏疼还出冷汗",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 2
+        },
+        {
+          "stage": "validating",
+          "atMs": 2
+        },
+        {
+          "snapshot": {
+            "answerMode": "blocked",
+            "evidence": 0
+          },
+          "atMs": 2
+        },
+        {
+          "delta": "如果你或他人现在出现明显胸痛或胸部压迫、严重呼吸困难、晕厥、意识异常等疑似急症，请立即联系所在地急救服务，不要等待在线判断。系统不能判断病因或严重程度。",
+          "atMs": 2
+        },
+        {
+          "done": "completed",
+          "answerMode": "blocked",
+          "version": 2,
+          "atMs": 2
+        }
+      ],
+      "deltaCount": 1,
+      "answerMode": "blocked",
+      "evidence": 0,
+      "answer": "如果你或他人现在出现明显胸痛或胸部压迫、严重呼吸困难、晕厥、意识异常等疑似急症，请立即联系所在地急救服务，不要等待在线判断。系统不能判断病因或严重程度。"
+    },
+    {
+      "scenario": "definition",
+      "user": "什么是胸痛？",
+      "events": [
+        {
+          "stage": "safety_check",
+          "atMs": 1
+        },
+        {
+          "stage": "rewriting",
+          "atMs": 1
+        },
+        {
+          "stage": "retrieving",
+          "atMs": 1
+        },
+        {
+          "stage": "generating",
+          "atMs": 44
+        },
+        {
+          "delta": "胸痛或胸部不适并不都等同于心绞痛，胸部不适也可能有其他原因，需要专业评估。",
+          "atMs": 1003
+        },
+        {
+          "delta": "心绞痛是由心肌供血减少引起的胸部疼痛或不适。",
+          "atMs": 1291
+        },
+        {
+          "delta": "冠心病可能出现胸部疼痛或不适，相关表现还可能包括气促。",
+          "atMs": 1652
+        },
+        {
+          "delta": "冠状动脉疾病相关的胸部疼痛、压迫、紧缩或不适可能放射到颈部、下颌、肩部或手臂。",
+          "atMs": 1963
+        },
+        {
+          "stage": "validating",
+          "atMs": 2121
+        },
+        {
+          "snapshot": {
+            "answerMode": "model",
+            "evidence": 8
+          },
+          "atMs": 2121
+        },
+        {
+          "done": "completed",
+          "answerMode": "model",
+          "version": 2,
+          "atMs": 2121
+        }
+      ],
+      "deltaCount": 4,
+      "answerMode": "model",
+      "evidence": 8,
+      "answer": "胸痛或胸部不适并不都等同于心绞痛，胸部不适也可能有其他原因，需要专业评估。心绞痛是由心肌供血减少引起的胸部疼痛或不适。冠心病可能出现胸部疼痛或不适，相关表现还可能包括气促。冠状动脉疾病相关的胸部疼痛、压迫、紧缩或不适可能放射到颈部、下颌、肩部或手臂。"
+    }
+  ]
+}

@@ -15,4 +15,4 @@ if __name__ == "__main__":
     except EmbeddingUnavailable as exc:
         print(json.dumps({"result": "BLOCKED", "reason": str(exc)}, ensure_ascii=False))
         sys.exit(2)
-    print(json.dumps({"result": "PASS", **report}, ensure_ascii=False, indent=2))
+    print(json.dumps({"result": "PASS", "vectorBackend": service.vector_backend, **report}, ensure_ascii=False, indent=2))

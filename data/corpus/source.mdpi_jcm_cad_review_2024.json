@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "source.mdpi_jcm_cad_review_2024",
+  "title": "Clinical Updates in Coronary Artery Disease: A Comprehensive Review",
+  "url": "https://www.mdpi.com/2077-0383/13/16/4600",
+  "checkedAt": "2026-12-01",
+  "licenseNote": "MDPI Journal of Clinical Medicine 开放获取综述，CC BY 4.0；只保存来源元数据与原创中文摘要，不复制原文段落。",
+  "reviewStatus": "draft",
+  "revision": "0.1",
+  "sections": [
+    {
+      "sectionKey": "diagnostic_imaging",
+      "heading": "临床综述：冠心病的多模态影像评估",
+      "statementIds": [
+        "statement.cad_professional_assessment_uses_multimodal_testing",
+        "statement.ccta_evaluates_coronary_anatomy_and_plaque",
+        "statement.cac_scoring_quantifies_coronary_calcium",
+        "statement.stress_imaging_detects_myocardial_ischemia"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "anatomy.coronary_arteries",
+        "anatomy.heart",
+        "anatomy.myocardium",
+        "mechanism.atherosclerosis",
+        "mechanism.reduced_myocardial_perfusion"
+      ]
+    },
+    {
+      "sectionKey": "acs_revascularization",
+      "heading": "临床综述：ACS 的血运重建策略",
+      "statementIds": [
+        "statement.acs_revascularization_strategy_depends_on_presentation_and_anatomy",
+        "statement.primary_pci_is_standard_for_stemi_culprit_lesions",
+        "statement.cardiogenic_shock_is_a_severe_acs_complication"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.coronary_stenosis",
+        "anatomy.coronary_arteries",
+        "anatomy.myocardium",
+        "anatomy.heart",
+        "mechanism.reduced_myocardial_perfusion"
+      ]
+    },
+    {
+      "sectionKey": "ccs_revascularization",
+      "heading": "临床综述：慢性冠脉综合征的血运重建与药物治疗",
+      "statementIds": [
+        "statement.ccs_revascularization_and_medical_therapy_are_individualized",
+        "statement.left_main_revascularization_requires_heart_team_assessment"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.coronary_stenosis",
+        "anatomy.coronary_arteries",
+        "anatomy.myocardium"
+      ]
+    },
+    {
+      "sectionKey": "medical_therapy",
+      "heading": "临床综述：CAD 药物治疗进展",
+      "statementIds": [
+        "statement.pcsk9_inhibitors_lower_ldl_cholesterol",
+        "statement.inclisiran_lowers_ldl_cholesterol",
+        "statement.acs_antithrombotic_therapy_is_individualized",
+        "statement.colchicine_is_studied_as_anti_inflammatory_therapy",
+        "statement.sglt2_inhibitors_have_effects_beyond_glucose_lowering"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.atherosclerosis"
+      ]
+    },
+    {
+      "sectionKey": "devices_and_boundary",
+      "heading": "临床综述：PCI/CABG 新技术与使用边界",
+      "statementIds": [
+        "statement.new_pci_devices_and_techniques_are_evolving",
+        "statement.professional_review_does_not_replace_individual_assessment"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.coronary_stenosis",
+        "anatomy.coronary_arteries"
+      ]
+    }
+  ]
+}

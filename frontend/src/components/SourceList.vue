@@ -8,11 +8,13 @@ const props = withDefaults(defineProps<{
   sources?: Source[]
   label?: string
   showInternalIds?: boolean
+  safeExternalLinks?: boolean
 }>(), {
   sourceIds: () => [],
   sources: () => [],
   label: '查看引用来源',
   showInternalIds: true,
+  safeExternalLinks: false,
 })
 
 type SourceResult = { id: string; source: Source | null; error: string }
@@ -56,6 +58,16 @@ const resolvedSources = computed(() => [
   ...props.sources,
   ...remoteSources.value.flatMap((item) => item.source ? [item.source] : []),
 ])
+
+function safeHref(value: string) {
+  if (!props.safeExternalLinks) return value
+  try {
+    const url = new URL(value)
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : undefined
+  } catch {
+    return undefined
+  }
+}
 </script>
 
 <template>
@@ -65,12 +77,13 @@ const resolvedSources = computed(() => [
     <p v-else-if="!resolvedSources.length && !remoteSources.length" class="source-list-state">当前记录没有可展示的来源。</p>
     <ol v-if="resolvedSources.length" class="source-card-list">
       <li v-for="source in resolvedSources" :key="source.id" class="source-card">
-        <a :href="source.url" target="_blank" rel="noreferrer">{{ source.title }}</a>
+        <a v-if="safeHref(source.url)" :href="safeHref(source.url)" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
+        <span v-else>{{ source.title }}</span>
         <dl>
           <div v-if="showInternalIds"><dt>来源 ID</dt><dd>{{ source.id }}</dd></div>
           <div><dt>引用说明</dt><dd>{{ source.licenseNote }}</dd></div>
           <div v-if="source.checkedAt"><dt>核查日期</dt><dd>{{ source.checkedAt }}</dd></div>
-          <div><dt>原始链接</dt><dd><a :href="source.url" target="_blank" rel="noreferrer">{{ source.url }}</a></dd></div>
+          <div><dt>原始链接</dt><dd><a v-if="safeHref(source.url)" :href="safeHref(source.url)" target="_blank" rel="noopener noreferrer">{{ source.url }}</a><span v-else>未记录安全的网页链接</span></dd></div>
         </dl>
       </li>
     </ol>

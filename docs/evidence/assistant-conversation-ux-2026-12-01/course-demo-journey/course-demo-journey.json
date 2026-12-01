@@ -1,0 +1,63 @@
+{
+  "result": "FAIL",
+  "baseUrl": "http://127.0.0.1:5174",
+  "browser": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "webglRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "headless": true,
+    "launchArgs": [
+      "--enable-webgl",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader"
+    ],
+    "homeModelReadyMs": 2170
+  },
+  "routeSequence": [
+    "/",
+    "/",
+    "/",
+    "/",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas/symptoms",
+    "/atlas/symptoms",
+    "/atlas/symptoms",
+    "/atlas/symptoms",
+    "/graph"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "expectedMissingSourceErrors": [
+    {
+      "path": "/api/v1/catalog/sources/source.ncbi_aorta",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "failedRequests": [],
+  "badResponses": [],
+  "pdfs": [],
+  "steps": [
+    {
+      "id": "home",
+      "status": "PASS",
+      "visibleCourseNotice": true
+    },
+    {
+      "id": "symptom-and-source",
+      "status": "PASS",
+      "sourceHref": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/symptoms"
+    }
+  ],
+  "canvasPickTested": false,
+  "startedAt": "2026-12-01T04:43:35.952Z",
+  "failure": "TimeoutError: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.graph-accessible-group').first().getByRole('button').first() to be visible\u001b[22m\n",
+  "expectedMissingSources": [
+    {
+      "path": "/api/v1/catalog/sources/source.ncbi_aorta",
+      "status": 404
+    }
+  ],
+  "finishedAt": "2026-12-01T04:44:00.275Z",
+  "videoPath": "/Users/maurice/Documents/code/CardioAtlas/docs/evidence/assistant-conversation-ux-2026-12-01/course-demo-journey/video/page@12da59da28a4734cba60abb988703728.webm"
+}

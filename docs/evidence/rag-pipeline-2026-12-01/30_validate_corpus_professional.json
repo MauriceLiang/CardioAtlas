@@ -1,0 +1,121 @@
+{
+  "result": "PASS",
+  "errors": [],
+  "documentCount": 10,
+  "documents": [
+    {
+      "sourceId": "source.mdpi_jcm_cad_review_2024",
+      "sectionCount": 5,
+      "statementCount": 16,
+      "entityCount": 7,
+      "chunkIds": [
+        "chunk.mdpi_jcm_cad_review_2024.diagnostic_imaging",
+        "chunk.mdpi_jcm_cad_review_2024.acs_revascularization",
+        "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+        "chunk.mdpi_jcm_cad_review_2024.medical_therapy",
+        "chunk.mdpi_jcm_cad_review_2024.devices_and_boundary"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_angina",
+      "sectionCount": 2,
+      "statementCount": 4,
+      "entityCount": 3,
+      "chunkIds": [
+        "chunk.medlineplus_angina.angina_types",
+        "chunk.medlineplus_angina.chest_pain_boundary"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_cardiac_rehabilitation",
+      "sectionCount": 1,
+      "statementCount": 2,
+      "entityCount": 2,
+      "chunkIds": [
+        "chunk.medlineplus_cardiac_rehabilitation.rehab_program"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "sectionCount": 4,
+      "statementCount": 10,
+      "entityCount": 9,
+      "chunkIds": [
+        "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+        "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+        "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+        "chunk.medlineplus_coronary_artery_disease.unusual_fatigue"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_heart_attack",
+      "sectionCount": 6,
+      "statementCount": 12,
+      "entityCount": 12,
+      "chunkIds": [
+        "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+        "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+        "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+        "chunk.medlineplus_heart_attack.additional_symptoms",
+        "chunk.medlineplus_heart_attack.heart_attack_treatment",
+        "chunk.medlineplus_heart_attack.symptom_variation"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_causes",
+      "sectionCount": 1,
+      "statementCount": 2,
+      "entityCount": 2,
+      "chunkIds": [
+        "chunk.nhlbi_chd_causes.risk_factors"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_diagnosis",
+      "sectionCount": 1,
+      "statementCount": 4,
+      "entityCount": 3,
+      "chunkIds": [
+        "chunk.nhlbi_chd_diagnosis.heart_tests"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_living_with",
+      "sectionCount": 2,
+      "statementCount": 3,
+      "entityCount": 2,
+      "chunkIds": [
+        "chunk.nhlbi_chd_living_with.rehab_and_follow_up",
+        "chunk.nhlbi_chd_living_with.lifestyle_management"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_symptoms",
+      "sectionCount": 2,
+      "statementCount": 4,
+      "entityCount": 4,
+      "chunkIds": [
+        "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+        "chunk.nhlbi_chd_symptoms.silent_chd"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_treatment",
+      "sectionCount": 4,
+      "statementCount": 11,
+      "entityCount": 4,
+      "chunkIds": [
+        "chunk.nhlbi_chd_treatment.treatment_overview",
+        "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+        "chunk.nhlbi_chd_treatment.procedures",
+        "chunk.nhlbi_chd_treatment.medicines_overview"
+      ]
+    }
+  ],
+  "existingChunkCount": 46,
+  "reviewStatusCounts": {
+    "draft": 136
+  },
+  "reviewStatusMutationAllowed": false,
+  "note": "本校验只检查结构与来源链；语料保持 draft，不代表医学审核或临床批准。"
+}

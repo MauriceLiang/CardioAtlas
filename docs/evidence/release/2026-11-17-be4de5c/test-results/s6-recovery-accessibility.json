@@ -1,6 +1,6 @@
 {
   "result": "PASS",
-  "timestamp": "2026-11-17T15:18:30.577Z",
+  "timestamp": "2026-12-01T12:44:35.245Z",
   "baseUrl": "http://127.0.0.1:5174",
   "routeResults": [
     {
@@ -13,8 +13,8 @@
         "dampingEnabled": false
       },
       "accessibility": {
-        "h1Count": 1,
-        "visibleControlCount": 11,
+        "headingCount": 2,
+        "visibleControlCount": 9,
         "unnamedControls": [],
         "imagesWithoutAlt": [],
         "documentWidth": 1440,
@@ -25,8 +25,8 @@
           "isBody": false
         },
         "keyboardTraversal": {
-          "visibleControls": 11,
-          "reachedControls": 11,
+          "visibleControls": 9,
+          "reachedControls": 9,
           "complete": true
         }
       },
@@ -40,8 +40,8 @@
       "recoveredAfter": "visual manifest retry",
       "attempts": 2,
       "accessibility": {
-        "h1Count": 1,
-        "visibleControlCount": 24,
+        "headingCount": 1,
+        "visibleControlCount": 16,
         "unnamedControls": [],
         "imagesWithoutAlt": [],
         "documentWidth": 1440,
@@ -52,19 +52,19 @@
           "isBody": false
         },
         "keyboardTraversal": {
-          "visibleControls": 24,
-          "reachedControls": 24,
+          "visibleControls": 16,
+          "reachedControls": 16,
           "complete": true
         }
       }
     },
     {
-      "route": "/symptoms",
+      "route": "/atlas/symptoms",
       "recoveredAfter": "/api/v1/symptoms retry",
       "attempts": 2,
       "accessibility": {
-        "h1Count": 1,
-        "visibleControlCount": 9,
+        "headingCount": 2,
+        "visibleControlCount": 15,
         "unnamedControls": [],
         "imagesWithoutAlt": [],
         "documentWidth": 1440,
@@ -75,31 +75,8 @@
           "isBody": false
         },
         "keyboardTraversal": {
-          "visibleControls": 9,
-          "reachedControls": 9,
-          "complete": true
-        }
-      }
-    },
-    {
-      "route": "/mechanism",
-      "recoveredAfter": "/api/v1/mechanisms retry",
-      "attempts": 2,
-      "accessibility": {
-        "h1Count": 1,
-        "visibleControlCount": 9,
-        "unnamedControls": [],
-        "imagesWithoutAlt": [],
-        "documentWidth": 1440,
-        "viewportWidth": 1440,
-        "firstTabStop": {
-          "tag": "a",
-          "name": "CardioAtlas 首页",
-          "isBody": false
-        },
-        "keyboardTraversal": {
-          "visibleControls": 9,
-          "reachedControls": 9,
+          "visibleControls": 15,
+          "reachedControls": 15,
           "complete": true
         }
       }
@@ -109,7 +86,53 @@
       "recoveredAfter": "/api/v1/catalog/entities retry",
       "attempts": 2,
       "accessibility": {
-        "h1Count": 1,
+        "headingCount": 8,
+        "visibleControlCount": 37,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "CardioAtlas 首页",
+          "isBody": false
+        },
+        "keyboardTraversal": {
+          "visibleControls": 37,
+          "reachedControls": 37,
+          "complete": true
+        }
+      }
+    },
+    {
+      "route": "/graph",
+      "recoveredAfter": "/api/v1/graph/stats retry",
+      "attempts": 2,
+      "accessibility": {
+        "headingCount": 4,
+        "visibleControlCount": 10,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "CardioAtlas 首页",
+          "isBody": false
+        },
+        "keyboardTraversal": {
+          "visibleControls": 8,
+          "reachedControls": 8,
+          "complete": true
+        }
+      }
+    },
+    {
+      "route": "/atlas/topics",
+      "recoveredAfter": "/api/v1/present/topics retry",
+      "attempts": 2,
+      "accessibility": {
+        "headingCount": 2,
         "visibleControlCount": 12,
         "unnamedControls": [],
         "imagesWithoutAlt": [],
@@ -128,58 +151,12 @@
       }
     },
     {
-      "route": "/graph",
-      "recoveredAfter": "/api/v1/graph/stats retry",
-      "attempts": 2,
-      "accessibility": {
-        "h1Count": 1,
-        "visibleControlCount": 13,
-        "unnamedControls": [],
-        "imagesWithoutAlt": [],
-        "documentWidth": 1440,
-        "viewportWidth": 1440,
-        "firstTabStop": {
-          "tag": "a",
-          "name": "CardioAtlas 首页",
-          "isBody": false
-        },
-        "keyboardTraversal": {
-          "visibleControls": 13,
-          "reachedControls": 13,
-          "complete": true
-        }
-      }
-    },
-    {
-      "route": "/present",
-      "recoveredAfter": "/api/v1/present/topics retry",
-      "attempts": 2,
-      "accessibility": {
-        "h1Count": 1,
-        "visibleControlCount": 9,
-        "unnamedControls": [],
-        "imagesWithoutAlt": [],
-        "documentWidth": 1440,
-        "viewportWidth": 1440,
-        "firstTabStop": {
-          "tag": "a",
-          "name": "CardioAtlas 首页",
-          "isBody": false
-        },
-        "keyboardTraversal": {
-          "visibleControls": 9,
-          "reachedControls": 9,
-          "complete": true
-        }
-      }
-    },
-    {
       "route": "/assistant",
-      "recoveredAfter": "explain retry",
+      "recoveredAfter": "chat turn retry",
       "attempts": 2,
       "accessibility": {
-        "h1Count": 1,
-        "visibleControlCount": 15,
+        "headingCount": 2,
+        "visibleControlCount": 22,
         "unnamedControls": [],
         "imagesWithoutAlt": [],
         "documentWidth": 1440,
@@ -190,8 +167,8 @@
           "isBody": false
         },
         "keyboardTraversal": {
-          "visibleControls": 15,
-          "reachedControls": 15,
+          "visibleControls": 22,
+          "reachedControls": 22,
           "complete": true
         }
       }
@@ -200,12 +177,12 @@
   "refreshedRoutes": [
     "/",
     "/explore",
-    "/symptoms",
-    "/mechanism",
+    "/flow?mode=coronary&phase=coronary-arterial-supply",
     "/atlas",
+    "/atlas/symptoms",
+    "/atlas/topics",
     "/graph",
-    "/assistant",
-    "/present"
+    "/assistant"
   ],
   "historyNavigation": [
     "home → explore",
@@ -226,10 +203,6 @@
       "status": 503
     },
     {
-      "path": "/api/v1/mechanisms",
-      "status": 503
-    },
-    {
       "path": "/api/v1/catalog/entities",
       "status": 503
     },
@@ -242,10 +215,12 @@
       "status": 503
     },
     {
-      "path": "/api/v1/assistant/explain",
+      "path": "/api/v1/chat/sessions/05e1eadb-c01e-4f72-9dd5-28ab0dd4fa96/messages",
       "status": 503
     }
   ],
+  "expectedMissingSourceErrors": [],
+  "notFoundResponses": [],
   "mobileWidths": [
     {
       "path": "/",
@@ -258,17 +233,22 @@
       "document": 390
     },
     {
-      "path": "/symptoms",
-      "viewport": 390,
-      "document": 390
-    },
-    {
-      "path": "/mechanism",
+      "path": "/flow?mode=coronary&phase=coronary-arterial-supply",
       "viewport": 390,
       "document": 390
     },
     {
       "path": "/atlas",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/atlas/symptoms",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/atlas/topics",
       "viewport": 390,
       "document": 390
     },
@@ -281,14 +261,11 @@
       "path": "/assistant",
       "viewport": 390,
       "document": 390
-    },
-    {
-      "path": "/present",
-      "viewport": 390,
-      "document": 390
     }
   ],
   "uncaughtErrors": [],
+  "consoleErrors": [],
+  "expectedFailureConsoleErrorCount": 7,
   "externalRequests": 0,
   "scope": "accessible names/headings/alt, Tab traversal of all detected visible controls, and reduced-motion damping behavior; not a full WCAG audit"
 }

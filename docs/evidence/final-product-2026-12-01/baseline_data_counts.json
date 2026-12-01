@@ -1,0 +1,32 @@
+{
+  "sources": {
+    "count": 23,
+    "reviewStatus": {
+      "draft": 23
+    }
+  },
+  "statements": {
+    "count": 87,
+    "reviewStatus": {
+      "draft": 87
+    }
+  },
+  "entities": {
+    "count": 26,
+    "reviewStatus": {
+      "draft": 26
+    }
+  },
+  "relations": {
+    "count": 23,
+    "reviewStatus": {
+      "draft": 23
+    }
+  },
+  "chunks": {
+    "count": 51,
+    "reviewStatus": {
+      "draft": 51
+    }
+  }
+}

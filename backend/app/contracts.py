@@ -349,7 +349,7 @@ class ExplainCitation(StrictContract):
 
 class ExplainResult(StrictContract):
     status: Literal["ok", "degraded", "blocked", "insufficient_evidence"]
-    answerMode: Literal["model", "excerpt", "blocked", "none"]
+    answerMode: Literal["model", "excerpt", "blocked", "none", "clarification"]
     answer: str
     citations: list[ExplainCitation]
     evidence: list[Evidence]
@@ -378,7 +378,7 @@ class ChatSessionSummary(StrictContract):
     createdAt: datetime
     updatedAt: datetime
     version: int = Field(ge=0)
-    persist: Literal[False] = False
+    persist: bool = False
 
 
 class ChatSessionData(ChatSessionSummary):

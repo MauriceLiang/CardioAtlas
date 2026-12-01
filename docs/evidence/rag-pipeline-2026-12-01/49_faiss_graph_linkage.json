@@ -1,0 +1,130 @@
+{
+  "vectorBackend": "faiss",
+  "vectorStatus": "ready",
+  "graphConfigured": true,
+  "neo4jVersion": "2026.10.2",
+  "question": "冠状动脉给心肌供血吗",
+  "queryMode": "hybrid",
+  "personal": false,
+  "evidenceCount": 6,
+  "evidence": [
+    {
+      "chunkId": "chunk.coronary_supply_myocardium",
+      "matchedModes": [
+        "lexical",
+        "vector"
+      ],
+      "entityIds": [
+        "anatomy.coronary_arteries",
+        "anatomy.myocardium"
+      ],
+      "statementIds": [
+        "statement.coronary_arteries_supply_myocardium"
+      ]
+    },
+    {
+      "chunkId": "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+      "matchedModes": [
+        "lexical",
+        "vector"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.chest_discomfort",
+        "symptom.neck_pain",
+        "mechanism.reduced_myocardial_perfusion"
+      ],
+      "statementIds": [
+        "statement.cad_symptoms_vary_and_may_be_absent",
+        "statement.cad_chest_discomfort_may_spread_to_other_areas",
+        "statement.cad_may_be_associated_with_angina_and_other_heart_problems",
+        "statement.angina_is_chest_discomfort_from_reduced_myocardial_flow"
+      ]
+    },
+    {
+      "chunkId": "chunk.right_coronary_supply",
+      "matchedModes": [
+        "lexical",
+        "vector"
+      ],
+      "entityIds": [
+        "anatomy.right_coronary_artery",
+        "anatomy.right_atrium",
+        "anatomy.left_ventricle",
+        "anatomy.right_ventricle"
+      ],
+      "statementIds": [
+        "statement.right_coronary_supply"
+      ]
+    },
+    {
+      "chunkId": "chunk.left_coronary_supply",
+      "matchedModes": [
+        "vector"
+      ],
+      "entityIds": [
+        "anatomy.left_coronary_artery",
+        "anatomy.left_atrium",
+        "anatomy.left_ventricle",
+        "anatomy.interventricular_septum"
+      ],
+      "statementIds": [
+        "statement.left_coronary_supply"
+      ]
+    },
+    {
+      "chunkId": "chunk.coronary_left_right",
+      "matchedModes": [
+        "lexical"
+      ],
+      "entityIds": [
+        "anatomy.coronary_arteries",
+        "anatomy.left_coronary_artery",
+        "anatomy.right_coronary_artery"
+      ],
+      "statementIds": [
+        "statement.left_and_right_coronary_arteries"
+      ]
+    }
+  ],
+  "relatedEntityIds": [
+    "anatomy.coronary_arteries",
+    "anatomy.myocardium",
+    "condition.coronary_heart_disease",
+    "symptom.chest_discomfort",
+    "symptom.neck_pain",
+    "mechanism.reduced_myocardial_perfusion",
+    "anatomy.right_coronary_artery",
+    "anatomy.right_atrium",
+    "anatomy.left_ventricle",
+    "anatomy.right_ventricle",
+    "anatomy.left_coronary_artery",
+    "anatomy.left_atrium",
+    "anatomy.interventricular_septum"
+  ],
+  "subgraphNodeCount": 4,
+  "subgraphEdgeCount": 3,
+  "subgraphEdges": [
+    {
+      "id": "rel.coronary_arteries_supply_myocardium",
+      "type": "SUPPLIES",
+      "fromId": "anatomy.coronary_arteries",
+      "toId": "anatomy.myocardium",
+      "statementId": "statement.coronary_arteries_supply_myocardium"
+    },
+    {
+      "id": "rel.left_coronary_part_of_coronary_arteries",
+      "type": "PART_OF",
+      "fromId": "anatomy.left_coronary_artery",
+      "toId": "anatomy.coronary_arteries",
+      "statementId": "statement.left_and_right_coronary_arteries"
+    },
+    {
+      "id": "rel.right_coronary_part_of_coronary_arteries",
+      "type": "PART_OF",
+      "fromId": "anatomy.right_coronary_artery",
+      "toId": "anatomy.coronary_arteries",
+      "statementId": "statement.left_and_right_coronary_arteries"
+    }
+  ]
+}

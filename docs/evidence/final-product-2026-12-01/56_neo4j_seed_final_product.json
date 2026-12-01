@@ -1,0 +1,16 @@
+{
+  "neo4j": {
+    "version": "2026.10.2",
+    "edition": "community"
+  },
+  "result": "PASS",
+  "seedHash": "cb57bfffb7b2784fbfbc4c36fb995824201f4fa6f5418e1bb29d6c7423a7a1cf",
+  "graphVersion": "graph-cb57bfffb7b2",
+  "sourceCount": 23,
+  "statementCount": 87,
+  "entityCount": 26,
+  "relationCount": 23,
+  "reviewStatusCounts": {
+    "draft": 159
+  }
+}
