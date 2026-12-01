@@ -69,6 +69,8 @@ Content-Type: application/json
 
 安全响应不调用 LLM，不以“根据你的症状可能 XX%”作判断；所在地区不明确，不写固定急救号码。
 
+问答用于一般医学知识学习。症状描述可直接输入：信息不足时由受控模型追问（不诊断、不给出概率或分诊），急救描述返回固定急症提示。普通对话与去标识后的症状描述保存在本地 SQLite，可查询、重命名与删除；邮箱、电话、证件号等直接标识在写入前替换为 `[已移除]`，急症消息不保存原文。`answerMode=clarification` 不检索、不显示来源或 3D 动作。
+
 ## 5. 错误码和状态
 
 | 码 | HTTP | 处理 |
@@ -91,6 +93,7 @@ Content-Type: application/json
 
 - 19 个契约操作均已注册并由 `scripts.verify_openapi_contract` 检查；实现路径不等于医学 happy path 验收。
 - `/retrieval/search` 实现 SQLite FTS5 与可选本地 FastEmbed/ONNX embedding + SQLite 精确 cosine/RRF；向量开关默认关闭。正式 approved chunk 数仍为 0，课程 manifest 的本地混合检索已通过隔离 smoke test；真实 QA 语料召回尚未评测。
+- 2026-12-01：新增可选 FAISS `IndexFlatIP` 后端（`VECTOR_BACKEND=faiss`），SQLite 精确 cosine 保留为回退；课程 51 个 chunk 的 FAISS 混合检索与 Neo4j 图谱联动已验证。
 - `/assistant/explain` 实现安全拦截、证据约束 Provider 和明确降级；LLM 默认 disabled，当前没有真实 Provider 调用。无证据返回 `insufficient_evidence`。
 - 用户已决定参数/Schema 校验错误统一使用 HTTP 422；OpenAPI 与 FastAPI 请求 schema 已对齐。
 - 症状/场景/宣教当前没有 approved 内容；`CONTENT_NOT_APPROVED` 或 `NOT_FOUND` 按资源是否存在返回，空列表只代表没有可发布内容。

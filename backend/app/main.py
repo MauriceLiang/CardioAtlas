@@ -21,6 +21,7 @@ from app.assets import ASSET_MANIFEST_PATH, MESH_MAP_PATH, verify_model_asset
 from app.assistant import InvalidGeneration, validate_generation
 from app.chat.intents import ChatIntent
 from app.chat.orchestrator import (
+    answer_clarification,
     answer_early,
     classify_turn,
     generate_answer,
@@ -32,6 +33,7 @@ from app.chat.store import (
     ChatSessionConflict,
     ChatSessionNotFound,
     ChatSessionStore,
+    PersistentChatSessionStore,
     ChatVersionConflict,
 )
 from app.content import ContentCatalog
@@ -78,7 +80,7 @@ from app.contracts import (
 from app.graph import GraphRepository, Neo4jError, load_graph_version, load_seed_data
 from app.provider import OpenAICompatibleProvider, ProviderError
 from app.retrieval import IndexUnavailable, RetrievalService
-from app.safety import SafetyIntent, classify_question
+from app.safety import SafetyIntent, classify_question, contains_sensitive_chat_input, redact_direct_identifiers
 
 API_PREFIX = "/api/v1"
 SCHEMA_VERSION = "1.3.0"
@@ -109,8 +111,11 @@ async def lifespan(application: FastAPI):
     application.state.retrieval_service = None
     application.state.retrieval_status = "unavailable"
     application.state.vector_search_status = "not_configured"
+    application.state.vector_backend = "none"
+    application.state.vector_fallback_reason = None
     application.state.llm_provider = OpenAICompatibleProvider.from_env()
-    application.state.chat_session_store = ChatSessionStore()
+    chat_db = os.getenv("CHAT_DATABASE_PATH", "").strip() or str(Path(__file__).resolve().parents[2] / "data/chat/cardioatlas-chat.sqlite3")
+    application.state.chat_session_store = PersistentChatSessionStore(chat_db)
     if repository is not None:
         try:
             repository.verify()
@@ -128,6 +133,8 @@ async def lifespan(application: FastAPI):
             "ready" if application.state.retrieval_service.approved_chunk_count else "empty"
         )
         application.state.vector_search_status = application.state.retrieval_service.vector_search_status
+        application.state.vector_backend = application.state.retrieval_service.vector_backend
+        application.state.vector_fallback_reason = application.state.retrieval_service.vector_fallback_reason
     except (IndexUnavailable, OSError, ValueError):
         logger.warning("Approved-content retrieval index is unavailable")
     try:
@@ -135,6 +142,7 @@ async def lifespan(application: FastAPI):
     finally:
         if application.state.graph_repository is not None:
             application.state.graph_repository.close()
+        application.state.chat_session_store.close()
 
 app = FastAPI(
     title="CardioAtlas API",
@@ -237,8 +245,10 @@ def _health_data(request: Request) -> HealthData:
             "visual_asset": asset_state,
             "retrieval": getattr(request.app.state, "retrieval_status", "unavailable"),
             "vector_search": getattr(request.app.state, "vector_search_status", "not_configured"),
+            "vector_backend": getattr(request.app.state, "vector_backend", "none"),
+            "vector_fallback": getattr(request.app.state, "vector_fallback_reason", None) or "",
             "llm": getattr(getattr(request.app.state, "llm_provider", None), "status", "disabled"),
-            "chat_sessions": "ephemeral",
+            "chat_sessions": "persistent" if isinstance(getattr(request.app.state, "chat_session_store", None), PersistentChatSessionStore) else "ephemeral",
             "web_retrieval": _optional_service_status("WEB_RETRIEVAL_ENABLED"),
             "rerank": _optional_service_status("RERANK_ENABLED"),
         },
@@ -425,6 +435,7 @@ async def _stream_chat_turn(
     message_id = turn["userMessageId"]
     active_turn = turn["activeTurn"]
     seq = 0
+    streamed_answer_parts: list[str] = []
 
     def event(name: str, **data: Any) -> str:
         nonlocal seq
@@ -461,8 +472,9 @@ async def _stream_chat_turn(
             return
         if assistant.get("snapshot"):
             yield event("evidence", snapshot=assistant["snapshot"])
-        if assistant.get("content"):
-            yield event("delta", text=assistant["content"])
+        assistant_content = assistant.get("content", "")
+        if assistant_content:
+            yield event("delta", text=assistant_content)
         yield event("done", status=assistant["status"], answerMode=(assistant.get("snapshot") or {}).get("answerMode", "none"), version=store.get(client_id, session_id)["version"], message=assistant)
         return
 
@@ -478,6 +490,57 @@ async def _stream_chat_turn(
         classification = classify_turn(payload.content, prior_messages)
         store.update_user_intent(client_id, session_id, message_id, classification.intent.value)
         snapshot = answer_early(classification)
+        if turn.get("protectedInput") and classification.intent == ChatIntent.URGENT:
+            snapshot = answer_early(classification)
+        provider = getattr(request.app.state, "llm_provider", None)
+
+        if (
+            snapshot is None
+            and classification.intent == ChatIntent.SYMPTOM_INFORMATION
+            and classification.needs_clarification
+        ):
+            yield event("stage", stage="clarifying")
+            clarification_queue: asyncio.Queue[str] = asyncio.Queue()
+
+            async def queue_clarification_delta(text: str) -> None:
+                await clarification_queue.put(text)
+
+            clarification_task = asyncio.create_task(
+                _run_chat_async_work(
+                    request,
+                    active_turn,
+                    answer_clarification,
+                    classification,
+                    payload.content,
+                    provider,
+                    queue_clarification_delta,
+                )
+            )
+            try:
+                while not clarification_task.done() or not clarification_queue.empty():
+                    try:
+                        text = await asyncio.wait_for(clarification_queue.get(), timeout=0.05)
+                    except asyncio.TimeoutError:
+                        continue
+                    streamed_answer_parts.append(text)
+                    yield event("delta", text=text)
+                clarification, failure = await clarification_task
+            finally:
+                if not clarification_task.done():
+                    active_turn.cancel_requested.set()
+            if failure == "cancelled":
+                snapshot = _cancelled_chat_result()
+                completed = store.complete_turn(
+                    client_id, session_id, request_id, snapshot["answer"], classification.intent.value,
+                    snapshot, status="cancelled",
+                )
+                if completed:
+                    yield event("done", status="cancelled", answerMode="none", version=completed["session"]["version"], message=completed["message"])
+                return
+            if failure == "timeout" or clarification is None:
+                snapshot = _failed_chat_result("追问生成超时，系统没有生成医学结论。请稍后重试。")
+            else:
+                snapshot = clarification
 
         if snapshot is None:
             yield event("stage", stage="rewriting")
@@ -486,7 +549,7 @@ async def _stream_chat_turn(
             if retrieval_service is None:
                 snapshot = _failed_chat_result("教学知识检索当前不可用；系统没有生成医学解释。")
                 provider_question = payload.content
-                personal = classification.intent in {ChatIntent.SYMPTOM_INFORMATION, ChatIntent.MEDICATION_OR_DIAGNOSIS_REQUEST}
+                personal = True
             else:
                 retrieval_result, failure = await _run_chat_work(
                     request,
@@ -518,22 +581,54 @@ async def _stream_chat_turn(
                 else:
                     snapshot, provider_question, personal = retrieval_result
 
-            provider = getattr(request.app.state, "llm_provider", None)
             if (
                 snapshot.get("evidence")
                 and not personal
                 and provider is not None
                 and getattr(provider, "enabled", False)
             ):
+                provider_stream = getattr(provider, "generate_stream_async", None)
                 yield event("stage", stage="generating")
-                generated, failure = await _run_chat_async_work(
-                    request,
-                    active_turn,
-                    generate_answer_async,
-                    snapshot,
-                    provider_question,
-                    provider,
-                )
+                if callable(provider_stream):
+                    delta_queue: asyncio.Queue[str] = asyncio.Queue()
+
+                    async def queue_verified_part(text: str) -> None:
+                        await delta_queue.put(text)
+
+                    generation_task = asyncio.create_task(
+                        _run_chat_async_work(
+                            request,
+                            active_turn,
+                            generate_answer_async,
+                            snapshot,
+                            provider_question,
+                            provider,
+                            queue_verified_part,
+                        )
+                    )
+                    try:
+                        while not generation_task.done() or not delta_queue.empty():
+                            try:
+                                text = await asyncio.wait_for(delta_queue.get(), timeout=0.05)
+                            except asyncio.TimeoutError:
+                                continue
+                            streamed_answer_parts.append(text)
+                            yield event("delta", text=text)
+                        generated, failure = await generation_task
+                    finally:
+                        if not generation_task.done():
+                            active_turn.cancel_requested.set()
+                            # Let the work supervisor cancel and close the provider request.
+                            await generation_task
+                else:
+                    generated, failure = await _run_chat_async_work(
+                        request,
+                        active_turn,
+                        generate_answer_async,
+                        snapshot,
+                        provider_question,
+                        provider,
+                    )
                 if failure == "cancelled":
                     snapshot = _cancelled_chat_result()
                     completed = store.complete_turn(
@@ -571,7 +666,15 @@ async def _stream_chat_turn(
             return
         snapshot = completed["message"]["snapshot"]
         yield event("evidence", snapshot=snapshot)
-        if assistant_content:
+        answer_mode = (snapshot or {}).get("answerMode", "none")
+        streamed_answer = "".join(streamed_answer_parts)
+        if streamed_answer and streamed_answer != assistant_content:
+            # Discard partial model text if final citation/metadata validation fails.
+            yield event("reset")
+            streamed_answer = ""
+        if not streamed_answer and assistant_content:
+            # Only provider-generated, individually validated answer parts stream live.
+            # Fixed safety copy and stored excerpts are emitted as complete text.
             yield event("delta", text=assistant_content)
         yield event(
             "done",
@@ -959,6 +1062,8 @@ def create_chat_session(
     x_chat_client: str = Header(alias="X-Chat-Client"),
 ) -> SuccessEnvelope[ChatSessionResponse]:
     client_id = _chat_client_id(x_chat_client)
+    if payload.title and contains_sensitive_chat_input(payload.title):
+        raise ServiceFailure(422, ErrorCode.INVALID_INPUT, "对话标题不能包含个人健康或身份信息")
     try:
         return _success(request, {"session": _chat_store(request).create(client_id, payload.title)})
     except ChatSessionConflict as exc:
@@ -1010,6 +1115,8 @@ def rename_chat_session(
     x_chat_client: str = Header(alias="X-Chat-Client"),
 ) -> SuccessEnvelope[ChatSessionResponse]:
     client_id = _chat_client_id(x_chat_client)
+    if contains_sensitive_chat_input(payload.title):
+        raise ServiceFailure(422, ErrorCode.INVALID_INPUT, "对话标题不能包含个人健康或身份信息")
     try:
         return _success(request, {"session": _chat_store(request).rename(client_id, session_id, payload.title)})
     except ChatSessionNotFound as exc:
@@ -1057,14 +1164,18 @@ def send_chat_message(
     content = payload.content.strip()
     if not content:
         raise ServiceFailure(422, ErrorCode.INVALID_INPUT, "消息内容不能为空")
+    classification = classify_turn(content, [])
+    urgent = classification.intent == ChatIntent.URGENT
+    stored_content = "[个人信息未保存]" if urgent else redact_direct_identifiers(content)
     try:
         turn = _chat_store(request).begin_turn(
             client_id,
             session_id,
             payload.clientMessageId,
             payload.expectedVersion,
-            content,
+            stored_content,
         )
+        turn["protectedInput"] = urgent
     except (ChatSessionNotFound, ChatSessionConflict, ChatVersionConflict) as exc:
         raise _chat_store_error(exc) from exc
     return StreamingResponse(

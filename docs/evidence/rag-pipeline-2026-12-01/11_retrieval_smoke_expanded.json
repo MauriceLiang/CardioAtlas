@@ -1,0 +1,162 @@
+{
+  "chunkCount": 34,
+  "indexVersion": "fts5-cafdd612df8a1882",
+  "queries": [
+    {
+      "query": "冠心病治疗可能包括哪些方法",
+      "queryMode": "lexical_only",
+      "indexVersion": "fts5-cafdd612df8a1882",
+      "items": [
+        {
+          "chunkId": "chunk.nhlbi_chd_treatment.treatment_overview",
+          "title": "冠心病的治疗概述",
+          "score": 0.121048,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Coronary Heart Disease - Treatment"
+        },
+        {
+          "chunkId": "chunk.chd_breathlessness",
+          "title": "气促与冠心病",
+          "score": 0.136167,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Coronary Heart Disease Symptoms"
+        },
+        {
+          "chunkId": "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+          "title": "治疗时机与风险因素",
+          "score": 0.151692,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Heart Attack | Myocardial Infarction"
+        },
+        {
+          "chunkId": "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+          "title": "冠心病可能相关的常见表现",
+          "score": 0.172755,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Coronary Heart Disease Symptoms"
+        },
+        {
+          "chunkId": "chunk.teachback_method",
+          "title": "Teach-back 沟通方法",
+          "score": 0.2329,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Teach-Back: Intervention"
+        }
+      ]
+    },
+    {
+      "query": "心肌梗死为什么发生",
+      "queryMode": "lexical_only",
+      "indexVersion": "fts5-cafdd612df8a1882",
+      "items": [
+        {
+          "chunkId": "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+          "title": "心肌梗死时发生了什么",
+          "score": 0.12606,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Heart Attack | Myocardial Infarction"
+        },
+        {
+          "chunkId": "chunk.heart_attack_urgent_signs",
+          "title": "疑似急症时寻求紧急帮助",
+          "score": 0.189498,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Warning Signs of a Heart Attack"
+        },
+        {
+          "chunkId": "chunk.nhlbi_chd_symptoms.silent_chd",
+          "title": "可能没有明显症状",
+          "score": 0.191126,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Coronary Heart Disease Symptoms"
+        },
+        {
+          "chunkId": "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+          "title": "治疗时机与风险因素",
+          "score": 0.234209,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Heart Attack | Myocardial Infarction"
+        },
+        {
+          "chunkId": "chunk.chd_silent",
+          "title": "冠心病可能没有明显症状",
+          "score": 0.23824,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Coronary Heart Disease Symptoms"
+        }
+      ]
+    },
+    {
+      "query": "冠状动脉疾病如何评估和预防",
+      "queryMode": "lexical_only",
+      "indexVersion": "fts5-cafdd612df8a1882",
+      "items": [
+        {
+          "chunkId": "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+          "title": "评估与预防",
+          "score": 0.138173,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Coronary Artery Disease | CAD"
+        },
+        {
+          "chunkId": "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+          "title": "什么是冠状动脉疾病",
+          "score": 0.239776,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Coronary Artery Disease | CAD"
+        },
+        {
+          "chunkId": "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+          "title": "心肌梗死时发生了什么",
+          "score": 0.246365,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Heart Attack | Myocardial Infarction"
+        },
+        {
+          "chunkId": "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+          "title": "症状与相关问题",
+          "score": 0.285972,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Coronary Artery Disease | CAD"
+        },
+        {
+          "chunkId": "chunk.chd_diagnosis_inputs",
+          "title": "冠心病诊断需要综合评估",
+          "score": 0.325962,
+          "matchedModes": [
+            "lexical"
+          ],
+          "sourceTitle": "Coronary Heart Disease Diagnosis"
+        }
+      ]
+    }
+  ]
+}

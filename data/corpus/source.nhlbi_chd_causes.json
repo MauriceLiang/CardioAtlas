@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "source.nhlbi_chd_causes",
+  "title": "Coronary Heart Disease Causes and Prevention",
+  "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/causes",
+  "checkedAt": "2026-12-01",
+  "licenseNote": "只保存来源元数据与原创短摘要；不复制网页图片、视频或整段说明文字。",
+  "reviewStatus": "draft",
+  "revision": "0.1",
+  "sections": [
+    {
+      "sectionKey": "risk_factors",
+      "heading": "冠心病的危险因素（风险因素）",
+      "statementIds": [
+        "statement.chd_risk_factors_include_medical_conditions",
+        "statement.chd_risk_factors_include_smoking_and_lifestyle"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.atherosclerosis"
+      ]
+    }
+  ]
+}

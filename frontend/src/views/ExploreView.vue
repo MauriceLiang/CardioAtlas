@@ -443,6 +443,9 @@ function isolateSelectedMesh() {
             <p v-if="selected.entityId" class="entity-id" data-testid="selected-entity" :data-entity-id="selected.entityId">
               已关联知识实体：{{ selected.entityId }}
             </p>
+            <p v-else class="unmapped-label">
+              此模型结构尚未关联已审知识实体；下方介绍与 3D 网格分开展示。
+            </p>
             <section class="mesh-education-content" aria-labelledby="mesh-education-heading" aria-live="polite">
               <h3 id="mesh-education-heading">{{ meshEducation?.title || '医学知识' }}</h3>
               <p v-if="meshEducationLoading" class="mesh-education-status">正在加载该结构的介绍…</p>

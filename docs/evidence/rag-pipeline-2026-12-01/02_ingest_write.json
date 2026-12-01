@@ -1,0 +1,73 @@
+{
+  "result": "PASS",
+  "mode": "write",
+  "documents": [
+    {
+      "sourceId": "source.nhlbi_chd_symptoms",
+      "sectionCount": 2,
+      "candidateCount": 2,
+      "candidateIds": [
+        "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+        "chunk.nhlbi_chd_symptoms.silent_chd"
+      ]
+    }
+  ],
+  "newChunkIds": [
+    "chunk.nhlbi_chd_symptoms.silent_chd",
+    "chunk.nhlbi_chd_symptoms.symptom_spectrum"
+  ],
+  "newChunks": [
+    {
+      "chunkId": "chunk.nhlbi_chd_symptoms.silent_chd",
+      "sourceId": "source.nhlbi_chd_symptoms",
+      "statementIds": [
+        "statement.chd_can_be_silent"
+      ],
+      "title": "可能没有明显症状",
+      "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/symptoms",
+      "textZh": "冠心病有时在出现心肌梗死或其他并发症前没有明显症状。",
+      "entityIds": [
+        "condition.coronary_heart_disease"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "只保存来源元数据与原创短摘要；不复制网页图片、视频或整段说明文字。",
+      "checkedAt": "2026-11-30",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+      "sourceId": "source.nhlbi_chd_symptoms",
+      "statementIds": [
+        "statement.chd_may_include_chest_discomfort",
+        "statement.chd_may_include_shortness_of_breath",
+        "statement.chd_may_include_neck_pain"
+      ],
+      "title": "冠心病可能相关的常见表现",
+      "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/symptoms",
+      "textZh": "冠心病可能出现胸部疼痛或不适。\n冠心病相关表现可能包括气促。\nNHLBI 资料列出颈部疼痛或不适作为冠心病可能相关表现之一。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.chest_discomfort",
+        "symptom.shortness_of_breath",
+        "symptom.neck_pain"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "只保存来源元数据与原创短摘要；不复制网页图片、视频或整段说明文字。",
+      "checkedAt": "2026-11-30",
+      "revision": "0.1"
+    }
+  ],
+  "unchangedChunkIds": [],
+  "conflicts": [],
+  "errors": [],
+  "reviewStatusMutationAllowed": false,
+  "applied": {
+    "writtenChunkIds": [
+      "chunk.nhlbi_chd_symptoms.silent_chd",
+      "chunk.nhlbi_chd_symptoms.symptom_spectrum"
+    ],
+    "knowledgeChunkCount": 25,
+    "registryChunkCount": 25,
+    "manifestChunkCount": 25
+  }
+}

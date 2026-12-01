@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
+from app.chat.clarification import MAX_CLARIFICATION_ROUNDS, missing_fields
 from app.safety import SafetyIntent, classify_question
 
 
@@ -27,6 +28,9 @@ class ChatClassification:
     search_queries: tuple[str, ...] = ()
     provider_question: str = ""
     related_entity_ids: tuple[str, ...] = ()
+    symptom_description: str = ""
+    clarification_rounds: int = 0
+    red_flag: bool = False
 
 
 _GREETING = re.compile(r"^(?:你好|您好|嗨|哈喽|早上好|晚上好|早安|晚安|在吗)[\s!！。,.，?？]*$", re.IGNORECASE)
@@ -56,6 +60,30 @@ _POSITIVE_AFTER_NEGATION = re.compile(
     re.IGNORECASE,
 )
 _WORSENING_FOLLOWUP = re.compile(r"越来越(?:重|严重|厉害)|加重|恶化|喘不上气|叫不醒|失去意识|现在晕倒|can't breathe|getting worse", re.IGNORECASE)
+_SYMPTOM_CONTEXT = re.compile(
+    r"心脏|心口|胸口|心前区|胸骨|胸痛|胸闷|心慌|心悸|心跳|气促|呼吸困难|冷汗|头晕|晕厥|恶心|胸部|难受|不舒服|不适|发闷|憋",
+    re.IGNORECASE,
+)
+_SYMPTOM_DETAIL = re.compile(
+    r"现在|正在|当前|刚刚|突然|持续|反复|加重|缓解|好了|消失|分钟|小时|天|周|月|年|"
+    r"昨天|今天|前天|最近|过去|之前|活动|运动|休息|情绪|紧张|放射|手臂|肩膀|肩背|下颌|脖子|"
+    r"左侧|右侧|上腹|胸骨|冷汗|恶心|呕吐|头晕|晕厥|气促|呼吸困难|压迫|针刺|烧灼|闷痛|刺痛|压着|"
+    r"喘|闷|难受|不舒服|不适|憋",
+    re.IGNORECASE,
+)
+_CLARIFICATION_YES_NO = re.compile(r"^(?:有|没有|无|是|不是|对|不对|不确定|记不清)[。.!！]?$")
+_EXPLICIT_NOW = re.compile(r"现在|正在|此刻|目前|刚刚|马上|突然|right now|currently", re.IGNORECASE)
+_UNKNOWN_ANSWER = re.compile(
+    r"^(?:不知道|不太清楚|不清楚|不确定|说不好|记不清|忘了|没注意|没什么感觉|没什么|没有特别)[。.!！]?$"
+)
+_ASK_CUES: dict[str, re.Pattern[str]] = {
+    "time": re.compile(r"什么时候|多久|持续|开始|时间"),
+    "location": re.compile(r"位置|哪里|哪儿|放射|手臂|肩|下颌|背"),
+    "trigger": re.compile(r"活动|休息|情绪|诱因|加重|缓解|发生"),
+    "associated": re.compile(r"伴随|冷汗|出汗|恶心|头晕|晕厥|气促|呼吸困难|心慌"),
+}
+_NEW_QUESTION = re.compile(r"(?:吗|呢)\s*[？?]?\s*$|怎么|如何|为什么|什么|是不是|能不能|该不该")
+_INFO_REQUEST = re.compile(r"想了解|了解|检查|是什么|有哪些|什么原因|原因|治疗|知识|科普|区别|风险", re.IGNORECASE)
 
 
 def _message_content(message: dict[str, Any]) -> str:
@@ -68,6 +96,38 @@ def _latest_snapshot(messages: list[dict[str, Any]]) -> dict[str, Any] | None:
         if message.get("role") == "assistant" and isinstance(message.get("snapshot"), dict):
             return message["snapshot"]
     return None
+
+
+def _awaiting_clarification(messages: list[dict[str, Any]]) -> bool:
+    snapshot = _latest_snapshot(messages)
+    return bool(snapshot and snapshot.get("answerMode") == "clarification")
+
+
+def _clarification_state(messages: list[dict[str, Any]], current: str) -> tuple[int, str, tuple[str, ...]]:
+    """Count clarification rounds, rebuild the description, and note which fields were already asked."""
+    rounds = 0
+    collected: list[str] = []
+    asked: list[str] = []
+    last_user = ""
+    for message in messages:
+        if message.get("role") == "user":
+            last_user = _message_content(message).strip()
+            if rounds and last_user:
+                collected.append(last_user)
+            continue
+        if (
+            message.get("role") == "assistant"
+            and isinstance(message.get("snapshot"), dict)
+            and message["snapshot"].get("answerMode") == "clarification"
+        ):
+            if rounds == 0 and last_user:
+                collected = [last_user]
+            rounds += 1
+            question_text = _message_content(message)
+            asked = [label for label, cue in _ASK_CUES.items() if cue.search(question_text)]
+    if current:
+        collected.append(current)
+    return rounds, "；".join(collected[-6:]), tuple(asked)
 
 
 def _context_hint(messages: list[dict[str, Any]]) -> tuple[str, tuple[str, ...]]:
@@ -98,12 +158,18 @@ def classify_chat_turn(question: str, messages: list[dict[str, Any]] | None = No
 
     if not normalized:
         return ChatClassification(ChatIntent.UNCLEAR, needs_clarification=True)
+    awaiting_clarification = _awaiting_clarification(history)
+    clarification_rounds, symptom_description, asked_fields = _clarification_state(history, normalized)
+    explicit_now = bool(_EXPLICIT_NOW.search(normalized))
     urgent_match = bool(_URGENT_ACTIVE.search(normalized))
     current_match = bool(_CURRENT_OR_WORSENING.search(normalized))
     resolved = bool(_EXPLICIT_RESOLVED.search(normalized)) and not _ONGOING_CURRENT.search(normalized)
-    negated = bool(_EXPLICIT_NEGATION.search(normalized)) and not current_match
+    negated = bool(_EXPLICIT_NEGATION.search(normalized)) and not _POSITIVE_AFTER_NEGATION.search(normalized)
     historical = bool(_HISTORICAL.search(normalized))
-    if urgent_match and not resolved and not negated and not historical and (
+    # While answering clarification questions a red flag keeps narrowing the case,
+    # unless the user explicitly says it is happening now.
+    defer_urgent = awaiting_clarification and not explicit_now
+    if urgent_match and not resolved and not negated and not historical and not defer_urgent and (
         current_match
         or bool(re.search(r"我|本人|家人|他|她|有人|my |i\b|family", normalized, re.IGNORECASE))
     ):
@@ -130,9 +196,48 @@ def classify_chat_turn(question: str, messages: list[dict[str, Any]] | None = No
         return ChatClassification(ChatIntent.MEDICATION_OR_DIAGNOSIS_REQUEST)
 
     safety = classify_question(normalized)
-    if safety.intent == SafetyIntent.URGENT and not resolved and not historical:
+    if safety.intent == SafetyIntent.URGENT and not resolved and not historical and not defer_urgent:
         return ChatClassification(ChatIntent.URGENT)
-    if negated and not _POSITIVE_AFTER_NEGATION.search(normalized) and _HAS_TOPIC.search(normalized):
+    is_new_question = bool(_NEW_QUESTION.search(normalized)) and not (
+        _SYMPTOM_CONTEXT.search(normalized) or _SYMPTOM_DETAIL.search(normalized)
+    )
+    looks_like_answer = bool(
+        _SYMPTOM_CONTEXT.search(normalized)
+        or _SYMPTOM_DETAIL.search(normalized)
+        or _CLARIFICATION_YES_NO.fullmatch(normalized.strip())
+        or (
+            len(normalized) <= 30
+            and not _HAS_TOPIC.search(normalized)
+            and not _INFO_REQUEST.search(normalized)
+        )
+    ) and not is_new_question
+    if awaiting_clarification and (looks_like_answer or is_new_question):
+        unknown = bool(_UNKNOWN_ANSWER.fullmatch(normalized.strip()))
+        yes_no = bool(_CLARIFICATION_YES_NO.fullmatch(normalized.strip()))
+        unasked_missing = [
+            label for label in missing_fields(symptom_description) if label not in asked_fields
+        ]
+        still_needs = (
+            not is_new_question
+            and not unknown
+            and not yes_no
+            and clarification_rounds < MAX_CLARIFICATION_ROUNDS
+            and len(missing_fields(symptom_description)) >= 2
+            and len(unasked_missing) >= 1
+        )
+        return ChatClassification(
+            ChatIntent.SYMPTOM_INFORMATION,
+            needs_clarification=still_needs,
+            symptom_description=symptom_description,
+            clarification_rounds=clarification_rounds,
+            red_flag=bool(_URGENT_ACTIVE.search(symptom_description)),
+        )
+    if (
+        negated
+        and not _POSITIVE_AFTER_NEGATION.search(normalized)
+        and _HAS_TOPIC.search(normalized)
+        and clarification_rounds == 0
+    ):
         return ChatClassification(
             ChatIntent.MEDICAL_EDUCATION,
             search_queries=(normalized,),
@@ -144,7 +249,18 @@ def classify_chat_turn(question: str, messages: list[dict[str, Any]] | None = No
     if safety.intent == SafetyIntent.PERSONAL_MEDICAL or historic_symptom or historical or (safety.intent == SafetyIntent.URGENT and resolved):
         if re.search(r"我是不是|是否得了|确诊|什么药|吃多少|用药剂量|应该吃|should i|my diagnosis|diagnose me|dosage", normalized, re.IGNORECASE):
             return ChatClassification(ChatIntent.MEDICATION_OR_DIAGNOSIS_REQUEST)
-        return ChatClassification(ChatIntent.SYMPTOM_INFORMATION)
+        needs_clarification = (
+            not resolved
+            and not _INFO_REQUEST.search(normalized)
+            and len(missing_fields(symptom_description)) >= 2
+        )
+        return ChatClassification(
+            ChatIntent.SYMPTOM_INFORMATION,
+            needs_clarification=needs_clarification,
+            symptom_description=symptom_description,
+            clarification_rounds=clarification_rounds,
+            red_flag=bool(_URGENT_ACTIVE.search(symptom_description)),
+        )
 
     if _FOLLOW_UP.search(normalized) and not history and not _HAS_TOPIC.search(normalized):
         return ChatClassification(ChatIntent.UNCLEAR, needs_clarification=True)

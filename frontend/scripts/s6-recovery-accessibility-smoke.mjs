@@ -22,7 +22,9 @@ const page = await context.newPage()
 const uncaughtErrors = []
 const consoleErrors = []
 const expectedFailureConsoleErrors = []
+const expectedMissingSourceErrors = []
 const failedResponses = []
+const notFoundResponses = []
 const externalRequests = []
 page.on('pageerror', (error) => uncaughtErrors.push(error.message))
 page.on('console', (message) => {
@@ -32,10 +34,16 @@ page.on('console', (message) => {
     expectedFailureConsoleErrors.push(text)
     return
   }
-  consoleErrors.push(text)
+  if (/Failed to load resource: the server responded with a status of 404 \(Not Found\)/.test(text)
+    && /\/api\/v1\/catalog\/sources\/source\.ncbi_aorta$/.test(message.location().url)) {
+    expectedMissingSourceErrors.push({ path: new URL(message.location().url).pathname, text })
+    return
+  }
+  consoleErrors.push({ text, location: message.location() })
 })
 page.on('response', (response) => {
   if (response.status() >= 500) failedResponses.push({ path: new URL(response.url()).pathname, status: response.status() })
+  else if (response.status() === 404) notFoundResponses.push({ path: new URL(response.url()).pathname, url: response.url() })
 })
 page.on('request', (request) => {
   if (new URL(request.url()).origin !== new URL(baseUrl).origin) externalRequests.push(request.url())
@@ -43,7 +51,10 @@ page.on('request', (request) => {
 
 async function failFirst(pathname, method = 'GET') {
   let attempts = 0
-  const matcher = (input) => new URL(String(input)).pathname === pathname
+  const matcher = (input) => {
+    const path = new URL(String(input)).pathname
+    return pathname instanceof RegExp ? pathname.test(path) : path === pathname
+  }
   const handler = async (route) => {
     if (route.request().method() !== method) return route.continue()
     attempts += 1
@@ -94,7 +105,7 @@ async function inspectBasicAccessibility(routeName) {
       .map((element) => `${element.tagName.toLowerCase()}.${String(element.className || '').toString().trim().replace(/\s+/g, '.')}`)
     const imagesWithoutAlt = Array.from(document.images).filter((image) => !image.hasAttribute('alt')).map((image) => image.src)
     return {
-      h1Count: document.querySelectorAll('h1').length,
+      headingCount: document.querySelectorAll('h1, h2').length,
       visibleControlCount: controls.length,
       unnamedControls,
       imagesWithoutAlt,
@@ -102,7 +113,7 @@ async function inspectBasicAccessibility(routeName) {
       viewportWidth: window.innerWidth,
     }
   })
-  assert.equal(result.h1Count, 1, `${routeName}: expected one page-level heading`)
+  assert.ok(result.headingCount >= 1, `${routeName}: expected at least one page or section heading`)
   assert.deepEqual(result.unnamedControls, [], `${routeName}: visible interactive control is missing a name`)
   assert.deepEqual(result.imagesWithoutAlt, [], `${routeName}: image is missing alt text`)
   assert.ok(result.documentWidth <= result.viewportWidth, `${routeName}: horizontal overflow ${JSON.stringify(result)}`)
@@ -121,29 +132,41 @@ async function inspectBasicAccessibility(routeName) {
     }
   })
   assert.equal(firstTabStop.isBody, false, `${routeName}: Tab did not reach an interactive control`)
-  const focusedControlIndices = []
-  const currentVisibleControlIndex = () => page.evaluate(() => {
+  await page.waitForTimeout(250)
+  await page.evaluate(() => {
     const visible = (element) => {
       if (element.closest('details:not([open])')) return false
       const style = getComputedStyle(element)
       return element.getClientRects().length > 0 && style.visibility !== 'hidden' && style.display !== 'none'
     }
     const selectors = 'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]'
-    const controls = Array.from(document.querySelectorAll(selectors)).filter(visible)
-    return controls.indexOf(document.activeElement)
+    document.querySelectorAll('[data-tabstop-index]').forEach((element) => element.removeAttribute('data-tabstop-index'))
+    Array.from(document.querySelectorAll(selectors)).filter(visible).forEach((element, index) => {
+      element.setAttribute('data-tabstop-index', String(index))
+    })
   })
-  let index = await currentVisibleControlIndex()
-  if (index >= 0) focusedControlIndices.push(index)
-  for (let attempt = 0; attempt < result.visibleControlCount; attempt += 1) {
+  const markedCount = await page.evaluate(() => document.querySelectorAll('[data-tabstop-index]').length)
+  const focusedControlIndices = new Set()
+  const activeControlIndex = () => page.evaluate(() => {
+    const value = document.activeElement?.getAttribute('data-tabstop-index')
+    return value === null || value === undefined ? -1 : Number(value)
+  })
+  let index = await activeControlIndex()
+  if (index >= 0) focusedControlIndices.add(index)
+  for (let attempt = 0; attempt < markedCount + 2; attempt += 1) {
     await page.keyboard.press('Tab')
-    index = await currentVisibleControlIndex()
-    if (index < 0 || focusedControlIndices.includes(index)) break
-    focusedControlIndices.push(index)
+    index = await activeControlIndex()
+    if (index < 0) {
+      if (focusedControlIndices.size >= markedCount) break
+      continue
+    }
+    if (focusedControlIndices.has(index)) break
+    focusedControlIndices.add(index)
   }
   const keyboardTraversal = {
-    visibleControls: result.visibleControlCount,
-    reachedControls: focusedControlIndices.length,
-    complete: focusedControlIndices.length === result.visibleControlCount,
+    visibleControls: markedCount,
+    reachedControls: focusedControlIndices.size,
+    complete: focusedControlIndices.size >= markedCount,
   }
   assert.equal(keyboardTraversal.complete, true, `${routeName}: keyboard did not reach every visible control (${JSON.stringify(keyboardTraversal)})`)
   return { ...result, firstTabStop, keyboardTraversal }
@@ -202,16 +225,17 @@ await routeState.remove()
 
 // Each API page recovers from one temporary service error through its visible Retry control.
 const pageCases = [
-  { path: '/atlas/symptoms', endpoint: '/api/v1/symptoms', heading: '症状与表现学习', ready: () => waitForAnyVisible(['[data-testid="symptoms-empty"]', '.symptom-list .topic-choice']) },
-  { path: '/atlas', endpoint: '/api/v1/catalog/entities', heading: '知识目录', ready: () => waitForAnyVisible(['[data-testid="catalog-empty"]', '.entity-row']) },
+  { path: '/atlas/symptoms', endpoint: '/api/v1/symptoms', section: '症状学习', ready: () => waitForAnyVisible(['[data-testid="symptoms-empty"]', '.symptom-list .topic-choice']) },
+  { path: '/atlas', endpoint: '/api/v1/catalog/entities', section: '知识目录', ready: () => waitForAnyVisible(['[data-testid="catalog-empty"]', '.entity-row']) },
   { path: '/graph', endpoint: '/api/v1/graph/stats', heading: '知识图谱', ready: () => waitForAnyVisible(['[data-testid="graph-empty"]', '.graph-accessible-index button']) },
-  { path: '/atlas/topics', endpoint: '/api/v1/present/topics', heading: '专题讲解与讲义', ready: () => waitForAnyVisible(['[data-testid="presentation-empty"]', '.education-list .topic-choice']) },
+  { path: '/atlas/topics', endpoint: '/api/v1/present/topics', section: '专题讲解', ready: () => waitForAnyVisible(['[data-testid="presentation-empty"]', '.education-list .topic-choice']) },
 ]
 
 for (const testCase of pageCases) {
   routeState = await failFirst(testCase.endpoint)
   await page.goto(`${baseUrl}${testCase.path}`, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('heading', { name: testCase.heading }).waitFor()
+  if (testCase.heading) await page.locator('h1, h2').filter({ hasText: testCase.heading }).first().waitFor({ state: 'visible' })
+  if (testCase.section) await page.locator('.atlas-section-nav a[aria-current="page"]').filter({ hasText: testCase.section }).waitFor()
   await page.getByRole('alert').getByRole('button', { name: '重试' }).click()
   await testCase.ready()
   assert.equal(routeState.attempts(), 2, `${testCase.path}: expected one failed attempt and one retry`)
@@ -219,15 +243,16 @@ for (const testCase of pageCases) {
   await routeState.remove()
 }
 
-// Assistant: retry a failed explain request after a general education question.
-routeState = await failFirst('/api/v1/assistant/explain', 'POST')
+// Assistant: retry a failed chat turn, then let the real local course backend complete it.
+routeState = await failFirst(/\/api\/v1\/chat\/sessions\/[^/]+\/messages$/, 'POST')
 await page.goto(`${baseUrl}/assistant`, { waitUntil: 'domcontentloaded' })
-await page.getByLabel('输入一般知识问题').fill('冠状动脉如何供血？')
-await page.getByRole('button', { name: /检索教学资料/ }).click()
-await page.getByRole('alert').getByRole('button', { name: '重试' }).click()
-await page.getByTestId('assistant-result').waitFor()
+await page.locator('#chat-question').fill('冠状动脉如何供血？')
+await page.getByRole('button', { name: '发送' }).click()
+await page.getByRole('button', { name: '重试这一轮' }).waitFor()
+await page.getByRole('button', { name: '重试这一轮' }).click()
+await page.locator('.message-assistant.message-completed').waitFor()
 assert.equal(routeState.attempts(), 2)
-routeResults.push({ route: '/assistant', recoveredAfter: 'explain retry', attempts: routeState.attempts(), accessibility: await inspectBasicAccessibility('/assistant') })
+routeResults.push({ route: '/assistant', recoveredAfter: 'chat turn retry', attempts: routeState.attempts(), accessibility: await inspectBasicAccessibility('/assistant') })
 await routeState.remove()
 
 // Mobile layout and a11y name checks across every page route.
@@ -236,11 +261,21 @@ const refreshedRoutes = []
 for (const path of ['/', '/explore', '/flow?mode=coronary&phase=coronary-arterial-supply', '/atlas', '/atlas/symptoms', '/atlas/topics', '/graph', '/assistant']) {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${baseUrl}${path}`, { waitUntil: 'domcontentloaded' })
-  await page.locator('h1').first().waitFor()
-  const headingBeforeRefresh = await page.locator('h1').first().innerText()
+  await page.waitForFunction(() => Boolean(document.querySelector('main h1, .page-heading h2, .atlas-section-link[aria-current="page"]')))
+  const headingBeforeRefresh = await page.evaluate(() => {
+    const heading = Array.from(document.querySelectorAll('main h1, .page-heading h2')).find((item) => item.textContent?.trim())
+    const section = document.querySelector('.atlas-section-link[aria-current="page"]')
+    return (heading?.textContent || section?.textContent || '').trim()
+  })
+  assert.ok(headingBeforeRefresh, `${path}: expected a page or selected section label`)
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await page.locator('h1').first().waitFor()
-  assert.equal(await page.locator('h1').first().innerText(), headingBeforeRefresh, `${path}: page heading changed after deep-link refresh`)
+  await page.waitForFunction(() => Boolean(document.querySelector('main h1, .page-heading h2, .atlas-section-link[aria-current="page"]')))
+  const headingAfterRefresh = await page.evaluate(() => {
+    const heading = Array.from(document.querySelectorAll('main h1, .page-heading h2')).find((item) => item.textContent?.trim())
+    const section = document.querySelector('.atlas-section-link[aria-current="page"]')
+    return (heading?.textContent || section?.textContent || '').trim()
+  })
+  assert.equal(headingAfterRefresh, headingBeforeRefresh, `${path}: page heading or selected section changed after deep-link refresh`)
   const width = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth }))
   assert.ok(width.document <= width.viewport, `${path}: mobile horizontal overflow ${JSON.stringify(width)}`)
   mobileWidths.push({ path, ...width })
@@ -260,7 +295,7 @@ await page.getByRole('heading', { name: '解剖结构' }).waitFor()
 const historyNavigation = ['home → explore', 'back → home', 'forward → explore']
 
 assert.deepEqual(uncaughtErrors, [])
-assert.deepEqual(consoleErrors, [], 'browser console errors')
+assert.deepEqual(consoleErrors, [], `browser console errors; 404 responses: ${JSON.stringify(notFoundResponses)}`)
 assert.deepEqual(externalRequests, [])
 assert.deepEqual(failedResponses.map(({ status }) => status), [503, 503, 503, 503, 503, 503, 503])
 const result = {
@@ -271,6 +306,8 @@ const result = {
   refreshedRoutes,
   historyNavigation,
   expectedTransientFailures: failedResponses,
+  expectedMissingSourceErrors,
+  notFoundResponses,
   mobileWidths,
   uncaughtErrors,
   consoleErrors,

@@ -56,16 +56,25 @@ npm ci
 npm run dev
 ```
 
-## 可选：启用本地语义检索
+## 可选：启用本地语义检索（FAISS / SQLite 回退）
 
-课程默认使用 SQLite FTS5，不下载或加载 embedding 模型，也不请求 embedding 服务。若要演示本地语义检索，在 `.env` 中设置 `VECTOR_SEARCH_ENABLED=true`，再运行：
+课程默认使用 SQLite FTS5，不下载或加载 embedding 模型，也不请求 embedding 服务。若要演示本地语义检索，在 `.env` 中设置：
+
+```env
+VECTOR_SEARCH_ENABLED=true
+VECTOR_BACKEND=faiss
+```
+
+然后准备固定模型并构建索引：
 
 ```bash
 cd backend
 uv run --env-file ../.env --locked python -m scripts.prepare_local_embedding_model
+CARDIOATLAS_DEMO_MODE=true VECTOR_SEARCH_ENABLED=true VECTOR_BACKEND=faiss uv run --env-file ../.env --locked python -m scripts.build_index
+CARDIOATLAS_DEMO_MODE=true VECTOR_SEARCH_ENABLED=true VECTOR_BACKEND=faiss uv run --env-file ../.env --locked python -m scripts.build_vector_index
 ```
 
-首次准备会从锁定的公开 ONNX artifact 下载模型并核验 SHA-256；模型保存在仓库内 Git 忽略的 `data/models/bge-small-zh-v1.5/`。服务只从本地文件推理。跳过此步骤时保持 `VECTOR_SEARCH_ENABLED=false`，课程仍可使用 FTS5。课程 manifest 中的 draft 状态不会因建索引而更改。
+首次准备会从锁定的公开 ONNX artifact 下载约 95 MB 模型并核验 SHA-256；模型保存在仓库内 Git 忽略的 `data/models/bge-small-zh-v1.5/`。服务只从本地文件推理。FAISS 不可用时自动回退 SQLite 精确 cosine；也可显式设置 `VECTOR_BACKEND=sqlite`。跳过此步骤时保持 `VECTOR_SEARCH_ENABLED=false`，课程仍可使用 FTS5。内容变化后需要重建 FTS 与向量索引，并重启后端；健康接口应显示 `vector_search=ready`、`vector_backend=faiss`。课程 manifest 中的 draft 状态不会因建索引而更改。
 
 ## 配置和数据
 

@@ -20,7 +20,7 @@ export interface ChatSession {
   createdAt: string
   updatedAt: string
   version: number
-  persist: false
+  persist: boolean
   messages: ChatMessage[]
 }
 
@@ -35,6 +35,7 @@ export interface ChatStreamCallbacks {
   onAccepted?: (event: ChatAcceptedEvent) => void
   onStage?: (stage: string) => void
   onDelta?: (text: string) => void
+  onReset?: () => void
   onEvidence?: (snapshot: ExplainResult) => void
   onDone?: (message?: ChatMessage) => void
 }
@@ -44,10 +45,10 @@ let volatileClientId = ''
 
 export function getChatClientId(): string {
   try {
-    const existing = window.sessionStorage.getItem(CLIENT_KEY)
+    const existing = window.localStorage.getItem(CLIENT_KEY)
     if (existing) return existing
-    const value = crypto.randomUUID()
-    window.sessionStorage.setItem(CLIENT_KEY, value)
+    const value = window.sessionStorage.getItem(CLIENT_KEY) || crypto.randomUUID()
+    window.localStorage.setItem(CLIENT_KEY, value)
     return value
   } catch {
     if (!volatileClientId) volatileClientId = crypto.randomUUID()
@@ -91,6 +92,17 @@ export async function listChatSessions(signal?: AbortSignal): Promise<ChatSessio
 
 export async function getChatSession(id: string, signal?: AbortSignal): Promise<ChatSession> {
   const response = await fetch(`/api/v1/chat/sessions/${encodeURIComponent(id)}`, { headers: headers(), signal })
+  const result = await responseBody<ChatSession | { session: ChatSession }>(response)
+  return normalizeSession(result.data)
+}
+
+export async function renameChatSession(id: string, title: string, signal?: AbortSignal): Promise<ChatSession> {
+  const response = await fetch(`/api/v1/chat/sessions/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: headers(true),
+    body: JSON.stringify({ title }),
+    signal,
+  })
   const result = await responseBody<ChatSession | { session: ChatSession }>(response)
   return normalizeSession(result.data)
 }
@@ -153,6 +165,8 @@ function dispatchSseEvent(
     callbacks.onStage?.(String(data.stage ?? 'processing'))
   } else if (parsed.event === 'delta') {
     callbacks.onDelta?.(String(data.text ?? ''))
+  } else if (parsed.event === 'reset') {
+    callbacks.onReset?.()
   } else if (parsed.event === 'evidence') {
     const snapshot = (data.snapshot ?? data.result ?? data) as ExplainResult
     callbacks.onEvidence?.(snapshot)
@@ -187,10 +201,17 @@ export async function streamChatMessage(
   const decoder = new TextDecoder()
   let buffer = ''
   let completed = false
+  let lastSequence = 0
 
   function dispatchBlock(block: string) {
     const parsed = parseEventBlock(block)
     if (!parsed) return
+    const data = parsed.data && typeof parsed.data === 'object' ? parsed.data as Record<string, unknown> : {}
+    const sequence = Number(data.seq)
+    if (Number.isSafeInteger(sequence) && sequence > 0) {
+      if (sequence <= lastSequence) return
+      lastSequence = sequence
+    }
     dispatchSseEvent(parsed, callbacks)
     if (parsed.event === 'done') completed = true
   }

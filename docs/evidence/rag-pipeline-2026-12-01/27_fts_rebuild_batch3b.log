@@ -1,0 +1,7 @@
+{
+  "result": "PASS",
+  "indexVersion": "fts5-dc22a7958ac03177",
+  "approvedChunkCount": 46,
+  "queryMode": "lexical_only",
+  "vectorIndex": "not_configured"
+}

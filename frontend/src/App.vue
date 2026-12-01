@@ -40,10 +40,6 @@ onMounted(async () => {
         >{{ item.label }}</RouterLink>
       </nav>
 
-      <RouterLink class="nav-search" :to="{ path: '/atlas', query: { kind: 'anatomy', focusSearch: '1' } }" aria-label="搜索解剖结构">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
-        <span>结构搜索</span>
-      </RouterLink>
     </header>
 
     <p v-if="courseDemo" class="course-demo-notice" role="status" aria-live="polite">

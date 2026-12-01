@@ -1,0 +1,62 @@
+{
+  "counts": {
+    "Source": 7,
+    "Statement": 23,
+    "Entity": 23,
+    "relationships": 43
+  },
+  "existingNodeIds": 53,
+  "expectedNodeIds": 136,
+  "existingRelationshipIds": 43,
+  "expectedRelationshipIds": 110,
+  "nodeDiffCount": 5,
+  "relationshipDiffCount": 0,
+  "nodeDiffs": [
+    {
+      "id": "source.nhlbi_heart_blood_flow",
+      "diff": {
+        "checkedAt": {
+          "expected": "2026-11-30",
+          "actual": "2026-11-15"
+        }
+      }
+    },
+    {
+      "id": "source.nhlbi_chd_causes",
+      "diff": {
+        "checkedAt": {
+          "expected": "2026-12-01",
+          "actual": "2026-11-15"
+        }
+      }
+    },
+    {
+      "id": "source.nhlbi_chd_symptoms",
+      "diff": {
+        "checkedAt": {
+          "expected": "2026-11-30",
+          "actual": "2026-11-15"
+        }
+      }
+    },
+    {
+      "id": "source.nhlbi_heart_anatomy",
+      "diff": {
+        "checkedAt": {
+          "expected": "2026-11-30",
+          "actual": "2026-11-16"
+        }
+      }
+    },
+    {
+      "id": "source.nhlbi_chd_diagnosis",
+      "diff": {
+        "checkedAt": {
+          "expected": "2026-12-01",
+          "actual": "2026-11-16"
+        }
+      }
+    }
+  ],
+  "relationshipDiffs": []
+}

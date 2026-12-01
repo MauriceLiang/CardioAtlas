@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "source.nhlbi_chd_treatment",
+  "title": "Coronary Heart Disease - Treatment",
+  "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/treatment",
+  "checkedAt": "2026-12-01",
+  "licenseNote": "美国 NIH/NHLBI 公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+  "reviewStatus": "draft",
+  "revision": "0.1",
+  "sections": [
+    {
+      "sectionKey": "treatment_overview",
+      "heading": "冠心病的治疗概述",
+      "statementIds": [
+        "statement.chd_treatment_plan_is_individualized",
+        "statement.chd_treatment_options_include_lifestyle_medicines_procedures"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.coronary_stenosis"
+      ]
+    },
+    {
+      "sectionKey": "lifestyle_and_medicines",
+      "heading": "生活方式与药物",
+      "statementIds": [
+        "statement.heart_healthy_lifestyle_is_part_of_treatment",
+        "statement.chd_medicines_manage_symptoms_or_risk_factors"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease"
+      ]
+    },
+    {
+      "sectionKey": "procedures",
+      "heading": "介入与外科治疗",
+      "statementIds": [
+        "statement.pci_opens_narrowed_coronary_arteries",
+        "statement.stent_may_keep_artery_open_after_pci",
+        "statement.cabg_uses_healthy_vessels_to_bypass_blockages",
+        "statement.cabg_is_used_for_severe_multivessel_disease"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.coronary_stenosis",
+        "anatomy.coronary_arteries",
+        "anatomy.myocardium"
+      ]
+    },
+    {
+      "sectionKey": "medicines_overview",
+      "heading": "冠心病的常用药物类别",
+      "statementIds": [
+        "statement.chd_medicines_may_lower_cholesterol",
+        "statement.chd_medicines_may_reduce_clot_risk",
+        "statement.chd_medicines_may_manage_blood_pressure_or_heart_rate"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease"
+      ]
+    }
+  ]
+}

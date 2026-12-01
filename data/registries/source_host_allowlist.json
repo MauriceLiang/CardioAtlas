@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "课程模式允许的来源域名及其许可/用途说明；新增域名必须在此登记，并与课程 manifest 的 sourceHostAllowlist 完全一致。",
+  "hosts": [
+    {
+      "hostname": "www.nhlbi.nih.gov",
+      "purpose": "NHLBI 心脏解剖、血流、冠心病病因/症状/诊断/治疗公开教育页面",
+      "licenseNote": "美国 NIH/NHLBI 公开内容；本项目只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。"
+    },
+    {
+      "hostname": "www.heart.org",
+      "purpose": "AHA 心肌梗死警讯参考",
+      "licenseNote": "仅作急症提示参考；不复制原版图片或长段文字。"
+    },
+    {
+      "hostname": "www.ahrq.gov",
+      "purpose": "AHRQ Teach-back 沟通方法参考",
+      "licenseNote": "美国 AHRQ 公开内容；仅用于讲解方法，不作为冠心病医学事实来源。"
+    },
+    {
+      "hostname": "www.ncbi.nlm.nih.gov",
+      "purpose": "NCBI Bookshelf 解剖学公开条目",
+      "licenseNote": "NCBI Bookshelf 条目许可各不相同；本项目只使用已核对条目并保存原创摘要与来源链接。"
+    },
+    {
+      "hostname": "medlineplus.gov",
+      "purpose": "MedlinePlus 冠状动脉疾病与心肌梗死公开教育页面",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；本项目只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。"
+    },
+    {
+      "hostname": "www.mdpi.com",
+      "purpose": "MDPI 开放获取同行评审综述",
+      "licenseNote": "MDPI Journal of Clinical Medicine 综述为 CC BY 4.0；本项目只保存来源元数据与原创中文摘要，不复制原文段落。"
+    }
+  ]
+}

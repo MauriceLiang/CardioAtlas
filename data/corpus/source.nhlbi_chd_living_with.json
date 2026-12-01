@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "source.nhlbi_chd_living_with",
+  "title": "Coronary Heart Disease - Living With",
+  "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/living-with",
+  "checkedAt": "2026-12-01",
+  "licenseNote": "美国 NIH/NHLBI 公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+  "reviewStatus": "draft",
+  "revision": "0.1",
+  "sections": [
+    {
+      "sectionKey": "rehab_and_follow_up",
+      "heading": "康复与随访",
+      "statementIds": [
+        "statement.cardiac_rehabilitation_may_reduce_hospitalization_and_death_risk",
+        "statement.chd_follow_up_includes_regular_visits_and_medication_review"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "anatomy.heart"
+      ]
+    },
+    {
+      "sectionKey": "lifestyle_management",
+      "heading": "长期生活方式管理",
+      "statementIds": [
+        "statement.chd_heart_healthy_lifestyle_includes_sleep_and_risk_factor_checks"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease"
+      ]
+    }
+  ]
+}

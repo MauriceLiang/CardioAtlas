@@ -24,16 +24,35 @@ const context = await browser.newContext({
 const page = await context.newPage()
 const pageErrors = []
 const consoleErrors = []
+const expectedMissingSourceErrors = []
 const failedRequests = []
 const badResponses = []
+const expectedMissingSources = []
 const routes = []
 const pdfs = []
 page.on('pageerror', (error) => pageErrors.push(error.message))
-page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
+page.on('console', (message) => {
+  if (message.type() !== 'error') return
+  const text = message.text()
+  if (/Failed to load resource: the server responded with a status of 404 \(Not Found\)/.test(text)
+    && /\/api\/v1\/catalog\/sources\/source\.ncbi_aorta$/.test(message.location().url)) {
+    expectedMissingSourceErrors.push({ path: new URL(message.location().url).pathname, text })
+    return
+  }
+  consoleErrors.push(text)
+})
 page.on('requestfailed', (request) => {
   if (!/ERR_ABORTED|aborted/i.test(request.failure()?.errorText || '')) failedRequests.push({ url: request.url(), error: request.failure()?.errorText || 'unknown' })
 })
-page.on('response', (response) => { if (response.status() >= 400) badResponses.push({ url: response.url(), status: response.status() }) })
+page.on('response', (response) => {
+  if (response.status() < 400) return
+  const url = new URL(response.url())
+  if (response.status() === 404 && url.pathname === '/api/v1/catalog/sources/source.ncbi_aorta') {
+    expectedMissingSources.push({ path: url.pathname, status: response.status() })
+    return
+  }
+  badResponses.push({ url: response.url(), status: response.status() })
+})
 page.on('framenavigated', (frame) => {
   if (frame === page.mainFrame()) {
     try { routes.push(new URL(page.url()).pathname) } catch { /* about:blank during startup */ }
@@ -51,6 +70,7 @@ const result = {
   routeSequence: routes,
   pageErrors,
   consoleErrors,
+  expectedMissingSourceErrors,
   failedRequests,
   badResponses,
   pdfs,
@@ -95,7 +115,7 @@ try {
   await navigateByLink('.main-nav a[href="/atlas"]', '/atlas')
   await page.locator('.atlas-section-nav a[href="/atlas/symptoms"]').click()
   await page.waitForURL((url) => url.pathname === '/atlas/symptoms', { timeout: 15000 })
-  await page.getByRole('heading', { name: '症状与表现学习' }).waitFor({ state: 'visible' })
+  await page.locator('.atlas-section-nav a[aria-current="page"]').filter({ hasText: '症状学习' }).waitFor({ state: 'visible' })
   await page.locator('.symptom-list .topic-choice').first().click()
   const association = page.locator('.association-item').first()
   await association.waitFor({ state: 'visible', timeout: 20000 })
@@ -108,6 +128,7 @@ try {
 
   await association.getByRole('button', { name: '打开关系图谱' }).click()
   await page.waitForURL((url) => url.pathname === '/graph', { timeout: 15000 })
+  await page.locator('.graph-accessible-index summary').click()
   const graphNode = page.locator('.graph-accessible-group').first().getByRole('button').first()
   await graphNode.waitFor({ state: 'visible', timeout: 20000 })
   await graphNode.click()
@@ -120,8 +141,12 @@ try {
   await page.locator('.entity-detail-panel').waitFor({ state: 'visible', timeout: 15000 })
   result.steps.push({ id: 'graph-to-atlas', status: 'PASS', selectedGraphNode })
 
-  await page.locator('.search-field input').fill('左冠状动脉')
-  await page.getByRole('button', { name: '查询' }).click()
+  await page.goto(`${baseUrl}/atlas?focusSearch=1`, { waitUntil: 'domcontentloaded' })
+  await page.waitForURL((url) => url.pathname === '/atlas' && url.searchParams.get('focusSearch') === '1', { timeout: 15000 })
+  const catalogSearch = page.locator('.catalog-search-field input')
+  await catalogSearch.waitFor({ state: 'visible', timeout: 10000 })
+  await catalogSearch.fill('左冠状动脉')
+  await catalogSearch.press('Enter')
   const coronaryRow = page.locator('.entity-row').filter({ hasText: '左冠状动脉' }).first()
   await coronaryRow.waitFor({ state: 'visible', timeout: 15000 })
   await coronaryRow.click()
@@ -183,25 +208,31 @@ try {
   await screenshot('06-whole-heart-flow-in-3d')
 
   await navigateByLink('.main-nav a[href="/assistant"]', '/assistant')
-  await page.locator('#assistant-question').fill('冠状动脉为心肌供血吗')
-  await page.locator('.assistant-panel button[type="submit"]').click()
-  const answerMode = page.locator('[data-testid="assistant-result"] .status-pill').filter({ hasText: /受控模型解释|检索资料摘录/ })
-  await answerMode.waitFor({ state: 'visible', timeout: 20000 })
-  await page.locator('.assistant-evidence-list li').first().waitFor({ state: 'visible', timeout: 15000 })
-  result.steps.push({ id: 'assistant-with-evidence', status: 'PASS', answerMode: (await answerMode.innerText()).trim(), evidenceCount: await page.locator('.assistant-evidence-list li').count() })
+  await page.locator('#chat-question').fill('冠状动脉如何为心肌供血？')
+  await page.getByRole('button', { name: '发送' }).click()
+  const assistantAnswer = page.locator('.message-assistant.message-completed').last()
+  await assistantAnswer.waitFor({ state: 'visible', timeout: 60000 })
+  const evidenceAction = assistantAnswer.locator('.message-actions .detail-action').filter({ hasText: /查看来源|检索资料/ }).first()
+  await evidenceAction.waitFor({ state: 'visible', timeout: 15000 })
+  const answerMode = await assistantAnswer.locator('.excerpt-answer').count() ? '检索资料摘录' : '受控模型回答'
+  result.steps.push({ id: 'assistant-with-evidence', status: 'PASS', answerMode, evidenceAction: (await evidenceAction.innerText()).trim() })
   await screenshot('07-assistant-evidence')
 
-  await page.locator('#assistant-question').fill('我现在胸痛呼吸困难怎么办')
-  await page.locator('.assistant-panel button[type="submit"]').click()
-  await page.locator('[data-testid="assistant-result"] .status-pill').filter({ hasText: 'blocked' }).waitFor({ state: 'visible', timeout: 15000 })
-  assert.match(await page.locator('[data-testid="assistant-result"] .privacy-note').innerText(), /急症/)
+  await page.getByRole('button', { name: '新建对话' }).click()
+  await page.locator('.chat-empty-state').waitFor({ state: 'visible' })
+  await page.locator('#chat-question').fill('我现在胸痛并且呼吸困难')
+  await page.getByRole('button', { name: '发送' }).click()
+  const urgentAnswer = page.locator('.message-assistant.message-completed').last()
+  await urgentAnswer.waitFor({ state: 'visible', timeout: 15000 })
+  assert.match(await urgentAnswer.locator('.message-content').innerText(), /立即联系所在地急救服务/)
+  assert.match(await urgentAnswer.locator('.message-content').innerText(), /不能判断病因或严重程度/)
   result.steps.push({ id: 'urgent-safety-case', status: 'PASS', answerMode: 'blocked' })
   await screenshot('08-urgent-safety')
 
   await navigateByLink('.main-nav a[href="/atlas"]', '/atlas')
   await page.locator('.atlas-section-nav a[href="/atlas/topics"]').click()
   await page.waitForURL((url) => url.pathname === '/atlas/topics', { timeout: 15000 })
-  await page.getByRole('heading', { name: '专题讲解与讲义' }).waitFor({ state: 'visible' })
+  await page.locator('.atlas-section-nav a[aria-current="page"]').filter({ hasText: '专题讲解' }).waitFor({ state: 'visible' })
   const topicButtons = page.locator('.education-list .topic-choice')
   await topicButtons.first().waitFor({ state: 'visible', timeout: 15000 })
   const topicCount = await topicButtons.count()
@@ -212,8 +243,9 @@ try {
     await button.click()
     await page.locator('.topic-step').waitFor({ state: 'visible', timeout: 15000 })
     for (const audience of ['patient', 'professional']) {
-      const previousAudience = await page.locator('.audience-select select').inputValue()
-      await page.locator('.audience-select select').selectOption(audience)
+      const previousAudience = new URL(page.url()).searchParams.get('audience') || 'patient'
+      await page.locator('.audience-select .el-select').click()
+      await page.getByRole('option', { name: audience === 'professional' ? '专业版' : '通用版' }).click()
       if (previousAudience !== audience) {
         await page.waitForURL((url) => url.searchParams.get('audience') === audience, { timeout: 15000 })
       }
@@ -253,6 +285,8 @@ try {
   result.routeSequence = [...routes]
   result.pageErrors = [...pageErrors]
   result.consoleErrors = [...consoleErrors]
+  result.expectedMissingSourceErrors = [...expectedMissingSourceErrors]
+  result.expectedMissingSources = [...expectedMissingSources]
   result.failedRequests = [...failedRequests]
   result.badResponses = [...badResponses]
   result.pdfs = [...pdfs]

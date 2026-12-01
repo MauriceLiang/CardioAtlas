@@ -1,0 +1,218 @@
+{
+  "chunkCount": 51,
+  "indexVersion": "fts5-0020fb050486f3a2",
+  "queries": [
+    {
+      "query": "CCTA 冠脉CT 评估斑块",
+      "queryMode": "lexical_only",
+      "items": [
+        {
+          "chunkId": "chunk.mdpi_jcm_cad_review_2024.diagnostic_imaging",
+          "title": "临床综述：冠心病的多模态影像评估",
+          "score": 0.160792,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+          "title": "临床综述：慢性冠脉综合征的血运重建与药物治疗",
+          "score": 0.200963,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.nhlbi_chd_diagnosis.heart_tests",
+          "title": "冠心病相关检查",
+          "score": 0.277445,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.nhlbi_chd_treatment.procedures",
+          "title": "介入与外科治疗",
+          "score": 0.338574,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.atherosclerosis_definition",
+          "title": "动脉粥样硬化的概念",
+          "score": 0.34392,
+          "matchedModes": [
+            "lexical"
+          ]
+        }
+      ]
+    },
+    {
+      "query": "冠状动脉钙化评分",
+      "queryMode": "lexical_only",
+      "items": [
+        {
+          "chunkId": "chunk.mdpi_jcm_cad_review_2024.diagnostic_imaging",
+          "title": "临床综述：冠心病的多模态影像评估",
+          "score": 0.144934,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.nhlbi_chd_diagnosis.heart_tests",
+          "title": "冠心病相关检查",
+          "score": 0.184112,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.coronary_left_right",
+          "title": "左右冠状动脉",
+          "score": 0.457997,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.right_coronary_supply",
+          "title": "右冠状动脉供血概述",
+          "score": 0.471093,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.right_marginal_branch",
+          "title": "右缘支",
+          "score": 0.473215,
+          "matchedModes": [
+            "lexical"
+          ]
+        }
+      ]
+    },
+    {
+      "query": "ACS 血运重建 PCI CABG",
+      "queryMode": "lexical_only",
+      "items": [
+        {
+          "chunkId": "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+          "title": "临床综述：慢性冠脉综合征的血运重建与药物治疗",
+          "score": 0.082018,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.mdpi_jcm_cad_review_2024.acs_revascularization",
+          "title": "临床综述：ACS 的血运重建策略",
+          "score": 0.089098,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.medlineplus_heart_attack.heart_attack_treatment",
+          "title": "心肌梗死的治疗概述",
+          "score": 0.18027,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.medlineplus_cardiac_rehabilitation.rehab_program",
+          "title": "心脏康复项目",
+          "score": 0.211849,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.mdpi_jcm_cad_review_2024.devices_and_boundary",
+          "title": "临床综述：PCI/CABG 新技术与使用边界",
+          "score": 0.242089,
+          "matchedModes": [
+            "lexical"
+          ]
+        }
+      ]
+    },
+    {
+      "query": "PCSK9 抑制剂 降脂",
+      "queryMode": "lexical_only",
+      "items": [
+        {
+          "chunkId": "chunk.mdpi_jcm_cad_review_2024.medical_therapy",
+          "title": "临床综述：CAD 药物治疗进展",
+          "score": 0.11611,
+          "matchedModes": [
+            "lexical"
+          ]
+        }
+      ]
+    },
+    {
+      "query": "左主干 PCI CABG",
+      "queryMode": "lexical_only",
+      "items": [
+        {
+          "chunkId": "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+          "title": "临床综述：慢性冠脉综合征的血运重建与药物治疗",
+          "score": 0.095089,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.medlineplus_heart_attack.heart_attack_treatment",
+          "title": "心肌梗死的治疗概述",
+          "score": 0.18027,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.medlineplus_cardiac_rehabilitation.rehab_program",
+          "title": "心脏康复项目",
+          "score": 0.211849,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.mdpi_jcm_cad_review_2024.devices_and_boundary",
+          "title": "临床综述：PCI/CABG 新技术与使用边界",
+          "score": 0.242089,
+          "matchedModes": [
+            "lexical"
+          ]
+        },
+        {
+          "chunkId": "chunk.nhlbi_chd_treatment.procedures",
+          "title": "介入与外科治疗",
+          "score": 0.260674,
+          "matchedModes": [
+            "lexical"
+          ]
+        }
+      ]
+    },
+    {
+      "query": "心源性休克",
+      "queryMode": "lexical_only",
+      "items": [
+        {
+          "chunkId": "chunk.mdpi_jcm_cad_review_2024.acs_revascularization",
+          "title": "临床综述：ACS 的血运重建策略",
+          "score": 0.099189,
+          "matchedModes": [
+            "lexical"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "seedHash": "034e0d4c5d386d7567267e7ed4a6bcd40ab9c60c3d984c2342d8cf673ba9215c",
+  "graphVersion": "graph-034e0d4c5d38",
+  "sourceCount": 19,
+  "statementCount": 47,
+  "entityCount": 23,
+  "relationCount": 20,
+  "reviewStatusCounts": {
+    "draft": 109
+  },
+  "mode": "dry-run"
+}

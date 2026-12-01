@@ -63,6 +63,8 @@ API 前缀为 `/api/v1`，包括健康检查、图谱/目录、症状关联、�
 
 本次实测环境为 MacBook Pro M1 Pro、macOS 15.7.7、Chrome 158、Node 24.22.3/npm 11.19.1、Python 3.11.16/uv 0.13.9、Neo4j Community 2026.10.2。服务使用隔离的本机 Neo4j 数据目录。运行记录、原始 JSON、截图、录屏、PDF 和审查清单见 [`docs/evidence/course-demo/`](../../evidence/course-demo/)。本报告不宣称真实教师/患者用户研究或临床审核。
 
+> 2026-12-01 最终成品更新：当前为 23 Source、26 Entity、87 Statement、23 Relation、51 Chunk（214 条 draft），后端 95 项测试通过，FTS5 + FAISS 混合检索、Neo4j 导入、QA 基线和真实课程旅程已验证。下表历史数值仅代表当次隔离复测，最终证据见 [`docs/evidence/final-product-2026-12-01/`](../../evidence/final-product-2026-12-01/)。
+
 | 检查项 | 当前证据位置 | 状态 |
 |---|---|---|
 | 后端 unittest 与 Neo4j 隔离集成 | `backend-tests.log` | **45/45 通过**；包含正式模式 draft 门禁和显式课程预览集成 |

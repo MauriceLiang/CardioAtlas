@@ -1,0 +1,23 @@
+{
+  "result": "PASS",
+  "errors": [],
+  "documentCount": 1,
+  "documents": [
+    {
+      "sourceId": "source.nhlbi_chd_symptoms",
+      "sectionCount": 2,
+      "statementCount": 4,
+      "entityCount": 4,
+      "chunkIds": [
+        "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+        "chunk.nhlbi_chd_symptoms.silent_chd"
+      ]
+    }
+  ],
+  "existingChunkCount": 23,
+  "reviewStatusCounts": {
+    "draft": 62
+  },
+  "reviewStatusMutationAllowed": false,
+  "note": "本校验只检查结构与来源链；语料保持 draft，不代表医学审核或临床批准。"
+}

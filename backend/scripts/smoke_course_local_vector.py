@@ -38,6 +38,8 @@ def main() -> int:
             "courseManifestChunkCount": len(manifest["chunkIds"]),
             "reviewStatusMutationAllowed": False,
             "vectorReport": vector_report,
+            "indexedChunkCount": vector_report["indexedChunkCount"],
+            "vectorBackend": service.vector_backend,
             "queryMode": result["queryMode"],
             "resultCount": len(result["items"]),
             "matchedModes": sorted({mode for item in result["items"] for mode in item["matchedModes"]}),

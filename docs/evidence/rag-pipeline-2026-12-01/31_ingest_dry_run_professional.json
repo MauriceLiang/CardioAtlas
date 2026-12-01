@@ -1,0 +1,253 @@
+{
+  "result": "PASS",
+  "mode": "dry-run",
+  "documents": [
+    {
+      "sourceId": "source.mdpi_jcm_cad_review_2024",
+      "sectionCount": 5,
+      "candidateCount": 5,
+      "candidateIds": [
+        "chunk.mdpi_jcm_cad_review_2024.diagnostic_imaging",
+        "chunk.mdpi_jcm_cad_review_2024.acs_revascularization",
+        "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+        "chunk.mdpi_jcm_cad_review_2024.medical_therapy",
+        "chunk.mdpi_jcm_cad_review_2024.devices_and_boundary"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_angina",
+      "sectionCount": 2,
+      "candidateCount": 2,
+      "candidateIds": [
+        "chunk.medlineplus_angina.angina_types",
+        "chunk.medlineplus_angina.chest_pain_boundary"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_cardiac_rehabilitation",
+      "sectionCount": 1,
+      "candidateCount": 1,
+      "candidateIds": [
+        "chunk.medlineplus_cardiac_rehabilitation.rehab_program"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "sectionCount": 4,
+      "candidateCount": 4,
+      "candidateIds": [
+        "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+        "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+        "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+        "chunk.medlineplus_coronary_artery_disease.unusual_fatigue"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_heart_attack",
+      "sectionCount": 6,
+      "candidateCount": 6,
+      "candidateIds": [
+        "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+        "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+        "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+        "chunk.medlineplus_heart_attack.additional_symptoms",
+        "chunk.medlineplus_heart_attack.heart_attack_treatment",
+        "chunk.medlineplus_heart_attack.symptom_variation"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_causes",
+      "sectionCount": 1,
+      "candidateCount": 1,
+      "candidateIds": [
+        "chunk.nhlbi_chd_causes.risk_factors"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_diagnosis",
+      "sectionCount": 1,
+      "candidateCount": 1,
+      "candidateIds": [
+        "chunk.nhlbi_chd_diagnosis.heart_tests"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_living_with",
+      "sectionCount": 2,
+      "candidateCount": 2,
+      "candidateIds": [
+        "chunk.nhlbi_chd_living_with.rehab_and_follow_up",
+        "chunk.nhlbi_chd_living_with.lifestyle_management"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_symptoms",
+      "sectionCount": 2,
+      "candidateCount": 2,
+      "candidateIds": [
+        "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+        "chunk.nhlbi_chd_symptoms.silent_chd"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_treatment",
+      "sectionCount": 4,
+      "candidateCount": 4,
+      "candidateIds": [
+        "chunk.nhlbi_chd_treatment.treatment_overview",
+        "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+        "chunk.nhlbi_chd_treatment.procedures",
+        "chunk.nhlbi_chd_treatment.medicines_overview"
+      ]
+    }
+  ],
+  "newChunkIds": [
+    "chunk.mdpi_jcm_cad_review_2024.acs_revascularization",
+    "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+    "chunk.mdpi_jcm_cad_review_2024.devices_and_boundary",
+    "chunk.mdpi_jcm_cad_review_2024.diagnostic_imaging",
+    "chunk.mdpi_jcm_cad_review_2024.medical_therapy"
+  ],
+  "newChunks": [
+    {
+      "chunkId": "chunk.mdpi_jcm_cad_review_2024.acs_revascularization",
+      "sourceId": "source.mdpi_jcm_cad_review_2024",
+      "statementIds": [
+        "statement.acs_revascularization_strategy_depends_on_presentation_and_anatomy",
+        "statement.primary_pci_is_standard_for_stemi_culprit_lesions",
+        "statement.cardiogenic_shock_is_a_severe_acs_complication"
+      ],
+      "title": "临床综述：ACS 的血运重建策略",
+      "url": "https://www.mdpi.com/2077-0383/13/16/4600",
+      "textZh": "ACS 的血运重建方式（直接 PCI、溶栓或 CABG）取决于血流动力学状态、心电图和血液检查、冠状动脉解剖及心脏团队评估。\n综述指出，STEMI 患者的罪犯病变通常优先考虑直接 PCI；CABG 仅在 PCI 不可行且存在持续缺血或大面积受累心肌等特定情况下考虑。\n心源性休克是心肌梗死的严重并发症和主要死亡原因之一，通常需要紧急血运重建和重症支持。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.coronary_stenosis",
+        "anatomy.coronary_arteries",
+        "anatomy.myocardium",
+        "anatomy.heart",
+        "mechanism.reduced_myocardial_perfusion"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MDPI Journal of Clinical Medicine 开放获取综述，CC BY 4.0；只保存来源元数据与原创中文摘要，不复制原文段落。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+      "sourceId": "source.mdpi_jcm_cad_review_2024",
+      "statementIds": [
+        "statement.ccs_revascularization_and_medical_therapy_are_individualized",
+        "statement.left_main_revascularization_requires_heart_team_assessment"
+      ],
+      "title": "临床综述：慢性冠脉综合征的血运重建与药物治疗",
+      "url": "https://www.mdpi.com/2077-0383/13/16/4600",
+      "textZh": "慢性冠脉综合征中，血运重建与药物治疗的选择需结合症状、缺血负荷、冠状动脉解剖和患者因素；药物治疗是基础。\n左主干病变涉及大面积心肌，PCI 与 CABG 的选择需要心脏团队结合解剖和风险因素评估。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.coronary_stenosis",
+        "anatomy.coronary_arteries",
+        "anatomy.myocardium"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MDPI Journal of Clinical Medicine 开放获取综述，CC BY 4.0；只保存来源元数据与原创中文摘要，不复制原文段落。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.mdpi_jcm_cad_review_2024.devices_and_boundary",
+      "sourceId": "source.mdpi_jcm_cad_review_2024",
+      "statementIds": [
+        "statement.new_pci_devices_and_techniques_are_evolving",
+        "statement.professional_review_does_not_replace_individual_assessment"
+      ],
+      "title": "临床综述：PCI/CABG 新技术与使用边界",
+      "url": "https://www.mdpi.com/2077-0383/13/16/4600",
+      "textZh": "药物涂层球囊、生物可吸收支架、新型生物适配器、机器人辅助 PCI 和不停跳 CABG 等技术在发展，适用场景由介入或外科团队评估。\n专业综述总结的是群体证据和一般概念，不能替代个人临床评估、诊断或治疗决策。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.coronary_stenosis",
+        "anatomy.coronary_arteries"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MDPI Journal of Clinical Medicine 开放获取综述，CC BY 4.0；只保存来源元数据与原创中文摘要，不复制原文段落。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.mdpi_jcm_cad_review_2024.diagnostic_imaging",
+      "sourceId": "source.mdpi_jcm_cad_review_2024",
+      "statementIds": [
+        "statement.cad_professional_assessment_uses_multimodal_testing",
+        "statement.ccta_evaluates_coronary_anatomy_and_plaque",
+        "statement.cac_scoring_quantifies_coronary_calcium",
+        "statement.stress_imaging_detects_myocardial_ischemia"
+      ],
+      "title": "临床综述：冠心病的多模态影像评估",
+      "url": "https://www.mdpi.com/2077-0383/13/16/4600",
+      "textZh": "CAD 的专业评估通常在整体临床风险评估后选择解剖或功能检查，包括 CCTA、负荷超声、心脏磁共振、核医学灌注显像或 FFR-CT 等。\n冠状动脉 CT 血管成像（CCTA）可无创评估冠状动脉解剖、斑块组成和高危斑块特征，并可结合 FFR-CT 获得功能信息。\n冠状动脉钙化（CAC）评分可量化冠状动脉钙化程度，常与其他临床风险信息一起用于评估，不单独诊断个人冠心病。\n负荷超声、负荷 CMR、SPECT 或 PET 等负荷影像可观察心肌缺血或存活心肌；检查选择取决于临床情况和可及性。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "anatomy.coronary_arteries",
+        "anatomy.heart",
+        "anatomy.myocardium",
+        "mechanism.atherosclerosis",
+        "mechanism.reduced_myocardial_perfusion"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MDPI Journal of Clinical Medicine 开放获取综述，CC BY 4.0；只保存来源元数据与原创中文摘要，不复制原文段落。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.mdpi_jcm_cad_review_2024.medical_therapy",
+      "sourceId": "source.mdpi_jcm_cad_review_2024",
+      "statementIds": [
+        "statement.pcsk9_inhibitors_lower_ldl_cholesterol",
+        "statement.inclisiran_lowers_ldl_cholesterol",
+        "statement.acs_antithrombotic_therapy_is_individualized",
+        "statement.colchicine_is_studied_as_anti_inflammatory_therapy",
+        "statement.sglt2_inhibitors_have_effects_beyond_glucose_lowering"
+      ],
+      "title": "临床综述：CAD 药物治疗进展",
+      "url": "https://www.mdpi.com/2077-0383/13/16/4600",
+      "textZh": "PCSK9 抑制剂可显著降低 LDL 胆固醇，研究显示可减少部分心血管事件；适应证和使用由医疗专业人员决定。\nInclisiran 通过抑制 PCSK9 表达降低 LDL 胆固醇，适用于部分已接受最大耐受降脂治疗的患者；具体使用由医疗专业人员决定。\nACS 的抗血栓治疗包括抗血小板和抗凝策略，具体药物、疗程和转换需根据缺血和出血风险评估由医疗团队决定。\n秋水仙碱等抗炎治疗在 CAD 中受到研究关注，可能影响斑块炎症和心血管事件；不属于自行用药范围。\nSGLT2 抑制剂除降糖外，还可能影响体重、血压、内皮功能和炎症等；适应证由医疗专业人员评估。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.atherosclerosis"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MDPI Journal of Clinical Medicine 开放获取综述，CC BY 4.0；只保存来源元数据与原创中文摘要，不复制原文段落。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    }
+  ],
+  "unchangedChunkIds": [
+    "chunk.medlineplus_angina.angina_types",
+    "chunk.medlineplus_angina.chest_pain_boundary",
+    "chunk.medlineplus_cardiac_rehabilitation.rehab_program",
+    "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+    "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+    "chunk.medlineplus_coronary_artery_disease.unusual_fatigue",
+    "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+    "chunk.medlineplus_heart_attack.additional_symptoms",
+    "chunk.medlineplus_heart_attack.heart_attack_treatment",
+    "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+    "chunk.medlineplus_heart_attack.symptom_variation",
+    "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+    "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+    "chunk.nhlbi_chd_causes.risk_factors",
+    "chunk.nhlbi_chd_diagnosis.heart_tests",
+    "chunk.nhlbi_chd_living_with.lifestyle_management",
+    "chunk.nhlbi_chd_living_with.rehab_and_follow_up",
+    "chunk.nhlbi_chd_symptoms.silent_chd",
+    "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+    "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+    "chunk.nhlbi_chd_treatment.medicines_overview",
+    "chunk.nhlbi_chd_treatment.procedures",
+    "chunk.nhlbi_chd_treatment.treatment_overview"
+  ],
+  "conflicts": [],
+  "errors": [],
+  "reviewStatusMutationAllowed": false
+}

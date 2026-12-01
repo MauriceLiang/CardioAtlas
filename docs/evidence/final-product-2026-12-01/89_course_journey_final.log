@@ -1,0 +1,213 @@
+
+> cardioatlas-v1.3-frontend@1.3.0 test:course-demo-journey
+> node scripts/course-demo-journey.mjs
+
+{
+  "result": "PASS",
+  "baseUrl": "http://127.0.0.1:5174",
+  "browser": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "webglRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "headless": true,
+    "launchArgs": [
+      "--enable-webgl",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader"
+    ],
+    "homeModelReadyMs": 2006,
+    "referenceModelReadyMs": 88
+  },
+  "routeSequence": [
+    "/",
+    "/",
+    "/",
+    "/",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas/symptoms",
+    "/atlas/symptoms",
+    "/atlas/symptoms",
+    "/atlas/symptoms",
+    "/graph",
+    "/graph",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/flow",
+    "/flow",
+    "/flow",
+    "/flow",
+    "/flow",
+    "/flow",
+    "/assistant",
+    "/assistant",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas/topics",
+    "/atlas/topics",
+    "/atlas/topics",
+    "/atlas/topics",
+    "/atlas/topics",
+    "/atlas/topics",
+    "/atlas/topics",
+    "/atlas/topics",
+    "/atlas/topics",
+    "/atlas/topics",
+    "/atlas/topics",
+    "/atlas/topics"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "expectedMissingSourceErrors": [],
+  "failedRequests": [],
+  "badResponses": [],
+  "pdfs": [
+    {
+      "topic": "斑块与冠状动脉狭窄",
+      "audience": "patient",
+      "filename": "斑块与冠状动脉狭窄-patient.pdf",
+      "bytes": 215304,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "斑块与冠状动脉狭窄",
+      "audience": "professional",
+      "filename": "斑块与冠状动脉狭窄-professional.pdf",
+      "bytes": 225533,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "冠状动脉与心肌供血",
+      "audience": "patient",
+      "filename": "冠状动脉与心肌供血-patient.pdf",
+      "bytes": 189013,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "冠状动脉与心肌供血",
+      "audience": "professional",
+      "filename": "冠状动脉与心肌供血-professional.pdf",
+      "bytes": 212241,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "相关症状不等于确诊",
+      "audience": "patient",
+      "filename": "相关症状不等于确诊-patient.pdf",
+      "bytes": 229138,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    },
+    {
+      "topic": "相关症状不等于确诊",
+      "audience": "professional",
+      "filename": "相关症状不等于确诊-professional.pdf",
+      "bytes": 241468,
+      "includesSource": true,
+      "includesCourseDisclaimer": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "home",
+      "status": "PASS",
+      "visibleCourseNotice": true
+    },
+    {
+      "id": "symptom-and-source",
+      "status": "PASS",
+      "sourceHref": "https://medlineplus.gov/heartattack.html"
+    },
+    {
+      "id": "graph-to-atlas",
+      "status": "PASS",
+      "selectedGraphNode": "冠心病"
+    },
+    {
+      "id": "atlas-to-3d",
+      "status": "PASS",
+      "selectedEntityId": "anatomy.left_coronary_artery",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)"
+    },
+    {
+      "id": "3d-canvas-pick",
+      "status": "PASS",
+      "meshName": "VH_M_right_coronary_artery",
+      "selectedEntityId": "anatomy.right_coronary_artery"
+    },
+    {
+      "id": "3d-select-reset-cycles",
+      "status": "PASS",
+      "iterations": 10,
+      "durationMs": 5565,
+      "heapBeforeBytes": 64655859,
+      "heapAfterBytes": 61595770
+    },
+    {
+      "id": "whole-heart-and-coronary-flow-in-current-3d-model",
+      "status": "PASS",
+      "phases": [
+        "systemic-venous-return",
+        "right-heart-pulmonary-outflow",
+        "coronary-arterial-supply"
+      ],
+      "route": "systemic veins → right heart → pulmonary arteries; pulmonary veins → left heart → aorta; coronary artery and vein paths"
+    },
+    {
+      "id": "assistant-with-evidence",
+      "status": "PASS",
+      "answerMode": "受控模型回答",
+      "evidenceAction": "查看来源（6）"
+    },
+    {
+      "id": "urgent-safety-case",
+      "status": "PASS",
+      "answerMode": "blocked"
+    },
+    {
+      "id": "presentation-and-print",
+      "status": "PASS",
+      "topicCount": 3,
+      "pdfCount": 6
+    }
+  ],
+  "canvasPickTested": true,
+  "startedAt": "2026-12-01T10:14:09.065Z",
+  "expectedMissingSources": [],
+  "finishedAt": "2026-12-01T10:14:37.333Z",
+  "videoPath": "/Users/maurice/Documents/code/CardioAtlas/docs/evidence/final-product-2026-12-01/browser/course-journey-final/video/page@1dece8ca80438d4fd67cec26aff44a3d.webm"
+}

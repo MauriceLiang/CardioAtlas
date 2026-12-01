@@ -1,0 +1,13 @@
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 7 files:  14%|█▍        | 1/7 [00:01<00:08,  1.40s/it]Fetching 7 files:  29%|██▊       | 2/7 [00:01<00:03,  1.33it/s]Fetching 7 files:  43%|████▎     | 3/7 [00:02<00:02,  1.48it/s]Fetching 7 files:  57%|█████▋    | 4/7 [00:02<00:01,  2.17it/s]Fetching 7 files:  71%|███████▏  | 5/7 [00:02<00:00,  2.63it/s]Fetching 7 files:  86%|████████▌ | 6/7 [00:02<00:00,  2.72it/s]Fetching 7 files: 100%|██████████| 7/7 [00:12<00:00,  3.39s/it]Fetching 7 files: 100%|██████████| 7/7 [00:12<00:00,  1.80s/it]
+{
+  "result": "PASS",
+  "model": "BAAI/bge-small-zh-v1.5",
+  "revision": "46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+  "dimension": 512,
+  "modelPath": "data/models/bge-small-zh-v1.5",
+  "sha256": "verified",
+  "inference": "local-only",
+  "onnxRuntimeTelemetry": "disabled",
+  "embeddingApiRequests": 0
+}

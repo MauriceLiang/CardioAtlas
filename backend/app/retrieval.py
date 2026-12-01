@@ -13,7 +13,7 @@ from app.course_manifest import course_id_set, load_course_manifest
 from app.vector import (
     EmbeddingUnavailable,
     LocalEmbeddingClient,
-    SQLiteVectorIndex,
+    create_vector_index,
     embedding_settings_from_env,
     reciprocal_rank_fusion,
     reciprocal_rank_fusion_many,
@@ -64,10 +64,18 @@ class RetrievalService:
         self.approved_chunk_count = 0
         self.approved_chunks = self._approved_chunks()
         self._build_index(self.approved_chunks)
-        self.vector_index = SQLiteVectorIndex(
+        index_dir_setting = os.getenv("FAISS_INDEX_DIR", "").strip()
+        if index_dir_setting:
+            index_dir = Path(index_dir_setting)
+            if not index_dir.is_absolute():
+                index_dir = (Path(__file__).resolve().parents[2] / index_dir).resolve()
+        else:
+            index_dir = (self.database_path.parent / "faiss" / self.database_path.stem).resolve()
+        self.vector_index, self.vector_backend, self.vector_fallback_reason = create_vector_index(
             self.database_path,
             self.index_version,
             LocalEmbeddingClient(embedding_settings_from_env()),
+            index_dir,
         )
         self.vector_search_status = self.vector_index.status
 
@@ -190,6 +198,7 @@ class RetrievalService:
             raise EmbeddingUnavailable("there are no approved KnowledgeChunk records to index")
         report = self.vector_index.rebuild(self.approved_chunks)
         self.vector_search_status = self.vector_index.status
+        report.setdefault("backend", self.vector_backend)
         return report
 
     def _search_lexical(self, query: str, entity_ids: list[str] | None, top_k: int) -> list[dict[str, Any]]:
@@ -273,15 +282,9 @@ class RetrievalService:
             self.vector_search_status = "degraded"
         index_version = self.index_version
         if query_mode in {"hybrid", "vector_only"}:
-            try:
-                with sqlite3.connect(self.database_path) as connection:
-                    vector_build = connection.execute(
-                        "SELECT value FROM index_metadata WHERE key='vector_build_id'"
-                    ).fetchone()
-                if vector_build:
-                    index_version = f"{self.index_version}+{vector_build[0]}"
-            except sqlite3.Error:
-                pass
+            vector_build = getattr(self.vector_index, "build_id", None)
+            if vector_build:
+                index_version = f"{self.index_version}+{vector_build}"
         return {"items": items, "queryMode": query_mode, "indexVersion": index_version}
 
     def search_many(

@@ -150,7 +150,7 @@ export interface Mechanism {
 
 export interface ExplainResult {
   status: 'ok' | 'degraded' | 'blocked' | 'insufficient_evidence'
-  answerMode: 'model' | 'excerpt' | 'blocked' | 'none'
+  answerMode: 'model' | 'excerpt' | 'blocked' | 'none' | 'clarification'
   answer: string
   citations: { sourceId: string; chunkId: string; statementIds: string[]; url?: string }[]
   evidence: RetrievalEvidence[]

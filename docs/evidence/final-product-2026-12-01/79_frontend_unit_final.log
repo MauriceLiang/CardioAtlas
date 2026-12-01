@@ -1,0 +1,24 @@
+
+> cardioatlas-v1.3-frontend@1.3.0 test:unit
+> node --test tests/unit/*.test.mjs
+
+✔ sessions are grouped by their local update day and empty groups are omitted (9.650792ms)
+✔ evidence selection is scoped to the active conversation (0.092166ms)
+✔ stream callbacks only mutate the exact active turn (0.082042ms)
+✔ matches only allowlisted symptom terms and preserves their mention order (1.071ms)
+✔ does not match a negated symptom or non-symptom entities (0.131875ms)
+✔ urgent current descriptions are handled locally and negated/history descriptions are not (1.177291ms)
+✔ only non-empty approved mesh mappings become 3D destinations (0.828708ms)
+✔ visual action links require approved entities and matching visual destinations (0.1695ms)
+✔ a mechanism link opens the HRA 3D whole-heart flow path when its scene is allowed (0.088875ms)
+✔ workspace navigation exposes five unique destinations in the specified order (0.851291ms)
+✔ flow route accepts only a phase belonging to the selected manifest mode (0.134291ms)
+✔ legacy paths preserve only supported state and point to the new workspaces (0.19175ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.926166
