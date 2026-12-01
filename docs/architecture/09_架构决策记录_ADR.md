@@ -37,7 +37,7 @@
 
 - 日期：2026-11-17
 - 状态：存储决策仍采纳；embedding 生成方式已由 ADR-010 替代
-- 背景：v1.3 当前批准内容目标约 15–25 个知识片段，FTS5 已使用 SQLite；Chroma 会增加持久服务/依赖和部署维护面。
+- 背景：当前批准内容目标约 15–25 个知识片段，FTS5 已使用 SQLite；Chroma 会增加持久服务/依赖和部署维护面。
 - 决策：向量存储及排序仍采用 SQLite 中的 exact cosine；仅正式模式的 approved 内容可被正式索引，课程模式遵循显式 manifest allowlist。embedding Provider 的旧决策由 ADR-010 取代。
 - 运行边界：全量扫描适用于当前小语料，超过 1,000 条 approved chunk 或出现明显延迟时，迁移到 Chroma/专用 ANN 后端并保持 API 行为不变。
 - 验证：原 Fake Embedding fixture 覆盖余弦排序、索引来源过滤、单路故障与 RRF；真实本地模型验证见 ADR-010。

@@ -1,10 +1,10 @@
-# CardioAtlas v1.3 开发 Agent 执行协议
+# CardioAtlas 开发 Agent 执行协议
 
-> **2026-11-18 课程交付范围更新**：本项目仅作课堂演示，不直接用于医疗服务。课程版执行范围为《CardioAtlas v1.3 课程展示版最终交付实施方案》及 `docs/delivery/44_课程展示版完整功能修复与Agent验收任务.md` 中的 C1–C6；旧的 G1/生产 Release Gate 仍用于记录正式发布风险，不再作为课程演示必须取得医生签字的条件。课程内容必须由 Agent 对照公开权威来源核对、使用原创概述并通过 manifest 校验；无需建立外部临床审批队列。**内容验收标准（项目所有者 2026-12-01 确认）**：来源为官方/权威机构（NIH/NHLBI、NLM/MedlinePlus、NCBI Bookshelf、AHA、AHRQ、同行评审开放获取期刊）且引用链完整、摘要为原创，即视为内容验收通过，见 `docs/evidence/final-product-2026-12-01/100_content_source_authority.md`。不得将 `draft` 偷改为 `approved`；演示数据与正式数据需要显式隔离并标注，医学安全与许可规则不变。Agent 必须实际修复、执行测试并记录证据，不能仅编写计划。
+> **2026-11-18 课程交付范围更新**：本项目仅作课堂演示，不直接用于医疗服务。课程版执行范围为《CardioAtlas 课程展示版最终交付实施方案》及 `docs/delivery/44_课程展示版完整功能修复与Agent验收任务.md` 中的 C1–C6；旧的 G1/生产 Release Gate 仍用于记录正式发布风险，不再作为课程演示必须取得医生签字的条件。课程内容必须由 Agent 对照公开权威来源核对、使用原创概述并通过 manifest 校验；无需建立外部临床审批队列。**内容验收标准（项目所有者 2026-12-01 确认）**：来源为官方/权威机构（NIH/NHLBI、NLM/MedlinePlus、NCBI Bookshelf、AHA、AHRQ、同行评审开放获取期刊）且引用链完整、摘要为原创，即视为内容验收通过，见 `docs/evidence/final-product-2026-12-01/100_content_source_authority.md`。不得将 `draft` 偷改为 `approved`；演示数据与正式数据需要显式隔离并标注，医学安全与许可规则不变。Agent 必须实际修复、执行测试并记录证据，不能仅编写计划。
 
 ## 指令优先级与项目现状
 
-1. **当前权威版本**：本包的 `docs/`、`contracts/` 与本文件；`archive/v1.2/` 仅参考历史意图，不能覆盖 v1.3。
+1. **当前权威版本**：本包的 `docs/`、`contracts/` 与本文件；`archive/v1.2/` 仅参考历史意图，不能覆盖当前规范。
 2. **课程版当前状态（2026-12-01）**：本包已有 Vue 前端、FastAPI 后端、Neo4j 图谱、3D 模型和 Sprint 0–4 证据。课程展示使用 `data/demo/course_content_manifest.json` 显式 allowlist；目前列出的数据仍全部为 `draft`，正式 API 仅发布 `approved` 内容。当前数据量为 23 个 Source、26 个 Entity、87 个 Statement、23 个 Relation、51 个 KnowledgeChunk、1 个 Scene、3 个 Topic，共 214 条候选。Neo4j 已导入当前课程语料；FAISS + SQLite 回退与 51 个 chunk 的混合检索已启用；QA 基线见 `docs/evidence/final-product-2026-12-01/qa-eval-final/`。智能问答为单一入口，症状追问与内嵌关联在同一窗口完成；对话持久化到本机 `data/chat/` SQLite，支持删除，直接标识入库前移除。课程签收以 C1–C6 实际证据为准；生产风险见 41–43，不与课程演示门槛混写。继续工作前核对源码与 Git 状态，保留现有代码、数据和用户改动。
 3. 安全、版权、医学事实和内容审核优先于 UI 演示的炫酷程度；没有事实支持的动画标为“原理示意”。
 4. **禁止**：临床诊断、医学严重程度评分、疾病概率、患者敏感数据上传、自动开药、直接依据症状给治疗决策、LLM 自动写入已发布图谱。本机对话库只保存去标识文本（邮箱、电话、证件号替换为 `[已移除]`，急症原文不保存），用户可随时删除；去标识后的症状描述可发送给已配置的模型服务用于检索与追问。

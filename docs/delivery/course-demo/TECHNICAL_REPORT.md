@@ -1,4 +1,4 @@
-# CardioAtlas v1.3 课程展示技术说明
+# CardioAtlas 课程展示技术说明
 
 ## 1. 项目目标与范围
 
