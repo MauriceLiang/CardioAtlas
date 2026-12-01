@@ -59,12 +59,19 @@ class RetrievalIndexTests(unittest.TestCase):
 
             service = RetrievalService(chunks_path, sources_path, database_path)
             result = service.search("冠状动脉供血", ["anatomy.heart"], top_k=5)
+            multi_query = service.search_many(
+                ["冠状动脉供血", "心肌供血"],
+                ["anatomy.heart"],
+                top_k=5,
+            )
 
         self.assertEqual(result["queryMode"], "lexical_only")
         self.assertEqual([item["chunkId"] for item in result["items"]], ["chunk.approved"])
         self.assertEqual(result["items"][0]["sourceId"], "source.reviewed")
         self.assertEqual(result["items"][0]["statementIds"], ["statement.reviewed_fact"])
         self.assertEqual(result["items"][0]["matchedModes"], ["lexical"])
+        self.assertEqual(multi_query["queryMode"], "lexical_only")
+        self.assertEqual([item["chunkId"] for item in multi_query["items"]], ["chunk.approved"])
 
     def test_entity_filter_prevents_unrelated_chunks(self):
         with tempfile.TemporaryDirectory() as directory:

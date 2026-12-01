@@ -1,8 +1,20 @@
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { getHealth } from './api/health'
 import { workspaceNavigation } from './lib/workspaceRoutes.mjs'
 
 const route = useRoute()
+const courseDemo = ref(false)
+
+onMounted(async () => {
+  try {
+    const health = await getHealth()
+    courseDemo.value = health.data.services.content === 'course_demo'
+  } catch {
+    courseDemo.value = false
+  }
+})
 </script>
 
 <template>
@@ -33,6 +45,10 @@ const route = useRoute()
         <span>结构搜索</span>
       </RouterLink>
     </header>
+
+    <p v-if="courseDemo" class="course-demo-notice" role="status" aria-live="polite">
+      课程演示模式：仅显示课程白名单内容；资料仍保持草稿状态，不代表正式发布或临床审核。
+    </p>
 
     <main class="main-content">
       <RouterView />

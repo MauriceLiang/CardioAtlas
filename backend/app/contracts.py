@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated, Generic, Literal, TypeVar
 
@@ -316,10 +316,14 @@ class Evidence(StrictContract):
     chunkId: CanonicalId
     sourceId: CanonicalId
     title: str | None = None
+    sourceTitle: str | None = None
+    sourceCheckedAt: str | None = None
+    sourceRevision: str | None = None
+    sourceLicenseNote: str | None = None
     url: HttpUrl
     passage: str
     score: float
-    matchedModes: list[Literal["lexical", "vector"]] = Field(default_factory=list)
+    matchedModes: list[Literal["lexical", "vector", "graph"]] = Field(default_factory=list)
     statementIds: list[CanonicalId] = Field(min_length=1)
     entityIds: list[CanonicalId] = Field(default_factory=list)
 
@@ -354,6 +358,70 @@ class ExplainResult(StrictContract):
     visualActions: list[VisualAction]
     relatedEntityIds: list[CanonicalId]
     safetyNotice: str
+    subgraph: GraphViewData | None = None
+
+
+class ChatMessage(StrictContract):
+    id: str = Field(min_length=1, max_length=128)
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=4000)
+    status: Literal["pending", "completed", "cancelled", "failed"]
+    intent: str = Field(min_length=1, max_length=48)
+    createdAt: datetime
+    revision: int = Field(default=1, ge=1)
+    snapshot: ExplainResult | None = None
+
+
+class ChatSessionSummary(StrictContract):
+    id: str = Field(min_length=1, max_length=64)
+    title: str = Field(min_length=1, max_length=120)
+    createdAt: datetime
+    updatedAt: datetime
+    version: int = Field(ge=0)
+    persist: Literal[False] = False
+
+
+class ChatSessionData(ChatSessionSummary):
+    messages: list[ChatMessage] = Field(max_length=80)
+
+
+class ChatSessionResponse(StrictContract):
+    session: ChatSessionData
+
+
+class ChatSessionListData(StrictContract):
+    sessions: list[ChatSessionSummary]
+
+
+class ChatSessionListResponse(StrictContract):
+    sessions: list[ChatSessionSummary]
+
+
+class ChatSessionDeleted(StrictContract):
+    deleted: bool
+
+
+class ChatSessionCancelResult(StrictContract):
+    cancelled: bool
+
+
+class CreateChatSessionRequest(StrictContract):
+    title: str | None = Field(default=None, max_length=120)
+
+
+class RenameChatSessionRequest(StrictContract):
+    title: str = Field(min_length=1, max_length=120)
+
+
+class ChatTurnRequest(StrictContract):
+    clientMessageId: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
+    content: str = Field(min_length=1, max_length=4000)
+    expectedVersion: int = Field(ge=0)
+    webMode: bool = False
+
+
+class ChatCancelRequest(StrictContract):
+    requestId: str = Field(min_length=1, max_length=64)
 
 
 class ErrorCode(StrEnum):
@@ -364,6 +432,7 @@ class ErrorCode(StrEnum):
     INDEX_UNAVAILABLE = "INDEX_UNAVAILABLE"
     LLM_UNAVAILABLE = "LLM_UNAVAILABLE"
     INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
+    CONFLICT = "CONFLICT"
     ASSET_NOT_VERIFIED = "ASSET_NOT_VERIFIED"
     INTERNAL_ERROR = "INTERNAL_ERROR"
 

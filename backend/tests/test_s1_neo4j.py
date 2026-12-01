@@ -46,16 +46,25 @@ class Neo4jSprintOneIntegrationTests(unittest.TestCase):
 
     def test_real_schema_seed_is_idempotent_and_evidence_is_traceable(self):
         before = self._seed_counts()
+        expected_counts = tuple(
+            len(self.seed_data[key])
+            for key in ("entities", "sources", "statements", "relations")
+        )
         first = self.repository.seed(self.seed_data)
         after_first = self._seed_counts()
         second = self.repository.seed(self.seed_data)
         after_second = self._seed_counts()
 
-        self.assertEqual(before, (23, 7, 23, 20))
+        self.assertEqual(before, expected_counts)
         self.assertEqual(after_first, before)
         self.assertEqual(after_second, before)
         self.assertEqual(first["seedHash"], second["seedHash"])
-        self.assertEqual(first["reviewStatusCounts"], {"draft": 73})
+        expected_review_counts: dict[str, int] = {}
+        for key in ("entities", "sources", "statements", "relations"):
+            for item in self.seed_data[key]:
+                status = item.reviewStatus.value
+                expected_review_counts[status] = expected_review_counts.get(status, 0) + 1
+        self.assertEqual(first["reviewStatusCounts"], expected_review_counts)
         consistency = self.repository.assert_consistency()
         self.assertEqual(consistency["entitiesWithMissingSources"], 0)
         self.assertEqual(consistency["relationsWithMissingEvidence"], 0)

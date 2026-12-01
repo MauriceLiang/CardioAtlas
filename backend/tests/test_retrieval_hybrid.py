@@ -17,6 +17,7 @@ from app.vector import (
     cosine_similarity,
     embedding_settings_from_env,
     reciprocal_rank_fusion,
+    reciprocal_rank_fusion_many,
 )
 
 
@@ -57,6 +58,22 @@ class VectorRetrievalTests(unittest.TestCase):
         fused = reciprocal_rank_fusion(lexical, vector)
         self.assertEqual(fused[0]["chunkId"], "chunk.shared")
         self.assertEqual(set(fused[0]["matchedModes"]), {"lexical", "vector"})
+
+    def test_multi_query_fusion_preserves_provenance_and_ranks_overlap_first(self) -> None:
+        first = [
+            {"chunkId": "chunk.shared", "score": 0.1, "matchedModes": ["lexical"]},
+            {"chunkId": "chunk.first", "score": 0.9, "matchedModes": ["lexical"]},
+        ]
+        second = [
+            {"chunkId": "chunk.shared", "score": 0.2, "matchedModes": ["vector"]},
+            {"chunkId": "chunk.second", "score": 0.8, "matchedModes": ["vector"]},
+        ]
+
+        fused = reciprocal_rank_fusion_many([first, second])
+
+        self.assertEqual(fused[0]["chunkId"], "chunk.shared")
+        self.assertEqual(set(fused[0]["matchedModes"]), {"lexical", "vector"})
+        self.assertGreater(fused[0]["score"], fused[1]["score"])
 
     def test_vector_search_joins_the_approved_lexical_catalog(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

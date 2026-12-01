@@ -178,6 +178,27 @@ def reciprocal_rank_fusion(
     return result
 
 
+def reciprocal_rank_fusion_many(
+    rankings: list[list[dict[str, Any]]],
+    rank_constant: int = 60,
+) -> list[dict[str, Any]]:
+    """Fuse independent query rankings without treating scores as confidence."""
+    fused: dict[str, dict[str, Any]] = {}
+    for rows in rankings:
+        for rank, row in enumerate(rows, 1):
+            chunk_id = row["chunkId"]
+            if chunk_id not in fused:
+                fused[chunk_id] = {**row, "matchedModes": [], "_rrf": 0.0}
+            fused[chunk_id]["_rrf"] += 1 / (rank_constant + rank)
+            for mode in row.get("matchedModes", []):
+                if mode not in fused[chunk_id]["matchedModes"]:
+                    fused[chunk_id]["matchedModes"].append(mode)
+    result = sorted(fused.values(), key=lambda row: (-row["_rrf"], row["chunkId"]))
+    for row in result:
+        row["score"] = round(row.pop("_rrf"), 6)
+    return result
+
+
 class SQLiteVectorIndex:
     """Exact cosine search for the small approved teaching corpus; no draft data is indexed."""
 

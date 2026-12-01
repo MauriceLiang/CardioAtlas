@@ -573,6 +573,43 @@ class GraphRepository:
             "graphVersion": graph_version,
         }
 
+    def neighborhood_with_evidence(
+        self,
+        entity_id: str,
+        depth: int,
+        limit: int,
+        graph_version: str,
+    ) -> dict[str, Any] | None:
+        graph = self.neighborhood(entity_id, depth, limit, graph_version)
+        if graph is None:
+            return None
+        statement_ids = sorted({edge["statementId"] for edge in graph["edges"]})
+        if not statement_ids:
+            return {"graph": graph, "statements": []}
+        with self._public_session() as session:
+            records = session.run(
+                """MATCH (statement:Statement)
+                WHERE statement.id IN $statement_ids AND statement.reviewStatus = 'approved'
+                    AND ALL(sourceId IN statement.sourceIds WHERE EXISTS {
+                        MATCH (source:Source {id: sourceId}) WHERE source.reviewStatus = 'approved'
+                    })
+                RETURN statement.id AS id, statement.textZh AS textZh,
+                    statement.sourceIds AS sourceIds, statement.revision AS revision
+                ORDER BY statement.id LIMIT $limit""",
+                statement_ids=statement_ids,
+                limit=min(max(limit, 1), 60),
+            )
+            statements = [
+                {
+                    "id": record["id"],
+                    "textZh": record["textZh"],
+                    "sourceIds": record["sourceIds"],
+                    "revision": record["revision"],
+                }
+                for record in records
+            ]
+        return {"graph": graph, "statements": statements}
+
     def find_path(self, from_id: str, to_id: str, max_depth: int) -> dict[str, Any]:
         if from_id == to_id:
             with self._public_session() as session:

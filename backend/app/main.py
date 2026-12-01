@@ -3,24 +3,49 @@ from __future__ import annotations
 import json
 import logging
 import os
+import asyncio
+import re
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Callable, Literal
 
-from fastapi import FastAPI, Query, Request
+from fastapi import FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.concurrency import run_in_threadpool
 
 from app.assets import ASSET_MANIFEST_PATH, MESH_MAP_PATH, verify_model_asset
 from app.assistant import InvalidGeneration, validate_generation
+from app.chat.intents import ChatIntent
+from app.chat.orchestrator import (
+    answer_early,
+    classify_turn,
+    generate_answer,
+    generate_answer_async,
+    public_snapshot,
+    retrieve_evidence,
+)
+from app.chat.store import (
+    ChatSessionConflict,
+    ChatSessionNotFound,
+    ChatSessionStore,
+    ChatVersionConflict,
+)
 from app.content import ContentCatalog
 from app.course_manifest import load_course_manifest
 from app.contracts import (
     CanonicalId,
     CatalogListData,
+    ChatCancelRequest,
+    ChatSessionCancelResult,
+    ChatSessionDeleted,
+    ChatSessionListData,
+    ChatSessionResponse,
+    ChatTurnRequest,
+    CreateChatSessionRequest,
     EntityData,
     EntityKind,
     ErrorBody,
@@ -41,6 +66,7 @@ from app.contracts import (
     PresentationTopicData,
     PublicSource,
     RetrievalRequest,
+    RenameChatSessionRequest,
     SceneData,
     SuccessEnvelope,
     SymptomAssociationData,
@@ -58,6 +84,13 @@ API_PREFIX = "/api/v1"
 SCHEMA_VERSION = "1.3.0"
 def _course_preview() -> bool:
     return os.getenv("CARDIOATLAS_DEMO_MODE", "false").lower() == "true"
+
+
+def _optional_service_status(name: str) -> str:
+    enabled = os.getenv(name, "false").strip().casefold() in {"1", "true", "yes", "on"}
+    return "unavailable" if enabled else "disabled"
+
+
 logger = logging.getLogger("cardioatlas.api")
 
 
@@ -77,6 +110,7 @@ async def lifespan(application: FastAPI):
     application.state.retrieval_status = "unavailable"
     application.state.vector_search_status = "not_configured"
     application.state.llm_provider = OpenAICompatibleProvider.from_env()
+    application.state.chat_session_store = ChatSessionStore()
     if repository is not None:
         try:
             repository.verify()
@@ -118,8 +152,8 @@ ALLOWED_ORIGINS = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type", "X-Request-ID"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-Request-ID", "X-Chat-Client"],
     expose_headers=["X-Request-ID"],
 )
 
@@ -204,6 +238,9 @@ def _health_data(request: Request) -> HealthData:
             "retrieval": getattr(request.app.state, "retrieval_status", "unavailable"),
             "vector_search": getattr(request.app.state, "vector_search_status", "not_configured"),
             "llm": getattr(getattr(request.app.state, "llm_provider", None), "status", "disabled"),
+            "chat_sessions": "ephemeral",
+            "web_retrieval": _optional_service_status("WEB_RETRIEVAL_ENABLED"),
+            "rerank": _optional_service_status("RERANK_ENABLED"),
         },
         versions={
             "schemaVersion": SCHEMA_VERSION,
@@ -253,6 +290,318 @@ def _success(request: Request, data: Any) -> SuccessEnvelope[Any]:
         data=data,
         meta=Meta(request_id=request.state.request_id, schema_version=SCHEMA_VERSION),
     )
+
+
+_CHAT_CLIENT_PATTERN = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
+
+
+def _chat_client_id(value: str | None) -> str:
+    if value is None or not _CHAT_CLIENT_PATTERN.fullmatch(value):
+        raise ServiceFailure(400, ErrorCode.INVALID_INPUT, "对话客户端凭据无效")
+    return value
+
+
+def _chat_store(request: Request) -> ChatSessionStore:
+    store = getattr(request.app.state, "chat_session_store", None)
+    if store is None:
+        raise ServiceFailure(503, ErrorCode.INTERNAL_ERROR, "对话服务暂不可用")
+    return store
+
+
+def _chat_store_error(exc: ChatSessionNotFound | ChatSessionConflict | ChatVersionConflict) -> ServiceFailure:
+    if isinstance(exc, ChatSessionNotFound):
+        return ServiceFailure(404, ErrorCode.NOT_FOUND, "对话不存在或当前客户端无权访问")
+    return ServiceFailure(409, ErrorCode.CONFLICT, "对话状态已变化，请刷新后重试")
+
+
+def _sse(event: str, payload: dict[str, Any]) -> str:
+    return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False, separators=(',', ':'))}\n\n"
+
+
+def _chat_timeout_seconds() -> float:
+    try:
+        return min(max(float(os.getenv("CHAT_STREAM_TIMEOUT_SECONDS", "30")), 5.0), 90.0)
+    except ValueError:
+        return 30.0
+
+
+async def _run_chat_work(
+    request: Request,
+    active_turn: Any,
+    action: Callable[..., Any],
+    *args: Any,
+) -> tuple[Any | None, str | None]:
+    task = asyncio.create_task(run_in_threadpool(action, *args))
+    deadline = asyncio.get_running_loop().time() + _chat_timeout_seconds()
+
+    def consume_exception(done: asyncio.Task[Any]) -> None:
+        try:
+            done.exception()
+        except (asyncio.CancelledError, Exception):
+            pass
+
+    while not task.done():
+        if active_turn.cancel_requested.is_set() or await request.is_disconnected():
+            active_turn.cancel_requested.set()
+            task.add_done_callback(consume_exception)
+            return None, "cancelled"
+        remaining = deadline - asyncio.get_running_loop().time()
+        if remaining <= 0:
+            task.add_done_callback(consume_exception)
+            return None, "timeout"
+        await asyncio.wait({task}, timeout=min(0.1, remaining))
+    return task.result(), None
+
+
+async def _run_chat_async_work(
+    request: Request,
+    active_turn: Any,
+    action: Callable[..., Any],
+    *args: Any,
+) -> tuple[Any | None, str | None]:
+    task = asyncio.create_task(action(*args))
+    deadline = asyncio.get_running_loop().time() + _chat_timeout_seconds()
+    while not task.done():
+        if active_turn.cancel_requested.is_set() or await request.is_disconnected():
+            task.cancel()
+            try:
+                await asyncio.wait_for(task, timeout=0.25)
+            except (asyncio.CancelledError, asyncio.TimeoutError, Exception):
+                pass
+            return None, "cancelled"
+        remaining = deadline - asyncio.get_running_loop().time()
+        if remaining <= 0:
+            task.cancel()
+            try:
+                await asyncio.wait_for(task, timeout=0.25)
+            except (asyncio.CancelledError, asyncio.TimeoutError, Exception):
+                pass
+            return None, "timeout"
+        await asyncio.wait({task}, timeout=min(0.1, remaining))
+    return task.result(), None
+
+
+def _cancelled_chat_result() -> dict[str, Any]:
+    return {
+        "status": "degraded",
+        "answerMode": "none",
+        "answer": "已停止生成。",
+        "citations": [],
+        "evidence": [],
+        "queryMode": "unavailable",
+        "indexVersion": "not-completed",
+        "visualActions": [],
+        "relatedEntityIds": [],
+        "safetyNotice": "本轮回答已取消。",
+        "subgraph": None,
+    }
+
+
+def _failed_chat_result(message: str) -> dict[str, Any]:
+    return {
+        "status": "degraded",
+        "answerMode": "none",
+        "answer": message,
+        "citations": [],
+        "evidence": [],
+        "queryMode": "unavailable",
+        "indexVersion": "unavailable",
+        "visualActions": [],
+        "relatedEntityIds": [],
+        "safetyNotice": "未生成医学结论。",
+        "subgraph": None,
+    }
+
+
+async def _stream_chat_turn(
+    request: Request,
+    store: ChatSessionStore,
+    client_id: str,
+    session_id: str,
+    payload: ChatTurnRequest,
+    turn: dict[str, Any],
+):
+    request_id = turn["requestId"]
+    message_id = turn["userMessageId"]
+    active_turn = turn["activeTurn"]
+    seq = 0
+
+    def event(name: str, **data: Any) -> str:
+        nonlocal seq
+        seq += 1
+        return _sse(name, {"requestId": request_id, "seq": seq, **data})
+
+    session = turn["session"]
+    if turn["duplicate"]:
+        yield event(
+            "accepted",
+            messageId=turn.get("assistantMessageId", message_id),
+            userMessageId=message_id,
+            version=session["version"],
+        )
+        if (
+            (turn["assistantMessage"] is None or turn["assistantMessage"].get("status") == "pending")
+            and active_turn is not None
+        ):
+            _, wait_status = await _run_chat_work(request, active_turn, active_turn.finished.wait, _chat_timeout_seconds())
+            if wait_status is not None:
+                yield event("error", message="本轮消息仍在处理中，请刷新会话状态。")
+                return
+            try:
+                latest = store.get(client_id, session_id)
+            except ChatSessionNotFound:
+                yield event("error", message="对话已过期，请新建对话。")
+                return
+            user_index = next((index for index, item in enumerate(latest["messages"]) if item["id"] == message_id), -1)
+            assistant = latest["messages"][user_index + 1] if 0 <= user_index < len(latest["messages"]) - 1 else None
+        else:
+            assistant = turn["assistantMessage"]
+        if assistant is None:
+            yield event("error", message="没有找到可恢复的回答，请重新发送问题。")
+            return
+        if assistant.get("snapshot"):
+            yield event("evidence", snapshot=assistant["snapshot"])
+        if assistant.get("content"):
+            yield event("delta", text=assistant["content"])
+        yield event("done", status=assistant["status"], answerMode=(assistant.get("snapshot") or {}).get("answerMode", "none"), version=store.get(client_id, session_id)["version"], message=assistant)
+        return
+
+    yield event(
+        "accepted",
+        messageId=turn.get("assistantMessageId", message_id),
+        userMessageId=message_id,
+        version=session["version"],
+    )
+    try:
+        yield event("stage", stage="safety_check")
+        prior_messages = session["messages"][:-1]
+        classification = classify_turn(payload.content, prior_messages)
+        store.update_user_intent(client_id, session_id, message_id, classification.intent.value)
+        snapshot = answer_early(classification)
+
+        if snapshot is None:
+            yield event("stage", stage="rewriting")
+            yield event("stage", stage="retrieving")
+            retrieval_service = getattr(request.app.state, "retrieval_service", None)
+            if retrieval_service is None:
+                snapshot = _failed_chat_result("教学知识检索当前不可用；系统没有生成医学解释。")
+                provider_question = payload.content
+                personal = classification.intent in {ChatIntent.SYMPTOM_INFORMATION, ChatIntent.MEDICATION_OR_DIAGNOSIS_REQUEST}
+            else:
+                retrieval_result, failure = await _run_chat_work(
+                    request,
+                    active_turn,
+                    retrieve_evidence,
+                    payload.content,
+                    classification,
+                    prior_messages,
+                    retrieval_service,
+                    getattr(request.app.state, "graph_repository", None),
+                )
+                if failure == "cancelled":
+                    snapshot = _cancelled_chat_result()
+                    completed = store.complete_turn(
+                        client_id, session_id, request_id, snapshot["answer"], classification.intent.value,
+                        snapshot, status="cancelled",
+                    )
+                    if completed:
+                        yield event("done", status="cancelled", answerMode="none", version=completed["session"]["version"], message=completed["message"])
+                    return
+                if failure == "timeout":
+                    snapshot = _failed_chat_result("本轮处理超时，系统没有生成医学解释。请稍后重试。")
+                    provider_question = payload.content
+                    personal = False
+                elif retrieval_result is None:
+                    snapshot = _failed_chat_result("本轮处理失败，系统没有生成医学解释。")
+                    provider_question = payload.content
+                    personal = False
+                else:
+                    snapshot, provider_question, personal = retrieval_result
+
+            provider = getattr(request.app.state, "llm_provider", None)
+            if (
+                snapshot.get("evidence")
+                and not personal
+                and provider is not None
+                and getattr(provider, "enabled", False)
+            ):
+                yield event("stage", stage="generating")
+                generated, failure = await _run_chat_async_work(
+                    request,
+                    active_turn,
+                    generate_answer_async,
+                    snapshot,
+                    provider_question,
+                    provider,
+                )
+                if failure == "cancelled":
+                    snapshot = _cancelled_chat_result()
+                    completed = store.complete_turn(
+                        client_id, session_id, request_id, snapshot["answer"], classification.intent.value,
+                        snapshot, status="cancelled",
+                    )
+                    if completed:
+                        yield event("done", status="cancelled", answerMode="none", version=completed["session"]["version"], message=completed["message"])
+                    return
+                if failure == "timeout" or generated is None:
+                    snapshot = _failed_chat_result("回答整理超时，系统没有生成新的医学结论；请稍后重试。")
+                else:
+                    snapshot = generated
+
+        if active_turn.cancel_requested.is_set() or await request.is_disconnected():
+            snapshot = _cancelled_chat_result()
+            status = "cancelled"
+        else:
+            yield event("stage", stage="validating")
+            snapshot = public_snapshot(snapshot)
+            status = "completed"
+
+        intent = classification.intent.value
+        if payload.webMode and snapshot.get("answerMode") not in {"blocked", "none"}:
+            notice = "在线检索当前不可用；本次回答仅使用本地教学资料。"
+            current_notice = str(snapshot.get("safetyNotice", "")).strip()
+            if notice not in current_notice:
+                snapshot["safetyNotice"] = f"{current_notice} {notice}".strip()
+        assistant_content = snapshot.get("answer", "本轮未生成回答。")
+        completed = store.complete_turn(
+            client_id, session_id, request_id, assistant_content, intent, snapshot, status=status,
+        )
+        if completed is None:
+            yield event("error", message="对话已过期，请新建对话。")
+            return
+        snapshot = completed["message"]["snapshot"]
+        yield event("evidence", snapshot=snapshot)
+        if assistant_content:
+            yield event("delta", text=assistant_content)
+        yield event(
+            "done",
+            status=completed["message"]["status"],
+            answerMode=(snapshot or {}).get("answerMode", "none"),
+            version=completed["session"]["version"],
+            message=completed["message"],
+        )
+    except asyncio.CancelledError:
+        active_turn.cancel_requested.set()
+        cancelled = _cancelled_chat_result()
+        store.complete_turn(
+            client_id,
+            session_id,
+            request_id,
+            cancelled["answer"],
+            "cancelled",
+            cancelled,
+            status="cancelled",
+        )
+        raise
+    except Exception:
+        logger.warning("chat turn failed request_id=%s", request_id)
+        failed = _failed_chat_result("本轮处理失败，系统没有生成医学解释。请稍后重试。")
+        completed = store.complete_turn(
+            client_id, session_id, request_id, failed["answer"], "medical_education", failed, status="failed",
+        )
+        yield event("error", message=failed["answer"])
+        if completed is None:
+            return
 
 
 @app.get(
@@ -595,6 +944,157 @@ def explain_medical_knowledge(request: Request, payload: ExplainRequest) -> Succ
             "safetyNotice": "仅供一般知识学习，不用于个人诊断或治疗。",
         },
     )
+
+
+@app.post(
+    f"{API_PREFIX}/chat/sessions",
+    response_model=SuccessEnvelope[ChatSessionResponse],
+    status_code=201,
+    operation_id="createChatSession",
+    responses={400: {"model": FailureEnvelope}, 409: {"model": FailureEnvelope}, 422: {"model": FailureEnvelope}},
+)
+def create_chat_session(
+    request: Request,
+    payload: CreateChatSessionRequest,
+    x_chat_client: str = Header(alias="X-Chat-Client"),
+) -> SuccessEnvelope[ChatSessionResponse]:
+    client_id = _chat_client_id(x_chat_client)
+    try:
+        return _success(request, {"session": _chat_store(request).create(client_id, payload.title)})
+    except ChatSessionConflict as exc:
+        raise _chat_store_error(exc) from exc
+
+
+@app.get(
+    f"{API_PREFIX}/chat/sessions",
+    response_model=SuccessEnvelope[ChatSessionListData],
+    operation_id="listChatSessions",
+    responses={400: {"model": FailureEnvelope}, 422: {"model": FailureEnvelope}},
+)
+def list_chat_sessions(
+    request: Request,
+    x_chat_client: str = Header(alias="X-Chat-Client"),
+) -> SuccessEnvelope[ChatSessionListData]:
+    client_id = _chat_client_id(x_chat_client)
+    return _success(request, {"sessions": _chat_store(request).list(client_id)})
+
+
+@app.get(
+    f"{API_PREFIX}/chat/sessions/{{session_id}}",
+    response_model=SuccessEnvelope[ChatSessionResponse],
+    operation_id="getChatSession",
+    responses={400: {"model": FailureEnvelope}, 404: {"model": FailureEnvelope}, 422: {"model": FailureEnvelope}},
+)
+def get_chat_session(
+    request: Request,
+    session_id: str,
+    x_chat_client: str = Header(alias="X-Chat-Client"),
+) -> SuccessEnvelope[ChatSessionResponse]:
+    client_id = _chat_client_id(x_chat_client)
+    try:
+        return _success(request, {"session": _chat_store(request).get(client_id, session_id)})
+    except ChatSessionNotFound as exc:
+        raise _chat_store_error(exc) from exc
+
+
+@app.patch(
+    f"{API_PREFIX}/chat/sessions/{{session_id}}",
+    response_model=SuccessEnvelope[ChatSessionResponse],
+    operation_id="renameChatSession",
+    responses={400: {"model": FailureEnvelope}, 404: {"model": FailureEnvelope}, 422: {"model": FailureEnvelope}},
+)
+def rename_chat_session(
+    request: Request,
+    session_id: str,
+    payload: RenameChatSessionRequest,
+    x_chat_client: str = Header(alias="X-Chat-Client"),
+) -> SuccessEnvelope[ChatSessionResponse]:
+    client_id = _chat_client_id(x_chat_client)
+    try:
+        return _success(request, {"session": _chat_store(request).rename(client_id, session_id, payload.title)})
+    except ChatSessionNotFound as exc:
+        raise _chat_store_error(exc) from exc
+
+
+@app.delete(
+    f"{API_PREFIX}/chat/sessions/{{session_id}}",
+    response_model=SuccessEnvelope[ChatSessionDeleted],
+    operation_id="deleteChatSession",
+    responses={400: {"model": FailureEnvelope}, 404: {"model": FailureEnvelope}, 422: {"model": FailureEnvelope}},
+)
+def delete_chat_session(
+    request: Request,
+    session_id: str,
+    x_chat_client: str = Header(alias="X-Chat-Client"),
+) -> SuccessEnvelope[ChatSessionDeleted]:
+    client_id = _chat_client_id(x_chat_client)
+    try:
+        _chat_store(request).delete(client_id, session_id)
+    except ChatSessionNotFound as exc:
+        raise _chat_store_error(exc) from exc
+    return _success(request, {"deleted": True})
+
+
+@app.post(
+    f"{API_PREFIX}/chat/sessions/{{session_id}}/messages",
+    operation_id="sendChatMessage",
+    response_class=StreamingResponse,
+    responses={
+        200: {"description": "Validated response delivered as Server-Sent Events.", "content": {"text/event-stream": {"schema": {"type": "string"}}}},
+        400: {"model": FailureEnvelope},
+        404: {"model": FailureEnvelope},
+        409: {"model": FailureEnvelope},
+        422: {"model": FailureEnvelope},
+    },
+)
+def send_chat_message(
+    request: Request,
+    session_id: str,
+    payload: ChatTurnRequest,
+    x_chat_client: str = Header(alias="X-Chat-Client"),
+) -> StreamingResponse:
+    client_id = _chat_client_id(x_chat_client)
+    content = payload.content.strip()
+    if not content:
+        raise ServiceFailure(422, ErrorCode.INVALID_INPUT, "消息内容不能为空")
+    try:
+        turn = _chat_store(request).begin_turn(
+            client_id,
+            session_id,
+            payload.clientMessageId,
+            payload.expectedVersion,
+            content,
+        )
+    except (ChatSessionNotFound, ChatSessionConflict, ChatVersionConflict) as exc:
+        raise _chat_store_error(exc) from exc
+    return StreamingResponse(
+        _stream_chat_turn(request, _chat_store(request), client_id, session_id, payload, turn),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@app.post(
+    f"{API_PREFIX}/chat/sessions/{{session_id}}/cancel",
+    response_model=SuccessEnvelope[ChatSessionCancelResult],
+    operation_id="cancelChatTurn",
+    responses={400: {"model": FailureEnvelope}, 404: {"model": FailureEnvelope}, 422: {"model": FailureEnvelope}},
+)
+def cancel_chat_turn(
+    request: Request,
+    session_id: str,
+    payload: ChatCancelRequest,
+    x_chat_client: str = Header(alias="X-Chat-Client"),
+) -> SuccessEnvelope[ChatSessionCancelResult]:
+    client_id = _chat_client_id(x_chat_client)
+    try:
+        cancelled = _chat_store(request).cancel(client_id, session_id, payload.requestId)
+    except ChatSessionNotFound as exc:
+        raise _chat_store_error(exc) from exc
+    return _success(request, {"cancelled": cancelled})
 
 
 @app.get(

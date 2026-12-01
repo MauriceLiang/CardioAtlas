@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import socket
@@ -9,6 +10,7 @@ import urllib.request
 from dataclasses import dataclass
 from typing import Any
 
+import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.contracts import VisualAction
@@ -112,12 +114,12 @@ class OpenAICompatibleProvider:
     def from_env(cls) -> "OpenAICompatibleProvider":
         return cls(provider_settings_from_env())
 
-    def generate(
+    def _request_parts(
         self,
         question: str,
         evidence: list[dict[str, Any]],
         allowed_visual_actions: list[dict[str, Any]],
-    ) -> GeneratedAnswer:
+    ) -> tuple[str, dict[str, str], bytes]:
         if not self.enabled:
             raise ProviderError("LLM provider is not configured")
 
@@ -156,14 +158,33 @@ class OpenAICompatibleProvider:
         if self.settings.provider == "deepseek":
             payload["thinking"] = {"type": self.settings.thinking_mode}
         request_body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        return url, {
+            "Authorization": f"Bearer {self.settings.api_key}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        }, request_body
+
+    @staticmethod
+    def _decode_response(response_body: bytes) -> GeneratedAnswer:
+        try:
+            response = json.loads(response_body)
+            content = response["choices"][0]["message"]["content"]
+            decoded = json.loads(content)
+            return GeneratedAnswer.model_validate(decoded)
+        except (KeyError, IndexError, TypeError, json.JSONDecodeError, ValidationError):
+            raise ProviderError("LLM provider returned an invalid structured response") from None
+
+    def generate(
+        self,
+        question: str,
+        evidence: list[dict[str, Any]],
+        allowed_visual_actions: list[dict[str, Any]],
+    ) -> GeneratedAnswer:
+        url, headers, request_body = self._request_parts(question, evidence, allowed_visual_actions)
         request = urllib.request.Request(
             url,
             data=request_body,
-            headers={
-                "Authorization": f"Bearer {self.settings.api_key}",
-                "Content-Type": "application/json",
-                "Accept": "application/json",
-            },
+            headers=headers,
             method="POST",
         )
 
@@ -187,10 +208,33 @@ class OpenAICompatibleProvider:
 
         if response_body is None:
             raise ProviderError("LLM provider returned no response")
-        try:
-            response = json.loads(response_body)
-            content = response["choices"][0]["message"]["content"]
-            decoded = json.loads(content)
-            return GeneratedAnswer.model_validate(decoded)
-        except (KeyError, IndexError, TypeError, json.JSONDecodeError, ValidationError) as exc:
-            raise ProviderError("LLM provider returned an invalid structured response") from None
+        return self._decode_response(response_body)
+
+    async def generate_async(
+        self,
+        question: str,
+        evidence: list[dict[str, Any]],
+        allowed_visual_actions: list[dict[str, Any]],
+    ) -> GeneratedAnswer:
+        """Async adapter so disconnect/cancel closes the in-flight HTTP request."""
+        url, headers, request_body = self._request_parts(question, evidence, allowed_visual_actions)
+        async with httpx.AsyncClient(timeout=self.settings.timeout_seconds) as client:
+            for attempt in range(self.settings.max_retries + 1):
+                try:
+                    response = await client.post(url, content=request_body, headers=headers)
+                    response.raise_for_status()
+                    if len(response.content) > 1_000_000:
+                        raise ProviderError("LLM provider response exceeded the size limit")
+                    return self._decode_response(response.content)
+                except httpx.HTTPStatusError as exc:
+                    retryable = exc.response.status_code in {408, 429, 500, 502, 503, 504}
+                    if retryable and attempt < self.settings.max_retries:
+                        await asyncio.sleep(min(0.2 * (2**attempt), 0.8))
+                        continue
+                    raise ProviderError(f"LLM provider returned HTTP {exc.response.status_code}") from None
+                except (httpx.TimeoutException, httpx.TransportError, OSError):
+                    if attempt < self.settings.max_retries:
+                        await asyncio.sleep(min(0.2 * (2**attempt), 0.8))
+                        continue
+                    raise ProviderError("LLM provider request failed") from None
+        raise ProviderError("LLM provider returned no response")

@@ -77,29 +77,36 @@ def _assert_schema_compatible(
 def compare_openapi_contract() -> dict[str, Any]:
     contract = yaml.safe_load(CONTRACT_PATH.read_text(encoding="utf-8"))
     generated = app.openapi()
-    implemented_operations = {
-        "/health": "get",
-        "/catalog/entities": "get",
-        "/catalog/entities/{entity_id}": "get",
-        "/catalog/sources": "get",
-        "/catalog/sources/{source_id}": "get",
-        "/symptoms": "get",
-        "/symptoms/{symptom_id}/associations": "get",
-        "/mechanisms": "get",
-        "/mechanisms/{mechanism_id}": "get",
-        "/present/topics": "get",
-        "/present/topics/{topic_id}": "get",
-        "/present/topics/{topic_id}/handout": "get",
-        "/visual/manifest": "get",
-        "/visual/mesh-education": "get",
-        "/visual/scenes/{scene_id}": "get",
-        "/graph/neighborhood": "get",
-        "/graph/path": "get",
-        "/graph/stats": "get",
-        "/retrieval/search": "post",
-        "/assistant/explain": "post",
-    }
-    for expected_path, method in implemented_operations.items():
+    implemented_operations = [
+        ("/health", "get"),
+        ("/catalog/entities", "get"),
+        ("/catalog/entities/{entity_id}", "get"),
+        ("/catalog/sources", "get"),
+        ("/catalog/sources/{source_id}", "get"),
+        ("/symptoms", "get"),
+        ("/symptoms/{symptom_id}/associations", "get"),
+        ("/mechanisms", "get"),
+        ("/mechanisms/{mechanism_id}", "get"),
+        ("/present/topics", "get"),
+        ("/present/topics/{topic_id}", "get"),
+        ("/present/topics/{topic_id}/handout", "get"),
+        ("/visual/manifest", "get"),
+        ("/visual/mesh-education", "get"),
+        ("/visual/scenes/{scene_id}", "get"),
+        ("/graph/neighborhood", "get"),
+        ("/graph/path", "get"),
+        ("/graph/stats", "get"),
+        ("/retrieval/search", "post"),
+        ("/assistant/explain", "post"),
+        ("/chat/sessions", "post"),
+        ("/chat/sessions", "get"),
+        ("/chat/sessions/{session_id}", "get"),
+        ("/chat/sessions/{session_id}", "patch"),
+        ("/chat/sessions/{session_id}", "delete"),
+        ("/chat/sessions/{session_id}/messages", "post"),
+        ("/chat/sessions/{session_id}/cancel", "post"),
+    ]
+    for expected_path, method in implemented_operations:
         runtime_path = f"{API_PREFIX}{expected_path}"
         expected_operation = contract["paths"][expected_path][method]
         actual_operation = generated["paths"][runtime_path][method]
@@ -109,8 +116,16 @@ def compare_openapi_contract() -> dict[str, Any]:
         for status in expected_operation["responses"]:
             if status not in actual_operation["responses"]:
                 raise AssertionError(f"{method.upper()} {expected_path} 缺少契约响应状态：{status}")
-            expected_schema = expected_operation["responses"][status]["content"]["application/json"]["schema"]
-            actual_schema = actual_operation["responses"][status]["content"]["application/json"]["schema"]
+            expected_content = expected_operation["responses"][status].get("content", {})
+            actual_content = actual_operation["responses"][status].get("content", {})
+            if "text/event-stream" in expected_content:
+                if "text/event-stream" not in actual_content:
+                    raise AssertionError(f"{method.upper()} {expected_path} 缺少 SSE 响应媒体类型")
+                expected_schema = expected_content["text/event-stream"]["schema"]
+                actual_schema = actual_content["text/event-stream"]["schema"]
+            else:
+                expected_schema = expected_content["application/json"]["schema"]
+                actual_schema = actual_content["application/json"]["schema"]
             _assert_schema_compatible(
                 expected_schema,
                 actual_schema,
@@ -119,7 +134,7 @@ def compare_openapi_contract() -> dict[str, Any]:
                 f"{method.upper()} {runtime_path} {status}",
             )
 
-        if method == "post":
+        if method in {"post", "patch"}:
             expected_body = expected_operation.get("requestBody")
             actual_body = actual_operation.get("requestBody")
             if not expected_body or not actual_body or expected_body["required"] != actual_body["required"]:
@@ -156,11 +171,12 @@ def compare_openapi_contract() -> dict[str, Any]:
     if not expected_server.endswith(API_PREFIX):
         raise AssertionError("contracts/openapi.yaml server URL 未使用唯一 API 前缀")
 
+    contract_operation_count = sum(len(methods) for methods in contract["paths"].values())
     return {
         "result": "PASS",
-        "checkedPaths": [f"{API_PREFIX}{path}" for path in implemented_operations],
+        "checkedPaths": [f"{API_PREFIX}{path}" for path, _ in implemented_operations],
         "checkedOperationCount": len(implemented_operations),
-        "unimplementedContractPaths": len(contract["paths"]) - len(implemented_operations),
+        "unimplementedContractPaths": contract_operation_count - len(implemented_operations),
     }
 
 

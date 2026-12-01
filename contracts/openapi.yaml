@@ -15,6 +15,7 @@ tags:
 - name: Graph
 - name: Retrieval
 - name: Assistant
+- name: Chat
 - name: Presentation
 paths:
   /health:
@@ -596,6 +597,267 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ExplainRequest'
+  /chat/sessions:
+    post:
+      tags:
+      - Chat
+      operationId: createChatSession
+      summary: Create a short-lived in-memory chat session.
+      parameters: &chat_client_parameter
+      - name: X-Chat-Client
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '201':
+          description: Created session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_CreateChatSession'
+        '400':
+          description: Invalid client credential.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '409':
+          description: Session limit reached.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateChatSessionRequest'
+    get:
+      tags:
+      - Chat
+      operationId: listChatSessions
+      summary: List sessions owned by the supplied short-lived client credential.
+      parameters: *chat_client_parameter
+      responses:
+        '200':
+          description: Session summaries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_ListChatSessions'
+        '400':
+          description: Invalid client credential.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /chat/sessions/{session_id}:
+    get:
+      tags:
+      - Chat
+      operationId: getChatSession
+      summary: Read a session belonging to this client.
+      parameters: &chat_session_parameters
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Chat-Client
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Session and messages.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetChatSession'
+        '400':
+          description: Invalid client credential.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Session not found or not owned by this client.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+    patch:
+      tags:
+      - Chat
+      operationId: renameChatSession
+      summary: Rename a session in memory.
+      parameters: *chat_session_parameters
+      responses:
+        '200':
+          description: Renamed session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetChatSession'
+        '400':
+          description: Invalid client credential.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Session not found or not owned by this client.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenameChatSessionRequest'
+    delete:
+      tags:
+      - Chat
+      operationId: deleteChatSession
+      summary: Delete this in-memory session and its evidence snapshots.
+      parameters: *chat_session_parameters
+      responses:
+        '200':
+          description: Deletion result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_DeleteChatSession'
+        '400':
+          description: Invalid client credential.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Session not found or not owned by this client.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /chat/sessions/{session_id}/messages:
+    post:
+      tags:
+      - Chat
+      operationId: sendChatMessage
+      summary: Send a message and receive validated SSE events.
+      description: User content is held in process memory only. SSE deltas are emitted after response validation.
+      parameters: *chat_session_parameters
+      responses:
+        '200':
+          description: Validated response delivered as Server-Sent Events.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '400':
+          description: Invalid client credential.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Session not found or not owned by this client.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '409':
+          description: Version conflict or another active turn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatTurnRequest'
+  /chat/sessions/{session_id}/cancel:
+    post:
+      tags:
+      - Chat
+      operationId: cancelChatTurn
+      summary: Stop output for the active request in this session.
+      parameters: *chat_session_parameters
+      responses:
+        '200':
+          description: Cancellation result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_CancelChatTurn'
+        '400':
+          description: Invalid client credential.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Session not found or not owned by this client.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '422':
+          description: Error 422
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatCancelRequest'
   /present/topics:
     get:
       tags:
@@ -886,6 +1148,177 @@ components:
           type: array
           items: *id002
         safetyNotice: *id001
+        subgraph:
+          anyOf:
+          - $ref: '#/components/schemas/GraphView'
+          - type: 'null'
+    ChatMessage:
+      type: object
+      additionalProperties: false
+      required: [id, role, content, status, intent, createdAt]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+          maxLength: 4000
+        status:
+          type: string
+          enum: [pending, completed, cancelled, failed]
+        intent:
+          type: string
+          minLength: 1
+          maxLength: 48
+        createdAt:
+          type: string
+          format: date-time
+        revision:
+          type: integer
+          minimum: 1
+          default: 1
+        snapshot:
+          anyOf:
+          - $ref: '#/components/schemas/ExplainResult'
+          - type: 'null'
+    ChatSessionSummary:
+      type: object
+      additionalProperties: false
+      required: [id, title, createdAt, updatedAt, version]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 0
+        persist:
+          type: boolean
+          const: false
+          default: false
+    ChatSessionData:
+      type: object
+      additionalProperties: false
+      required: [id, title, createdAt, updatedAt, version, messages]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 0
+        persist:
+          type: boolean
+          const: false
+          default: false
+        messages:
+          type: array
+          maxItems: 80
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+    ChatSessionResponse:
+      type: object
+      additionalProperties: false
+      required: [session]
+      properties:
+        session:
+          $ref: '#/components/schemas/ChatSessionData'
+    ChatSessionListData:
+      type: object
+      additionalProperties: false
+      required: [sessions]
+      properties:
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatSessionSummary'
+    ChatSessionDeleted:
+      type: object
+      additionalProperties: false
+      required: [deleted]
+      properties:
+        deleted:
+          type: boolean
+    ChatSessionCancelResult:
+      type: object
+      additionalProperties: false
+      required: [cancelled]
+      properties:
+        cancelled:
+          type: boolean
+    ChatCancelRequest:
+      type: object
+      additionalProperties: false
+      required: [requestId]
+      properties:
+        requestId:
+          type: string
+          minLength: 1
+          maxLength: 64
+    ChatTurnRequest:
+      type: object
+      additionalProperties: false
+      required: [clientMessageId, content, expectedVersion]
+      properties:
+        clientMessageId:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9_-]+$
+        content:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        expectedVersion:
+          type: integer
+          minimum: 0
+        webMode:
+          type: boolean
+          default: false
+    CreateChatSessionRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          anyOf:
+          - type: string
+            maxLength: 120
+          - type: 'null'
+    RenameChatSessionRequest:
+      type: object
+      additionalProperties: false
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
     Entity:
       title: Entity
       type: object
@@ -1060,6 +1493,10 @@ components:
         chunkId: *id005
         sourceId: *id005
         title: *id005
+        sourceTitle: *id005
+        sourceCheckedAt: *id005
+        sourceRevision: *id005
+        sourceLicenseNote: *id005
         url:
           type: string
           format: uri
@@ -1072,6 +1509,7 @@ components:
             enum:
             - lexical
             - vector
+            - graph
         statementIds: *id006
         entityIds: *id006
       required:
@@ -1686,6 +2124,51 @@ components:
       required:
       - data
       - meta
+      additionalProperties: false
+    Response_CreateChatSession:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ChatSessionResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required: [data, meta]
+      additionalProperties: false
+    Response_ListChatSessions:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ChatSessionListData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required: [data, meta]
+      additionalProperties: false
+    Response_GetChatSession:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ChatSessionResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required: [data, meta]
+      additionalProperties: false
+    Response_DeleteChatSession:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ChatSessionDeleted'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required: [data, meta]
+      additionalProperties: false
+    Response_CancelChatTurn:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ChatSessionCancelResult'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required: [data, meta]
       additionalProperties: false
     Response_ListPresentationTopics:
       type: object

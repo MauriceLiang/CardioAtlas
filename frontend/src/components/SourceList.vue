@@ -7,10 +7,12 @@ const props = withDefaults(defineProps<{
   sourceIds?: string[]
   sources?: Source[]
   label?: string
+  showInternalIds?: boolean
 }>(), {
   sourceIds: () => [],
   sources: () => [],
   label: '查看引用来源',
+  showInternalIds: true,
 })
 
 type SourceResult = { id: string; source: Source | null; error: string }
@@ -65,7 +67,7 @@ const resolvedSources = computed(() => [
       <li v-for="source in resolvedSources" :key="source.id" class="source-card">
         <a :href="source.url" target="_blank" rel="noreferrer">{{ source.title }}</a>
         <dl>
-          <div><dt>来源 ID</dt><dd>{{ source.id }}</dd></div>
+          <div v-if="showInternalIds"><dt>来源 ID</dt><dd>{{ source.id }}</dd></div>
           <div><dt>引用说明</dt><dd>{{ source.licenseNote }}</dd></div>
           <div v-if="source.checkedAt"><dt>核查日期</dt><dd>{{ source.checkedAt }}</dd></div>
           <div><dt>原始链接</dt><dd><a :href="source.url" target="_blank" rel="noreferrer">{{ source.url }}</a></dd></div>
@@ -75,7 +77,7 @@ const resolvedSources = computed(() => [
     <template v-if="remoteSources.some((item) => item.error)">
       <ul class="source-list-errors" role="status">
         <li v-for="item in remoteSources.filter((entry) => entry.error)" :key="item.id">
-          {{ item.id }}：{{ item.error }}
+          {{ showInternalIds ? `${item.id}：` : '' }}{{ item.error }}
         </li>
       </ul>
       <button class="source-retry" type="button" @click="retry">重新读取来源</button>

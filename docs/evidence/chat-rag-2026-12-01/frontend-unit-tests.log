@@ -1,0 +1,18 @@
+
+> cardioatlas-v1.3-frontend@1.3.0 test:unit
+> node --test tests/unit/*.test.mjs
+
+✔ only non-empty approved mesh mappings become 3D destinations (0.877458ms)
+✔ visual action links require approved entities and matching visual destinations (0.178583ms)
+✔ a mechanism link opens the HRA 3D whole-heart flow path when its scene is allowed (0.08925ms)
+✔ workspace navigation exposes five unique destinations in the specified order (0.850917ms)
+✔ flow route accepts only a phase belonging to the selected manifest mode (0.134708ms)
+✔ legacy paths preserve only supported state and point to the new workspaces (0.183416ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62.664792

@@ -16,6 +16,7 @@ from app.vector import (
     SQLiteVectorIndex,
     embedding_settings_from_env,
     reciprocal_rank_fusion,
+    reciprocal_rank_fusion_many,
 )
 
 
@@ -257,6 +258,17 @@ class RetrievalService:
         else:
             raise IndexUnavailable("关键词与向量检索均不可用") from lexical_error
 
+        for item in items:
+            source = self.approved_sources.get(item["sourceId"])
+            if source is None:
+                continue
+            item.update({
+                "sourceTitle": source.title,
+                "sourceCheckedAt": source.checkedAt.isoformat(),
+                "sourceRevision": source.revision,
+                "sourceLicenseNote": source.licenseNote,
+            })
+
         if vector_error is not None:
             self.vector_search_status = "degraded"
         index_version = self.index_version
@@ -271,3 +283,49 @@ class RetrievalService:
             except sqlite3.Error:
                 pass
         return {"items": items, "queryMode": query_mode, "indexVersion": index_version}
+
+    def search_many(
+        self,
+        queries: list[str],
+        entity_ids: list[str] | None = None,
+        top_k: int = 6,
+    ) -> dict[str, Any]:
+        normalized: list[str] = []
+        seen: set[str] = set()
+        for query in queries:
+            candidate = " ".join(query.split())[:500]
+            key = candidate.casefold()
+            if candidate and key not in seen:
+                normalized.append(candidate)
+                seen.add(key)
+            if len(normalized) == 4:
+                break
+        if not normalized:
+            return {"items": [], "queryMode": "lexical_only", "indexVersion": self.index_version}
+        if len(normalized) == 1:
+            return self.search(normalized[0], entity_ids, top_k)
+
+        rankings: list[list[dict[str, Any]]] = []
+        modes: list[str] = []
+        versions: list[str] = []
+        failures: list[IndexUnavailable] = []
+        for query in normalized:
+            try:
+                result = self.search(query, entity_ids, max(top_k, 20))
+            except IndexUnavailable as exc:
+                failures.append(exc)
+                continue
+            rankings.append(result["items"])
+            modes.append(result["queryMode"])
+            versions.append(result["indexVersion"])
+        if not rankings:
+            raise failures[0] if failures else IndexUnavailable("no query could be searched")
+        query_mode = "hybrid" if "hybrid" in modes else (
+            "vector_only" if modes and all(mode == "vector_only" for mode in modes)
+            else "lexical_only"
+        )
+        return {
+            "items": reciprocal_rank_fusion_many(rankings)[:top_k],
+            "queryMode": query_mode,
+            "indexVersion": versions[0] if versions else self.index_version,
+        }

@@ -1,0 +1,38 @@
+
+> cardioatlas-v1.3-frontend@1.3.0 build
+> npm run typecheck && vite build
+
+
+> cardioatlas-v1.3-frontend@1.3.0 typecheck
+> vue-tsc --noEmit
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 1652 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                              0.73 kB │ gzip:   0.46 kB
+dist/assets/AssistantView-1Q3aVX_j.css      17.61 kB │ gzip:   3.42 kB
+dist/assets/index-B2JfSkE_.css             162.31 kB │ gzip:  26.82 kB
+dist/assets/visualTargets-DotKXmSG.js        0.73 kB │ gzip:   0.46 kB
+dist/assets/AtlasLayout-DXMNPct1.js          0.97 kB │ gzip:   0.57 kB
+dist/assets/HomeView-C_UGsUf1.js             1.19 kB │ gzip:   0.77 kB
+dist/assets/graph-MTRq4vwk.js                1.40 kB │ gzip:   0.59 kB
+dist/assets/SourceList-KY6fupnu.js           2.50 kB │ gzip:   1.29 kB
+dist/assets/AtlasSymptomsView-DTl1Z2-M.js    6.54 kB │ gzip:   2.93 kB
+dist/assets/AtlasTopicsView-ezEW-plQ.js      7.81 kB │ gzip:   3.30 kB
+dist/assets/AtlasCatalogView-Dor3lCAx.js    12.31 kB │ gzip:   4.91 kB
+dist/assets/ExploreView-DQE1NE9n.js         14.62 kB │ gzip:   6.30 kB
+dist/assets/AssistantView-CVsQEjEB.js       21.58 kB │ gzip:   8.52 kB
+dist/assets/FlowView-b6J6lRIV.js            21.99 kB │ gzip:   9.25 kB
+dist/assets/vue-router-C7YMeTkg.js          91.76 kB │ gzip:  35.23 kB
+dist/assets/index-Clz9MWCu.js              176.47 kB │ gzip:  62.46 kB
+dist/assets/GraphView-C63MrvoI.js          450.40 kB │ gzip: 143.57 kB
+dist/assets/HeartCanvas-Dlo4e6-a.js        631.26 kB │ gzip: 160.68 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 347ms

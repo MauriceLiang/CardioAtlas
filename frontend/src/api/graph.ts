@@ -159,18 +159,23 @@ export interface ExplainResult {
   visualActions: { type: string; targetId: string; sceneId?: string; parameters?: Record<string, string> }[]
   relatedEntityIds: string[]
   safetyNotice: string
+  subgraph?: GraphView | null
 }
 
 export interface RetrievalEvidence {
   chunkId: string
   sourceId: string
+  sourceTitle?: string
+  sourceCheckedAt?: string
+  sourceRevision?: string
+  sourceLicenseNote?: string
   statementIds: string[]
   entityIds: string[]
   title?: string
   url: string
   passage: string
   score: number
-  matchedModes: ('lexical' | 'vector')[]
+  matchedModes: ('lexical' | 'vector' | 'graph')[]
 }
 
 export interface RetrievalResult {
