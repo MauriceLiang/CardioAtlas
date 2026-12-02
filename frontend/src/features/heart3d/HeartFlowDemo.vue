@@ -4,6 +4,7 @@ import { ElPopover } from 'element-plus'
 import { InfoFilled } from '@element-plus/icons-vue'
 import flowManifest from '../../../../data/assets/hra_heart_flow_manifest.json'
 import { referencePhaseIds } from '../../lib/flowReference'
+import type { BlockagePoint } from '../../lib/coronaryBlockage'
 import modelManifest from '../../../../data/assets/model_asset_manifest.json'
 
 type FlowMode = 'whole' | 'coronary'
@@ -14,11 +15,17 @@ const props = defineProps<{
   timeSeconds: number
   speed: number
   ready: boolean
+  blockageMode: boolean
+  blockagePoints: BlockagePoint[]
+  blockageNotice: string
 }>()
 const emit = defineEmits<{
   togglePlayback: []
   reset: []
   speedChange: [speed: number]
+  toggleBlockageMode: []
+  removeBlockage: [id: string]
+  clearBlockages: []
 }>()
 
 const speedOptions = [0.5, 1, 2]
@@ -74,6 +81,36 @@ const stenosisPlaqueRadius = computed(() => stenosisStepIndex.value === 0 ? 0 : 
       <p v-else class="flow-off-model">本阶段发生在当前心脏模型范围之外，不绘制虚构的血管连线。画布以相邻模型内路径作位置参考，不代表本阶段本身。</p>
       <p class="flow-phase-boundary">{{ phase.boundary }}</p>
     </article>
+
+    <section class="coronary-blockage-panel" aria-labelledby="coronary-blockage-title">
+      <header class="coronary-blockage-heading">
+        <h3 id="coronary-blockage-title">斑块与冠心病</h3>
+        <button v-if="blockagePoints.length" class="text-action" type="button" @click="emit('clearBlockages')">清除全部</button>
+      </header>
+      <p>冠状动脉内的斑块累积是冠心病的主要原因之一。斑块使管腔变窄，可能减少心肌供血；斑块破裂并形成血栓可能阻塞血流，导致急性冠脉综合征。</p>
+      <div class="coronary-blockage-actions">
+        <button
+          class="secondary-button"
+          type="button"
+          :aria-pressed="blockageMode"
+          @click="emit('toggleBlockageMode')"
+        >{{ blockageMode ? '退出斑块标记' : '添加斑块点' }}</button>
+        <span>{{ blockagePoints.length }} 个示意点</span>
+      </div>
+      <p v-if="blockageMode" class="coronary-blockage-instruction">在 3D 模型上点击冠状动脉分支添加示意点。</p>
+      <p v-if="blockageNotice" class="coronary-blockage-notice" role="status">{{ blockageNotice }}</p>
+      <ul v-if="blockagePoints.length" class="coronary-blockage-list" aria-label="已添加的斑块示意点">
+        <li v-for="point in blockagePoints" :key="point.id">
+          <span>{{ point.label }}</span>
+          <button type="button" :aria-label="`移除${point.label}的斑块示意点`" @click="emit('removeBlockage', point.id)">移除</button>
+        </li>
+      </ul>
+      <p class="coronary-blockage-boundary">这些点由你手动放置，仅用于教学，不是影像、狭窄百分比、流量计算或个人诊断。</p>
+      <p class="coronary-blockage-source">
+        参考：<a href="https://www.nhlbi.nih.gov/health/coronary-heart-disease/causes" target="_blank" rel="noreferrer">NHLBI 冠心病病因</a>
+        · <a href="https://medlineplus.gov/coronaryarterydisease.html" target="_blank" rel="noreferrer">MedlinePlus 冠心病</a>
+      </p>
+    </section>
 
     <section v-if="mode === 'coronary' && phase?.phaseId === 'coronary-arterial-supply'" class="coronary-stenosis-panel" aria-label="冠状动脉狭窄原理示意">
       <div class="stenosis-panel-heading">

@@ -1810,6 +1810,24 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .flow-details .flow-source { gap: 5px 9px; font-size: 12px; line-height: 1.7; }
   .flow-details .coronary-stenosis-panel { margin-top: 0; }
   .flow-details .flow-source { overflow-wrap: anywhere; }
+  .flow-blockage-toggle { min-height: 34px; padding: 0 11px; font-size: 11px; }
+  .flow-blockage-toggle[aria-pressed="true"] { border-color: var(--ca-accent-line); color: var(--ca-ink); background: var(--ca-accent-surface); }
+  .flow-blockage-overlay { position: absolute; left: 12px; bottom: 12px; z-index: 2; max-width: calc(100% - 24px); padding: 8px 11px; border: 1px solid var(--ca-accent-line); border-radius: 8px; color: var(--ca-ink); background: rgb(23 31 42 / 92%); font-size: 11px; backdrop-filter: blur(6px); }
+  .coronary-blockage-panel { display: grid; gap: 10px; padding: 15px; border: 1px solid var(--ca-line-strong); border-radius: 12px; background: var(--ca-surface-2); }
+  .coronary-blockage-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .coronary-blockage-heading h3 { margin: 0; color: var(--ca-ink); font-size: 16px; }
+  .coronary-blockage-panel p { margin: 0; color: var(--ca-ink-2); font-size: 12.5px; line-height: 1.65; }
+  .coronary-blockage-actions { display: flex; align-items: center; gap: 10px; }
+  .coronary-blockage-actions button { min-height: 36px; }
+  .coronary-blockage-actions span { color: var(--ca-ink-3); font: 10px var(--ca-font-mono); }
+  .coronary-blockage-instruction { color: var(--ca-accent-soft) !important; }
+  .coronary-blockage-notice { color: var(--ca-ink) !important; }
+  .coronary-blockage-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .coronary-blockage-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; padding: 3px 0; border-top: 1px solid var(--ca-line); color: var(--ca-ink-soft); font-size: 12px; }
+  .coronary-blockage-list button { border: 0; background: transparent; color: var(--ca-accent-soft); font-size: 11px; cursor: pointer; }
+  .coronary-blockage-boundary { color: var(--ca-ink-3) !important; font-size: 11px !important; }
+  .coronary-blockage-source { color: var(--ca-ink-3) !important; font-size: 11px !important; }
+  .coronary-blockage-source a { color: var(--ca-accent-soft); }
 }
 
 @media screen and (max-width: 1100px) {

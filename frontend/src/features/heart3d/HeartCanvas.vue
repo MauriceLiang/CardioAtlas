@@ -8,6 +8,8 @@ import flowManifest from '../../../../data/assets/hra_heart_flow_manifest.json'
 import meshMap from '../../../../data/assets/mesh_map.json'
 import { heartChamberMeshNames, heartCoreMeshNames, internalStructureMeshNames, peripheralMeshNames } from './modelViewConfig'
 import { referencePhaseIds } from '../../lib/flowReference'
+import { coronaryArteryLabel, isCoronaryArteryMesh } from '../../lib/coronaryBlockage'
+import type { BlockagePoint } from '../../lib/coronaryBlockage'
 
 type LoadState = 'loading' | 'ready' | 'failed'
 type ModelMode = 'showcase' | 'reference'
@@ -62,6 +64,8 @@ const props = defineProps<{
   flowPlaying?: boolean
   flowSpeed?: number
   flowPhaseId?: string
+  blockageMode?: boolean
+  blockagePoints?: BlockagePoint[]
 }>()
 const emit = defineEmits<{
   select: [value: Selection | null]
@@ -69,6 +73,8 @@ const emit = defineEmits<{
   assetReady: [value: { mode: ModelMode }]
   assetError: [value: { mode: ModelMode; message: string }]
   flowProgress: [seconds: number]
+  blockageAdd: [value: { meshName: string; point: [number, number, number]; label: string }]
+  blockageReject: []
 }>()
 
 const host = ref<HTMLDivElement | null>(null)
@@ -106,6 +112,11 @@ let activeFlowPhase: HraFlowPhase | null = null
 let activeFlowRoutes: FlowRouteVisual[] = []
 let flowMeshNames = new Set<string>()
 let activeFlowReferenceIds: string[] = []
+let blockageGroup: THREE.Group | null = null
+let blockageCoreGeometry: THREE.SphereGeometry | null = null
+let blockageGlowGeometry: THREE.SphereGeometry | null = null
+let blockageCoreMaterial: THREE.MeshBasicMaterial | null = null
+let blockageGlowMaterial: THREE.MeshBasicMaterial | null = null
 const FLOW_TUBE_RADIUS = 0.00095
 const FLOW_TUBE_GLOW_RADIUS = 0.0023
 const FLOW_PARTICLE_RADIUS = 0.0013
@@ -220,6 +231,65 @@ function focusEntity(id: string | null) {
   }
 }
 
+function ensureBlockageResources() {
+  if (blockageCoreGeometry) return
+  blockageCoreGeometry = new THREE.SphereGeometry(0.0075, 12, 10)
+  blockageGlowGeometry = new THREE.SphereGeometry(0.016, 12, 10)
+  blockageCoreMaterial = new THREE.MeshBasicMaterial({
+    color: '#ff5b4d',
+    transparent: true,
+    opacity: 0.96,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+  })
+  blockageGlowMaterial = new THREE.MeshBasicMaterial({
+    color: '#ff806f',
+    transparent: true,
+    opacity: 0.22,
+    depthTest: false,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+  })
+  ownedGeometries.add(blockageCoreGeometry)
+  ownedGeometries.add(blockageGlowGeometry)
+  ownedMaterials.add(blockageCoreMaterial)
+  ownedMaterials.add(blockageGlowMaterial)
+}
+
+function syncBlockageMarkers() {
+  if (!scene) return
+  if (!blockageGroup) {
+    blockageGroup = new THREE.Group()
+    blockageGroup.name = 'coronary blockage markers'
+    scene.add(blockageGroup)
+  }
+  ensureBlockageResources()
+  blockageGroup.clear()
+  for (const item of props.blockagePoints ?? []) {
+    const core = new THREE.Mesh(blockageCoreGeometry!, blockageCoreMaterial!)
+    core.position.set(...item.point)
+    core.renderOrder = 12
+    const glow = new THREE.Mesh(blockageGlowGeometry!, blockageGlowMaterial!)
+    glow.position.set(...item.point)
+    glow.renderOrder = 11
+    blockageGroup.add(core, glow)
+  }
+}
+
+function updateBlockageMode() {
+  if (!renderer) return
+  renderer.domElement.style.cursor = props.blockageMode ? 'crosshair' : ''
+  const base = props.flowDemo
+    ? 'HRA 心脏模型全心循环与冠脉路径动画，可拖动旋转和滚轮缩放'
+    : '3D 解剖参考模型，可拖动旋转、滚轮缩放并点击网格'
+  renderer.domElement.setAttribute(
+    'aria-label',
+    props.blockageMode ? `${base}；当前为斑块标记模式，点击冠状动脉添加示意点` : base,
+  )
+}
+
 function handlePointerDown(event: PointerEvent) {
   pointerStart = { x: event.clientX, y: event.clientY }
 }
@@ -238,6 +308,19 @@ function handlePointerUp(event: PointerEvent) {
     const mesh = item.object as THREE.Mesh
     return mesh.isMesh && mesh.visible && meshByName.has(mesh.name)
   })
+  if (props.blockageMode) {
+    if (!hit || !isCoronaryArteryMesh((hit.object as THREE.Mesh).name)) {
+      emit('blockageReject')
+      return
+    }
+    const meshName = (hit.object as THREE.Mesh).name
+    emit('blockageAdd', {
+      meshName,
+      point: [hit.point.x, hit.point.y, hit.point.z],
+      label: coronaryArteryLabel(meshName),
+    })
+    return
+  }
   if (!hit) {
     assignSelection(null)
     return
@@ -313,6 +396,9 @@ function animate(now: number) {
     applyReducedMotion(motionPreference.matches)
   }
   controls?.update()
+  if (blockageGlowMaterial) {
+    blockageGlowMaterial.opacity = motionPreference?.matches ? 0.22 : 0.16 + 0.1 * (0.5 + 0.5 * Math.sin(now / 380))
+  }
   updateFlowAnimation(now)
   renderer.render(scene, camera)
   frameCount += 1
@@ -640,6 +726,10 @@ async function init() {
   try {
     scene = new THREE.Scene()
     scene.background = new THREE.Color('#0a0d13')
+    blockageGroup = new THREE.Group()
+    blockageGroup.name = 'coronary blockage markers'
+    scene.add(blockageGroup)
+    syncBlockageMarkers()
     camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100)
     camera.position.set(0, 0, distance)
 
@@ -660,6 +750,7 @@ async function init() {
     )
     renderer.domElement.dataset.testid = 'heart-canvas'
     host.value.appendChild(renderer.domElement)
+    updateBlockageMode()
 
     scene.add(new THREE.HemisphereLight(0xffffff, 0x6f7680, isDisplayModel ? 1.35 : 2))
     const keyLight = new THREE.DirectionalLight(0xffffff, isDisplayModel ? 1.2 : 2.2)
@@ -839,6 +930,9 @@ async function init() {
           flowPathCount: activeFlowRoutes.length,
           flowReferencePhaseIds: activeFlowReferenceIds,
           flowReferenceActive: activeFlowReferenceIds.length > 0,
+          blockageMode: Boolean(props.blockageMode),
+          blockagePointCount: props.blockagePoints?.length ?? 0,
+          blockageMeshNames: props.blockagePoints?.map((item) => item.meshName) ?? [],
           flowPathPointCount: activeFlowRoutes.reduce((sum, route) => sum + route.points.length, 0),
           flowParticleCount: activeFlowRoutes.reduce((sum, route) => sum + route.particles.length, 0),
           flowMeshNames: Array.from(flowMeshNames),
@@ -892,6 +986,12 @@ function cleanup() {
   }
   controls?.dispose()
   controls = null
+  blockageGroup?.removeFromParent()
+  blockageGroup = null
+  blockageCoreGeometry = null
+  blockageGlowGeometry = null
+  blockageCoreMaterial = null
+  blockageGlowMaterial = null
   if (modelRoot) {
     const geometries = new Set<THREE.BufferGeometry>()
     modelRoot.traverse((object) => {
@@ -946,6 +1046,8 @@ watch(() => [props.mode, props.flowDemo] as const, ([mode, flowDemo], [previousM
 watch(() => props.flowPhaseId, (phaseId) => {
   if (state.value === 'ready' && props.flowDemo) setFlowPhase(phaseId)
 })
+watch(() => props.blockageMode, updateBlockageMode)
+watch(() => props.blockagePoints, syncBlockageMarkers, { deep: true })
 
 onMounted(init)
 onBeforeUnmount(cleanup)

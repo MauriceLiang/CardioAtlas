@@ -6,6 +6,7 @@ import HeartFlowDemo from '../features/heart3d/HeartFlowDemo.vue'
 import FlowNavigation from '../features/heart3d/FlowNavigation.vue'
 import flowManifest from '../../../data/assets/hra_heart_flow_manifest.json'
 import { resolveFlowRoute } from '../lib/workspaceRoutes.mjs'
+import type { BlockagePoint } from '../lib/coronaryBlockage'
 
 const route = useRoute()
 const router = useRouter()
@@ -15,6 +16,9 @@ const flowSpeed = ref(1)
 const flowTimeSeconds = ref(0)
 const flowModelReady = ref(false)
 const fallbackNotice = ref('')
+const blockageMode = ref(false)
+const blockagePoints = ref<BlockagePoint[]>([])
+const blockageNotice = ref('')
 const flowState = computed(() => resolveFlowRoute(
   route.query.mode,
   route.query.phase,
@@ -71,6 +75,36 @@ function resetFlow() {
   viewer.value?.resetFlow()
   flowTimeSeconds.value = 0
 }
+
+function toggleBlockageMode() {
+  blockageMode.value = !blockageMode.value
+  blockageNotice.value = blockageMode.value ? '点击冠状动脉分支上的位置添加示意点。' : ''
+}
+
+function addBlockagePoint(value: { meshName: string; point: [number, number, number]; label: string }) {
+  if (blockagePoints.value.length >= 5) {
+    blockageNotice.value = '最多添加 5 个斑块示意点；可先移除旧点。'
+    return
+  }
+  blockagePoints.value = [
+    ...blockagePoints.value,
+    { id: crypto.randomUUID?.() ?? `blockage-${Date.now()}-${Math.random().toString(16).slice(2)}`, ...value },
+  ]
+  blockageNotice.value = `已在${value.label}添加斑块示意点。`
+}
+
+function removeBlockagePoint(id: string) {
+  blockagePoints.value = blockagePoints.value.filter((item) => item.id !== id)
+}
+
+function clearBlockagePoints() {
+  blockagePoints.value = []
+  blockageNotice.value = '已清除斑块示意点。'
+}
+
+function rejectBlockagePoint() {
+  blockageNotice.value = '这里不是可标记的冠状动脉分支；请点击红色冠状动脉网格。'
+}
 </script>
 
 <template>
@@ -91,6 +125,13 @@ function resetFlow() {
               <span>当前路径叠加到 HRA 心脏参考模型</span>
             </div>
             <div class="toolbar-actions flow-view-actions">
+              <button
+                class="secondary-button flow-blockage-toggle"
+                type="button"
+                :aria-pressed="blockageMode"
+                :title="blockageMode ? '退出斑块标记模式' : '在冠状动脉上添加斑块示意点'"
+                @click="toggleBlockageMode"
+              >{{ blockageMode ? '退出斑块标记' : '添加斑块点' }}</button>
               <el-button
                 size="small"
                 circle
@@ -121,11 +162,18 @@ function resetFlow() {
             :flow-playing="flowPlaying"
             :flow-speed="flowSpeed"
             :flow-phase-id="flowState.phaseId"
+            :blockage-mode="blockageMode"
+            :blockage-points="blockagePoints"
             hide-credit
             @asset-ready="onAssetReady"
             @asset-error="onAssetError"
             @flow-progress="flowTimeSeconds = $event"
+            @blockage-add="addBlockagePoint"
+            @blockage-reject="rejectBlockagePoint"
           />
+          <div v-if="blockageMode" class="flow-blockage-overlay" role="status">
+            斑块标记模式：点击冠状动脉分支添加示意点
+          </div>
           <div v-if="currentFlowPhase" class="heart-flow-overlay" role="note">
             <strong>{{ currentFlowPhase.title }}</strong>
             <span v-for="path in currentFlowPhase.routes.slice(0, 2)" :key="path.routeId">{{ path.label }}</span>
@@ -143,9 +191,15 @@ function resetFlow() {
         :time-seconds="flowTimeSeconds"
         :speed="flowSpeed"
         :ready="flowModelReady"
+        :blockage-mode="blockageMode"
+        :blockage-points="blockagePoints"
+        :blockage-notice="blockageNotice"
         @toggle-playback="flowPlaying = !flowPlaying"
         @reset="resetFlow"
         @speed-change="flowSpeed = $event"
+        @toggle-blockage-mode="toggleBlockageMode"
+        @remove-blockage="removeBlockagePoint"
+        @clear-blockages="clearBlockagePoints"
       />
     </div>
   </section>
