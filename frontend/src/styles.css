@@ -265,16 +265,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
 .scene-step-panel { display: grid; gap: 12px; padding: 16px; border: 1px solid #e5eaea; border-radius: 7px; background: #fbfcfc; }
 .scene-step-panel h2 { margin: 0 0 6px; }
 .scene-step-panel > div:first-child > p:last-child { margin: 0; color: #707a80; font-size: 11px; line-height: 1.6; }
-.stenosis-diagram { margin: 0; padding: 12px; border: 1px solid #e6ebea; border-radius: 8px; background: #fffdfc; }
-.stenosis-diagram svg { display: block; width: 100%; max-height: 270px; }
-.stenosis-diagram figcaption { margin-top: 8px; color: #687671; font-size: 11px; line-height: 1.6; }
-.diagram-vessel-wall { fill: #f2b7ae; stroke: #c8786d; stroke-width: 2; }
-.diagram-lumen { fill: #fff8f1; stroke: #d99483; stroke-width: 1; }
-.diagram-plaque path { fill: #d6a85c; stroke: #9d7132; stroke-width: 1.5; }
-.diagram-flow path { fill: none; stroke: #a53d38; stroke-width: 3; stroke-linecap: round; }
-.diagram-flow-limited path { stroke-width: 2; stroke-dasharray: 6 4; }
-.diagram-label { fill: #765a55; font-size: 12px; }
-.diagram-footnote { fill: #74807d; font-size: 11px; }
 .scene-step-list { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 0; list-style: none; }
 .scene-step-list button { min-height: 34px; padding: 0 10px; border: 1px solid #dce3e3; border-radius: 6px; color: #42534f; background: white; font: inherit; font-size: 11px; cursor: pointer; }
 .scene-step-list button[aria-current="step"] { border-color: #5f8a82; color: #214b44; background: #edf4f2; }
@@ -300,17 +290,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
 .flow-route-list li { display: grid; grid-template-columns: 12px minmax(0, 1fr); align-items: center; gap: 7px; }
 .flow-route-list li strong { color: #253b39; font-size: 12px; font-weight: 500; line-height: 1.55; }
 .flow-arrow { display: grid; align-self: stretch; place-items: center; font-size: 8px; line-height: 1; }
-.coronary-stenosis-panel { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid #dce5e4; }
-.stenosis-panel-heading { display: grid; gap: 3px; }
-.stenosis-panel-heading h3 { margin: 0; color: #253b39; font-size: 14px; }
-.coronary-stenosis-panel .scene-step-list { gap: 5px; }
-.coronary-stenosis-panel .scene-step-list button { min-height: 36px; padding: 0 9px; font-size: 11px; }
-.flow-stenosis-diagram { padding: 7px; }
-.flow-stenosis-diagram svg { max-height: 132px; }
-.flow-stenosis-diagram figcaption { margin-top: 5px; font-size: 11px; }
-.flow-stenosis-diagram figcaption strong { color: #253b39; }
-.diagram-plaque ellipse { fill: #d6a85c; stroke: #9d7132; stroke-width: 1.5; }
-.stenosis-model-boundary { margin: 0; color: #707a80; font-size: 11px; line-height: 1.55; }
 .flow-off-model { padding: 0; margin: 0; color: #53615f; font-size: 12px; line-height: 1.65; }
 .flow-phase-boundary { padding-top: 7px; margin: 0; border-top: 1px solid #dce5e4; color: #66716f; font-size: 11px; line-height: 1.6; }
 .flow-demo-current { display: grid; gap: 5px; }
@@ -846,11 +825,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .flow-route-card h3, .flow-route-list li strong { color: var(--ca-ink); }
   .flow-phase-summary { color: var(--ca-ink-2); }
   .flow-phase-meta, .flow-ready-status { color: var(--ca-ink-2); }
-  .coronary-stenosis-panel { border-color: var(--ca-line-strong); }
-  .stenosis-panel-heading h3, .flow-stenosis-diagram figcaption strong { color: #e6ebf5; }
-  .coronary-stenosis-panel .scene-step-list button { border-color: var(--ca-line-strong); color: var(--ca-ink-2); background: var(--ca-surface); }
-  .coronary-stenosis-panel .scene-step-list button[aria-current="step"] { border-color: var(--ca-accent); color: var(--ca-ink); background: var(--ca-accent-surface); }
-  .stenosis-model-boundary { color: var(--ca-ink-3); }
   .flow-route-list { border-color: var(--ca-line-strong); }
   .flow-phase-boundary { border-color: var(--ca-line-strong); color: var(--ca-ink-2); }
   .flow-off-model { color: var(--ca-ink-2); }
@@ -1161,10 +1135,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .education-notice p { margin: 0; color: var(--ca-ink-3); }
   .scene-step-panel { border-color: var(--ca-line); background: var(--ca-bg-2); }
   .scene-step-panel > div:first-child > p:last-child { color: var(--ca-ink-3); }
-  .stenosis-diagram { border-color: var(--ca-line-strong); background: var(--ca-surface-2); }
-  .stenosis-diagram figcaption { color: var(--ca-ink-3); }
-  .diagram-label { fill: #d5b5ad; }
-  .diagram-footnote { fill: var(--ca-ink-3); }
   .scene-step-list button { border-color: var(--ca-line-strong); color: var(--ca-ink-2); background: var(--ca-surface); }
   .scene-step-list button[aria-current="step"] { border-color: var(--ca-accent); color: var(--ca-ink); background: var(--ca-accent-surface); }
 
@@ -1808,26 +1778,41 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .flow-details .flow-speed-controls { font-size: 12px; }
   .flow-details .flow-speed-controls button { min-height: 40px; }
   .flow-details .flow-source { gap: 5px 9px; font-size: 12px; line-height: 1.7; }
-  .flow-details .coronary-stenosis-panel { margin-top: 0; }
   .flow-details .flow-source { overflow-wrap: anywhere; }
-  .flow-blockage-toggle { min-height: 34px; padding: 0 11px; font-size: 11px; }
-  .flow-blockage-toggle[aria-pressed="true"] { border-color: var(--ca-accent-line); color: var(--ca-ink); background: var(--ca-accent-surface); }
-  .flow-blockage-overlay { position: absolute; left: 12px; bottom: 12px; z-index: 2; max-width: calc(100% - 24px); padding: 8px 11px; border: 1px solid var(--ca-accent-line); border-radius: 8px; color: var(--ca-ink); background: rgb(23 31 42 / 92%); font-size: 11px; backdrop-filter: blur(6px); }
-  .coronary-blockage-panel { display: grid; gap: 10px; padding: 15px; border: 1px solid var(--ca-line-strong); border-radius: 12px; background: var(--ca-surface-2); }
-  .coronary-blockage-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .coronary-blockage-heading h3 { margin: 0; color: var(--ca-ink); font-size: 16px; }
-  .coronary-blockage-panel p { margin: 0; color: var(--ca-ink-2); font-size: 12.5px; line-height: 1.65; }
-  .coronary-blockage-actions { display: flex; align-items: center; gap: 10px; }
-  .coronary-blockage-actions button { min-height: 36px; }
-  .coronary-blockage-actions span { color: var(--ca-ink-3); font: 10px var(--ca-font-mono); }
-  .coronary-blockage-instruction { color: var(--ca-accent-soft) !important; }
-  .coronary-blockage-notice { color: var(--ca-ink) !important; }
-  .coronary-blockage-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-  .coronary-blockage-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; padding: 3px 0; border-top: 1px solid var(--ca-line); color: var(--ca-ink-soft); font-size: 12px; }
-  .coronary-blockage-list button { border: 0; background: transparent; color: var(--ca-accent-soft); font-size: 11px; cursor: pointer; }
-  .coronary-blockage-boundary { color: var(--ca-ink-3) !important; font-size: 11px !important; }
-  .coronary-blockage-source { color: var(--ca-ink-3) !important; font-size: 11px !important; }
-  .coronary-blockage-source a { color: var(--ca-accent-soft); }
+  .flow-compare-switch { display: inline-flex; padding: 2px; border: 1px solid var(--ca-line-strong); border-radius: 8px; background: var(--ca-surface-2); }
+  .flow-compare-switch button { min-height: 30px; padding: 0 10px; border: 0; border-radius: 6px; color: var(--ca-ink-2); background: transparent; font-size: 11px; white-space: nowrap; cursor: pointer; }
+  .flow-compare-switch button:hover:not([aria-pressed="true"]) { color: var(--ca-ink); background: var(--ca-surface-hover); }
+  .flow-compare-switch button[aria-pressed="true"] { color: #fff; background: var(--ca-accent); }
+  .flow-compare-labels { position: absolute; inset: auto 12px 12px; z-index: 2; display: flex; justify-content: space-between; pointer-events: none; }
+  .flow-compare-labels span { padding: 5px 10px; border: 1px solid var(--ca-line-strong); border-radius: 999px; color: var(--ca-ink); background: rgb(13 17 24 / 80%); font-size: 11px; font-weight: 650; letter-spacing: .02em; backdrop-filter: blur(6px); }
+  .flow-compare-labels span:last-child { border-color: rgb(239 90 70 / 58%); color: #ffb4a7; }
+  .flow-compare-divider { position: absolute; top: 0; bottom: 0; left: 50%; z-index: 1; width: 1px; background: linear-gradient(180deg, transparent, rgb(145 160 182 / 45%) 12%, rgb(145 160 182 / 45%) 88%, transparent); pointer-events: none; }
+  .flow-compare-badge { position: absolute; left: 12px; bottom: 12px; z-index: 2; padding: 6px 10px; border: 1px solid rgb(239 90 70 / 55%); border-radius: 8px; color: #ffc0b4; background: rgb(30 16 16 / 84%); font-size: 11px; backdrop-filter: blur(6px); }
+  .coronary-compare-panel { display: grid; gap: 12px; padding: 15px; border: 1px solid var(--ca-line-strong); border-radius: 12px; background: var(--ca-surface-2); }
+  .coronary-compare-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .coronary-compare-heading h3 { margin: 0; color: var(--ca-ink); font-size: 16px; }
+  .coronary-compare-current { flex: 0 0 auto; padding: 3px 8px; border: 1px solid var(--ca-accent-line); border-radius: 999px; color: var(--ca-accent-soft); background: var(--ca-accent-surface); font: 10px var(--ca-font-mono); }
+  .coronary-compare-intro { margin: 0; color: var(--ca-ink-2); font-size: 12.5px; line-height: 1.65; }
+  .coronary-lumen-figure { margin: 0; padding: 8px 8px 4px; border: 1px solid var(--ca-line); border-radius: 10px; background: var(--ca-bg-2); }
+  .coronary-lumen-figure svg { display: block; width: 100%; height: auto; max-height: 150px; }
+  .lumen-wall { fill: #2f3947; stroke: #61708a; stroke-width: 2; }
+  .lumen-blood { fill: #e2685c; }
+  .lumen-plaque { fill: #b58a55; }
+  .lumen-sample text { fill: var(--ca-ink-2); font-size: 11px; text-anchor: middle; }
+  .lumen-note { fill: var(--ca-ink-3); font-size: 10px; }
+  .coronary-compare-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .coronary-state-card { display: grid; align-content: start; gap: 7px; padding: 10px; border: 1px solid var(--ca-line); border-radius: 9px; background: var(--ca-surface); opacity: .72; transition: opacity 160ms ease, border-color 160ms ease; }
+  .coronary-state-card[data-active="true"] { opacity: 1; border-color: var(--ca-accent-line); }
+  .coronary-state-card h4 { margin: 0; color: var(--ca-ink); font-size: 12.5px; }
+  .coronary-state-card:last-child h4 { color: #ffb4a7; }
+  .coronary-state-card dl { display: grid; gap: 6px; margin: 0; }
+  .coronary-state-card dl > div { display: grid; gap: 1px; }
+  .coronary-state-card dt { color: var(--ca-ink-3); font-size: 10px; }
+  .coronary-state-card dd { margin: 0; color: var(--ca-ink-2); font-size: 11.5px; line-height: 1.5; }
+  .coronary-compare-note,
+  .coronary-compare-boundary { margin: 0; color: var(--ca-ink-3); font-size: 11px; line-height: 1.6; }
+  .coronary-compare-source { margin: 0; color: var(--ca-ink-3); font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+  .coronary-compare-source a { color: var(--ca-accent-soft); }
 }
 
 @media screen and (max-width: 1100px) {
@@ -2140,7 +2125,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
 @media screen and (max-width: 760px) {
   .flow-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--ca-workspace-columns-stacked);
+    grid-template-rows: auto clamp(280px, 42svh, 420px) minmax(0, 1fr);
     gap: 0;
   }
   .flow-layout > .flow-navigation {
@@ -2210,6 +2195,13 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .flow-details .flow-demo-controls button,
   .flow-details .flow-speed-controls button { min-height: 36px; }
   .flow-details .flow-source { font-size: 11px; }
+  .flow-viewer-toolbar .toolbar-title { display: none; }
+  .flow-compare-switch { flex: 1 1 auto; width: auto; min-width: 0; }
+  .flow-compare-switch button { flex: 1 1 0; min-height: 34px; padding: 0 4px; font-size: 10px; }
+  .flow-compare-labels { inset: auto 8px 8px; }
+  .flow-compare-labels span { padding: 4px 8px; font-size: 10px; }
+  .flow-compare-badge { left: 8px; bottom: 8px; font-size: 10px; }
+  .coronary-compare-columns { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

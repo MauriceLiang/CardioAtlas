@@ -6,7 +6,8 @@ import HeartFlowDemo from '../features/heart3d/HeartFlowDemo.vue'
 import FlowNavigation from '../features/heart3d/FlowNavigation.vue'
 import flowManifest from '../../../data/assets/hra_heart_flow_manifest.json'
 import { resolveFlowRoute } from '../lib/workspaceRoutes.mjs'
-import type { BlockagePoint } from '../lib/coronaryBlockage'
+import { isComparablePhase } from '../lib/coronaryFlow'
+import type { CoronaryFlowState } from '../lib/coronaryFlow'
 
 const route = useRoute()
 const router = useRouter()
@@ -16,15 +17,20 @@ const flowSpeed = ref(1)
 const flowTimeSeconds = ref(0)
 const flowModelReady = ref(false)
 const fallbackNotice = ref('')
-const blockageMode = ref(false)
-const blockagePoints = ref<BlockagePoint[]>([])
-const blockageNotice = ref('')
+const coronaryFlow = ref<CoronaryFlowState>('compare')
+const coronaryFlowOptions: Array<{ id: CoronaryFlowState; label: string }> = [
+  { id: 'normal', label: '正常血流' },
+  { id: 'obstructed', label: '冠状动脉阻塞' },
+  { id: 'compare', label: '并排对比' },
+]
 const flowState = computed(() => resolveFlowRoute(
   route.query.mode,
   route.query.phase,
   flowManifest.routes.phases,
 ))
 const currentFlowPhase = computed(() => flowManifest.routes.phases.find((phase) => phase.phaseId === flowState.value.phaseId) || null)
+const comparisonApplicable = computed(() => flowState.value.mode === 'coronary' && isComparablePhase(flowState.value.phaseId))
+const canvasCoronaryFlow = computed<CoronaryFlowState>(() => comparisonApplicable.value ? coronaryFlow.value : 'normal')
 
 watch(
   () => [route.query.mode, route.query.phase] as const,
@@ -76,34 +82,8 @@ function resetFlow() {
   flowTimeSeconds.value = 0
 }
 
-function toggleBlockageMode() {
-  blockageMode.value = !blockageMode.value
-  blockageNotice.value = blockageMode.value ? '点击冠状动脉分支上的位置添加示意点。' : ''
-}
-
-function addBlockagePoint(value: { meshName: string; point: [number, number, number]; label: string }) {
-  if (blockagePoints.value.length >= 5) {
-    blockageNotice.value = '最多添加 5 个斑块示意点；可先移除旧点。'
-    return
-  }
-  blockagePoints.value = [
-    ...blockagePoints.value,
-    { id: crypto.randomUUID?.() ?? `blockage-${Date.now()}-${Math.random().toString(16).slice(2)}`, ...value },
-  ]
-  blockageNotice.value = `已在${value.label}添加斑块示意点。`
-}
-
-function removeBlockagePoint(id: string) {
-  blockagePoints.value = blockagePoints.value.filter((item) => item.id !== id)
-}
-
-function clearBlockagePoints() {
-  blockagePoints.value = []
-  blockageNotice.value = '已清除斑块示意点。'
-}
-
-function rejectBlockagePoint() {
-  blockageNotice.value = '这里不是可标记的冠状动脉分支；请点击红色冠状动脉网格。'
+function setCoronaryFlow(state: CoronaryFlowState) {
+  coronaryFlow.value = state
 }
 </script>
 
@@ -124,14 +104,16 @@ function rejectBlockagePoint() {
               <span class="status-dot" aria-hidden="true"></span>
               <span>当前路径叠加到 HRA 心脏参考模型</span>
             </div>
-            <div class="toolbar-actions flow-view-actions">
+            <div v-if="comparisonApplicable" class="flow-compare-switch" role="group" aria-label="冠状动脉血流状态">
               <button
-                class="secondary-button flow-blockage-toggle"
+                v-for="option in coronaryFlowOptions"
+                :key="option.id"
                 type="button"
-                :aria-pressed="blockageMode"
-                :title="blockageMode ? '退出斑块标记模式' : '在冠状动脉上添加斑块示意点'"
-                @click="toggleBlockageMode"
-              >{{ blockageMode ? '退出斑块标记' : '添加斑块点' }}</button>
+                :aria-pressed="coronaryFlow === option.id"
+                @click="setCoronaryFlow(option.id)"
+              >{{ option.label }}</button>
+            </div>
+            <div class="toolbar-actions flow-view-actions">
               <el-button
                 size="small"
                 circle
@@ -162,19 +144,21 @@ function rejectBlockagePoint() {
             :flow-playing="flowPlaying"
             :flow-speed="flowSpeed"
             :flow-phase-id="flowState.phaseId"
-            :blockage-mode="blockageMode"
-            :blockage-points="blockagePoints"
+            :coronary-flow="canvasCoronaryFlow"
             hide-credit
             @asset-ready="onAssetReady"
             @asset-error="onAssetError"
             @flow-progress="flowTimeSeconds = $event"
-            @blockage-add="addBlockagePoint"
-            @blockage-reject="rejectBlockagePoint"
           />
-          <div v-if="blockageMode" class="flow-blockage-overlay" role="status">
-            斑块标记模式：点击冠状动脉分支添加示意点
+          <div v-if="canvasCoronaryFlow === 'compare'" class="flow-compare-labels" aria-hidden="true">
+            <span>正常血流</span>
+            <span>冠状动脉阻塞</span>
           </div>
-          <div v-if="currentFlowPhase" class="heart-flow-overlay" role="note">
+          <div v-if="canvasCoronaryFlow === 'compare'" class="flow-compare-divider" aria-hidden="true"></div>
+          <div v-else-if="canvasCoronaryFlow === 'obstructed'" class="flow-compare-badge" role="status">
+            冠状动脉阻塞 · 管腔狭窄、下游血流受限
+          </div>
+          <div v-if="currentFlowPhase && canvasCoronaryFlow !== 'compare'" class="heart-flow-overlay" role="note">
             <strong>{{ currentFlowPhase.title }}</strong>
             <span v-for="path in currentFlowPhase.routes.slice(0, 2)" :key="path.routeId">{{ path.label }}</span>
             <small v-if="currentFlowPhase.routes.length > 2">另有 {{ currentFlowPhase.routes.length - 2 }} 条同阶段路径，详见讲解面板。</small>
@@ -191,15 +175,11 @@ function rejectBlockagePoint() {
         :time-seconds="flowTimeSeconds"
         :speed="flowSpeed"
         :ready="flowModelReady"
-        :blockage-mode="blockageMode"
-        :blockage-points="blockagePoints"
-        :blockage-notice="blockageNotice"
+        :coronary-flow="canvasCoronaryFlow"
+        :comparison-applicable="comparisonApplicable"
         @toggle-playback="flowPlaying = !flowPlaying"
         @reset="resetFlow"
         @speed-change="flowSpeed = $event"
-        @toggle-blockage-mode="toggleBlockageMode"
-        @remove-blockage="removeBlockagePoint"
-        @clear-blockages="clearBlockagePoints"
       />
     </div>
   </section>

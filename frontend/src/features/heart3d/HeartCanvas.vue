@@ -8,8 +8,15 @@ import flowManifest from '../../../../data/assets/hra_heart_flow_manifest.json'
 import meshMap from '../../../../data/assets/mesh_map.json'
 import { heartChamberMeshNames, heartCoreMeshNames, internalStructureMeshNames, peripheralMeshNames } from './modelViewConfig'
 import { referencePhaseIds } from '../../lib/flowReference'
-import { coronaryArteryLabel, isCoronaryArteryMesh } from '../../lib/coronaryBlockage'
-import type { BlockagePoint } from '../../lib/coronaryBlockage'
+import {
+  CORONARY_LESION,
+  flowOpacityFactor,
+  flowSpeedFactor,
+  isObstructedRoute,
+  lesionAnchor,
+  visibleParticleCount,
+} from '../../lib/coronaryFlow'
+import type { CoronaryFlowPass, CoronaryFlowState } from '../../lib/coronaryFlow'
 
 type LoadState = 'loading' | 'ready' | 'failed'
 type ModelMode = 'showcase' | 'reference'
@@ -54,7 +61,19 @@ type HraFlowData = {
   routeCount: number
   phases: HraFlowPhase[]
 }
-type FlowRouteVisual = { route: HraFlowRoute; points: [number, number, number][]; particles: THREE.Object3D[] }
+type FlowRouteMaterials = {
+  tube: THREE.MeshBasicMaterial
+  glow: THREE.MeshBasicMaterial
+  particle: THREE.MeshBasicMaterial
+  halo: THREE.MeshBasicMaterial
+}
+type FlowRouteVisual = {
+  route: HraFlowRoute
+  points: [number, number, number][]
+  particles: THREE.Object3D[]
+  obstructed: boolean
+  materials: FlowRouteMaterials
+}
 
 const props = defineProps<{
   entityId: string | null
@@ -64,8 +83,7 @@ const props = defineProps<{
   flowPlaying?: boolean
   flowSpeed?: number
   flowPhaseId?: string
-  blockageMode?: boolean
-  blockagePoints?: BlockagePoint[]
+  coronaryFlow?: CoronaryFlowState
 }>()
 const emit = defineEmits<{
   select: [value: Selection | null]
@@ -73,8 +91,6 @@ const emit = defineEmits<{
   assetReady: [value: { mode: ModelMode }]
   assetError: [value: { mode: ModelMode; message: string }]
   flowProgress: [seconds: number]
-  blockageAdd: [value: { meshName: string; point: [number, number, number]; label: string }]
-  blockageReject: []
 }>()
 
 const host = ref<HTMLDivElement | null>(null)
@@ -108,15 +124,14 @@ let lastAnimationTime = 0
 let lastFlowProgressEmission = 0
 let flowPhases: HraFlowPhase[] = []
 let flowPhaseGroups = new Map<string, THREE.Group>()
+const flowRouteMaterials = new Map<string, FlowRouteMaterials>()
 let activeFlowPhase: HraFlowPhase | null = null
 let activeFlowRoutes: FlowRouteVisual[] = []
 let flowMeshNames = new Set<string>()
 let activeFlowReferenceIds: string[] = []
-let blockageGroup: THREE.Group | null = null
-let blockageCoreGeometry: THREE.SphereGeometry | null = null
-let blockageGlowGeometry: THREE.SphereGeometry | null = null
-let blockageCoreMaterial: THREE.MeshBasicMaterial | null = null
-let blockageGlowMaterial: THREE.MeshBasicMaterial | null = null
+let lesionGroup: THREE.Group | null = null
+let lesionGlowMaterial: THREE.MeshBasicMaterial | null = null
+let lesionPhaseActive = false
 const FLOW_TUBE_RADIUS = 0.00095
 const FLOW_TUBE_GLOW_RADIUS = 0.0023
 const FLOW_PARTICLE_RADIUS = 0.0013
@@ -131,6 +146,7 @@ const ownedMaterials = new Set<THREE.Material>()
 const ownedGeometries = new Set<THREE.BufferGeometry>()
 const raycaster = new THREE.Raycaster()
 const pointer = new THREE.Vector2()
+const renderSize = new THREE.Vector2()
 const viewMetrics: Record<ModelMode, { displayRadius: number; distance: number }> = {
   showcase: { displayRadius: 1.15, distance: 3.795 },
   reference: { displayRadius: 0.62, distance: 2.108 },
@@ -231,63 +247,47 @@ function focusEntity(id: string | null) {
   }
 }
 
-function ensureBlockageResources() {
-  if (blockageCoreGeometry) return
-  blockageCoreGeometry = new THREE.SphereGeometry(0.0075, 12, 10)
-  blockageGlowGeometry = new THREE.SphereGeometry(0.016, 12, 10)
-  blockageCoreMaterial = new THREE.MeshBasicMaterial({
-    color: '#ff5b4d',
-    transparent: true,
-    opacity: 0.96,
-    depthTest: false,
-    depthWrite: false,
-    toneMapped: false,
-  })
-  blockageGlowMaterial = new THREE.MeshBasicMaterial({
-    color: '#ff806f',
-    transparent: true,
-    opacity: 0.22,
-    depthTest: false,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    toneMapped: false,
-  })
-  ownedGeometries.add(blockageCoreGeometry)
-  ownedGeometries.add(blockageGlowGeometry)
-  ownedMaterials.add(blockageCoreMaterial)
-  ownedMaterials.add(blockageGlowMaterial)
+function compareActive() {
+  return Boolean(props.flowDemo) && props.coronaryFlow === 'compare' && state.value === 'ready'
 }
 
-function syncBlockageMarkers() {
-  if (!scene) return
-  if (!blockageGroup) {
-    blockageGroup = new THREE.Group()
-    blockageGroup.name = 'coronary blockage markers'
-    scene.add(blockageGroup)
-  }
-  ensureBlockageResources()
-  blockageGroup.clear()
-  for (const item of props.blockagePoints ?? []) {
-    const core = new THREE.Mesh(blockageCoreGeometry!, blockageCoreMaterial!)
-    core.position.set(...item.point)
-    core.renderOrder = 12
-    const glow = new THREE.Mesh(blockageGlowGeometry!, blockageGlowMaterial!)
-    glow.position.set(...item.point)
-    glow.renderOrder = 11
-    blockageGroup.add(core, glow)
-  }
-}
-
-function updateBlockageMode() {
+function updateCanvasAriaLabel() {
   if (!renderer) return
-  renderer.domElement.style.cursor = props.blockageMode ? 'crosshair' : ''
   const base = props.flowDemo
     ? 'HRA 心脏模型全心循环与冠脉路径动画，可拖动旋转和滚轮缩放'
-    : '3D 解剖参考模型，可拖动旋转、滚轮缩放并点击网格'
+    : props.mode === 'showcase'
+      ? '写实心脏外观模型，可拖动旋转和滚轮缩放；细部定位请切换到 HRA 结构参考模式'
+      : '3D 解剖参考模型，可拖动旋转、滚轮缩放并点击网格'
   renderer.domElement.setAttribute(
     'aria-label',
-    props.blockageMode ? `${base}；当前为斑块标记模式，点击冠状动脉添加示意点` : base,
+    props.flowDemo && props.coronaryFlow === 'compare'
+      ? `${base}；左半幅为正常血流，右半幅为冠状动脉阻塞`
+      : props.flowDemo && props.coronaryFlow === 'obstructed'
+        ? `${base}；当前显示冠状动脉阻塞状态`
+        : base,
   )
+}
+
+function applyFlowPass(pass: CoronaryFlowPass) {
+  if (!props.flowDemo) return
+  for (const visual of activeFlowRoutes) {
+    const factor = flowOpacityFactor(pass, visual.obstructed)
+    const dimmed = pass === 'obstructed' && visual.obstructed
+    visual.materials.tube.opacity = (visual.materials.tube.userData.baseOpacity as number) * factor
+    visual.materials.glow.opacity = (visual.materials.glow.userData.baseOpacity as number) * factor
+    visual.materials.particle.opacity = (visual.materials.particle.userData.baseOpacity as number) * factor
+    visual.materials.halo.opacity = (visual.materials.halo.userData.baseOpacity as number) * factor
+    for (const material of [visual.materials.tube, visual.materials.glow, visual.materials.halo]) {
+      const baseColor = material.userData.baseColor as THREE.Color | undefined
+      if (baseColor) material.color.copy(baseColor).multiplyScalar(dimmed ? 0.62 : 1)
+    }
+    const visibleCount = visibleParticleCount(visual.particles.length, pass, visual.obstructed)
+    visual.particles.forEach((particle, index) => {
+      particle.visible = index < visibleCount
+    })
+  }
+  positionFlowParticles(pass)
+  if (lesionGroup) lesionGroup.visible = pass === 'obstructed' && lesionPhaseActive
 }
 
 function handlePointerDown(event: PointerEvent) {
@@ -298,7 +298,7 @@ function handlePointerUp(event: PointerEvent) {
   if (props.mode !== 'reference' || !renderer || !camera || !modelRoot || !pointerStart) return
   const moved = Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y)
   pointerStart = null
-  if (moved > 6) return
+  if (moved > 6 || compareActive()) return
 
   const rect = renderer.domElement.getBoundingClientRect()
   pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
@@ -308,19 +308,6 @@ function handlePointerUp(event: PointerEvent) {
     const mesh = item.object as THREE.Mesh
     return mesh.isMesh && mesh.visible && meshByName.has(mesh.name)
   })
-  if (props.blockageMode) {
-    if (!hit || !isCoronaryArteryMesh((hit.object as THREE.Mesh).name)) {
-      emit('blockageReject')
-      return
-    }
-    const meshName = (hit.object as THREE.Mesh).name
-    emit('blockageAdd', {
-      meshName,
-      point: [hit.point.x, hit.point.y, hit.point.z],
-      label: coronaryArteryLabel(meshName),
-    })
-    return
-  }
   if (!hit) {
     assignSelection(null)
     return
@@ -374,6 +361,11 @@ function updateStatusAttributes() {
   host.value.dataset.flowReference = activeFlowReferenceIds.length ? 'true' : 'false'
   host.value.dataset.flowReferencePhases = activeFlowReferenceIds.join(',')
   host.value.dataset.flowTime = flowElapsedSeconds.toFixed(3)
+  host.value.dataset.coronaryFlow = props.coronaryFlow ?? 'normal'
+  host.value.dataset.coronaryCompare = compareActive() ? 'true' : 'false'
+  host.value.dataset.coronaryLesionPhase = lesionPhaseActive ? 'true' : 'false'
+  host.value.dataset.coronaryLesionVisible = lesionGroup?.visible ? 'true' : 'false'
+  host.value.dataset.flowPasses = compareActive() ? '2' : '1'
 }
 
 function applyReducedMotion(enabled: boolean) {
@@ -387,6 +379,34 @@ function handleMotionPreferenceChange(event: MediaQueryListEvent) {
   applyReducedMotion(event.matches)
 }
 
+function renderFrame() {
+  if (!renderer || !scene || !camera) return
+  const size = renderer.getSize(renderSize)
+  if (size.x < 1 || size.y < 1) return
+  const baseAspect = size.x / size.y
+  if (compareActive()) {
+    const halfWidth = size.x / 2
+    camera.aspect = baseAspect / 2
+    camera.updateProjectionMatrix()
+    renderer.setScissorTest(true)
+    applyFlowPass('normal')
+    renderer.setViewport(0, 0, halfWidth, size.y)
+    renderer.setScissor(0, 0, halfWidth, size.y)
+    renderer.render(scene, camera)
+    applyFlowPass('obstructed')
+    renderer.setViewport(halfWidth, 0, halfWidth, size.y)
+    renderer.setScissor(halfWidth, 0, halfWidth, size.y)
+    renderer.render(scene, camera)
+    renderer.setScissorTest(false)
+    renderer.setViewport(0, 0, size.x, size.y)
+    camera.aspect = baseAspect
+    camera.updateProjectionMatrix()
+    return
+  }
+  applyFlowPass(props.coronaryFlow === 'obstructed' ? 'obstructed' : 'normal')
+  renderer.render(scene, camera)
+}
+
 function animate(now: number) {
   if (!renderer || !scene || !camera || disposed) return
   animationFrame = requestAnimationFrame(animate)
@@ -396,11 +416,11 @@ function animate(now: number) {
     applyReducedMotion(motionPreference.matches)
   }
   controls?.update()
-  if (blockageGlowMaterial) {
-    blockageGlowMaterial.opacity = motionPreference?.matches ? 0.22 : 0.16 + 0.1 * (0.5 + 0.5 * Math.sin(now / 380))
+  if (lesionGlowMaterial) {
+    lesionGlowMaterial.opacity = motionPreference?.matches ? 0.24 : 0.16 + 0.1 * (0.5 + 0.5 * Math.sin(now / 420))
   }
   updateFlowAnimation(now)
-  renderer.render(scene, camera)
+  renderFrame()
   frameCount += 1
   if (now - lastFpsSample >= 1000) {
     fps = Math.round(((frameCount - lastFrameCount) * 1000) / (now - lastFpsSample))
@@ -420,7 +440,6 @@ function updateFlowAnimation(now: number) {
   const playing = props.flowPlaying !== false && !(motionPreference?.matches ?? false)
   if (playing) {
     flowElapsedSeconds = (flowElapsedSeconds + (elapsedMs / 1000) * (props.flowSpeed || 1)) % flowAnimationDurationSeconds
-    positionFlowParticles()
   }
   if (now - lastFlowProgressEmission >= 100) {
     emit('flowProgress', flowElapsedSeconds)
@@ -428,12 +447,13 @@ function updateFlowAnimation(now: number) {
   }
 }
 
-function positionFlowParticles() {
+function positionFlowParticles(pass: CoronaryFlowPass) {
   for (const route of activeFlowRoutes) {
     const pointCount = route.points.length
     if (pointCount < 2 || !route.particles.length) continue
+    const elapsed = flowElapsedSeconds * flowSpeedFactor(pass, route.obstructed)
     for (let index = 0; index < route.particles.length; index += 1) {
-      const progress = (flowElapsedSeconds / flowAnimationDurationSeconds + index / route.particles.length) % 1
+      const progress = (elapsed / flowAnimationDurationSeconds + index / route.particles.length) % 1
       const samplePosition = progress * (pointCount - 1)
       const before = Math.floor(samplePosition)
       const after = Math.min(before + 1, pointCount - 1)
@@ -458,14 +478,22 @@ function positionFlowParticles() {
 
 function collectRouteVisuals(phase: HraFlowPhase): FlowRouteVisual[] {
   const group = flowPhaseGroups.get(phase.phaseId)
-  return phase.routes.map((route) => {
+  return phase.routes.flatMap((route) => {
+    const materials = flowRouteMaterials.get(route.routeId)
+    if (!materials) return []
     const particles: THREE.Object3D[] = []
     if (group) {
       for (const child of group.children) {
         if (child.name.startsWith(`animated flow particle · ${route.routeId} ·`)) particles.push(child)
       }
     }
-    return { route, points: route.points, particles }
+    return [{
+      route,
+      points: route.points,
+      particles,
+      obstructed: isObstructedRoute(route.routeId),
+      materials,
+    }]
   })
 }
 
@@ -481,6 +509,70 @@ function setGroupEmphasis(group: THREE.Group, emphasized: boolean) {
       }
     }
   })
+}
+
+function addLesionMarker(root: THREE.Group) {
+  const arterialPhase = flowPhases.find((phase) => phase.phaseId === 'coronary-arterial-supply')
+  const route = arterialPhase?.routes.find((item) => item.routeId === CORONARY_LESION.routeId)
+  const anchor = route ? lesionAnchor(route.points) : null
+  if (!anchor) return
+
+  const group = new THREE.Group()
+  group.name = `coronary lesion marker · ${CORONARY_LESION.routeId}`
+  group.position.set(...anchor.point)
+  group.visible = false
+
+  const ringGeometry = new THREE.TorusGeometry(0.0042, 0.0014, 8, 28)
+  const ringMaterial = new THREE.MeshBasicMaterial({
+    color: '#ef5a46',
+    transparent: true,
+    opacity: 0.96,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+  })
+  const ring = new THREE.Mesh(ringGeometry, ringMaterial)
+  ring.renderOrder = 12
+  ring.quaternion.setFromUnitVectors(
+    new THREE.Vector3(0, 0, 1),
+    new THREE.Vector3(...anchor.tangent),
+  )
+
+  const glowGeometry = new THREE.SphereGeometry(0.0095, 12, 10)
+  const glowMaterial = new THREE.MeshBasicMaterial({
+    color: '#ff8a76',
+    transparent: true,
+    opacity: 0.2,
+    depthTest: false,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+  })
+  const glow = new THREE.Mesh(glowGeometry, glowMaterial)
+  glow.renderOrder = 11
+
+  const plaqueGeometry = new THREE.SphereGeometry(0.0021, 10, 8)
+  const plaqueMaterial = new THREE.MeshBasicMaterial({
+    color: '#b8543f',
+    transparent: true,
+    opacity: 0.92,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+  })
+  const plaque = new THREE.Mesh(plaqueGeometry, plaqueMaterial)
+  plaque.renderOrder = 13
+
+  group.add(ring, glow, plaque)
+  root.add(group)
+  lesionGroup = group
+  lesionGlowMaterial = glowMaterial
+  ownedGeometries.add(ringGeometry)
+  ownedGeometries.add(glowGeometry)
+  ownedGeometries.add(plaqueGeometry)
+  ownedMaterials.add(ringMaterial)
+  ownedMaterials.add(glowMaterial)
+  ownedMaterials.add(plaqueMaterial)
 }
 
 function addHraFlowOverlay(root: THREE.Group, flowData: HraFlowData) {
@@ -505,6 +597,7 @@ function addHraFlowOverlay(root: THREE.Group, flowData: HraFlowData) {
         toneMapped: false,
       })
       glowMaterial.userData.baseOpacity = 0.18
+      glowMaterial.userData.baseColor = glowMaterial.color.clone()
       const glowLine = new THREE.Mesh(glowGeometry, glowMaterial)
       glowLine.name = `HRA flow glow · ${route.routeId}`
       glowLine.renderOrder = 5
@@ -523,6 +616,7 @@ function addHraFlowOverlay(root: THREE.Group, flowData: HraFlowData) {
         toneMapped: false,
       })
       tubeMaterial.userData.baseOpacity = 0.95
+      tubeMaterial.userData.baseColor = tubeMaterial.color.clone()
       const flowLine = new THREE.Mesh(tubeGeometry, tubeMaterial)
       flowLine.name = `HRA flow route · ${route.routeId}`
       flowLine.renderOrder = 6
@@ -552,10 +646,17 @@ function addHraFlowOverlay(root: THREE.Group, flowData: HraFlowData) {
         toneMapped: false,
       })
       haloMaterial.userData.baseOpacity = 0.2
+      haloMaterial.userData.baseColor = haloMaterial.color.clone()
       ownedGeometries.add(particleGeometry)
       ownedGeometries.add(haloGeometry)
       ownedMaterials.add(particleMaterial)
       ownedMaterials.add(haloMaterial)
+      flowRouteMaterials.set(route.routeId, {
+        tube: tubeMaterial,
+        glow: glowMaterial,
+        particle: particleMaterial,
+        halo: haloMaterial,
+      })
       const particleCount = Math.max(2, Math.min(6, Math.ceil(route.pathLengthModelUnits / 0.075)))
       const particles = Array.from({ length: particleCount }, (_, index) => {
         const particle = new THREE.Group()
@@ -572,8 +673,8 @@ function addHraFlowOverlay(root: THREE.Group, flowData: HraFlowData) {
     flowPhaseGroups.set(phase.phaseId, phaseGroup)
     root.add(phaseGroup)
   }
+  addLesionMarker(root)
   setFlowPhase(props.flowPhaseId || flowPhases[0]?.phaseId)
-  positionFlowParticles()
 }
 
 function setFlowPhase(phaseId?: string) {
@@ -596,11 +697,11 @@ function setFlowPhase(phaseId?: string) {
       .filter((item): item is HraFlowPhase => Boolean(item)),
   ]
   activeFlowRoutes = phasesToShow.flatMap(collectRouteVisuals)
+  lesionPhaseActive = activeFlowRoutes.some((visual) => visual.obstructed)
   restoreMaterials()
   styleFlowVessels(phasesToShow.flatMap((item) => item.routes.flatMap((route) => route.meshNames)))
   setInternalView(true, false)
   flowElapsedSeconds = 0
-  positionFlowParticles()
   emit('flowProgress', flowElapsedSeconds)
   updateStatusAttributes()
 }
@@ -670,7 +771,6 @@ function showWholeModel() {
 
 function resetFlow() {
   flowElapsedSeconds = 0
-  positionFlowParticles()
   emit('flowProgress', flowElapsedSeconds)
 }
 
@@ -712,6 +812,7 @@ async function init() {
   internalViewEnabled = false
   flowPhases = []
   flowPhaseGroups = new Map()
+  flowRouteMaterials.clear()
   activeFlowPhase = null
   activeFlowRoutes = []
   flowMeshNames = new Set()
@@ -726,10 +827,6 @@ async function init() {
   try {
     scene = new THREE.Scene()
     scene.background = new THREE.Color('#0a0d13')
-    blockageGroup = new THREE.Group()
-    blockageGroup.name = 'coronary blockage markers'
-    scene.add(blockageGroup)
-    syncBlockageMarkers()
     camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100)
     camera.position.set(0, 0, distance)
 
@@ -740,17 +837,9 @@ async function init() {
     renderer.toneMapping = isDisplayModel ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping
     renderer.toneMappingExposure = 1
     renderer.domElement.tabIndex = 0
-    renderer.domElement.setAttribute(
-      'aria-label',
-      props.flowDemo
-        ? 'HRA 心脏模型全心循环与冠脉路径动画，可拖动旋转和滚轮缩放'
-        : isDisplayModel
-        ? '写实心脏外观模型，可拖动旋转和滚轮缩放；细部定位请切换到 HRA 结构参考模式'
-        : '3D 解剖参考模型，可拖动旋转、滚轮缩放并点击网格',
-    )
+    updateCanvasAriaLabel()
     renderer.domElement.dataset.testid = 'heart-canvas'
     host.value.appendChild(renderer.domElement)
-    updateBlockageMode()
 
     scene.add(new THREE.HemisphereLight(0xffffff, 0x6f7680, isDisplayModel ? 1.35 : 2))
     const keyLight = new THREE.DirectionalLight(0xffffff, isDisplayModel ? 1.2 : 2.2)
@@ -930,9 +1019,16 @@ async function init() {
           flowPathCount: activeFlowRoutes.length,
           flowReferencePhaseIds: activeFlowReferenceIds,
           flowReferenceActive: activeFlowReferenceIds.length > 0,
-          blockageMode: Boolean(props.blockageMode),
-          blockagePointCount: props.blockagePoints?.length ?? 0,
-          blockageMeshNames: props.blockagePoints?.map((item) => item.meshName) ?? [],
+          coronaryFlowState: props.coronaryFlow ?? 'normal',
+          coronaryFlowPasses: compareActive() ? 2 : 1,
+          coronaryLesionRouteId: CORONARY_LESION.routeId,
+          coronaryLesionPhaseActive: lesionPhaseActive,
+          coronaryLesionVisible: lesionGroup?.visible ?? false,
+          coronaryObstructedRouteIds: activeFlowRoutes.filter((visual) => visual.obstructed).map((visual) => visual.route.routeId),
+          flowParticleVisibleCount: activeFlowRoutes.reduce(
+            (sum, visual) => sum + visual.particles.filter((particle) => particle.visible).length,
+            0,
+          ),
           flowPathPointCount: activeFlowRoutes.reduce((sum, route) => sum + route.points.length, 0),
           flowParticleCount: activeFlowRoutes.reduce((sum, route) => sum + route.particles.length, 0),
           flowMeshNames: Array.from(flowMeshNames),
@@ -986,12 +1082,10 @@ function cleanup() {
   }
   controls?.dispose()
   controls = null
-  blockageGroup?.removeFromParent()
-  blockageGroup = null
-  blockageCoreGeometry = null
-  blockageGlowGeometry = null
-  blockageCoreMaterial = null
-  blockageGlowMaterial = null
+  lesionGroup?.removeFromParent()
+  lesionGroup = null
+  lesionGlowMaterial = null
+  lesionPhaseActive = false
   if (modelRoot) {
     const geometries = new Set<THREE.BufferGeometry>()
     modelRoot.traverse((object) => {
@@ -1016,6 +1110,7 @@ function cleanup() {
   internalViewEnabled = false
   flowPhases = []
   flowPhaseGroups.clear()
+  flowRouteMaterials.clear()
   activeFlowPhase = null
   activeFlowRoutes = []
   flowMeshNames = new Set()
@@ -1046,8 +1141,10 @@ watch(() => [props.mode, props.flowDemo] as const, ([mode, flowDemo], [previousM
 watch(() => props.flowPhaseId, (phaseId) => {
   if (state.value === 'ready' && props.flowDemo) setFlowPhase(phaseId)
 })
-watch(() => props.blockageMode, updateBlockageMode)
-watch(() => props.blockagePoints, syncBlockageMarkers, { deep: true })
+watch(() => props.coronaryFlow, () => {
+  updateCanvasAriaLabel()
+  if (state.value === 'ready') updateStatusAttributes()
+})
 
 onMounted(init)
 onBeforeUnmount(cleanup)

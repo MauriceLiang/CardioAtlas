@@ -59,7 +59,9 @@
   ],
   "pageErrors": [],
   "externalRequests": 0,
-  "stenosisPrincipleSteps": 4,
+  "coronaryComparison": "normal, obstructed, and side-by-side passes on the same HRA model",
+  "lesionVisibleParticles": 4,
+  "normalVisibleParticles": 6,
   "screenshots": [
     "whole-heart-systemic-venous-return.png",
     "whole-heart-right-heart-pulmonary-outflow.png",
@@ -69,9 +71,11 @@
     "whole-heart-aortic-output.png",
     "whole-heart-systemic-return-off-model.png",
     "coronary-arterial-supply.png",
-    "coronary-stenosis-principle.png",
+    "coronary-flow-compare.png",
+    "coronary-flow-obstructed.png",
+    "coronary-flow-normal.png",
     "coronary-microcirculation-off-model.png",
     "heart-flow-coronary-venous-return.png"
   ],
-  "timestamp": "2026-12-02T12:04:32.117Z"
+  "timestamp": "2026-12-02T12:43:18.201Z"
 }
