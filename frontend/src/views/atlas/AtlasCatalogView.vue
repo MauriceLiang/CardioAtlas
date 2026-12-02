@@ -363,7 +363,7 @@ onBeforeUnmount(() => {
   <section class="atlas-view atlas-catalog-view" :class="{ 'mobile-detail-open': mobileDetailOpen }">
     <div class="atlas-layout">
       <section class="catalog-panel" aria-label="知识实体目录">
-        <h1 class="sr-only">知识目录</h1>
+        <h1 class="visually-hidden">知识目录</h1>
         <div class="catalog-toolbar">
           <form class="catalog-filters" role="search" @submit.prevent="search">
             <label class="catalog-search-field">
