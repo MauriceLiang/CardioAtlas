@@ -16,7 +16,6 @@ ID_FIELDS = (
     "supportRelationIds",
     "chunkIds",
     "sceneIds",
-    "topicIds",
 )
 
 

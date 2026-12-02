@@ -58,6 +58,7 @@ const relationLabels: Record<string, string> = {
 const relatedEntities = computed(() => {
   if (!selected.value || !neighborhood.value) return []
   const labels = new Map(neighborhood.value.nodes.map((node) => [node.id, node.label]))
+  const kinds = new Map(neighborhood.value.nodes.map((node) => [node.id, node.kind]))
   return neighborhood.value.edges.flatMap((edge) => {
     const isSource = edge.fromId === selected.value?.id
     const isTarget = edge.toId === selected.value?.id
@@ -69,11 +70,25 @@ const relatedEntities = computed(() => {
       id: edge.id,
       entityId,
       label,
+      kind: kinds.get(entityId),
+      type: edge.type,
       relation: relationLabels[edge.type] || '相关',
       direction: isSource ? '→' : '←',
     }]
   })
 })
+
+const symptomLinks = computed(() => selected.value?.kind === 'symptom'
+  ? []
+  : relatedEntities.value.filter((item) => item.type === 'MAY_PRESENT_WITH' && item.kind === 'symptom'))
+
+const conditionLinks = computed(() => selected.value?.kind === 'symptom'
+  ? relatedEntities.value.filter((item) => item.type === 'MAY_PRESENT_WITH' && item.kind === 'condition')
+  : [])
+
+const otherRelatedEntities = computed(() => relatedEntities.value.filter(
+  (item) => !symptomLinks.value.includes(item) && !conditionLinks.value.includes(item),
+))
 
 function readQueryString(value: unknown) {
   return typeof value === 'string' ? value : ''
@@ -455,7 +470,32 @@ onBeforeUnmount(() => {
           </header>
           <p class="entity-description">{{ selected.summary || '该知识条目暂未提供说明。' }}</p>
 
-          <section v-if="relatedEntities.length || relationshipsLoading || relationshipsError" class="entity-relations" aria-labelledby="entity-relations-title">
+          <section v-if="symptomLinks.length" class="entity-relations entity-symptoms" aria-labelledby="entity-symptoms-title">
+            <div class="catalog-section-heading">
+              <h2 id="entity-symptoms-title">常见表现</h2>
+              <RouterLink :to="{ path: '/atlas', query: { kind: 'symptom' } }">全部表现</RouterLink>
+            </div>
+            <ul class="related-entity-list symptom-entity-list">
+              <li v-for="item in symptomLinks" :key="item.id">
+                <button type="button" @click="openRelatedEntity(item.entityId)">{{ item.label }}</button>
+              </li>
+            </ul>
+            <p class="catalog-subtle-state">这些表现也可能由其他情况引起，仅用于一般知识学习，不能判断个人是否患病。若症状正在发生且严重，请联系当地急救服务。</p>
+          </section>
+
+          <section v-if="conditionLinks.length" class="entity-relations entity-symptoms" aria-labelledby="entity-conditions-title">
+            <div class="catalog-section-heading">
+              <h2 id="entity-conditions-title">相关疾病主题</h2>
+            </div>
+            <ul class="related-entity-list symptom-entity-list">
+              <li v-for="item in conditionLinks" :key="item.id">
+                <button type="button" @click="openRelatedEntity(item.entityId)">{{ item.label }}</button>
+              </li>
+            </ul>
+            <p class="catalog-subtle-state">关联表示一般知识上的“可能伴随”，不代表该表现可以诊断个人疾病。</p>
+          </section>
+
+          <section v-if="otherRelatedEntities.length || relationshipsLoading || relationshipsError" class="entity-relations" aria-labelledby="entity-relations-title">
             <div class="catalog-section-heading">
               <h2 id="entity-relations-title">知识关联</h2>
               <RouterLink :to="{ path: '/graph', query: { entityId: selected.id } }">查看图谱</RouterLink>
@@ -464,8 +504,8 @@ onBeforeUnmount(() => {
             <p v-else-if="relationshipsError" class="catalog-subtle-state" role="alert">
               {{ relationshipsError }} <button class="text-action" type="button" @click="retryRelationships">重试</button>
             </p>
-            <ul v-else-if="relatedEntities.length" class="related-entity-list">
-              <li v-for="item in relatedEntities" :key="item.id">
+            <ul v-else-if="otherRelatedEntities.length" class="related-entity-list">
+              <li v-for="item in otherRelatedEntities" :key="item.id">
                 <button type="button" @click="openRelatedEntity(item.entityId)">{{ relationTargetLabel(item) }}</button>
               </li>
             </ul>

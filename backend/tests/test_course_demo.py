@@ -29,13 +29,10 @@ class CoursePreviewIntegrationTests(unittest.TestCase):
                 health = client.get("/api/v1/health")
                 entities = client.get("/api/v1/catalog/entities")
                 sources = client.get("/api/v1/catalog/sources")
-                symptoms = client.get("/api/v1/symptoms")
+                symptoms = client.get("/api/v1/catalog/entities?kind=symptom")
                 graph = client.get("/api/v1/graph/stats")
-                association = client.get("/api/v1/symptoms/symptom.chest_discomfort/associations")
                 mechanisms = client.get("/api/v1/mechanisms")
                 mechanism = client.get("/api/v1/mechanisms/mechanism.coronary_stenosis")
-                topic_list = client.get("/api/v1/present/topics")
-                handout = client.get("/api/v1/present/topics/topic.coronary_stenosis/handout")
                 manifest = client.get("/api/v1/visual/manifest")
                 retrieval = client.post("/api/v1/retrieval/search", json={"query": "冠状动脉为心肌供血"})
                 explain = client.post("/api/v1/assistant/explain", json={"question": "冠状动脉为心肌供血吗"})
@@ -43,9 +40,9 @@ class CoursePreviewIntegrationTests(unittest.TestCase):
 
         for name, response in (
             ("health", health), ("entities", entities), ("sources", sources),
-            ("symptoms", symptoms), ("graph", graph), ("association", association),
-            ("mechanisms", mechanisms), ("mechanism", mechanism), ("topics", topic_list),
-            ("handout", handout), ("manifest", manifest),
+            ("symptoms", symptoms), ("graph", graph),
+            ("mechanisms", mechanisms), ("mechanism", mechanism),
+            ("manifest", manifest),
             ("retrieval", retrieval), ("explain", explain), ("urgent", urgent),
         ):
             self.assertEqual(response.status_code, 200, (name, response.text))
@@ -56,11 +53,8 @@ class CoursePreviewIntegrationTests(unittest.TestCase):
         self.assertGreaterEqual(len(sources.json()["data"]["items"]), 1)
         self.assertGreaterEqual(len(symptoms.json()["data"]["items"]), 1)
         self.assertGreaterEqual(graph.json()["data"]["entityCount"], 1)
-        self.assertGreaterEqual(len(association.json()["data"]["graph"]["edges"]), 1)
         self.assertGreaterEqual(len(mechanisms.json()["data"]["items"]), 1)
         self.assertEqual(mechanism.json()["data"]["scene"]["sceneId"], "scene.coronary_stenosis")
-        self.assertEqual(len(topic_list.json()["data"]["items"]), 12)
-        self.assertGreaterEqual(len(handout.json()["data"]["sections"]), 1)
         self.assertEqual(len(manifest.json()["data"]["meshMappings"]), 2)
         self.assertGreaterEqual(len(retrieval.json()["data"]["items"]), 1)
         self.assertEqual(explain.json()["data"]["answerMode"], "excerpt")

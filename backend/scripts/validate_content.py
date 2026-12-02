@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from app.content import SceneCatalogRecord, TeachingTopicRecord, _read_json_records, _read_jsonl
+from app.content import SceneCatalogRecord, _read_json_records, _read_jsonl
 from app.contracts import Entity, KnowledgeChunk, ReviewStatus, SourceRecord, StatementRecord, VisualActionType
 from app.graph import PROJECT_ROOT, load_seed_data
 
@@ -35,17 +35,13 @@ def build_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
     relations = {item.id: item for item in seed["relations"]}
     chunks = _read_jsonl(data_root / "knowledge_chunks.jsonl", KnowledgeChunk)
     scenes = _read_json_records(data_root / "scenes", SceneCatalogRecord)
-    topics = _read_json_records(data_root / "teaching", TeachingTopicRecord)
 
     chunk_by_id = {item.chunkId: item for item in chunks}
     scene_by_id = {item.sceneId: item for item in scenes}
-    topic_by_id = {item.id: item for item in topics}
     if len(chunk_by_id) != len(chunks):
         errors.append("knowledge_chunks.jsonl 存在重复 chunkId")
     if len(scene_by_id) != len(scenes):
         errors.append("scenes/ 存在重复 sceneId")
-    if len(topic_by_id) != len(topics):
-        errors.append("teaching/ 存在重复 topic ID")
 
     for chunk in chunks:
         source = sources.get(chunk.sourceId)
@@ -102,20 +98,6 @@ def build_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
                 errors.append(f"{scene.sceneId}/{step.stepId} 来源未包含在场景来源清单中")
             check_action(f"{scene.sceneId}/{step.stepId}", step.visualAction)
 
-    for topic in topics:
-        for step in topic.steps:
-            missing_sources = set(step.sourceIds) - set(sources)
-            missing_statements = set(step.factIds) - set(statements)
-            if missing_sources:
-                errors.append(f"{topic.id}/{step.id} 引用了不存在的来源 {sorted(missing_sources)}")
-            if missing_statements:
-                errors.append(f"{topic.id}/{step.id} 引用了不存在的 Statement {sorted(missing_statements)}")
-            for statement_id in step.factIds:
-                statement = statements.get(statement_id)
-                if statement and not set(statement.sourceIds).issubset(step.sourceIds):
-                    errors.append(f"{topic.id}/{step.id} 没有列出 {statement_id} 的全部来源")
-            check_action(f"{topic.id}/{step.id}", step.visualAction)
-
     registry_path = data_root / "registries" / "canonical_ids.json"
     try:
         registry = _load_registry(registry_path)
@@ -126,7 +108,6 @@ def build_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
             "relationIds": set(registry.get("relationIds", [])),
             "chunkIds": set(registry.get("chunkIds", [])),
             "sceneIds": set(registry.get("sceneIds", [])),
-            "topicIds": set(registry.get("topicIds", [])),
         }
         actual_sets = {
             "entityIds": set(entities),
@@ -135,7 +116,6 @@ def build_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
             "relationIds": set(relations),
             "chunkIds": set(chunk_by_id),
             "sceneIds": set(scene_by_id),
-            "topicIds": set(topic_by_id),
         }
         for key, actual in actual_sets.items():
             absent = actual - registered_sets[key]
@@ -151,7 +131,6 @@ def build_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
         "relations": list(relations.values()),
         "knowledgeChunks": chunks,
         "scenes": scenes,
-        "topics": topics,
     }
     review_counts = Counter(
         item.reviewStatus.value

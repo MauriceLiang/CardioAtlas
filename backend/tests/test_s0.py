@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.assets import verify_model_asset
-from app.content import SceneCatalogRecord, SceneCatalogStep, TeachingStep, TeachingTopicRecord
+from app.content import SceneCatalogRecord, SceneCatalogStep
 from app.contracts import (
     Entity,
     EntityKind,
@@ -83,7 +83,7 @@ class SprintZeroTests(unittest.TestCase):
         result = compare_openapi_contract()
         self.assertEqual(result["result"], "PASS")
         self.assertIn("/api/v1/health", result["checkedPaths"])
-        self.assertEqual(result["checkedOperationCount"], 27)
+        self.assertEqual(result["checkedOperationCount"], 22)
         self.assertEqual(result["unimplementedContractPaths"], 0)
 
     def test_actual_model_and_coronary_mappings_match_hash(self):
@@ -125,15 +125,13 @@ class SprintZeroTests(unittest.TestCase):
 
         self.assertEqual(report["result"], "PASS", report["errors"])
         self.assertGreaterEqual(report["recordCounts"]["knowledgeChunks"], 15)
-        self.assertGreaterEqual(report["recordCounts"]["topics"], 3)
         self.assertFalse(report["publicationEligible"])
         self.assertIn("pending human review", report["medicalReview"])
 
-    def test_scene_and_teaching_content_types_match_machine_schemas(self):
+    def test_scene_content_type_matches_machine_schema(self):
         root = Path(__file__).resolve().parents[2]
         contract_models = [
             ("scene_catalog.schema.json", SceneCatalogRecord, SceneCatalogStep),
-            ("topic.schema.json", TeachingTopicRecord, TeachingStep),
         ]
         for filename, model, step_model in contract_models:
             schema = json.loads((root / "contracts" / filename).read_text(encoding="utf-8"))

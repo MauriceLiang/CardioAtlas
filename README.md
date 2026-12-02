@@ -54,11 +54,11 @@ python3 scripts/start-course-demo.py
 |---|---|---|
 | 心脏探索 | `/explore` | 静态解剖浏览、网格定位与结构详情 |
 | 血流演示 | `/flow?mode=whole\|coronary&phase=...` | 沿 HRA 参考模型查看全心或冠脉路径及原理讲解；阶段必须来自流动 manifest |
-| 医学百科 | `/atlas`、`/atlas/symptoms`、`/atlas/topics` | 知识目录、一般症状关联学习、固定专题与讲义 |
+| 医学百科 | `/atlas` | 知识目录；疾病条目的常见表现与相关疾病主题内嵌在详情中 |
 | 知识图谱 | `/graph` | 浏览实体、关系和证据 |
 | 智能问答 | `/assistant` | 查询教学资料、查看证据与安全拦截 |
 
-旧路由保留兼容：`/symptoms` → `/atlas/symptoms`、`/present` → `/atlas/topics`、`/mechanism` → `/flow`；`/mechanism` 上明确有效的模式/阶段按 manifest 校验后保留。`/explore?mode=reference&demo=heart_flow` 及旧冠脉演示值统一转到 `/flow?mode=whole`。废弃的 `sceneId`、`mechanismId`、`step` 不恢复为不存在的仿真状态。`/circulation` 与 `/quiz` 仍属 P1。**不能为了页面数量复刻后台管理界面。**
+旧路由保留兼容：`/symptoms?symptomId=...` → `/atlas?entityId=...`、`/present` → `/atlas`、`/mechanism` → `/flow`；`/mechanism` 上明确有效的模式/阶段按 manifest 校验后保留。`/explore?mode=reference&demo=heart_flow` 及旧冠脉演示值统一转到 `/flow?mode=whole`。废弃的 `sceneId`、`mechanismId`、`step` 不恢复为不存在的仿真状态。`/circulation` 与 `/quiz` 仍属 P1。**不能为了页面数量复刻后台管理界面。**
 
 ## 4. 真正的端到端闭环（验收重点）
 
@@ -70,7 +70,7 @@ python3 scripts/start-course-demo.py
 
 - 前端：Vue 3、TypeScript、Vite、Vue Router、Pinia、Three.js、Cytoscape.js、Element Plus（表单/对话框/下拉框等组件优先使用成熟组件）、Lucide icons。
 - 后端：Python 3.11、FastAPI、Pydantic v2、Neo4j Community 5.x、SQLite FTS5，以及可选的本地 FastEmbed/ONNX `BAAI/bge-small-zh-v1.5` + SQLite 精确 cosine 或 FAISS 向量后端 + RRF；不调用 embedding API。小型配置驱动的聊天 LLM Adapter 可独立关闭。当前选型及规模边界见 [ADR-009、ADR-010 与 ADR-011](docs/architecture/09_架构决策记录_ADR.md)。
-- **运行不需要 GPU**；LLM 可配置远端或本地兼容接口。离线时 **P0 的 3D、图谱、症状关联、机制动画、专题讲解应继续可用**；AI 问答明确降级为来源摘录/固定 FAQ，不能伪装成 LLM 已回答。
+- **运行不需要 GPU**；LLM 可配置远端或本地兼容接口。离线时 **P0 的 3D、图谱、知识目录症状关联、机制动画应继续可用**；AI 问答明确降级为来源摘录/固定 FAQ，不能伪装成 LLM 已回答。
 - Python、Node/npm、前后端依赖和本机 Neo4j 连接配置均有锁定或明确说明；Python 一键启动器位于 `scripts/start-course-demo.py`。
 
 ## 5.1 课程展示模式（非医疗应用）
@@ -87,11 +87,11 @@ CARDIOATLAS_DEMO_MODE=true
 
 课程 API 会校验课程 manifest；校验失败时健康状态为 `invalid`。重新启动后端进程后，`/api/v1/health` 中 `services.content` 应为 `course_demo`，前端显示课程教学演示用途提示。Neo4j 中演示记录仍为 `draft`，课程 SQLite FTS5 索引单独存放于 `data/index/cardioatlas-demo.sqlite3`；关闭该开关并重启后恢复正式审核门禁。
 
-演示模式可展示 manifest 内的知识关系、专题和实际冠脉网格定位。课程页面使用官方来源链接及项目原创概述，不复制第三方整页内容、图像或 PDF。演示数据与正式发布内容隔离，问答无 LLM 时使用明确标注的检索摘录，不冒称大模型生成。医学安全边界、来源追踪和模型许可证要求仍适用。
+演示模式可展示 manifest 内的知识关系与实际冠脉网格定位。课程页面使用官方来源链接及项目原创概述，不复制第三方整页内容、图像或 PDF。演示数据与正式发布内容隔离，问答无 LLM 时使用明确标注的检索摘录，不冒称大模型生成。医学安全边界、来源追踪和模型许可证要求仍适用。
 
 ## 6. 当前实现与本地启动
 
-截至 2026-12-01，课程版提供 8 个路由、Neo4j 图谱、51 个 chunk 的 FTS5 + FAISS 混合检索、固定专题和讲义 API、急症输入拦截及来源摘录。课程展示范围集中记录于 `data/demo/course_content_manifest.json`，214 条底层候选仍全部为 `draft`；Neo4j 已导入当前语料，FAISS 与 SQLite 回退均可工作。M1 Pro/Chrome 的 Metal、拾取、连续课程旅程和六份 A4 PDF 记录见 `docs/delivery/45_课程展示交付阻塞与完成清单.md` 和 `docs/evidence/`；本轮最终成品证据见 `docs/evidence/final-product-2026-12-01/`。启动方式现统一为本机 Neo4j、FastAPI 和 Vite；旧的 G1/生产发布风险记录仅用于未来正式产品评估，不是课程演示的签收门槛。
+截至 2026-12-02，课程版提供 6 个路由、Neo4j 图谱、92 个 chunk 的 FTS5 + FAISS 混合检索、知识目录内嵌症状关联、急症输入拦截及来源摘录。课程展示范围集中记录于 `data/demo/course_content_manifest.json`，495 条底层候选仍全部为 `draft`；Neo4j 已导入当前语料，FAISS 与 SQLite 回退均可工作。M1 Pro/Chrome 的 Metal、拾取和连续课程旅程记录见 `docs/delivery/45_课程展示交付阻塞与完成清单.md` 和 `docs/evidence/`；本轮最终成品证据见 `docs/evidence/final-product-2026-12-01/`。启动方式现统一为本机 Neo4j、FastAPI 和 Vite；旧的 G1/生产发布风险记录仅用于未来正式产品评估，不是课程演示的签收门槛。
 
 2026-11-24 的前端信息架构重构将上述功能整理为五个一级工作区，并把医学百科拆为三个嵌套路由；`/explore` 只承担解剖浏览，血流演示使用独立 `/flow` 深链接。当前分支的浏览器验收结果和截图见 [`docs/evidence/course-demo/2026-11-24-five-workspaces/`](docs/evidence/course-demo/2026-11-24-five-workspaces/)。导航专用测试使用空数据 fixture；同目录另有真实 `course_demo` API/Neo4j 连续旅程、画布拾取、八路由恢复检查和六份新生成的 A4 PDF 证据。当前分支使用 SwiftShader 浏览器，Metal/目标设备性能未复测；所有候选医学内容仍为 `draft`，课程 allowlist 展示不代表正式批准或临床审核。
 

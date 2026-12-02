@@ -101,13 +101,12 @@ class RetrievalIndexTests(unittest.TestCase):
 
 
 class ReviewedContentCatalogTests(unittest.TestCase):
-    def test_topics_and_scenes_require_approved_references_and_keep_audience_facts(self):
+    def test_scenes_require_approved_references(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             seeds = root / "data" / "seeds"
             scenes = root / "data" / "scenes"
-            teaching = root / "data" / "teaching"
-            for path in (seeds, scenes, teaching):
+            for path in (seeds, scenes):
                 path.mkdir(parents=True)
 
             source = {
@@ -155,83 +154,25 @@ class ReviewedContentCatalogTests(unittest.TestCase):
                 }],
             }
             (scenes / "demo.json").write_text(json.dumps(scene), encoding="utf-8")
-            topic = {
-                "id": "topic.demo",
-                "revision": "1",
-                "reviewStatus": "approved",
-                "title": "审核测试专题",
-                "purpose": "测试双版映射",
-                "steps": [{
-                    "id": "step.demo",
-                    "factIds": ["statement.demo_fact"],
-                    "professionalText": "专业版测试文本。",
-                    "patientText": "通用版测试文本。",
-                    "sourceIds": ["source.demo"],
-                    "visualAction": {
-                        "type": "open_mechanism",
-                        "targetId": "mechanism.demo",
-                        "sceneId": "scene.demo",
-                        "parameters": {"step": "step.demo"},
-                    },
-                }],
-                "teachBackQuestions": [],
-                "disclaimer": "一般知识测试文本。",
-            }
-            (teaching / "demo.json").write_text(json.dumps(topic), encoding="utf-8")
-            draft_topic = {**topic, "id": "topic.draft", "reviewStatus": "draft"}
-            (teaching / "draft.json").write_text(json.dumps(draft_topic), encoding="utf-8")
-            orphan_topic = {**topic, "id": "topic.orphan"}
-            orphan_topic["steps"] = [{**topic["steps"][0], "sourceIds": ["source.missing"]}]
-            (teaching / "orphan.json").write_text(json.dumps(orphan_topic), encoding="utf-8")
-            invalid_mesh_topic = {**topic, "id": "topic.invalid_mesh"}
-            invalid_mesh_topic["steps"] = [{
-                **topic["steps"][0],
-                "visualAction": {
-                    "type": "focus_mesh",
-                    "targetId": "mechanism.demo",
-                    "parameters": {"meshName": "unverified-mesh"},
-                },
-            }]
-            (teaching / "invalid_mesh.json").write_text(json.dumps(invalid_mesh_topic), encoding="utf-8")
+            draft_scene = {**scene, "sceneId": "scene.draft", "reviewStatus": "draft"}
+            (scenes / "draft.json").write_text(json.dumps(draft_scene), encoding="utf-8")
+            orphan_scene = {**scene, "sceneId": "scene.orphan", "sourceIds": ["source.missing"]}
+            (scenes / "orphan.json").write_text(json.dumps(orphan_scene), encoding="utf-8")
 
             catalog = ContentCatalog(root)
-            patient = catalog.topic("topic.demo", "patient")
-            professional = catalog.topic("topic.demo", "professional")
-            handout = catalog.handout("topic.demo", "patient")
             public_scene = catalog.scene("scene.demo")
-            listed_topic_ids = [item["id"] for item in catalog.list_topics()]
-            draft_is_known = catalog.has_unapproved_topic("topic.draft")
-            draft_topic_is_hidden = catalog.topic("topic.draft", "patient") is None
             with patch("app.main.ContentCatalog", return_value=catalog):
                 with TestClient(app) as client:
-                    api_topics = client.get("/api/v1/present/topics")
-                    api_patient = client.get("/api/v1/present/topics/topic.demo?audience=patient")
-                    api_professional = client.get("/api/v1/present/topics/topic.demo?audience=professional")
-                    api_handout = client.get("/api/v1/present/topics/topic.demo/handout?audience=patient")
-                    api_draft = client.get("/api/v1/present/topics/topic.draft")
-                    api_orphan = client.get("/api/v1/present/topics/topic.orphan")
-                    api_invalid_mesh = client.get("/api/v1/present/topics/topic.invalid_mesh")
                     api_scene = client.get("/api/v1/visual/scenes/scene.demo")
+                    api_draft = client.get("/api/v1/visual/scenes/scene.draft")
+                    api_orphan = client.get("/api/v1/visual/scenes/scene.orphan")
 
-        self.assertEqual(listed_topic_ids, ["topic.demo"])
-        self.assertTrue(draft_is_known)
-        self.assertTrue(draft_topic_is_hidden)
-        self.assertEqual(patient["steps"][0]["text"], "通用版测试文本。")
-        self.assertEqual(professional["steps"][0]["text"], "专业版测试文本。")
-        self.assertEqual(patient["steps"][0]["factIds"], professional["steps"][0]["factIds"])
-        self.assertEqual(handout["sources"][0].id, "source.demo")
         self.assertEqual(public_scene["sceneId"], "scene.demo")
-        self.assertEqual(api_topics.status_code, 200)
-        self.assertEqual([item["id"] for item in api_topics.json()["data"]["items"]], ["topic.demo"])
-        self.assertEqual(api_patient.json()["data"]["steps"][0]["text"], "通用版测试文本。")
-        self.assertEqual(api_professional.json()["data"]["steps"][0]["factIds"], ["statement.demo_fact"])
-        self.assertEqual(api_handout.json()["data"]["sources"][0]["id"], "source.demo")
+        self.assertEqual(api_scene.json()["data"]["sceneId"], "scene.demo")
         self.assertEqual(api_draft.status_code, 404)
         self.assertEqual(api_draft.json()["error"]["code"], "CONTENT_NOT_APPROVED")
+        self.assertEqual(api_orphan.status_code, 404)
         self.assertEqual(api_orphan.json()["error"]["code"], "CONTENT_NOT_APPROVED")
-        self.assertEqual(api_invalid_mesh.status_code, 404)
-        self.assertEqual(api_invalid_mesh.json()["error"]["code"], "CONTENT_NOT_APPROVED")
-        self.assertEqual(api_scene.json()["data"]["sceneId"], "scene.demo")
 
 
 class SafetyGateTests(unittest.TestCase):

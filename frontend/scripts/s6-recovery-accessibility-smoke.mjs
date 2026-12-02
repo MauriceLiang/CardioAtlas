@@ -227,17 +227,14 @@ await routeState.remove()
 
 // Each API page recovers from one temporary service error through its visible Retry control.
 const pageCases = [
-  { path: '/atlas/symptoms', endpoint: '/api/v1/symptoms', section: '症状学习', ready: () => waitForAnyVisible(['[data-testid="symptoms-empty"]', '.symptom-list .topic-choice']) },
-  { path: '/atlas', endpoint: '/api/v1/catalog/entities', section: '知识目录', ready: () => waitForAnyVisible(['[data-testid="catalog-empty"]', '.entity-row']) },
+  { path: '/atlas', endpoint: '/api/v1/catalog/entities', ready: () => waitForAnyVisible(['[data-testid="catalog-empty"]', '.entity-row']) },
   { path: '/graph', endpoint: '/api/v1/graph/stats', heading: '知识图谱', ready: () => waitForAnyVisible(['[data-testid="graph-empty"]', '.graph-accessible-index button']) },
-  { path: '/atlas/topics', endpoint: '/api/v1/present/topics', section: '专题讲解', ready: () => waitForAnyVisible(['[data-testid="presentation-empty"]', '.education-list .topic-choice']) },
 ]
 
 for (const testCase of pageCases) {
   routeState = await failFirst(testCase.endpoint)
   await page.goto(`${baseUrl}${testCase.path}`, { waitUntil: 'domcontentloaded' })
   if (testCase.heading) await page.locator('h1, h2').filter({ hasText: testCase.heading }).first().waitFor({ state: 'visible' })
-  if (testCase.section) await page.locator('.atlas-section-nav a[aria-current="page"]').filter({ hasText: testCase.section }).waitFor()
   await page.getByRole('alert').getByRole('button', { name: '重试' }).click()
   await testCase.ready()
   assert.equal(routeState.attempts(), 2, `${testCase.path}: expected one failed attempt and one retry`)
@@ -260,24 +257,22 @@ await routeState.remove()
 // Mobile layout and a11y name checks across every page route.
 const mobileWidths = []
 const refreshedRoutes = []
-for (const path of ['/', '/explore', '/flow?mode=coronary&phase=coronary-arterial-supply', '/atlas', '/atlas/symptoms', '/atlas/topics', '/graph', '/assistant']) {
+for (const path of ['/', '/explore', '/flow?mode=coronary&phase=coronary-arterial-supply', '/atlas', '/graph', '/assistant']) {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${baseUrl}${path}`, { waitUntil: 'domcontentloaded' })
-  await page.waitForFunction(() => Boolean(document.querySelector('main h1, .page-heading h2, .atlas-section-link[aria-current="page"]')))
+  await page.waitForFunction(() => Boolean(document.querySelector('main h1, .page-heading h2')))
   const headingBeforeRefresh = await page.evaluate(() => {
     const heading = Array.from(document.querySelectorAll('main h1, .page-heading h2')).find((item) => item.textContent?.trim())
-    const section = document.querySelector('.atlas-section-link[aria-current="page"]')
-    return (heading?.textContent || section?.textContent || '').trim()
+    return (heading?.textContent || '').trim()
   })
-  assert.ok(headingBeforeRefresh, `${path}: expected a page or selected section label`)
+  assert.ok(headingBeforeRefresh, `${path}: expected a page heading`)
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await page.waitForFunction(() => Boolean(document.querySelector('main h1, .page-heading h2, .atlas-section-link[aria-current="page"]')))
+  await page.waitForFunction(() => Boolean(document.querySelector('main h1, .page-heading h2')))
   const headingAfterRefresh = await page.evaluate(() => {
     const heading = Array.from(document.querySelectorAll('main h1, .page-heading h2')).find((item) => item.textContent?.trim())
-    const section = document.querySelector('.atlas-section-link[aria-current="page"]')
-    return (heading?.textContent || section?.textContent || '').trim()
+    return (heading?.textContent || '').trim()
   })
-  assert.equal(headingAfterRefresh, headingBeforeRefresh, `${path}: page heading or selected section changed after deep-link refresh`)
+  assert.equal(headingAfterRefresh, headingBeforeRefresh, `${path}: page heading changed after deep-link refresh`)
   const width = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth }))
   assert.ok(width.document <= width.viewport, `${path}: mobile horizontal overflow ${JSON.stringify(width)}`)
   mobileWidths.push({ path, ...width })
@@ -299,7 +294,7 @@ const historyNavigation = ['home → explore', 'back → home', 'forward → exp
 assert.deepEqual(uncaughtErrors, [])
 assert.deepEqual(consoleErrors, [], `browser console errors; 404 responses: ${JSON.stringify(notFoundResponses)}`)
 assert.deepEqual(externalRequests, [])
-assert.deepEqual(failedResponses.map(({ status }) => status), [503, 503, 503, 503, 503, 503, 503])
+assert.deepEqual(failedResponses.map(({ status }) => status), [503, 503, 503, 503, 503])
 const result = {
   result: 'PASS',
   timestamp: new Date().toISOString(),

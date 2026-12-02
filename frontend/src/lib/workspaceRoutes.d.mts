@@ -13,12 +13,7 @@ export function resolveFlowRoute(
 ): { mode: FlowRouteMode; phaseId: string }
 
 export function legacySymptomsTarget(query?: Record<string, unknown>): {
-  path: '/atlas/symptoms'
-  query: Record<string, string>
-}
-
-export function legacyTopicsTarget(query?: Record<string, unknown>): {
-  path: '/atlas/topics'
+  path: '/atlas'
   query: Record<string, string>
 }
 

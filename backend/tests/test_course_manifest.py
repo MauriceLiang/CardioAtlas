@@ -34,7 +34,7 @@ class CourseManifestTests(unittest.TestCase):
             self.assertEqual(len(included), len(manifest[field]))
             self.assertTrue(all(record["reviewStatus"] == "draft" for record in included), field)
 
-        for field, directory, id_field in (("sceneIds", "scenes", "sceneId"), ("topicIds", "teaching", "id")):
+        for field, directory, id_field in (("sceneIds", "scenes", "sceneId"),):
             records = [json.loads(path.read_text(encoding="utf-8")) for path in sorted((data_root / directory).glob("*.json"))]
             included = [record for record in records if record[id_field] in set(manifest[field])]
             self.assertEqual(len(included), len(manifest[field]))

@@ -17,8 +17,6 @@
 | GET | `/catalog/entities/{entity_id}` | ID | `entity,sourceIds,visual` | 404 未审核/不存在 |
 | GET | `/catalog/sources` | `q?` | `items` | 503 内容库不可用 |
 | GET | `/catalog/sources/{source_id}` | ID | `id,title,url,licenseNote,checkedAt` | 404 |
-| GET | `/symptoms` | 无 | `items,safetyNotice` | 503 数据不可用 |
-| GET | `/symptoms/{symptom_id}/associations` | `depth=2` | `symptom,graph,explanations,nonDiagnostic=true` | 404/503 |
 | GET | `/mechanisms` | 无 | `items` | 503 |
 | GET | `/mechanisms/{mechanism_id}` | ID | `entity,scene,steps,sourceIds,limitations` | 404 |
 | GET | `/visual/manifest` | 无 | `assetVersion,meshMappings,sceneIds,license` | 503 未审计 |
@@ -28,9 +26,6 @@
 | GET | `/graph/stats` | 无 | `entityCount,relationCount,sourceCount,graphVersion` | 503 |
 | POST | `/retrieval/search` | `query,entityIds?,topK?` | `items,queryMode,indexVersion` | 422/503 |
 | POST | `/assistant/explain` | `question,contextEntityId?,audience?` | `status,answer,citations,visualActions,relatedEntityIds,safetyNotice` | 422；高风险返回 `blocked` 200 |
-| GET | `/present/topics` | 无 | `items`（只 approved） | 503 |
-| GET | `/present/topics/{topic_id}` | `audience=patient|professional` | `id,revision,steps,teachBack,sourceIds` | 404/422 |
-| GET | `/present/topics/{topic_id}/handout` | `audience=patient|professional` | `title,summary,sections,sources,revision,disclaimer` | 404/422 |
 
 **不设计** `POST /diagnose`、`POST /risk-score`、`POST /patients`、`POST /upload-record`。
 

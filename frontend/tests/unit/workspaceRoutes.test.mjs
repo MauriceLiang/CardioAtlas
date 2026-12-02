@@ -4,7 +4,6 @@ import {
   legacyExploreFlowTarget,
   legacyFlowTarget,
   legacySymptomsTarget,
-  legacyTopicsTarget,
   resolveFlowRoute,
   workspaceNavigation,
 } from '../../src/lib/workspaceRoutes.mjs'
@@ -37,14 +36,9 @@ test('flow route accepts only a phase belonging to the selected manifest mode', 
 
 test('legacy paths preserve only supported state and point to the new workspaces', () => {
   assert.deepEqual(legacySymptomsTarget({ symptomId: 'symptom.chest_discomfort', q: 'discard' }), {
-    path: '/atlas/symptoms', query: { symptomId: 'symptom.chest_discomfort' },
+    path: '/atlas', query: { entityId: 'symptom.chest_discomfort' },
   })
-  assert.deepEqual(legacyTopicsTarget({ topicId: 'topic.coronary', audience: 'professional', extra: 'discard' }), {
-    path: '/atlas/topics', query: { topicId: 'topic.coronary', audience: 'professional' },
-  })
-  assert.deepEqual(legacyTopicsTarget({ topicId: 'topic.coronary', audience: 'unknown' }), {
-    path: '/atlas/topics', query: { topicId: 'topic.coronary' },
-  })
+  assert.deepEqual(legacySymptomsTarget({}), { path: '/atlas', query: {} })
   assert.deepEqual(legacyFlowTarget(), { path: '/flow', query: { mode: 'whole' } })
   assert.deepEqual(legacyFlowTarget({ mode: 'coronary', phase: 'coronary-start', step: '3' }), {
     path: '/flow', query: { mode: 'coronary', phase: 'coronary-start' },

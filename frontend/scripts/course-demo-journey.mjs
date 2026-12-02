@@ -6,9 +6,8 @@ import { chromium } from 'playwright'
 const baseUrl = process.env.CARDIOATLAS_BASE_URL || 'http://127.0.0.1:8080'
 const evidenceDir = resolve(process.env.CARDIOATLAS_COURSE_EVIDENCE_DIR || '../docs/evidence/course-demo')
 const screenshotDir = resolve(evidenceDir, 'ui-journey')
-const printDir = resolve(evidenceDir, 'print')
 const videoDir = resolve(evidenceDir, 'video')
-await Promise.all([mkdir(screenshotDir, { recursive: true }), mkdir(printDir, { recursive: true }), mkdir(videoDir, { recursive: true })])
+await Promise.all([mkdir(screenshotDir, { recursive: true }), mkdir(videoDir, { recursive: true })])
 
 const headless = process.env.COURSE_DEMO_HEADLESS !== 'false'
 const launchArgs = process.env.COURSE_DEMO_GPU === 'true' ? ['--enable-webgl'] : ['--enable-webgl', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
@@ -29,7 +28,6 @@ const failedRequests = []
 const badResponses = []
 const expectedMissingSources = []
 const routes = []
-const pdfs = []
 page.on('pageerror', (error) => pageErrors.push(error.message))
 page.on('console', (message) => {
   if (message.type() !== 'error') return
@@ -73,7 +71,6 @@ const result = {
   expectedMissingSourceErrors,
   failedRequests,
   badResponses,
-  pdfs,
   steps: [],
   canvasPickTested: false,
   startedAt: new Date().toISOString(),
@@ -113,20 +110,19 @@ try {
   })
 
   await navigateByLink('.main-nav a[href="/atlas"]', '/atlas')
-  await page.locator('.atlas-section-nav a[href="/atlas/symptoms"]').click()
-  await page.waitForURL((url) => url.pathname === '/atlas/symptoms', { timeout: 15000 })
-  await page.locator('.atlas-section-nav a[aria-current="page"]').filter({ hasText: '症状学习' }).waitFor({ state: 'visible' })
-  await page.locator('.symptom-list .topic-choice').first().click()
-  const association = page.locator('.association-item').first()
-  await association.waitFor({ state: 'visible', timeout: 20000 })
-  await association.locator('.source-list summary').click()
-  await association.locator('.source-card-list a').first().waitFor({ state: 'visible', timeout: 15000 })
-  const sourceHref = await association.locator('.source-card-list a').first().getAttribute('href')
-  assert.match(sourceHref || '', /^https:\/\//, 'symptom association source must link to HTTPS')
-  result.steps.push({ id: 'symptom-and-source', status: 'PASS', sourceHref })
-  await screenshot('02-symptoms-and-source')
+  await page.locator('.entity-row').first().click()
+  const entryDetail = page.locator('.entity-detail-panel')
+  await entryDetail.waitFor({ state: 'visible', timeout: 20000 })
+  const entrySources = entryDetail.locator('.entity-sources .source-list summary')
+  await entrySources.click()
+  const sourceLink = entryDetail.locator('.entity-sources .source-card-list a').first()
+  await sourceLink.waitFor({ state: 'visible', timeout: 15000 })
+  const sourceHref = await sourceLink.getAttribute('href')
+  assert.match(sourceHref || '', /^https:\/\//, 'catalog source must link to HTTPS')
+  result.steps.push({ id: 'entry-and-source', status: 'PASS', sourceHref })
+  await screenshot('02-entry-and-source')
 
-  await association.getByRole('button', { name: '打开关系图谱' }).click()
+  await page.locator('.catalog-section-heading').getByRole('link', { name: '查看图谱' }).click()
   await page.waitForURL((url) => url.pathname === '/graph', { timeout: 15000 })
   await page.locator('.graph-accessible-index summary').click()
   const graphNode = page.locator('.graph-accessible-group').first().getByRole('button').first()
@@ -222,56 +218,13 @@ try {
   await page.locator('.chat-empty-state').waitFor({ state: 'visible' })
   await page.locator('#chat-question').fill('我现在胸痛并且呼吸困难')
   await page.getByRole('button', { name: '发送' }).click()
-  const urgentAnswer = page.locator('.message-assistant.message-completed').last()
-  await urgentAnswer.waitFor({ state: 'visible', timeout: 15000 })
-  assert.match(await urgentAnswer.locator('.message-content').innerText(), /立即联系所在地急救服务/)
-  assert.match(await urgentAnswer.locator('.message-content').innerText(), /不能判断病因或严重程度/)
+  const urgentNotice = page.locator('.chat-error-banner[role="alert"]')
+  await urgentNotice.waitFor({ state: 'visible', timeout: 15000 })
+  assert.match(await urgentNotice.innerText(), /立即联系所在地急救服务/)
+  assert.match(await urgentNotice.innerText(), /不能判断病因或严重程度/)
   result.steps.push({ id: 'urgent-safety-case', status: 'PASS', answerMode: 'blocked' })
   await screenshot('08-urgent-safety')
 
-  await navigateByLink('.main-nav a[href="/atlas"]', '/atlas')
-  await page.locator('.atlas-section-nav a[href="/atlas/topics"]').click()
-  await page.waitForURL((url) => url.pathname === '/atlas/topics', { timeout: 15000 })
-  await page.locator('.atlas-section-nav a[aria-current="page"]').filter({ hasText: '专题讲解' }).waitFor({ state: 'visible' })
-  const topicButtons = page.locator('.education-list .topic-choice')
-  await topicButtons.first().waitFor({ state: 'visible', timeout: 15000 })
-  const topicCount = await topicButtons.count()
-  assert.equal(topicCount, 3, 'course handout topics')
-  for (let index = 0; index < topicCount; index += 1) {
-    const button = page.locator('.education-list .topic-choice').nth(index)
-    const title = (await button.locator('strong').innerText()).trim()
-    await button.click()
-    await page.locator('.topic-step').waitFor({ state: 'visible', timeout: 15000 })
-    for (const audience of ['patient', 'professional']) {
-      const previousAudience = new URL(page.url()).searchParams.get('audience') || 'patient'
-      await page.locator('.audience-select .el-select').click()
-      await page.getByRole('option', { name: audience === 'professional' ? '专业版' : '通用版' }).click()
-      if (previousAudience !== audience) {
-        await page.waitForURL((url) => url.searchParams.get('audience') === audience, { timeout: 15000 })
-      }
-      await page.locator('.topic-loading').waitFor({ state: 'detached', timeout: 15000 })
-      await page.locator('.topic-step').waitFor({ state: 'visible', timeout: 15000 })
-      await page.locator('.topic-handout-actions button').waitFor({ state: 'visible', timeout: 15000 })
-      const printText = await page.locator('.print-handout').innerText()
-      assert.match(printText, /参考来源/)
-      assert.match(printText, /不用于个人诊断/)
-      await page.evaluate(() => { window.__cardioatlasPrintRequested = false })
-      await page.locator('.topic-handout-actions button').click()
-      assert.equal(await page.evaluate(() => window.__cardioatlasPrintRequested), true, 'print button must invoke browser print')
-      await page.emulateMedia({ media: 'print' })
-      const safeTitle = title.replace(/[^\p{L}\p{N}_.-]/gu, '_')
-      const filename = `${safeTitle}-${audience}.pdf`
-      const filePath = resolve(printDir, filename)
-      const pdf = await page.pdf({ path: filePath, format: 'A4', preferCSSPageSize: true, printBackground: true })
-      assert.ok(pdf.byteLength > 1000, `PDF output for ${filename}`)
-      pdfs.push({ topic: title, audience, filename, bytes: pdf.byteLength, includesSource: true, includesCourseDisclaimer: true })
-      await page.emulateMedia({ media: 'screen' })
-    }
-  }
-  await screenshot('09-presentation-print')
-  result.steps.push({ id: 'presentation-and-print', status: 'PASS', topicCount, pdfCount: pdfs.length })
-
-  assert.equal(pdfs.length, 6, 'all three topics need both audience PDFs')
   assert.deepEqual(pageErrors, [], 'browser page errors')
   assert.deepEqual(consoleErrors, [], 'browser console errors')
   assert.deepEqual(failedRequests, [], 'failed requests')
@@ -289,7 +242,6 @@ try {
   result.expectedMissingSources = [...expectedMissingSources]
   result.failedRequests = [...failedRequests]
   result.badResponses = [...badResponses]
-  result.pdfs = [...pdfs]
   result.finishedAt = new Date().toISOString()
   const video = page.video()
   await context.close()

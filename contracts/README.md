@@ -5,7 +5,6 @@
 - `relation.schema.json`：有来源、审核状态的 KG 关系。
 - `visual_action.schema.json`：只允许安全的 3D/2D 联动动作。
 - `explain_result.schema.json`：AI 结构化回答、引文和视觉动作。
-- `topic.schema.json`：固定宣教专题与步骤。
 - `scene_catalog.schema.json`：审核工作流中的原理示意场景记录；对外 API 使用 OpenAPI `SceneData` 投影。
 - `knowledge_chunk.schema.json`：本地 FTS5/向量检索使用的来源可追溯知识片段。
 

@@ -85,33 +85,15 @@ class Neo4jSprintOneIntegrationTests(unittest.TestCase):
         self.assertEqual(row["statementId"], "statement.chd_may_include_chest_discomfort")
         self.assertEqual(row["sourceId"], "source.nhlbi_chd_symptoms")
         self.assertEqual(reverse_count, 0)
-        self.assertIsNone(
-            self.repository.symptom_associations(
-                "symptom.chest_discomfort", 2, self.seed_data["graphVersion"]
-            )
-        )
 
     def test_live_api_reports_review_gate_without_publishing_drafts(self):
         with TestClient(app) as client:
             health = client.get("/api/v1/health")
             entities = client.get("/api/v1/catalog/entities")
             sources = client.get("/api/v1/catalog/sources")
-            symptoms = client.get("/api/v1/symptoms")
             mechanisms = client.get("/api/v1/mechanisms")
-            topics = client.get("/api/v1/present/topics")
-            draft_symptom_associations = client.get(
-                "/api/v1/symptoms/symptom.chest_discomfort/associations"
-            )
             draft_mechanism = client.get("/api/v1/mechanisms/mechanism.coronary_stenosis")
             missing_scene = client.get("/api/v1/visual/scenes/scene.coronary_stenosis")
-            missing_topic = client.get("/api/v1/present/topics/topic.coronary_stenosis")
-            missing_handout = client.get("/api/v1/present/topics/topic.coronary_stenosis/handout")
-            invalid_audience = client.get(
-                "/api/v1/present/topics/topic.coronary_stenosis?audience=child"
-            )
-            invalid_symptom_depth = client.get(
-                "/api/v1/symptoms/symptom.chest_discomfort/associations?depth=3"
-            )
             stats = client.get("/api/v1/graph/stats")
             draft_entity = client.get("/api/v1/catalog/entities/anatomy.left_coronary_artery")
             draft_graph = client.get(
@@ -125,21 +107,10 @@ class Neo4jSprintOneIntegrationTests(unittest.TestCase):
         self.assertEqual(health.json()["data"]["services"]["content"], "awaiting_review")
         self.assertEqual(entities.json()["data"]["items"], [])
         self.assertEqual(sources.json()["data"]["items"], [])
-        self.assertEqual(symptoms.json()["data"]["items"], [])
-        self.assertIn("不用于诊断", symptoms.json()["data"]["safetyNotice"])
         self.assertEqual(mechanisms.json()["data"]["items"], [])
-        self.assertEqual(topics.json()["data"]["items"], [])
-        self.assertEqual(draft_symptom_associations.status_code, 404)
-        self.assertEqual(draft_symptom_associations.json()["error"]["code"], "CONTENT_NOT_APPROVED")
         self.assertEqual(draft_mechanism.status_code, 404)
         self.assertEqual(draft_mechanism.json()["error"]["code"], "CONTENT_NOT_APPROVED")
         self.assertEqual(missing_scene.status_code, 404)
-        self.assertEqual(missing_topic.status_code, 404)
-        self.assertEqual(missing_handout.status_code, 404)
-        self.assertEqual(invalid_audience.status_code, 422)
-        self.assertEqual(invalid_audience.json()["error"]["code"], "INVALID_INPUT")
-        self.assertEqual(invalid_symptom_depth.status_code, 422)
-        self.assertEqual(invalid_symptom_depth.json()["error"]["code"], "INVALID_INPUT")
         self.assertEqual(
             {key: stats.json()["data"][key] for key in ("entityCount", "relationCount", "sourceCount")},
             {"entityCount": 0, "relationCount": 0, "sourceCount": 0},

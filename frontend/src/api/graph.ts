@@ -63,13 +63,6 @@ export interface GraphPath {
   found: boolean
 }
 
-export interface SymptomAssociations {
-  symptom: Entity
-  graph: GraphView
-  explanations: string[]
-  nonDiagnostic: true
-}
-
 export interface VisualManifest {
   assetVersion: string
   meshMappings: { entityId: string; meshNames: string[]; renderMode: 'mesh' | 'diagram' | 'none' }[]
@@ -93,44 +86,8 @@ export interface GraphStats {
   graphVersion: string
 }
 
-export interface SymptomList {
-  items: Entity[]
-  safetyNotice: string
-}
-
 export interface MechanismList {
   items: Entity[]
-}
-
-export interface PresentationTopicSummary {
-  id: string
-  title: string
-  revision: string
-  purpose?: string
-}
-
-export interface PresentationTopicList {
-  items: PresentationTopicSummary[]
-}
-
-export interface PresentationTopic {
-  id: string
-  revision: string
-  title: string
-  audience: 'patient' | 'professional'
-  steps: { id: string; factIds: string[]; text: string; sourceIds: string[]; visualAction: { type: string; targetId: string; sceneId?: string; parameters?: Record<string, string> } }[]
-  teachBackQuestions: string[]
-  sourceIds: string[]
-  disclaimer: string
-}
-
-export interface Handout {
-  title: string
-  summary: string
-  sections: { heading: string; body: string }[]
-  sources: Source[]
-  revision: string
-  disclaimer: string
 }
 
 export interface Scene {
@@ -243,11 +200,6 @@ export function getGraphStats(signal?: AbortSignal) {
   return get<GraphStats>('/graph/stats', signal)
 }
 
-export function getSymptomAssociations(id: string, depth = 2, signal?: AbortSignal) {
-  const params = new URLSearchParams({ depth: String(depth) })
-  return get<SymptomAssociations>(`/symptoms/${encodeURIComponent(id)}/associations?${params}`, signal)
-}
-
 export function getVisualManifest(signal?: AbortSignal) {
   return get<VisualManifest>('/visual/manifest', signal)
 }
@@ -257,24 +209,8 @@ export function getMeshEducation(sourceConceptId: string, signal?: AbortSignal) 
   return get<MeshEducation>(`/visual/mesh-education?${params}`, signal)
 }
 
-export function listSymptoms(signal?: AbortSignal) {
-  return get<SymptomList>('/symptoms', signal)
-}
-
 export function listMechanisms(signal?: AbortSignal) {
   return get<MechanismList>('/mechanisms', signal)
-}
-
-export function listPresentationTopics(signal?: AbortSignal) {
-  return get<PresentationTopicList>('/present/topics', signal)
-}
-
-export function getPresentationTopic(id: string, audience: 'patient' | 'professional', signal?: AbortSignal) {
-  return get<PresentationTopic>(`/present/topics/${encodeURIComponent(id)}?audience=${audience}`, signal)
-}
-
-export function getHandout(id: string, audience: 'patient' | 'professional', signal?: AbortSignal) {
-  return get<Handout>(`/present/topics/${encodeURIComponent(id)}/handout?audience=${audience}`, signal)
 }
 
 export function getVisualScene(id: string, signal?: AbortSignal) {

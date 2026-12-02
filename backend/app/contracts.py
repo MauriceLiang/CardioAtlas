@@ -150,24 +150,8 @@ class CatalogListData(StrictContract):
     page: int = Field(ge=1)
 
 
-class SymptomListData(StrictContract):
-    items: list[Entity]
-    safetyNotice: str
-
-
 class MechanismListData(StrictContract):
     items: list[Entity]
-
-
-class PresentationTopicSummary(StrictContract):
-    id: str
-    title: str
-    revision: str
-    purpose: str | None = None
-
-
-class TopicListData(StrictContract):
-    items: list[PresentationTopicSummary]
 
 
 class CourseEducationSection(StrictContract):
@@ -242,13 +226,6 @@ class VisualAction(StrictContract):
     reviewed: bool = Field(default=None)
 
 
-class SymptomAssociationData(StrictContract):
-    symptom: Entity
-    graph: GraphViewData
-    explanations: list[str]
-    nonDiagnostic: Literal[True]
-
-
 class SceneStep(StrictContract):
     model_config = ConfigDict(extra="allow")
 
@@ -271,39 +248,6 @@ class MechanismData(StrictContract):
     steps: list[SceneStep]
     sourceIds: list[str]
     limitations: list[str]
-
-
-class PresentationStep(StrictContract):
-    id: str
-    factIds: list[str]
-    text: str
-    sourceIds: list[str]
-    visualAction: VisualAction
-
-
-class PresentationTopicData(StrictContract):
-    id: str
-    revision: str
-    title: str
-    audience: Literal["patient", "professional"]
-    steps: list[PresentationStep]
-    teachBackQuestions: list[str]
-    sourceIds: list[str]
-    disclaimer: str
-
-
-class HandoutSection(StrictContract):
-    heading: str
-    body: str
-
-
-class HandoutData(StrictContract):
-    title: str
-    summary: str
-    sections: list[HandoutSection]
-    sources: list[PublicSource]
-    revision: str
-    disclaimer: str
 
 
 class RetrievalRequest(StrictContract):

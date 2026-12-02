@@ -3,7 +3,6 @@ import {
   legacyExploreFlowTarget,
   legacyFlowTarget,
   legacySymptomsTarget,
-  legacyTopicsTarget,
   resolveFlowRoute,
 } from './lib/workspaceRoutes.mjs'
 import flowManifest from '../../data/assets/hra_heart_flow_manifest.json'
@@ -44,16 +43,6 @@ const router = createRouter({
           name: 'atlas-catalog',
           component: () => import('./views/atlas/AtlasCatalogView.vue'),
         },
-        {
-          path: 'symptoms',
-          name: 'atlas-symptoms',
-          component: () => import('./views/atlas/AtlasSymptomsView.vue'),
-        },
-        {
-          path: 'topics',
-          name: 'atlas-topics',
-          component: () => import('./views/atlas/AtlasTopicsView.vue'),
-        },
       ],
     },
     {
@@ -76,7 +65,7 @@ const router = createRouter({
     {
       path: '/present',
       name: 'legacy-presentation',
-      redirect: (to) => ({ ...legacyTopicsTarget(to.query), replace: true }),
+      redirect: () => ({ path: '/atlas', replace: true }),
     },
     {
       path: '/mechanism',

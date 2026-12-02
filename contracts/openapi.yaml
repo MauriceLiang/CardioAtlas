@@ -9,14 +9,12 @@ servers:
 tags:
 - name: Health
 - name: Catalog
-- name: Symptoms
 - name: Mechanisms
 - name: Visual
 - name: Graph
 - name: Retrieval
 - name: Assistant
 - name: Chat
-- name: Presentation
 paths:
   /health:
     get:
@@ -186,82 +184,6 @@ paths:
         schema:
           type: string
           pattern: '^[a-z]+(\.[a-z0-9_]+)+$'
-  /symptoms:
-    get:
-      tags:
-      - Symptoms
-      operationId: listSymptoms
-      summary: List preset symptom EDUCATION topics, not a symptom checker.
-      responses:
-        '200':
-          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Response_ListSymptoms'
-        '422':
-          description: Error 422
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-        '404':
-          description: Error 404
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-        '503':
-          description: Error 503
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-  /symptoms/{symptom_id}/associations:
-    get:
-      tags:
-      - Symptoms
-      operationId: getSymptomAssociations
-      summary: Educational, non-diagnostic association graph.
-      responses:
-        '200':
-          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Response_GetSymptomAssociations'
-        '422':
-          description: Error 422
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-        '404':
-          description: Error 404
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-        '503':
-          description: Error 503
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-      parameters:
-      - name: symptom_id
-        in: path
-        required: true
-        schema:
-          type: string
-      - name: depth
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 2
-          default: 2
   /mechanisms:
     get:
       tags:
@@ -858,129 +780,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ChatCancelRequest'
-  /present/topics:
-    get:
-      tags:
-      - Presentation
-      operationId: listPresentationTopics
-      summary: List approved fixed scripts.
-      responses:
-        '200':
-          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Response_ListPresentationTopics'
-        '422':
-          description: Error 422
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-        '404':
-          description: Error 404
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-        '503':
-          description: Error 503
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-  /present/topics/{topic_id}:
-    get:
-      tags:
-      - Presentation
-      operationId: getPresentationTopic
-      summary: Get deterministic audience-specific script.
-      responses:
-        '200':
-          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Response_GetPresentationTopic'
-        '422':
-          description: Error 422
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-        '404':
-          description: Error 404
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-        '503':
-          description: Error 503
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-      parameters:
-      - name: topic_id
-        in: path
-        required: true
-        schema:
-          type: string
-      - name: audience
-        in: query
-        required: false
-        schema:
-          type: string
-          default: patient
-          enum:
-          - patient
-          - professional
-  /present/topics/{topic_id}/handout:
-    get:
-      tags:
-      - Presentation
-      operationId: getHandoutData
-      summary: Structured print-ready educational handout data, not PDF.
-      responses:
-        '200':
-          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Response_GetHandoutData'
-        '422':
-          description: Error 422
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-        '404':
-          description: Error 404
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-        '503':
-          description: Error 503
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Failure'
-      parameters:
-      - name: topic_id
-        in: path
-        required: true
-        schema:
-          type: string
-      - name: audience
-        in: query
-        required: false
-        schema:
-          type: string
-          default: patient
-          enum:
-          - patient
-          - professional
 components:
   schemas:
     Meta:
@@ -1521,51 +1320,6 @@ components:
       - score
       - statementIds
       additionalProperties: true
-    PresentationStep:
-      type: object
-      properties:
-        id: *id005
-        factIds: *id006
-        text: *id005
-        sourceIds: *id006
-        visualAction:
-          $ref: '#/components/schemas/VisualAction'
-      required:
-      - id
-      - factIds
-      - text
-      - sourceIds
-      - visualAction
-      additionalProperties: false
-    PresentationTopicData:
-      type: object
-      properties:
-        id: *id005
-        revision: *id005
-        title: *id005
-        audience:
-          enum:
-          - patient
-          - professional
-        steps:
-          type: array
-          items:
-            $ref: '#/components/schemas/PresentationStep'
-        teachBackQuestions:
-          type: array
-          items: *id005
-        sourceIds: *id006
-        disclaimer: *id005
-      required:
-      - id
-      - revision
-      - title
-      - audience
-      - steps
-      - teachBackQuestions
-      - sourceIds
-      - disclaimer
-      additionalProperties: false
     SceneStep:
       type: object
       properties:
@@ -1701,37 +1455,6 @@ components:
             $ref: '#/components/schemas/Source'
       required:
       - items
-      additionalProperties: false
-    SymptomListData:
-      type: object
-      properties:
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/Entity'
-        safetyNotice: *id005
-      required:
-      - items
-      - safetyNotice
-      additionalProperties: false
-    SymptomAssociationData:
-      type: object
-      properties:
-        symptom:
-          $ref: '#/components/schemas/Entity'
-        graph:
-          $ref: '#/components/schemas/GraphView'
-        explanations:
-          type: array
-          items: *id005
-        nonDiagnostic:
-          type: boolean
-          const: true
-      required:
-      - symptom
-      - graph
-      - explanations
-      - nonDiagnostic
       additionalProperties: false
     MechanismListData:
       type: object
@@ -1887,56 +1610,6 @@ components:
       - queryMode
       - indexVersion
       additionalProperties: false
-    TopicListData:
-      type: object
-      properties:
-        items:
-          type: array
-          items:
-            type: object
-            properties:
-              id: *id005
-              title: *id005
-              revision: *id005
-              purpose: *id005
-            required:
-            - id
-            - title
-            - revision
-            additionalProperties: false
-      required:
-      - items
-      additionalProperties: false
-    HandoutData:
-      type: object
-      properties:
-        title: *id005
-        summary: *id005
-        sections:
-          type: array
-          items:
-            type: object
-            properties:
-              heading: *id005
-              body: *id005
-            required:
-            - heading
-            - body
-            additionalProperties: false
-        sources:
-          type: array
-          items:
-            $ref: '#/components/schemas/Source'
-        revision: *id005
-        disclaimer: *id005
-      required:
-      - title
-      - summary
-      - sections
-      - sources
-      - revision
-      - disclaimer
-      additionalProperties: false
     ExplainData:
       $ref: '#/components/schemas/ExplainResult'
     Response_GetHealth:
@@ -1988,28 +1661,6 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/Source'
-        meta:
-          $ref: '#/components/schemas/Meta'
-      required:
-      - data
-      - meta
-      additionalProperties: false
-    Response_ListSymptoms:
-      type: object
-      properties:
-        data:
-          $ref: '#/components/schemas/SymptomListData'
-        meta:
-          $ref: '#/components/schemas/Meta'
-      required:
-      - data
-      - meta
-      additionalProperties: false
-    Response_GetSymptomAssociations:
-      type: object
-      properties:
-        data:
-          $ref: '#/components/schemas/SymptomAssociationData'
         meta:
           $ref: '#/components/schemas/Meta'
       required:
@@ -2170,37 +1821,4 @@ components:
         meta:
           $ref: '#/components/schemas/Meta'
       required: [data, meta]
-      additionalProperties: false
-    Response_ListPresentationTopics:
-      type: object
-      properties:
-        data:
-          $ref: '#/components/schemas/TopicListData'
-        meta:
-          $ref: '#/components/schemas/Meta'
-      required:
-      - data
-      - meta
-      additionalProperties: false
-    Response_GetPresentationTopic:
-      type: object
-      properties:
-        data:
-          $ref: '#/components/schemas/PresentationTopicData'
-        meta:
-          $ref: '#/components/schemas/Meta'
-      required:
-      - data
-      - meta
-      additionalProperties: false
-    Response_GetHandoutData:
-      type: object
-      properties:
-        data:
-          $ref: '#/components/schemas/HandoutData'
-        meta:
-          $ref: '#/components/schemas/Meta'
-      required:
-      - data
-      - meta
       additionalProperties: false

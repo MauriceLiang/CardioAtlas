@@ -15,8 +15,8 @@ import {
   streamChatMessage,
 } from '../api/chat'
 import type { ChatMessage, ChatSession } from '../api/chat'
-import { getSymptomAssociations, getVisualManifest, listEntities, listSymptoms } from '../api/graph'
-import type { Entity, ExplainResult, GraphEdge, GraphView, SymptomAssociations } from '../api/graph'
+import { getNeighborhood, getVisualManifest, listEntities } from '../api/graph'
+import type { Entity, ExplainResult, GraphEdge, GraphView } from '../api/graph'
 import { groupChatSessions, isCurrentTurn, selectionForSession } from '../lib/chatPresentation.mjs'
 import { isUrgentSymptomDescription, matchSymptomTopics } from '../lib/symptomTopicMatcher.mjs'
 import { createMeshEntityIds, createVisualActionLinks } from '../lib/visualTargets.mjs'
@@ -24,7 +24,8 @@ import { createMeshEntityIds, createVisualActionLinks } from '../lib/visualTarge
 type KnowledgeTab = 'sources' | 'graph' | 'visual'
 type KnowledgeSelection = { sessionId: string; messageId: string; tab: KnowledgeTab; citationNumber?: number } | null
 interface ActiveTurn { sessionId: string; clientMessageId: string; assistantMessageId: string; epoch: number; controller: AbortController; requestId?: string; user: ChatMessage; assistant: ChatMessage; completedMessage?: ChatMessage }
-interface SymptomNavigationResult { topic: Entity; matchedTerm: string; association?: SymptomAssociations; loading: boolean; error?: string }
+interface SymptomAssociationView { symptomId: string; graph: GraphView }
+interface SymptomNavigationResult { topic: Entity; matchedTerm: string; association?: SymptomAssociationView; loading: boolean; error?: string }
 
 const ChatSubgraph = defineAsyncComponent(() => import('../components/assistant/ChatSubgraph.vue'))
 const sessions = ref<ChatSession[]>([])
@@ -270,7 +271,7 @@ async function loadSymptomTopics(signal?: AbortSignal) {
   symptomCatalogController = controller ?? null
   symptomTopicsLoading.value = true
   try {
-    const response = await listSymptoms(signal ?? controller?.signal)
+    const response = await listEntities({ kind: 'symptom', page: 1, size: 100 }, signal ?? controller?.signal)
     symptomTopics.value = response.data.items.filter((item) =>
       item.kind === 'symptom' && item.id.startsWith('symptom.') && item.sourceIds.length > 0,
     )
@@ -850,9 +851,9 @@ async function loadSessionSymptomAssociations(session: ChatSession) {
     if (!matches.length) continue
     const results = await Promise.all(matches.map(async (match): Promise<SymptomNavigationResult> => {
       try {
-        const response = await getSymptomAssociations(match.topic.id, 2)
-        const association = response.data
-        const sourced = association.symptom.id === match.topic.id && association.nonDiagnostic === true
+        const graph = (await getNeighborhood(match.topic.id, 2)).data
+        const association: SymptomAssociationView = { symptomId: match.topic.id, graph }
+        const sourced = graph.nodes.some((node) => node.id === match.topic.id)
         return { ...match, loading: false, association: sourced ? associationWithVerifiedEdges(association) : undefined }
       } catch {
         return { ...match, loading: false, error: '该主题的图谱关联暂不可用。' }
@@ -862,7 +863,7 @@ async function loadSessionSymptomAssociations(session: ChatSession) {
   }
 }
 
-function associationWithVerifiedEdges(association: SymptomAssociations): SymptomAssociations {
+function associationWithVerifiedEdges(association: SymptomAssociationView): SymptomAssociationView {
   const allowedIds = new Set([...approvedEntityIds.value, ...symptomTopics.value.map((item) => item.id)])
   const nodes = association.graph.nodes.filter((node) => allowedIds.has(node.id))
   const nodeIds = new Set(nodes.map((node) => node.id))
@@ -877,7 +878,7 @@ function associationWithVerifiedEdges(association: SymptomAssociations): Symptom
     ...association,
     graph: {
       ...association.graph,
-      nodes: nodes.filter((node) => node.id === association.symptom.id || linkedNodeIds.has(node.id)),
+      nodes: nodes.filter((node) => node.id === association.symptomId || linkedNodeIds.has(node.id)),
       edges,
       sources: association.graph.sources.filter((source) => edges.some((edge) => edge.sourceIds.includes(source.id))),
     },
@@ -1080,7 +1081,7 @@ onBeforeUnmount(() => {
                     </li>
                   </ul>
                   <p v-else class="symptom-association-note">{{ result.error || '当前主题没有可展示的来源支持关系。' }}</p>
-                  <RouterLink class="navigator-link" :to="{ path: '/atlas/symptoms', query: { symptomId: result.topic.id } }">查看症状主题</RouterLink>
+                  <RouterLink class="navigator-link" :to="{ path: '/atlas', query: { entityId: result.topic.id } }">查看知识条目</RouterLink>
                 </details>
               </div>
               <section v-if="message.role === 'assistant' && message.status === 'completed' && message.snapshot?.answerMode === 'excerpt' && message.snapshot.evidence.length" class="excerpt-answer" aria-label="检索到的课程资料摘录">

@@ -29,8 +29,6 @@ await page.route('**/api/v1/**', async (route) => {
     '/api/v1/health': { status: 'degraded', services: { content: 'awaiting_review' }, versions: {} },
     '/api/v1/visual/manifest': { assetVersion: 'fixture', meshMappings: [], sceneIds: [], license: 'fixture only' },
     '/api/v1/catalog/entities': { items: [], total: 0, page: 1 },
-    '/api/v1/symptoms': { items: [], safetyNotice: 'Fixture only. No medical content.' },
-    '/api/v1/present/topics': { items: [] },
     '/api/v1/graph/stats': { entityCount: 0, relationCount: 0, sourceCount: 0, graphVersion: 'fixture' },
   }
   return route.fulfill({
@@ -65,7 +63,7 @@ try {
   const workspaceRoutes = [
     { label: '心脏探索', path: '/explore', heading: '解剖结构' },
     { label: '血流演示', path: '/flow', heading: '血流演示' },
-    { label: '医学百科', path: '/atlas', section: '知识目录' },
+    { label: '医学百科', path: '/atlas' },
     { label: '知识图谱', path: '/graph', heading: '知识图谱' },
     { label: '智能问答', path: '/assistant', heading: '智能问答' },
   ]
@@ -73,28 +71,14 @@ try {
     await page.locator('.main-nav a').filter({ hasText: item.label }).click()
     await page.waitForURL((url) => url.pathname === item.path)
     if (item.heading) await page.getByRole('heading', { name: item.heading, exact: true }).waitFor({ state: 'visible' })
-    if (item.section) {
-      const sectionLink = page.locator('.atlas-section-nav a[aria-current="page"]')
-      await sectionLink.waitFor({ state: 'visible' })
-      assert.equal((await sectionLink.innerText()).trim(), item.section)
-    }
     await oneActiveWorkspace(item.label)
     await assertNoHorizontalOverflow(item.path)
   }
 
   await page.locator('.main-nav a').filter({ hasText: '医学百科' }).click()
-  await page.locator('.atlas-section-nav').waitFor({ state: 'visible' })
-  assert.deepEqual(
-    (await page.locator('.atlas-section-nav a').allInnerTexts()).map((label) => label.trim()),
-    ['知识目录', '症状学习', '专题讲解'],
-  )
-  await page.locator('.atlas-section-nav a[href="/atlas/symptoms"]').click()
-  await page.waitForURL((url) => url.pathname === '/atlas/symptoms')
+  await page.locator('.atlas-workspace').waitFor({ state: 'visible' })
+  await page.locator('.catalog-panel').waitFor({ state: 'visible' })
   await oneActiveWorkspace('医学百科')
-  assert.equal(await page.locator('.atlas-section-nav a[aria-current="page"]').innerText(), '症状学习')
-  await page.locator('.atlas-section-nav a[href="/atlas/topics"]').click()
-  await page.waitForURL((url) => url.pathname === '/atlas/topics')
-  assert.equal(await page.locator('.atlas-section-nav a[aria-current="page"]').innerText(), '专题讲解')
   await page.screenshot({ path: resolve(screenshotDir, 'workspace-atlas-desktop.png'), fullPage: true })
 
   assert.equal(await page.getByRole('link', { name: '搜索解剖结构' }).count(), 0, 'global structure search entry should be removed')
@@ -124,22 +108,23 @@ try {
   await page.screenshot({ path: resolve(screenshotDir, 'workspace-flow-normalized.png'), fullPage: true })
 
   const legacyCases = [
-    { path: '/symptoms?symptomId=symptom.demo', pathname: '/atlas/symptoms', query: ['symptomId', 'symptom.demo'] },
-    { path: '/present?topicId=topic.demo&audience=professional', pathname: '/atlas/topics', query: ['audience', 'professional'] },
+    { path: '/symptoms?symptomId=symptom.demo', pathname: '/atlas', query: ['entityId', 'symptom.demo'] },
+    { path: '/present?topicId=topic.demo&audience=professional', pathname: '/atlas', query: ['', ''] },
     { path: '/mechanism?step=3', pathname: '/flow', query: ['mode', 'whole'] },
     { path: '/mechanism?mode=coronary&phase=coronary-arterial-supply&sceneId=scene.demo', pathname: '/flow', query: ['phase', 'coronary-arterial-supply'] },
     { path: '/explore?mode=reference&demo=coronary_stenosis&sceneId=scene.demo', pathname: '/flow', query: ['mode', 'whole'] },
   ]
   for (const item of legacyCases) {
     await page.goto(`${baseUrl}${item.path}`, { waitUntil: 'domcontentloaded' })
-    await page.waitForURL((url) => url.pathname === item.pathname && url.searchParams.get(item.query[0]) === item.query[1])
+    await page.waitForURL((url) => url.pathname === item.pathname)
+    if (item.query[0]) assert.equal(new URL(page.url()).searchParams.get(item.query[0]), item.query[1])
     if (item.pathname === '/flow') {
       assert.ok(new URL(page.url()).searchParams.has('phase'), `${item.path}: phase should normalize from the manifest`)
     }
   }
 
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto(`${baseUrl}/atlas/symptoms`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${baseUrl}/atlas`, { waitUntil: 'domcontentloaded' })
   await page.locator('.atlas-workspace').waitFor({ state: 'visible' })
   const atlasMobileSize = await assertNoHorizontalOverflow('mobile atlas')
   await page.screenshot({ path: resolve(screenshotDir, 'workspace-atlas-mobile.png'), fullPage: true })

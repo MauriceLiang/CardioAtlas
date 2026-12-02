@@ -8,7 +8,7 @@ import re
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Callable, Literal
+from typing import Any, Callable
 
 from fastapi import FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -59,22 +59,17 @@ from app.contracts import (
     GraphPathData,
     GraphStatsData,
     GraphViewData,
-    HandoutData,
     HealthData,
     MeshEducationData,
     MechanismData,
     MechanismListData,
     Meta,
-    PresentationTopicData,
     PublicSource,
     RetrievalRequest,
     RenameChatSessionRequest,
     SceneData,
     SuccessEnvelope,
-    SymptomAssociationData,
-    SymptomListData,
     SourceListData,
-    TopicListData,
     VisualManifestData,
 )
 from app.graph import GraphRepository, Neo4jError, load_graph_version, load_seed_data
@@ -783,54 +778,6 @@ def get_source(
 
 
 @app.get(
-    f"{API_PREFIX}/symptoms",
-    response_model=SuccessEnvelope[SymptomListData],
-    operation_id="listSymptoms",
-    responses={422: {"model": FailureEnvelope}, 404: {"model": FailureEnvelope}, 503: {"model": FailureEnvelope}},
-)
-def list_symptoms(request: Request) -> SuccessEnvelope[SymptomListData]:
-    items = _graph_call(
-        request,
-        lambda repo: repo.list_entities(None, EntityKind.SYMPTOM, 1, 100)["items"],
-    )
-    return _success(
-        request,
-        {
-            "items": items,
-            "safetyNotice": "症状表现可能与多种情况相关；本页面仅供一般教育，不用于诊断。若急症正在发生，请联系当地急救服务。",
-        },
-    )
-
-
-@app.get(
-    f"{API_PREFIX}/symptoms/{{symptom_id}}/associations",
-    response_model=SuccessEnvelope[SymptomAssociationData],
-    operation_id="getSymptomAssociations",
-    responses={422: {"model": FailureEnvelope}, 404: {"model": FailureEnvelope}, 503: {"model": FailureEnvelope}},
-)
-def get_symptom_associations(
-    request: Request,
-    symptom_id: str,
-    depth: int = Query(default=2, ge=1, le=2),
-) -> SuccessEnvelope[SymptomAssociationData]:
-    repository = _graph_repository(request)
-    try:
-        entity = repository.get_entity(symptom_id)
-        if entity is None:
-            status = repository.entity_review_status(symptom_id)
-            code = ErrorCode.CONTENT_NOT_APPROVED if status else ErrorCode.NOT_FOUND
-            raise ServiceFailure(404, code, "该症状主题尚未审核发布或不存在")
-        if entity["entity"]["kind"] != EntityKind.SYMPTOM.value:
-            raise ServiceFailure(404, ErrorCode.NOT_FOUND, "症状主题不存在")
-        data = repository.symptom_associations(symptom_id, depth, load_graph_version())
-        if data is None:
-            raise ServiceFailure(404, ErrorCode.CONTENT_NOT_APPROVED, "该症状关联内容尚未审核发布")
-        return _success(request, data)
-    except Neo4jError as exc:
-        raise ServiceFailure(503, ErrorCode.GRAPH_UNAVAILABLE, "知识图谱暂不可用") from exc
-
-
-@app.get(
     f"{API_PREFIX}/mechanisms",
     response_model=SuccessEnvelope[MechanismListData],
     operation_id="listMechanisms",
@@ -1206,63 +1153,6 @@ def cancel_chat_turn(
     except ChatSessionNotFound as exc:
         raise _chat_store_error(exc) from exc
     return _success(request, {"cancelled": cancelled})
-
-
-@app.get(
-    f"{API_PREFIX}/present/topics",
-    response_model=SuccessEnvelope[TopicListData],
-    operation_id="listPresentationTopics",
-    responses={422: {"model": FailureEnvelope}, 404: {"model": FailureEnvelope}, 503: {"model": FailureEnvelope}},
-)
-def list_presentation_topics(request: Request) -> SuccessEnvelope[TopicListData]:
-    try:
-        return _success(request, {"items": ContentCatalog(Path(__file__).resolve().parents[2]).list_topics()})
-    except (OSError, ValueError) as exc:
-        raise ServiceFailure(503, ErrorCode.INTERNAL_ERROR, "审核内容目录暂不可用") from exc
-
-
-@app.get(
-    f"{API_PREFIX}/present/topics/{{topic_id}}",
-    response_model=SuccessEnvelope[PresentationTopicData],
-    operation_id="getPresentationTopic",
-    responses={422: {"model": FailureEnvelope}, 404: {"model": FailureEnvelope}, 503: {"model": FailureEnvelope}},
-)
-def get_presentation_topic(
-    request: Request,
-    topic_id: str,
-    audience: Literal["patient", "professional"] = Query(default="patient"),
-) -> SuccessEnvelope[PresentationTopicData]:
-    try:
-        catalog = ContentCatalog(Path(__file__).resolve().parents[2])
-        data = catalog.topic(topic_id, audience)
-        if data is None:
-            code = ErrorCode.CONTENT_NOT_APPROVED if catalog.has_unapproved_topic(topic_id) else ErrorCode.NOT_FOUND
-            raise ServiceFailure(404, code, "讲解专题尚未审核发布或不存在")
-        return _success(request, data)
-    except (OSError, ValueError) as exc:
-        raise ServiceFailure(503, ErrorCode.INTERNAL_ERROR, "审核内容目录暂不可用") from exc
-
-
-@app.get(
-    f"{API_PREFIX}/present/topics/{{topic_id}}/handout",
-    response_model=SuccessEnvelope[HandoutData],
-    operation_id="getHandoutData",
-    responses={422: {"model": FailureEnvelope}, 404: {"model": FailureEnvelope}, 503: {"model": FailureEnvelope}},
-)
-def get_handout_data(
-    request: Request,
-    topic_id: str,
-    audience: Literal["patient", "professional"] = Query(default="patient"),
-) -> SuccessEnvelope[HandoutData]:
-    try:
-        catalog = ContentCatalog(Path(__file__).resolve().parents[2])
-        data = catalog.handout(topic_id, audience)
-        if data is None:
-            code = ErrorCode.CONTENT_NOT_APPROVED if catalog.has_unapproved_topic(topic_id) else ErrorCode.NOT_FOUND
-            raise ServiceFailure(404, code, "讲解专题尚未审核发布或不存在")
-        return _success(request, data)
-    except (OSError, ValueError) as exc:
-        raise ServiceFailure(503, ErrorCode.INTERNAL_ERROR, "审核内容目录暂不可用") from exc
 
 
 @app.get(

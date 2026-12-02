@@ -92,17 +92,28 @@ await page.route('**/api/v1/**', async (route) => {
     return route.fulfill({ status: 200, contentType: 'application/json',
       body: JSON.stringify(envelope({ status: 'degraded', services: { content: 'awaiting_review' }, versions: {} })) })
   }
-  if (request.method() === 'GET' && path === '/api/v1/symptoms') {
-    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envelope({ items: [symptom], safetyNotice: 'QA fixture only. General education, not diagnosis.' })) })
-  }
-  if (request.method() === 'GET' && path === `/api/v1/symptoms/${symptom.id}/associations`) {
-    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envelope({ symptom, graph, explanations: ['QA fixture only; this text is not a clinical association.'], nonDiagnostic: true })) })
-  }
   if (request.method() === 'GET' && path === '/api/v1/visual/manifest') {
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envelope(visualManifest)) })
   }
+  if (request.method() === 'GET' && path === '/api/v1/visual/mesh-education') {
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(envelope({
+        sourceConceptId: url.searchParams.get('source_concept_id') || 'UBERON:0001626',
+        title: 'QA fixture structure',
+        textZh: 'Synthetic fixture only; not medical content.',
+        sourceIds: [source.id],
+        sources: [source],
+        disclaimer: 'QA fixture only.',
+      })),
+    })
+  }
   if (request.method() === 'GET' && path === '/api/v1/catalog/entities') {
-    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envelope({ items: [artery], total: 1, page: 1 })) })
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envelope({ items: [symptom, artery], total: 2, page: 1 })) })
+  }
+  if (request.method() === 'GET' && path === `/api/v1/catalog/entities/${symptom.id}`) {
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envelope({ entity: symptom, sourceIds: [source.id], visual: {} })) })
   }
   if (request.method() === 'GET' && path === `/api/v1/catalog/entities/${artery.id}`) {
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envelope({ entity: artery, sourceIds: [source.id], visual: {} })) })
@@ -124,18 +135,17 @@ await page.route('**/api/v1/**', async (route) => {
 })
 
 try {
-  await page.goto(`${baseUrl}/atlas/symptoms`, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('button', { name: /胸部不适（QA 夹具）/ }).click()
-  await page.locator('.association-item').waitFor()
-  assert.match(await page.locator('.non-diagnostic-note').innerText(), /QA fixture only/)
-  await page.locator('.association-item .source-list summary').click()
+  await page.goto(`${baseUrl}/atlas?entityId=${encodeURIComponent(symptom.id)}`, { waitUntil: 'domcontentloaded' })
+  await page.getByRole('heading', { name: symptom.zhName }).waitFor()
+  await page.locator('.entity-sources .source-list summary').click()
   await page.getByRole('link', { name: source.title, exact: true }).waitFor()
-  assert.match(await page.locator('.association-item .source-card').innerText(), /not a medical source/)
-  await page.locator('.association-entity-links button').filter({ hasText: '查看 左冠状动脉（QA 夹具）' }).click()
+  assert.match(await page.locator('.entity-sources .source-card').innerText(), /not a medical source/)
+  await page.locator('.related-entity-list button').filter({ hasText: artery.zhName }).click()
   await page.waitForURL((url) => url.pathname === '/atlas' && url.searchParams.get('entityId') === artery.id)
   await page.getByRole('heading', { name: artery.zhName }).waitFor()
-  await page.locator('.detail-links').getByRole('link', { name: '查看关系邻域' }).click()
+  await page.locator('.catalog-section-heading').getByRole('link', { name: '查看图谱' }).click()
   await page.waitForURL((url) => url.pathname === '/graph' && url.searchParams.get('entityId') === artery.id)
+  await page.locator('.graph-accessible-index summary').click()
   await page.getByRole('button', { name: artery.zhName, exact: true }).waitFor()
   await page.getByRole('button', { name: artery.zhName, exact: true }).click()
   await page.getByRole('heading', { name: '实体详情' }).waitFor()
@@ -157,7 +167,7 @@ try {
     fixtureOnly: true,
     checkedAt: new Date().toISOString(),
     journey: [
-      '/atlas/symptoms with association and source',
+      `/atlas?entityId=${symptom.id} with related entry and source`,
       '/atlas?entityId=anatomy.left_coronary_artery',
       '/graph?entityId=anatomy.left_coronary_artery with node details and source',
       '/explore?entityId=anatomy.left_coronary_artery with HRA mesh focus',

@@ -30,7 +30,6 @@ def build_rows(project_root: Path = PROJECT_ROOT) -> list[dict[str, str]]:
     relations = _jsonl(data / "seeds" / "relations.jsonl")
     chunks = _jsonl(data / "knowledge_chunks.jsonl")
     scenes = _json_records(data / "scenes")
-    topics = _json_records(data / "teaching")
     rows: list[dict[str, str]] = []
 
     def add(record_type: str, record_id: str, summary: str, source_ids: list[str], status: str, reviewer: str = "", reviewed_at: str = "") -> None:
@@ -60,9 +59,6 @@ def build_rows(project_root: Path = PROJECT_ROOT) -> list[dict[str, str]]:
         add("KnowledgeChunk", item["chunkId"], item["textZh"], [item["sourceId"]], item["reviewStatus"])
     for item in scenes:
         add("Scene", item["sceneId"], f"{item['kind']}：" + "；".join(step["label"] for step in item["steps"]), item.get("sourceIds", []), item["reviewStatus"])
-    for item in topics:
-        source_ids = list(dict.fromkeys(source_id for step in item["steps"] for source_id in step["sourceIds"]))
-        add("Topic", item["id"], item["title"] + "：" + item.get("purpose", ""), source_ids, item["reviewStatus"])
     return rows
 
 

@@ -64,7 +64,6 @@ def build_course_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
         seed = load_seed_data(data_root / "seeds")
         chunks = _jsonl(data_root / "knowledge_chunks.jsonl")
         scenes = _json_records(data_root / "scenes")
-        topics = _json_records(data_root / "teaching")
         mesh_map = json.loads((data_root / "assets" / "mesh_map.json").read_text(encoding="utf-8"))
         asset_manifest = json.loads((data_root / "assets" / "model_asset_manifest.json").read_text(encoding="utf-8"))
         model = verify_model_asset()
@@ -88,7 +87,6 @@ def build_course_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
         "relationIds": {item.id: item for item in seed["relations"]},
         "chunkIds": {item["chunkId"]: item for item in chunks},
         "sceneIds": {item["sceneId"]: item for item in scenes},
-        "topicIds": {item["id"]: item for item in topics},
     }
     for field, items in records.items():
         missing = set(manifest[field]) - set(items)
@@ -101,7 +99,6 @@ def build_course_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
     relation_ids = set(manifest["relationIds"])
     chunk_ids = set(manifest["chunkIds"])
     scene_ids = set(manifest["sceneIds"])
-    topic_ids = set(manifest["topicIds"])
 
     sources = {item.id: item for item in seed["sources"]}
     statements = {item.id: item for item in seed["statements"]}
@@ -109,7 +106,6 @@ def build_course_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
     relations = {item.id: item for item in seed["relations"]}
     chunk_by_id = {item["chunkId"]: item for item in chunks}
     scene_by_id = {item["sceneId"]: item for item in scenes}
-    topic_by_id = {item["id"]: item for item in topics}
     hosts = set(manifest["sourceHostAllowlist"])
 
     for source_id in source_ids & sources.keys():
@@ -155,16 +151,6 @@ def build_course_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
             errors.append(f"{relation_id} 的关系端点不在课程 Entity allowlist 中")
         if relation.statementId not in statement_ids or not set(relation.sourceIds).issubset(source_ids):
             errors.append(f"{relation_id} 的 Statement/Source 不在课程 allowlist 中")
-
-    for topic_id in topic_ids & topic_by_id.keys():
-        topic = topic_by_id[topic_id]
-        for step in topic["steps"]:
-            if not set(step["sourceIds"]).issubset(source_ids) or not set(step["factIds"]).issubset(statement_ids):
-                errors.append(f"{topic_id}/{step['id']} 有不在课程 manifest 的来源或事实")
-            for fact_id in step["factIds"]:
-                fact = statements.get(fact_id)
-                if fact is not None and not set(fact.sourceIds).issubset(set(step["sourceIds"])):
-                    errors.append(f"{topic_id}/{step['id']} 未列出 {fact_id} 的全部来源")
 
     for scene_id in scene_ids & scene_by_id.keys():
         scene = scene_by_id[scene_id]
@@ -245,7 +231,7 @@ def build_course_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
         if mesh_name not in actual_meshes:
             errors.append(f"mesh 名称不在真实 GLB 中：{mesh_name}")
 
-    copy_records = [*chunks, *scenes, *topics, *mesh_education, *encyclopedia_articles]
+    copy_records = [*chunks, *scenes, *mesh_education, *encyclopedia_articles]
     for record in copy_records:
         copy_text = " ".join(_visible_copy(record))
         if re.search(r"(?<!\d)(?:911|9[\s-]?1[\s-]?1|999|112|120|119|000)(?!\d)", copy_text):

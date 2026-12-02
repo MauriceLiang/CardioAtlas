@@ -1,0 +1,42 @@
+{
+  "result": "PASS",
+  "timestamp": "2026-12-02T03:25:42.577Z",
+  "baseUrl": "http://127.0.0.1:5174",
+  "desktopViewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "pages": [
+    "/atlas",
+    "/flow"
+  ],
+  "contentMode": "course_demo",
+  "availableContentCounts": {
+    "catalogEntities": 81
+  },
+  "apiResponses": [
+    {
+      "path": "/api/v1/catalog/entities",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/catalog/entities/anatomy.tricuspid_valve",
+      "status": 200
+    }
+  ],
+  "apiCallCount": 2,
+  "mobileWidths": [
+    {
+      "path": "/atlas",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/flow?mode=whole&phase=systemic-venous-return",
+      "viewport": 390,
+      "document": 390
+    }
+  ],
+  "personalHealthInputFields": 0,
+  "pageErrors": []
+}

@@ -13,7 +13,7 @@ const homeShowcaseMode = 'showcase' as const
         <p class="lead">从写实心脏外观开始观察，再进入可定位的解剖结构与完整血流路径。</p>
         <div class="home-actions">
           <RouterLink class="primary-link" to="/explore">开始探索 <span aria-hidden="true">→</span></RouterLink>
-          <RouterLink class="secondary-link" to="/atlas/topics">专题讲解</RouterLink>
+          <RouterLink class="secondary-link" to="/atlas">医学百科</RouterLink>
         </div>
       </div>
 

@@ -396,51 +396,6 @@ class GraphRepository:
             ).single()
         return record["status"] if record else None
 
-    def symptom_associations(self, symptom_id: str, depth: int, graph_version: str) -> dict[str, Any] | None:
-        relation_filter = self._relation_is_public_query("relation")
-        node_filter = "node.reviewStatus = 'approved' AND " + self._source_is_approved_query("node")
-        symptom_filter = "symptom.reviewStatus = 'approved' AND " + self._source_is_approved_query("symptom")
-        query = f"""MATCH (symptom:Entity {{id: $symptom_id}})
-        WHERE {symptom_filter} AND symptom.kind = 'symptom'
-        OPTIONAL MATCH p=(condition:Entity)-[relations*1..{depth}]->(symptom)
-        WHERE ALL(node IN nodes(p) WHERE {node_filter})
-            AND ALL(relation IN relations WHERE {relation_filter} AND type(relation) = 'MAY_PRESENT_WITH')
-        WITH symptom, collect(nodes(p)) AS node_paths, collect(relationships(p)) AS relationship_paths
-        RETURN symptom, node_paths, relationship_paths"""
-        with self._public_session() as session:
-            record = session.run(
-                query,
-                symptom_id=symptom_id,
-                relation_types=RELATION_TYPES,
-            ).single()
-        if record is None:
-            return None
-
-        nodes = {record["symptom"]["id"]: self._node_data(record["symptom"])}
-        edges: dict[str, dict[str, Any]] = {}
-        source_ids: set[str] = set()
-        for node_path in record["node_paths"]:
-            for node in node_path or []:
-                nodes[node["id"]] = self._node_data(node)
-        for relationship_path in record["relationship_paths"]:
-            for relation in relationship_path or []:
-                edge = self._edge_data(relation)
-                edges[edge["id"]] = edge
-                source_ids.update(edge["sourceIds"])
-
-        symptom = dict(record["symptom"])
-        return {
-            "symptom": symptom,
-            "graph": {
-                "nodes": sorted(nodes.values(), key=lambda item: item["id"]),
-                "edges": sorted(edges.values(), key=lambda item: item["id"]),
-                "sources": self._public_sources(source_ids),
-                "graphVersion": graph_version,
-            },
-            "explanations": ["“可能伴随”仅表示一般知识关联，不代表该表现可以诊断个人疾病。"],
-            "nonDiagnostic": True,
-        }
-
     def list_sources(self, q: str | None = None) -> list[dict[str, Any]]:
         with self._public_session() as session:
             records = session.run(

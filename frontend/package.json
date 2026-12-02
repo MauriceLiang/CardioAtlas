@@ -19,7 +19,6 @@
     "test:coronary-flow": "npm run test:heart-flow",
     "test:cfd-flow": "npm run test:heart-flow",
     "test:mechanism-fixture": "npm run test:heart-flow",
-    "test:print-fixture": "node scripts/s5-presentation-fixture-smoke.mjs",
     "test:workspaces": "node scripts/workspace-navigation-smoke.mjs",
     "test:recovery": "node scripts/s6-recovery-accessibility-smoke.mjs",
     "test:journey-fixture": "node scripts/s7-review-flow-fixture-smoke.mjs",

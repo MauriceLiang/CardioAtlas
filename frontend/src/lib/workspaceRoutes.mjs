@@ -29,22 +29,10 @@ export function resolveFlowRoute(modeValue, phaseValue, phases) {
 }
 
 export function legacySymptomsTarget(query = {}) {
-  const symptomId = queryString(query.symptomId)
+  const entityId = queryString(query.symptomId)
   return {
-    path: '/atlas/symptoms',
-    query: symptomId ? { symptomId } : {},
-  }
-}
-
-export function legacyTopicsTarget(query = {}) {
-  const topicId = queryString(query.topicId)
-  const audience = query.audience === 'professional' ? 'professional' : 'patient'
-  return {
-    path: '/atlas/topics',
-    query: {
-      ...(topicId ? { topicId } : {}),
-      ...(query.audience === 'professional' ? { audience } : {}),
-    },
+    path: '/atlas',
+    query: entityId ? { entityId } : {},
   }
 }
 

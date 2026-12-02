@@ -22,8 +22,7 @@ const pageErrors = []
 const apiResponses = []
 page.on('pageerror', (error) => pageErrors.push(error.message))
 page.on('response', (response) => {
-  if (response.url().includes('/api/v1/symptoms')
-    || response.url().includes('/api/v1/present/topics')) {
+  if (response.url().includes('/api/v1/catalog/entities')) {
     apiResponses.push({ path: new URL(response.url()).pathname, status: response.status() })
   }
   if (response.status() >= 400) {
@@ -39,13 +38,12 @@ const healthResponse = await page.request.get(`${baseUrl}/api/v1/health`)
 assert.equal(healthResponse.status(), 200)
 const health = await healthResponse.json()
 
-await page.goto(`${baseUrl}/atlas/symptoms`, { waitUntil: 'domcontentloaded' })
-await page.getByRole('heading', { name: '症状与表现学习' }).waitFor()
-await waitForAnyVisible(['[data-testid="symptoms-empty"]', '.symptom-list .topic-choice'])
-const symptomCount = await page.locator('.symptom-list .topic-choice').count()
-assert.match(await page.locator('.education-notice').innerText(), /若急症正在发生，请联系当地急救服务/)
-assert.equal(await page.locator('main input, main textarea').count(), 0)
-await page.screenshot({ path: resolve(screenshotDir, 's2-symptoms.png'), fullPage: true })
+await page.goto(`${baseUrl}/atlas`, { waitUntil: 'domcontentloaded' })
+await page.getByRole('heading', { name: '知识目录' }).waitFor()
+await waitForAnyVisible(['[data-testid="catalog-empty"]', '.entity-row'])
+const entityCount = await page.locator('.entity-row').count()
+assert.equal(await page.locator('main textarea').count(), 0)
+await page.screenshot({ path: resolve(screenshotDir, 's2-atlas-catalog.png'), fullPage: true })
 
 await page.goto(`${baseUrl}/flow`, { waitUntil: 'domcontentloaded' })
 await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'whole' && url.searchParams.get('phase') === 'systemic-venous-return')
@@ -59,28 +57,14 @@ await page.locator('.heart-canvas-host[data-flow-phase="right-heart-pulmonary-ou
 assert.match(await page.locator('.flow-route-card').innerText(), /右心房[\s\S]*右心室[\s\S]*肺动脉干/)
 await page.screenshot({ path: resolve(screenshotDir, 's2-whole-heart-flow-3d.png'), fullPage: true })
 
-await page.goto(`${baseUrl}/atlas/topics`, { waitUntil: 'domcontentloaded' })
-await page.getByRole('heading', { name: '专题讲解与讲义' }).waitFor()
-await waitForAnyVisible(['[data-testid="presentation-empty"]', '.education-list .topic-choice'])
-const topicCount = await page.locator('.education-list .topic-choice').count()
-const presentationEmpty = page.getByTestId('presentation-empty')
-if (topicCount === 0) {
-  const presentationEmptyText = await presentationEmpty.innerText()
-  assert.match(presentationEmptyText, /暂无当前可用的讲解脚本/)
-  assert.doesNotMatch(presentationEmptyText, /候选提示|draft|审核|批准|待审/i)
-}
-await page.screenshot({ path: resolve(screenshotDir, 's2-atlas-topics.png'), fullPage: true })
-
-assert.deepEqual(apiResponses, [
-  { path: '/api/v1/symptoms', status: 200 },
-  { path: '/api/v1/present/topics', status: 200 },
-])
+assert.ok(apiResponses.some((response) => response.path === '/api/v1/catalog/entities'))
+assert.ok(apiResponses.every((response) => response.status === 200))
 
 const mobileWidths = []
-for (const path of ['/atlas/symptoms', '/flow?mode=whole&phase=systemic-venous-return', '/atlas/topics']) {
+for (const path of ['/atlas', '/flow?mode=whole&phase=systemic-venous-return']) {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${baseUrl}${path}`, { waitUntil: 'domcontentloaded' })
-  await page.locator(path.startsWith('/flow') ? '.flow-viewer' : '.education-panel').first().waitFor()
+  await page.locator(path.startsWith('/flow') ? '.flow-viewer' : '.atlas-view').first().waitFor()
   const width = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth }))
   assert.ok(width.document <= width.viewport, `${path} 横向溢出：${JSON.stringify(width)}`)
   mobileWidths.push({ path, ...width })
@@ -88,23 +72,19 @@ for (const path of ['/atlas/symptoms', '/flow?mode=whole&phase=systemic-venous-r
 
 assert.deepEqual(pageErrors, [])
 const uniqueApiResponses = [...new Map(apiResponses.map((response) => [response.path, response])).values()]
-assert.deepEqual(uniqueApiResponses, [
-  { path: '/api/v1/symptoms', status: 200 },
-  { path: '/api/v1/present/topics', status: 200 },
-])
+assert.ok(uniqueApiResponses.every((response) => response.status === 200))
 const result = {
   result: 'PASS',
   timestamp: new Date().toISOString(),
   baseUrl,
   desktopViewport: { width: 1440, height: 900 },
-  pages: ['/atlas/symptoms', '/flow', '/atlas/topics'],
+  pages: ['/atlas', '/flow'],
   contentMode: health.data.services.content,
-  availableContentCounts: { symptoms: symptomCount, presentationTopics: topicCount },
+  availableContentCounts: { catalogEntities: entityCount },
   apiResponses: uniqueApiResponses,
   apiCallCount: apiResponses.length,
   mobileWidths,
   personalHealthInputFields: 0,
-  emergencyNotice: 'generic local emergency services prompt shown on symptom page',
   pageErrors,
 }
 await writeFile(resolve(resultsDir, 's2-browser-results.json'), `${JSON.stringify(result, null, 2)}\n`)

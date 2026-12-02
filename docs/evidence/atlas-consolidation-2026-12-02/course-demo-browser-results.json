@@ -1,0 +1,14 @@
+{
+  "result": "PASS",
+  "routes": [
+    "/",
+    "/atlas",
+    "/graph",
+    "/flow",
+    "/assistant",
+    "/explore"
+  ],
+  "pageErrors": [],
+  "testedContentMode": "course_demo",
+  "time": "2026-12-02T03:29:09.308Z"
+}

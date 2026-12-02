@@ -390,24 +390,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   line-height: 1.4;
 }
 .audience-version-popper .el-select-dropdown__item.is-selected { color: #b0bfff; }
-.topic-loading { margin: 0; color: #6b777d; font-size: 12px; }
-.topic-step { display: grid; gap: 12px; padding: 16px; border: 1px solid #e5eaea; border-radius: 7px; background: #fbfcfc; }
-.topic-step-count { color: #55736f; font-size: 11px; font-weight: 700; letter-spacing: .05em; }
-.topic-step > p { margin: 0; color: #39464b; font-size: 14px; line-height: 1.8; }
-.topic-evidence { display: grid; gap: 5px; margin: 0; }
-.topic-evidence div { display: grid; grid-template-columns: 70px 1fr; gap: 10px; font-size: 11px; }
-.topic-evidence dt { color: #7a8388; }
-.topic-evidence dd { margin: 0; color: #57656a; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
 .topic-step-controls { display: flex; gap: 8px; }
-.education-topics-page .topic-step-controls .secondary-button,
-.education-topics-page .topic-step > .secondary-link,
-.education-topics-page .topic-handout-actions .primary-button { border-radius: 8px; box-shadow: none; }
-.teach-back { padding-top: 12px; border-top: 1px solid #e4e9e9; }
-.teach-back strong { color: #435c58; font-size: 11px; }
-.teach-back ul { margin: 7px 0 0; padding-left: 18px; color: #59656b; font-size: 11px; line-height: 1.7; }
-.topic-disclaimer { margin: 0; padding-top: 10px; border-top: 1px solid #e4e9e9; color: #737e84; font-size: 11px; line-height: 1.6; }
-.topic-handout-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #727c82; font-size: 11px; }
-.print-handout { display: none; }
 .assistant-page { display: grid; gap: 16px; }
 .assistant-panel, .assistant-result, .assistant-boundary { background: white; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
 .assistant-panel { padding: 20px; }
@@ -472,25 +455,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .education-page .page-heading { align-items: flex-start; flex-direction: column; }
   .assistant-page .page-heading { align-items: flex-start; flex-direction: column; }
   .assistant-panel, .assistant-result { padding: 15px; }
-  .topic-detail-panel .section-heading { align-items: flex-start; flex-direction: column; }
-  .topic-handout-actions { align-items: flex-start; flex-direction: column; }
   .graph-workspace, .cytoscape-canvas { min-height: 360px; }
-}
-@media print {
-  @page { size: A4; margin: 18mm; }
-  body { color: #1e2728; background: white; }
-  .site-header { display: none !important; }
-  .main-content { width: auto; padding: 0; margin: 0; }
-  .education-page > *:not(.print-handout) { display: none !important; }
-  .print-handout { display: block; color: #243034; font: 11pt/1.6 Arial, sans-serif; }
-  .print-handout header { margin-bottom: 20mm; }
-  .print-handout h1 { margin: 0 0 8mm; font-size: 22pt; break-after: avoid; page-break-after: avoid; }
-  .print-handout h2 { margin: 9mm 0 3mm; font-size: 13pt; break-after: avoid; page-break-after: avoid; }
-  .print-handout section { break-inside: avoid; page-break-inside: avoid; }
-  .print-handout p { margin: 0 0 4mm; white-space: pre-wrap; orphans: 3; widows: 3; }
-  .print-handout footer { margin-top: 14mm; padding-top: 5mm; border-top: 1px solid #aeb8b7; font-size: 9pt; }
-  .print-handout footer ul { padding-left: 5mm; overflow-wrap: anywhere; }
-  .print-handout footer li { margin-bottom: 3mm; overflow-wrap: anywhere; break-inside: avoid; page-break-inside: avoid; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
@@ -1191,7 +1156,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .education-notice { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 11px 14px; border-color: var(--ca-line); }
   .education-notice strong { color: #dce3ee; }
   .education-notice p { margin: 0; color: var(--ca-ink-3); }
-  .scene-step-panel, .topic-step { border-color: var(--ca-line); background: var(--ca-bg-2); }
+  .scene-step-panel { border-color: var(--ca-line); background: var(--ca-bg-2); }
   .scene-step-panel > div:first-child > p:last-child { color: var(--ca-ink-3); }
   .stenosis-diagram { border-color: var(--ca-line-strong); background: var(--ca-surface-2); }
   .stenosis-diagram figcaption { color: var(--ca-ink-3); }
@@ -1199,13 +1164,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .diagram-footnote { fill: var(--ca-ink-3); }
   .scene-step-list button { border-color: var(--ca-line-strong); color: var(--ca-ink-2); background: var(--ca-surface); }
   .scene-step-list button[aria-current="step"] { border-color: var(--ca-accent); color: var(--ca-ink); background: var(--ca-accent-surface); }
-  .topic-step-count, .topic-evidence dt, .teach-back strong { color: var(--ca-accent-soft); }
-  .topic-step > p, .topic-evidence dd, .teach-back ul { color: var(--ca-ink-2); }
-  .topic-disclaimer { border-color: var(--ca-line); color: var(--ca-ink-2); }
-  .topic-loading { color: var(--ca-ink-3); }
-  .topic-handout-actions { color: var(--ca-ink-2); font-size: 11px; }
-  .topic-disclaimer { font-size: 11px; }
-  .audience-select { color: var(--ca-ink-2); font-size: 11px; }
 
   /* Three-rail assistant workspace */
   .assistant-page {
@@ -1445,69 +1403,16 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .graph-relation-empty > span { display: none; }
   .graph-relation-empty strong { color: #c4cddd; font-size: 12px; }
   .graph-relation-empty p { max-width: 290px; margin: 0; font-size: 11px; line-height: 1.7; }
-  .symptom-layout { display: grid; grid-template-columns: minmax(250px, .72fr) minmax(0, 1.28fr); align-items: start; gap: 16px; }
-  .symptom-list .topic-choice { display: grid; gap: 7px; width: 100%; text-align: left; }
-  .symptom-list .topic-choice-active { border-color: var(--ca-accent-line); background: var(--ca-accent-surface); }
-  .symptom-associations { display: grid; gap: 14px; }
-  .symptom-associations .section-heading { align-items: center; }
-  .association-list { display: grid; gap: 12px; }
-  .association-item { display: grid; gap: 12px; min-width: 0; padding: 14px 0; border-top: 1px solid var(--ca-line); }
-  .association-direction { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--ca-ink-soft); font-size: 12px; line-height: 1.7; }
-  .association-direction > span:first-child, .association-direction > span:last-child { font-weight: 650; }
-  .association-arrow { color: var(--ca-accent-soft); font-size: 11px; }
-  .association-entity-links, .assistant-related-links, .assistant-visual-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .inline-link, .source-retry { min-height: 36px; padding: 6px 10px; border: 1px solid var(--ca-line-strong); border-radius: 7px; color: var(--ca-accent-soft); background: var(--ca-bg-2); font: inherit; font-size: 11px; cursor: pointer; }
   .inline-link:hover, .text-action:hover, .source-retry:hover { border-color: var(--ca-accent-line); background: var(--ca-surface-hover); }
   .text-action { min-height: auto; padding: 2px 6px; border-color: transparent; background: transparent; }
-  .statement-reference, .non-diagnostic-note, .not-modeled-note, .playback-status { margin: 0; color: var(--ca-ink-2); font-size: 11px; line-height: 1.7; }
+  .statement-reference, .not-modeled-note, .playback-status { margin: 0; color: var(--ca-ink-2); font-size: 11px; line-height: 1.7; }
   .technical-reference { width: fit-content; max-width: 100%; }
   .technical-reference summary { min-height: 28px; display: flex; align-items: center; color: var(--ca-ink-3); font-size: 10px; cursor: pointer; }
   .technical-reference summary:focus-visible { outline: 2px solid var(--ca-focus); outline-offset: 3px; }
   .technical-reference code { display: block; margin-top: 4px; color: var(--ca-ink-2); font: 10px/1.6 var(--ca-font-mono); overflow-wrap: anywhere; }
   .not-modeled-note { align-self: center; }
   .topic-step-controls { flex-wrap: wrap; }
-  .education-page.education-symptoms-page,
-  .education-page.education-topics-page { grid-template-rows: auto auto minmax(0, 1fr); }
-  .topic-workspace {
-    display: grid;
-    grid-template-columns: minmax(250px, .72fr) minmax(0, 1.28fr);
-    min-width: 0;
-    min-height: 0;
-    gap: 14px;
-    overflow: hidden;
-  }
-  .topic-workspace > .education-panel { height: 100%; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; }
-  .topic-list-panel { display: flex; flex-direction: column; }
-  .topic-list-panel .education-panel-title-row { flex: 0 0 auto; }
-  .topic-index { flex: 1 1 auto; align-content: start; gap: 0; border-top: 1px solid var(--ca-line); }
-  .topic-index li { min-width: 0; }
-  .topic-index li + li { border-top: 1px solid var(--ca-line); }
-  .topic-index .topic-choice {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "title" "summary";
-    align-items: start;
-    gap: 6px 10px;
-    width: 100%;
-    min-height: 68px;
-    padding: 12px 10px;
-    border: 0;
-    border-radius: 9px;
-    text-align: left;
-    background: transparent;
-    transition: background-color 140ms ease;
-  }
-  .topic-index .topic-choice:hover { border-color: transparent; background: var(--ca-surface-hover); }
-  .topic-index .topic-choice[aria-pressed="true"] { border-color: transparent; background: var(--ca-accent-surface); }
-  .topic-index .topic-choice strong { grid-area: title; min-width: 0; font-size: 14px; line-height: 1.45; }
-  .topic-index .topic-choice span { grid-area: summary; font-size: 12px; line-height: 1.6; }
-  .topic-detail-panel { display: flex; flex-direction: column; gap: 14px; }
-  .topic-detail-panel .section-heading { flex: 0 0 auto; margin: 0; }
-  .topic-detail-placeholder { width: min(100%, 480px); gap: 14px; }
-  .topic-detail-placeholder .detail-placeholder-copy p { max-width: 400px; }
-  .symptom-layout { align-items: stretch; }
-  .topic-evidence-disclosure { width: 100%; padding-top: 8px; border-top: 1px solid var(--ca-line); }
-  .topic-evidence-disclosure .topic-evidence { margin-top: 4px; }
   .source-list { min-width: 0; border-top: 1px solid var(--ca-line); color: var(--ca-ink-2); }
   .source-list summary { width: fit-content; min-height: 36px; padding: 9px 0 3px; color: var(--ca-accent-soft); font-size: 11px; cursor: pointer; }
   .source-list summary:focus-visible { outline: 2px solid var(--ca-focus); outline-offset: 3px; }
@@ -1694,23 +1599,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .main-nav .workspace-nav-link.is-current { font-weight: 650; }
 
   .atlas-workspace { width: 100%; min-width: 0; }
-  .atlas-workspace-header {
-    width: 100%;
-    border-bottom: 1px solid var(--ca-line);
-    background: var(--ca-bg-2);
-  }
-  .atlas-section-nav {
-    width: min(1440px, 100%);
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding: 0 clamp(20px, 5vw, 64px);
-    margin: 0 auto;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .atlas-section-nav::-webkit-scrollbar { display: none; }
   .atlas-section-link {
     position: relative;
     min-height: 40px;
@@ -1926,22 +1814,12 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .app-shell:has(.chat-workspace) .brand { grid-area: brand; }
   .app-shell:has(.chat-workspace) .main-nav { grid-area: nav; }
   .app-shell:has(.chat-workspace) .main-nav .workspace-nav-link { padding-inline: 7px; }
-  .atlas-workspace-header { padding: 0; }
   .atlas-workspace-intro h1 { margin-bottom: 3px; font-size: 24px; }
-  .atlas-section-nav { width: 100%; gap: 18px; padding-inline: 16px; overflow-x: auto; }
   .atlas-section-link { min-height: 40px; padding: 0 2px; font-size: 12px; }
   .atlas-workspace-content .atlas-view,
   .atlas-workspace-content .education-page { padding: 18px 16px 32px; }
 }
 
-@media print {
-  .atlas-workspace-header { display: none !important; }
-  .atlas-workspace-content { display: block !important; width: auto; margin: 0; padding: 0; }
-  .atlas-workspace-content .education-page { width: auto; margin: 0; padding: 0; }
-  .atlas-workspace-content .education-page > *:not(.print-handout) { display: none !important; }
-  .atlas-workspace-content .education-page > .print-handout { display: block !important; }
-  .flow-view, .flow-navigation, .flow-viewer, .flow-details { display: none !important; }
-}
 
 @media screen {
   html, body, #app {
@@ -1997,7 +1875,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .detail-card { min-height: 0; height: 100%; overscroll-behavior: contain; }
 
   .atlas-workspace { display: flex; flex-direction: column; }
-  .atlas-workspace-header { flex: 0 0 auto; }
   .atlas-workspace-content {
     display: flex;
     flex: 1 1 0;
@@ -2034,144 +1911,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
     overflow: auto;
     overscroll-behavior: contain;
   }
-  .education-page {
-    min-height: 0;
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: 10px;
-    overflow: hidden;
-  }
-  .education-page.education-symptoms-page,
-  .education-page.education-topics-page { grid-template-rows: auto auto minmax(0, 1fr); }
-  .topic-workspace { height: 100%; }
-  .education-page > .education-panel {
-    height: 100%;
-    min-height: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-  }
-  .symptom-layout { height: 100%; min-height: 0; overflow: hidden; }
-  .symptom-layout > .education-panel { height: 100%; min-height: 0; overflow: auto; overscroll-behavior: contain; }
-
-  /* Keep symptom and topic workspaces aligned with the full-bleed knowledge catalog. */
-  .atlas-workspace-content > .education-page.education-symptoms-page,
-  .atlas-workspace-content > .education-page.education-topics-page {
-    width: 100%;
-    max-width: none;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    grid-template-rows: minmax(0, 1fr);
-    gap: 0;
-  }
-  .education-symptoms-page > .page-heading,
-  .education-topics-page > .page-heading { display: none; }
-  .education-symptoms-page .symptom-layout,
-  .education-topics-page .topic-workspace {
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    grid-template-columns: minmax(280px, .34fr) minmax(0, .66fr);
-    align-items: stretch;
-    gap: 0;
-    overflow: hidden;
-    border-top: 1px solid var(--ca-line);
-    background: var(--ca-surface);
-  }
-  .education-symptoms-page .symptom-layout > .education-panel,
-  .education-topics-page .topic-workspace > .education-panel {
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding: 14px 14px 12px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-  }
-  .education-symptoms-page .symptom-layout > .symptom-list-panel,
-  .education-topics-page .topic-workspace > .topic-list-panel {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border-right: 1px solid var(--ca-line);
-  }
-  .education-symptoms-page .symptom-associations,
-  .education-topics-page .topic-detail-panel {
-    padding: 22px clamp(20px, 2.5vw, 38px);
-  }
-  .education-symptoms-page .education-panel-title-row,
-  .education-topics-page .education-panel-title-row { margin-bottom: 8px; }
-  .education-symptoms-page .education-notice,
-  .education-topics-page .education-notice {
-    display: block;
-    margin: 0 0 8px;
-    padding: 0 0 10px;
-    border: 0;
-    border-bottom: 1px solid var(--ca-line);
-    border-radius: 0;
-    background: transparent;
-  }
-  .education-symptoms-page .education-notice strong,
-  .education-topics-page .education-notice strong {
-    display: block;
-    margin-bottom: 3px;
-    color: var(--ca-ink-2);
-    font-size: 11px;
-  }
-  .education-symptoms-page .education-notice p,
-  .education-topics-page .education-notice p {
-    color: var(--ca-ink-3);
-    font-size: 11px;
-    line-height: 1.55;
-  }
-  .education-symptoms-page .symptom-list,
-  .education-topics-page .topic-index {
-    flex: 1 1 auto;
-    align-content: start;
-    min-height: 0;
-    gap: 0;
-    overflow: auto;
-    padding: 0 0 16px;
-    margin: 0;
-    border-top: 0;
-  }
-  .education-symptoms-page .symptom-list li,
-  .education-topics-page .topic-index li { min-width: 0; }
-  .education-symptoms-page .symptom-list li + li,
-  .education-topics-page .topic-index li + li { border-top: 1px solid var(--ca-line); }
-  .education-symptoms-page .symptom-list .topic-choice,
-  .education-topics-page .topic-index .topic-choice {
-    width: 100%;
-    min-height: 62px;
-    padding: 10px 8px;
-    border: 0;
-    border-radius: 4px;
-    color: var(--ca-ink-soft);
-    background: transparent;
-    text-align: left;
-    transition: background-color 140ms ease, color 140ms ease;
-  }
-  .education-symptoms-page .symptom-list .topic-choice:hover,
-  .education-symptoms-page .symptom-list .topic-choice[aria-pressed="true"],
-  .education-topics-page .topic-index .topic-choice:hover,
-  .education-topics-page .topic-index .topic-choice[aria-pressed="true"] {
-    border-color: transparent;
-    color: var(--ca-ink);
-    background: var(--ca-surface-hover);
-  }
-  .education-symptoms-page .symptom-list .topic-choice[aria-pressed="true"],
-  .education-topics-page .topic-index .topic-choice[aria-pressed="true"] { background: var(--ca-accent-surface); }
-  .education-symptoms-page .symptom-list .topic-choice:focus-visible,
-  .education-topics-page .topic-index .topic-choice:focus-visible { outline-offset: -2px; }
-  .education-symptoms-page .symptom-associations > .detail-placeholder,
-  .education-topics-page .topic-detail-panel > .topic-detail-placeholder {
-    width: min(100%, 520px);
-    height: 100%;
-    min-height: 0;
-    margin: 0 auto;
-  }
-
   .flow-view { display: flex; flex-direction: column; }
   .flow-layout {
     flex: 1 1 0;
@@ -2295,24 +2034,9 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
     .heart-intro-content section { padding: 8px 0; }
 
     .atlas-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.7fr) minmax(0, 1fr); }
-    .atlas-workspace-content .atlas-view,
-    .atlas-workspace-content .education-page { padding: 10px 12px; }
+    .atlas-workspace-content .atlas-view { padding: 10px 12px; }
     .atlas-workspace-content .atlas-catalog-view { padding: 0; }
     .atlas-view .page-heading { margin-bottom: 8px; }
-    .education-page.education-symptoms-page,
-    .education-page.education-topics-page { grid-template-rows: auto minmax(0, 1fr); }
-    .topic-workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.2fr) minmax(0, .8fr); gap: 8px; }
-    .topic-workspace.has-selection { grid-template-rows: minmax(0, .82fr) minmax(0, 1.18fr); }
-    .topic-list-panel .education-panel-title-row { align-items: flex-start; flex-direction: row; flex-wrap: wrap; gap: 7px 10px; margin-bottom: 10px; }
-    .topic-list-panel .topic-count { font-size: 11px; }
-    .topic-detail-placeholder { align-content: center; gap: 8px; padding: 8px 4px; }
-    .topic-detail-placeholder .detail-placeholder-mark,
-    .topic-detail-placeholder .detail-placeholder-features { display: none; }
-    .topic-detail-placeholder .detail-placeholder-copy { gap: 5px; }
-    .topic-detail-placeholder .detail-placeholder-copy strong { font-size: 15px; }
-    .topic-detail-placeholder .detail-placeholder-copy p { font-size: 12px; line-height: 1.6; }
-    .symptom-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, .58fr) minmax(0, .42fr); }
-    .symptom-layout.has-selection { grid-template-rows: minmax(0, .4fr) minmax(0, .6fr); }
     .atlas-catalog-view .atlas-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
     .atlas-catalog-view.mobile-detail-open .catalog-panel { display: none; }
     .atlas-catalog-view:not(.mobile-detail-open) .entity-detail-panel { display: none; }

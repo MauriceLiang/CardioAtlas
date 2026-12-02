@@ -726,20 +726,6 @@
   "sceneIds": [
     "scene.coronary_stenosis"
   ],
-  "topicIds": [
-    "topic.angina_vs_heart_attack",
-    "topic.atherosclerosis_biology",
-    "topic.cardiac_rehabilitation",
-    "topic.coronary_stenosis",
-    "topic.coronary_supply",
-    "topic.diagnosis_tests",
-    "topic.heart_anatomy_basics",
-    "topic.heart_healthy_living",
-    "topic.heart_valves_and_blood_flow",
-    "topic.risk_factors_prevention",
-    "topic.symptom_not_diagnosis",
-    "topic.treatment_overview"
-  ],
   "sourceHostAllowlist": [
     "medlineplus.gov",
     "www.ahrq.gov",
