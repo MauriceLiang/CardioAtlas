@@ -1115,6 +1115,9 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .catalog-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .catalog-section-heading h2, .entity-sources h2 { margin: 0; color: var(--ca-ink); font-size: 15px; line-height: 1.45; }
   .catalog-section-heading a, .catalog-detail-links a { color: var(--ca-accent-soft); font-size: 11px; text-underline-offset: 3px; }
+  .catalog-graph-trigger { padding: 0; border: 0; color: var(--ca-accent-soft); background: transparent; font: inherit; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .catalog-graph-trigger:hover { color: var(--ca-ink); }
+  .catalog-graph-trigger:focus-visible { outline: 2px solid var(--ca-focus); outline-offset: 3px; }
   .related-entity-list { display: grid; gap: 2px; padding: 0; margin: 9px 0 0; list-style: none; }
   .related-entity-list li { min-width: 0; }
   .related-entity-list button { width: 100%; min-height: 36px; padding: 6px 0; border: 0; color: var(--ca-ink-2); background: transparent; font-size: 12px; text-align: left; cursor: pointer; }

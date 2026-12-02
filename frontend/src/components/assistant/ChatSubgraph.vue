@@ -7,7 +7,14 @@ import type { GraphView } from '../../api/graph'
 const props = defineProps<{
   graph: GraphView
   relationLabel: (type: string) => string
+  linkTo?: 'graph' | 'atlas'
 }>()
+
+function entityLink(id: string) {
+  return props.linkTo === 'atlas'
+    ? { path: '/atlas', query: { entityId: id } }
+    : { path: '/graph', query: { entityId: id } }
+}
 
 const host = ref<HTMLDivElement | null>(null)
 const nodes = computed(() => props.graph.nodes)
@@ -84,15 +91,15 @@ onBeforeUnmount(() => {
       <h3>关系与证据</h3>
       <ul>
         <li v-for="edge in edges" :key="edge.id">
-          <RouterLink :to="{ path: '/graph', query: { entityId: edge.fromId } }">{{ nodes.find((node) => node.id === edge.fromId)?.label || edge.fromId }}</RouterLink>
+          <RouterLink :to="entityLink(edge.fromId)">{{ nodes.find((node) => node.id === edge.fromId)?.label || edge.fromId }}</RouterLink>
           <span>{{ relationLabel(edge.type) }}</span>
-          <RouterLink :to="{ path: '/graph', query: { entityId: edge.toId } }">{{ nodes.find((node) => node.id === edge.toId)?.label || edge.toId }}</RouterLink>
+          <RouterLink :to="entityLink(edge.toId)">{{ nodes.find((node) => node.id === edge.toId)?.label || edge.toId }}</RouterLink>
         </li>
       </ul>
     </section>
     <ul class="sr-only" aria-label="本轮图谱实体">
       <li v-for="node in nodes" :key="node.id">
-        <RouterLink :to="{ path: '/graph', query: { entityId: node.id } }">{{ node.label }}</RouterLink>
+        <RouterLink :to="entityLink(node.id)">{{ node.label }}</RouterLink>
       </li>
     </ul>
   </div>

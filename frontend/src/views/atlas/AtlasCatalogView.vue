@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import SourceList from '../../components/SourceList.vue'
+import EntityGraphDrawer from '../../components/atlas/EntityGraphDrawer.vue'
 import { getEntity, getNeighborhood, getVisualManifest, listEntities } from '../../api/graph'
 import type { CourseEducation, Entity, EntityKind, GraphView as GraphViewData } from '../../api/graph'
 import { createMeshEntityIds } from '../../lib/visualTargets.mjs'
@@ -29,6 +30,7 @@ const error = ref('')
 const detailError = ref('')
 const relationshipsError = ref('')
 const mobileDetailOpen = ref(false)
+const graphDrawerOpen = ref(false)
 let listController: AbortController | null = null
 let detailController: AbortController | null = null
 let listGeneration = 0
@@ -321,6 +323,10 @@ function relationTargetLabel(item: (typeof relatedEntities.value)[number]) {
   return `${item.label} · ${item.relation} ${item.direction}`
 }
 
+function relationLabel(type: string) {
+  return relationLabels[type] || '相关'
+}
+
 function updateMobileQuery() {
   mobileDetailOpen.value = Boolean(mobileQuery?.matches && selected.value)
 }
@@ -495,10 +501,10 @@ onBeforeUnmount(() => {
             <p class="catalog-subtle-state">关联表示一般知识上的“可能伴随”，不代表该表现可以诊断个人疾病。</p>
           </section>
 
-          <section v-if="otherRelatedEntities.length || relationshipsLoading || relationshipsError" class="entity-relations" aria-labelledby="entity-relations-title">
+          <section v-if="selected" class="entity-relations" aria-labelledby="entity-relations-title">
             <div class="catalog-section-heading">
               <h2 id="entity-relations-title">知识关联</h2>
-              <RouterLink :to="{ path: '/graph', query: { entityId: selected.id } }">查看图谱</RouterLink>
+              <button class="catalog-graph-trigger" type="button" @click="graphDrawerOpen = true">查看图谱</button>
             </div>
             <p v-if="relationshipsLoading" class="catalog-subtle-state" role="status">正在读取关联…</p>
             <p v-else-if="relationshipsError" class="catalog-subtle-state" role="alert">
@@ -509,7 +515,7 @@ onBeforeUnmount(() => {
                 <button type="button" @click="openRelatedEntity(item.entityId)">{{ relationTargetLabel(item) }}</button>
               </li>
             </ul>
-            <p v-else class="catalog-subtle-state">当前条目没有可展示的直接关联。</p>
+            <p v-else class="catalog-subtle-state">当前条目没有其他直接关联。</p>
           </section>
 
           <section v-if="courseEducation" class="catalog-article" aria-label="医学知识介绍">
@@ -537,5 +543,16 @@ onBeforeUnmount(() => {
         </div>
       </aside>
     </div>
+
+    <EntityGraphDrawer
+      :open="graphDrawerOpen"
+      :entity="selected"
+      :graph="neighborhood"
+      :loading="relationshipsLoading"
+      :error="relationshipsError"
+      :relation-label="relationLabel"
+      @close="graphDrawerOpen = false"
+      @retry="retryRelationships"
+    />
   </section>
 </template>

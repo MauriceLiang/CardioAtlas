@@ -122,7 +122,9 @@ try {
   result.steps.push({ id: 'entry-and-source', status: 'PASS', sourceHref })
   await screenshot('02-entry-and-source')
 
-  await page.locator('.catalog-section-heading').getByRole('link', { name: '查看图谱' }).click()
+  await page.locator('.catalog-graph-trigger').click()
+  await page.locator('.graph-drawer-panel').waitFor({ state: 'visible', timeout: 15000 })
+  await page.locator('.graph-drawer-open').click()
   await page.waitForURL((url) => url.pathname === '/graph', { timeout: 15000 })
   await page.locator('.graph-accessible-index summary').click()
   const graphNode = page.locator('.graph-accessible-group').first().getByRole('button').first()
