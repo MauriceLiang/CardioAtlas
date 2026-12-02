@@ -1388,7 +1388,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .graph-entity-kind.kind-treatment i { background: var(--ca-graph-treatment); }
   .graph-entity-detail strong { color: var(--ca-ink); font-size: 23px; font-weight: 650; letter-spacing: -.01em; line-height: 1.28; }
   .graph-entity-detail .graph-entity-en-name { color: var(--ca-ink-3); font: 12px var(--ca-font-ui); }
-  .graph-node-summary { margin: 10px 0 0; color: var(--ca-ink-2); font-size: 12.5px; line-height: 1.75; }
+  .graph-node-summary { max-width: 68ch; margin: 10px 0 0; color: var(--ca-ink-2); font-size: 12.5px; line-height: 1.75; }
   .graph-relation-rail.is-detail-selected .detail-links { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
   .graph-relation-rail.is-detail-selected .detail-links a { min-height: 34px; padding: 0 11px; font-size: 11px; }
   .graph-relation-rail.is-detail-selected .detail-links a:first-child { border-color: var(--ca-accent-line); color: var(--ca-ink); background: var(--ca-accent-surface); }
@@ -1400,8 +1400,8 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .graph-node-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--ca-line); }
   .graph-node-section-heading h3 { margin: 0; color: var(--ca-ink-3); font-size: 11px; font-weight: 650; letter-spacing: .05em; }
   .graph-node-section-heading > span { flex: 0 0 auto; color: var(--ca-ink-3); font: 10px var(--ca-font-mono); }
-  .graph-relation-group { margin-top: 14px; }
-  .graph-relation-group-label { display: flex; align-items: baseline; gap: 6px; margin: 0 0 7px; color: var(--ca-ink-2); font-size: 11px; font-weight: 600; }
+  .graph-relation-group { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: start; gap: 10px; margin-top: 12px; }
+  .graph-relation-group-label { display: flex; align-items: baseline; gap: 5px; margin: 0; padding-top: 7px; color: var(--ca-ink-2); font-size: 11px; font-weight: 600; }
   .graph-relation-group-label span { color: var(--ca-ink-3); font: 10px var(--ca-font-mono); }
   .graph-relation-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
   .graph-relation-chips li { min-width: 0; }

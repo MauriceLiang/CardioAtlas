@@ -586,11 +586,7 @@ onBeforeUnmount(() => {
             <RouterLink :to="{ path: '/atlas', query: { entityId: selectedEntity.id } }">打开百科详情</RouterLink>
             <RouterLink v-if="meshEntityIds.has(selectedEntity.id)" :to="{ path: '/explore', query: { entityId: selectedEntity.id } }">在 3D 中定位</RouterLink>
           </div>
-          <p v-if="!meshEntityIds.has(selectedEntity.id)" class="not-modeled-note graph-model-note">参考模型没有此实体的独立网格映射</p>
-          <details class="technical-reference graph-entity-id">
-            <summary>技术标识</summary>
-            <code>{{ selectedEntity.id }}</code>
-          </details>
+          <p v-if="selectedEntity.kind === 'anatomy' && !meshEntityIds.has(selectedEntity.id)" class="not-modeled-note graph-model-note">参考模型没有此实体的独立网格映射</p>
           <section class="graph-node-relations" aria-label="当前图谱中的直接关系">
             <header class="graph-node-section-heading">
               <h3>直接关系</h3>
@@ -617,6 +613,10 @@ onBeforeUnmount(() => {
             <p v-if="!selectedNodeEdges.length" class="graph-node-relations-empty">当前查询结果中没有与此实体直接相连的关系。</p>
           </section>
           <SourceList :source-ids="selectedEntity.sourceIds" label="查看该实体的来源" />
+          <details class="technical-reference graph-entity-id">
+            <summary>技术标识</summary>
+            <code>{{ selectedEntity.id }}</code>
+          </details>
         </template>
       </template>
       <template v-else-if="selectedEdge">

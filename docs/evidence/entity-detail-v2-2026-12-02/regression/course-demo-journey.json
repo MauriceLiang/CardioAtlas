@@ -1,0 +1,133 @@
+{
+  "result": "PASS",
+  "baseUrl": "http://127.0.0.1:5174",
+  "browser": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "webglRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "headless": true,
+    "launchArgs": [
+      "--enable-webgl",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader"
+    ],
+    "homeModelReadyMs": 2055,
+    "referenceModelReadyMs": 91
+  },
+  "routeSequence": [
+    "/",
+    "/",
+    "/",
+    "/",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/graph",
+    "/graph",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/atlas",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/explore",
+    "/flow",
+    "/flow",
+    "/flow",
+    "/flow",
+    "/flow",
+    "/flow",
+    "/assistant"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "expectedMissingSourceErrors": [],
+  "failedRequests": [],
+  "badResponses": [],
+  "steps": [
+    {
+      "id": "home",
+      "status": "PASS",
+      "visibleCourseNotice": true
+    },
+    {
+      "id": "entry-and-source",
+      "status": "PASS",
+      "sourceHref": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+    },
+    {
+      "id": "graph-to-atlas",
+      "status": "PASS",
+      "selectedGraphNode": "主动脉瓣"
+    },
+    {
+      "id": "atlas-to-3d",
+      "status": "PASS",
+      "selectedEntityId": "anatomy.left_coronary_artery",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)"
+    },
+    {
+      "id": "3d-canvas-pick",
+      "status": "PASS",
+      "meshName": "VH_M_right_coronary_artery",
+      "selectedEntityId": "anatomy.right_coronary_artery"
+    },
+    {
+      "id": "3d-select-reset-cycles",
+      "status": "PASS",
+      "iterations": 10,
+      "durationMs": 5606,
+      "heapBeforeBytes": 65816907,
+      "heapAfterBytes": 68509405
+    },
+    {
+      "id": "whole-heart-and-coronary-flow-in-current-3d-model",
+      "status": "PASS",
+      "phases": [
+        "systemic-venous-return",
+        "right-heart-pulmonary-outflow",
+        "coronary-arterial-supply"
+      ],
+      "route": "systemic veins → right heart → pulmonary arteries; pulmonary veins → left heart → aorta; coronary artery and vein paths"
+    },
+    {
+      "id": "assistant-with-evidence",
+      "status": "PASS",
+      "answerMode": "检索资料摘录",
+      "evidenceAction": "查看来源（6）"
+    },
+    {
+      "id": "urgent-safety-case",
+      "status": "PASS",
+      "answerMode": "blocked"
+    }
+  ],
+  "canvasPickTested": true,
+  "startedAt": "2026-12-02T11:36:16.050Z",
+  "expectedMissingSources": [],
+  "finishedAt": "2026-12-02T11:36:37.811Z",
+  "videoPath": "/Users/maurice/Documents/code/CardioAtlas/docs/evidence/entity-detail-v2-2026-12-02/regression/video/page@34ce66468eb643770df82d2c2cb343b5.webm"
+}
