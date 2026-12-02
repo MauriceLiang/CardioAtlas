@@ -4,7 +4,8 @@ import { ElPopover } from 'element-plus'
 import { InfoFilled } from '@element-plus/icons-vue'
 import flowManifest from '../../../../data/assets/hra_heart_flow_manifest.json'
 import { referencePhaseIds } from '../../lib/flowReference'
-import type { CoronaryFlowState } from '../../lib/coronaryFlow'
+import { getCoronaryScenario, hasBlockage } from '../../lib/coronaryFlow'
+import type { CoronaryScenarioId } from '../../lib/coronaryFlow'
 import modelManifest from '../../../../data/assets/model_asset_manifest.json'
 
 type FlowMode = 'whole' | 'coronary'
@@ -15,8 +16,9 @@ const props = defineProps<{
   timeSeconds: number
   speed: number
   ready: boolean
-  coronaryFlow: CoronaryFlowState
+  scenarioId: CoronaryScenarioId
   comparisonApplicable: boolean
+  compareEnabled: boolean
 }>()
 const emit = defineEmits<{
   togglePlayback: []
@@ -37,11 +39,8 @@ const referencePhases = computed(() => {
 })
 const hasAnimatedRoutes = computed(() => Boolean(phase.value?.routes.length) || referencePhases.value.length > 0)
 const usesReferenceFlow = computed(() => Boolean(phase.value && !phase.value.routes.length && referencePhases.value.length))
-const coronaryFlowLabel = computed(() => ({
-  normal: '正常血流',
-  obstructed: '冠状动脉阻塞',
-  compare: '并排对比',
-})[props.coronaryFlow])
+const scenario = computed(() => getCoronaryScenario(props.scenarioId))
+const scenarioBlockage = computed(() => hasBlockage(scenario.value))
 </script>
 
 <template>
@@ -70,13 +69,25 @@ const coronaryFlowLabel = computed(() => ({
 
     <section v-if="comparisonApplicable" class="coronary-compare-panel" aria-labelledby="coronary-compare-title">
       <header class="coronary-compare-heading">
-        <h3 id="coronary-compare-title">正常血流与冠状动脉阻塞</h3>
-        <span class="coronary-compare-current">{{ coronaryFlowLabel }}</span>
+        <h3 id="coronary-compare-title">{{ scenarioBlockage ? `正常血流与${scenario.label}` : '正常冠状动脉血流' }}</h3>
       </header>
-      <p class="coronary-compare-intro">同一段左前降支在两种状态下的对比。左前降支是冠状动脉粥样硬化常见的受累分支之一。</p>
+      <p class="coronary-compare-intro" aria-live="polite">
+        <template v-if="scenarioBlockage">
+          {{ scenario.explanation }}这一支主要给{{ scenario.territory }}供血。{{ compareEnabled ? '画布左侧为正常血流，右侧为当前情形。' : '画布当前只显示这一情形。' }}
+        </template>
+        <template v-else>
+          冠状动脉通畅，血流连续。选择上方任一阻塞情形，即可看到正常与阻塞的并排对比。
+        </template>
+      </p>
 
-      <div class="coronary-compare-columns">
-        <article class="coronary-state-card" :data-active="coronaryFlow !== 'obstructed'">
+      <div v-if="scenarioBlockage" class="coronary-impact" :data-urgency="scenario.urgency">
+        <strong>{{ scenario.urgency === 'emergency' ? '需要立即急救的表现' : '可能表现' }}</strong>
+        <p>{{ scenario.symptoms }}</p>
+        <p v-if="scenario.urgency === 'emergency'">出现这些表现时请立即呼叫急救，不要等待。</p>
+      </div>
+
+      <div class="coronary-compare-columns" :class="{ 'is-single': !scenarioBlockage }">
+        <article class="coronary-state-card" data-active="true">
           <h4>正常血流</h4>
           <dl>
             <div><dt>血管通路</dt><dd>冠状动脉通畅</dd></div>
@@ -84,18 +95,19 @@ const coronaryFlowLabel = computed(() => ({
             <div><dt>心肌供血</dt><dd>与心肌需要相匹配</dd></div>
           </dl>
         </article>
-        <article class="coronary-state-card" :data-active="coronaryFlow !== 'normal'">
-          <h4>冠状动脉阻塞</h4>
+        <article v-if="scenarioBlockage" class="coronary-state-card" data-active="true">
+          <h4>{{ scenario.shortLabel }}</h4>
           <dl>
-            <div><dt>血管通路</dt><dd>粥样硬化斑块使管腔变窄</dd></div>
-            <div><dt>血流</dt><dd>狭窄处及下游血流受限</dd></div>
-            <div><dt>心肌供血</dt><dd>运动或情绪激动时可能不足</dd></div>
+            <div><dt>供血区域</dt><dd>{{ scenario.territory }}</dd></div>
+            <div><dt>血管通路</dt><dd>{{ scenario.degree === 'complete' ? '斑块或血栓使管腔闭塞' : '斑块使管腔变窄' }}</dd></div>
+            <div><dt>血流</dt><dd>{{ scenario.flowEffect }}</dd></div>
+            <div><dt>心肌供血</dt><dd>{{ scenario.supplyEffect }}</dd></div>
           </dl>
         </article>
       </div>
 
-      <figure class="coronary-lumen-figure">
-        <svg viewBox="0 0 400 130" role="img" aria-label="冠状动脉横截面示意：正常管腔与斑块导致管腔变窄的对比">
+      <figure v-if="scenarioBlockage" class="coronary-lumen-figure">
+        <svg viewBox="0 0 400 130" role="img" :aria-label="`冠状动脉横截面示意：正常管腔与${scenario.label}的对比`">
           <g class="lumen-sample" transform="translate(104 50)">
             <circle r="40" class="lumen-wall" />
             <circle r="25" class="lumen-blood" />
@@ -103,19 +115,27 @@ const coronaryFlowLabel = computed(() => ({
           </g>
           <g class="lumen-sample" transform="translate(296 50)">
             <circle r="40" class="lumen-wall" />
-            <circle r="30" class="lumen-plaque" />
-            <circle r="13" class="lumen-blood" />
-            <text y="62">斑块使管腔变窄</text>
+            <template v-if="scenario.degree === 'partial'">
+              <circle r="30" class="lumen-plaque" />
+              <circle r="13" class="lumen-blood" />
+              <text y="62">斑块使管腔变窄</text>
+            </template>
+            <template v-else>
+              <circle r="33" class="lumen-plaque" />
+              <circle r="4" class="lumen-clot" />
+              <text y="62">斑块/血栓使管腔闭塞</text>
+            </template>
           </g>
           <text class="lumen-note" x="200" y="124" text-anchor="middle">横截面示意，不按比例</text>
         </svg>
       </figure>
 
-      <p class="coronary-compare-note">斑块破裂并形成血栓时，可能阻塞血流并导致急性冠脉综合征。症状因人而异，不能据此自我诊断。</p>
-      <p class="coronary-compare-boundary">并排对比与粒子运动只表示方向与相对多少，不是实测血流、狭窄百分比、心肌缺血定量或个人诊断。</p>
+      <p v-if="!scenarioBlockage" class="coronary-compare-note">正常血流不代表不会发生冠心病；斑块可以在没有明显症状时存在。</p>
+
+      <p class="coronary-compare-boundary">情形与粒子运动为示意，不代表你的血管、狭窄百分比、血流测量或心肌损伤范围，也不能用于自我诊断。当前可验证路径覆盖左前降支和右冠状动脉；回旋支等分支未包含。</p>
       <p class="coronary-compare-source">
         参考：<a href="https://www.nhlbi.nih.gov/health/coronary-heart-disease/causes" target="_blank" rel="noreferrer">NHLBI 冠心病病因</a>
-        · <a href="https://www.ncbi.nlm.nih.gov/books/NBK482413/" target="_blank" rel="noreferrer">NCBI 冠状循环</a>
+        · <a href="https://www.ncbi.nlm.nih.gov/books/NBK470522/" target="_blank" rel="noreferrer">NCBI 心脏动脉解剖</a>
         · <a href="https://medlineplus.gov/coronaryarterydisease.html" target="_blank" rel="noreferrer">MedlinePlus 冠心病</a>
       </p>
     </section>

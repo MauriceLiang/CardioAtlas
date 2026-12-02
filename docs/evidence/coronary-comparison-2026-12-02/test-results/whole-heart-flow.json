@@ -59,9 +59,10 @@
   ],
   "pageErrors": [],
   "externalRequests": 0,
-  "coronaryComparison": "normal, obstructed, and side-by-side passes on the same HRA model",
-  "lesionVisibleParticles": 4,
-  "normalVisibleParticles": 6,
+  "coronaryComparison": "LAD and RCA partial narrowing plus complete occlusion presets, with side-by-side normal flow",
+  "ladPartialVisibleParticles": 4,
+  "ladOcclusionHiddenParticles": 2,
+  "rcaOcclusionHiddenParticles": 2,
   "screenshots": [
     "whole-heart-systemic-venous-return.png",
     "whole-heart-right-heart-pulmonary-outflow.png",
@@ -71,11 +72,13 @@
     "whole-heart-aortic-output.png",
     "whole-heart-systemic-return-off-model.png",
     "coronary-arterial-supply.png",
-    "coronary-flow-compare.png",
-    "coronary-flow-obstructed.png",
-    "coronary-flow-normal.png",
+    "coronary-lad-partial-compare.png",
+    "coronary-lad-occlusion-compare.png",
+    "coronary-rca-partial-compare.png",
+    "coronary-rca-occlusion-single.png",
+    "coronary-normal.png",
     "coronary-microcirculation-off-model.png",
     "heart-flow-coronary-venous-return.png"
   ],
-  "timestamp": "2026-12-02T12:43:18.201Z"
+  "timestamp": "2026-12-02T13:21:41.748Z"
 }

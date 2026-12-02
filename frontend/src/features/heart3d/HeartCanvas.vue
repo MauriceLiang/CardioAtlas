@@ -9,14 +9,17 @@ import meshMap from '../../../../data/assets/mesh_map.json'
 import { heartChamberMeshNames, heartCoreMeshNames, internalStructureMeshNames, peripheralMeshNames } from './modelViewConfig'
 import { referencePhaseIds } from '../../lib/flowReference'
 import {
-  CORONARY_LESION,
+  flowColorFactor,
   flowOpacityFactor,
   flowSpeedFactor,
-  isObstructedRoute,
+  getCoronaryScenario,
+  hasBlockage,
+  isAffectedRoute,
   lesionAnchor,
+  nearestRouteFraction,
   visibleParticleCount,
 } from '../../lib/coronaryFlow'
-import type { CoronaryFlowPass, CoronaryFlowState } from '../../lib/coronaryFlow'
+import type { CoronaryFlowPass, CoronaryScenario, CoronaryScenarioId } from '../../lib/coronaryFlow'
 
 type LoadState = 'loading' | 'ready' | 'failed'
 type ModelMode = 'showcase' | 'reference'
@@ -71,7 +74,6 @@ type FlowRouteVisual = {
   route: HraFlowRoute
   points: [number, number, number][]
   particles: THREE.Object3D[]
-  obstructed: boolean
   materials: FlowRouteMaterials
 }
 
@@ -83,7 +85,8 @@ const props = defineProps<{
   flowPlaying?: boolean
   flowSpeed?: number
   flowPhaseId?: string
-  coronaryFlow?: CoronaryFlowState
+  coronaryScenario?: CoronaryScenarioId
+  coronaryCompare?: boolean
 }>()
 const emit = defineEmits<{
   select: [value: Selection | null]
@@ -132,6 +135,8 @@ let activeFlowReferenceIds: string[] = []
 let lesionGroup: THREE.Group | null = null
 let lesionGlowMaterial: THREE.MeshBasicMaterial | null = null
 let lesionPhaseActive = false
+let activeScenario: CoronaryScenario = getCoronaryScenario(props.coronaryScenario)
+let activeLesionFractions = new Map<string, number>()
 const FLOW_TUBE_RADIUS = 0.00095
 const FLOW_TUBE_GLOW_RADIUS = 0.0023
 const FLOW_PARTICLE_RADIUS = 0.0013
@@ -248,7 +253,10 @@ function focusEntity(id: string | null) {
 }
 
 function compareActive() {
-  return Boolean(props.flowDemo) && props.coronaryFlow === 'compare' && state.value === 'ready'
+  return Boolean(props.flowDemo)
+    && Boolean(props.coronaryCompare)
+    && hasBlockage(activeScenario)
+    && state.value === 'ready'
 }
 
 function updateCanvasAriaLabel() {
@@ -260,10 +268,10 @@ function updateCanvasAriaLabel() {
       : '3D 解剖参考模型，可拖动旋转、滚轮缩放并点击网格'
   renderer.domElement.setAttribute(
     'aria-label',
-    props.flowDemo && props.coronaryFlow === 'compare'
-      ? `${base}；左半幅为正常血流，右半幅为冠状动脉阻塞`
-      : props.flowDemo && props.coronaryFlow === 'obstructed'
-        ? `${base}；当前显示冠状动脉阻塞状态`
+    props.flowDemo && props.coronaryCompare && hasBlockage(activeScenario)
+      ? `${base}；左半幅为正常血流，右半幅为${activeScenario.label}`
+      : props.flowDemo && hasBlockage(activeScenario)
+        ? `${base}；当前显示${activeScenario.label}`
         : base,
   )
 }
@@ -271,17 +279,23 @@ function updateCanvasAriaLabel() {
 function applyFlowPass(pass: CoronaryFlowPass) {
   if (!props.flowDemo) return
   for (const visual of activeFlowRoutes) {
-    const factor = flowOpacityFactor(pass, visual.obstructed)
-    const dimmed = pass === 'obstructed' && visual.obstructed
+    const affected = isAffectedRoute(visual.route.routeId, activeScenario)
+    const factor = flowOpacityFactor(pass, affected, activeScenario.degree)
+    const colorFactor = flowColorFactor(pass, affected, activeScenario.degree)
     visual.materials.tube.opacity = (visual.materials.tube.userData.baseOpacity as number) * factor
     visual.materials.glow.opacity = (visual.materials.glow.userData.baseOpacity as number) * factor
     visual.materials.particle.opacity = (visual.materials.particle.userData.baseOpacity as number) * factor
     visual.materials.halo.opacity = (visual.materials.halo.userData.baseOpacity as number) * factor
     for (const material of [visual.materials.tube, visual.materials.glow, visual.materials.halo]) {
       const baseColor = material.userData.baseColor as THREE.Color | undefined
-      if (baseColor) material.color.copy(baseColor).multiplyScalar(dimmed ? 0.62 : 1)
+      if (baseColor) material.color.copy(baseColor).multiplyScalar(colorFactor)
     }
-    const visibleCount = visibleParticleCount(visual.particles.length, pass, visual.obstructed)
+    const visibleCount = visibleParticleCount(
+      visual.particles.length,
+      pass,
+      affected,
+      activeScenario.degree,
+    )
     visual.particles.forEach((particle, index) => {
       particle.visible = index < visibleCount
     })
@@ -361,7 +375,8 @@ function updateStatusAttributes() {
   host.value.dataset.flowReference = activeFlowReferenceIds.length ? 'true' : 'false'
   host.value.dataset.flowReferencePhases = activeFlowReferenceIds.join(',')
   host.value.dataset.flowTime = flowElapsedSeconds.toFixed(3)
-  host.value.dataset.coronaryFlow = props.coronaryFlow ?? 'normal'
+  host.value.dataset.coronaryScenario = activeScenario.id
+  host.value.dataset.coronaryDegree = activeScenario.degree ?? 'none'
   host.value.dataset.coronaryCompare = compareActive() ? 'true' : 'false'
   host.value.dataset.coronaryLesionPhase = lesionPhaseActive ? 'true' : 'false'
   host.value.dataset.coronaryLesionVisible = lesionGroup?.visible ? 'true' : 'false'
@@ -403,7 +418,7 @@ function renderFrame() {
     camera.updateProjectionMatrix()
     return
   }
-  applyFlowPass(props.coronaryFlow === 'obstructed' ? 'obstructed' : 'normal')
+  applyFlowPass(hasBlockage(activeScenario) ? 'obstructed' : 'normal')
   renderer.render(scene, camera)
 }
 
@@ -451,16 +466,27 @@ function positionFlowParticles(pass: CoronaryFlowPass) {
   for (const route of activeFlowRoutes) {
     const pointCount = route.points.length
     if (pointCount < 2 || !route.particles.length) continue
-    const elapsed = flowElapsedSeconds * flowSpeedFactor(pass, route.obstructed)
+    const affected = isAffectedRoute(route.route.routeId, activeScenario)
+    const elapsed = flowElapsedSeconds * flowSpeedFactor(pass, affected, activeScenario.degree)
+    const cutoff = pass === 'obstructed'
+      && affected
+      && activeScenario.degree === 'complete'
+      ? activeLesionFractions.get(route.route.routeId) ?? activeScenario.lesionFraction
+      : null
     for (let index = 0; index < route.particles.length; index += 1) {
       const progress = (elapsed / flowAnimationDurationSeconds + index / route.particles.length) % 1
+      const particle = route.particles[index]
+      if (cutoff !== null && progress > cutoff) {
+        particle.visible = false
+        continue
+      }
+      if (cutoff !== null) particle.visible = true
       const samplePosition = progress * (pointCount - 1)
       const before = Math.floor(samplePosition)
       const after = Math.min(before + 1, pointCount - 1)
       const fraction = samplePosition - before
       const from = route.points[before]
       const to = route.points[after]
-      const particle = route.particles[index]
       particle.position.set(
         from[0] + (to[0] - from[0]) * fraction,
         from[1] + (to[1] - from[1]) * fraction,
@@ -491,7 +517,6 @@ function collectRouteVisuals(phase: HraFlowPhase): FlowRouteVisual[] {
       route,
       points: route.points,
       particles,
-      obstructed: isObstructedRoute(route.routeId),
       materials,
     }]
   })
@@ -511,20 +536,53 @@ function setGroupEmphasis(group: THREE.Group, emphasized: boolean) {
   })
 }
 
-function addLesionMarker(root: THREE.Group) {
+function disposeLesionMarker() {
+  if (!lesionGroup) return
+  lesionGroup.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return
+    object.geometry.dispose()
+    ownedGeometries.delete(object.geometry)
+    const materials = Array.isArray(object.material) ? object.material : [object.material]
+    for (const material of materials) {
+      material.dispose()
+      ownedMaterials.delete(material)
+    }
+  })
+  lesionGroup.removeFromParent()
+  lesionGroup = null
+  lesionGlowMaterial = null
+}
+
+function syncLesionMarker() {
+  disposeLesionMarker()
+  activeScenario = getCoronaryScenario(props.coronaryScenario)
+  activeLesionFractions = new Map()
+  if (!modelRoot || !hasBlockage(activeScenario) || !activeScenario.lesionRouteId) return
+
   const arterialPhase = flowPhases.find((phase) => phase.phaseId === 'coronary-arterial-supply')
-  const route = arterialPhase?.routes.find((item) => item.routeId === CORONARY_LESION.routeId)
-  const anchor = route ? lesionAnchor(route.points) : null
+  const primary = arterialPhase?.routes.find((item) => item.routeId === activeScenario.lesionRouteId)
+  const anchor = primary ? lesionAnchor(primary.points, activeScenario.lesionFraction) : null
   if (!anchor) return
 
+  for (const routeId of activeScenario.routeIds) {
+    const route = arterialPhase?.routes.find((item) => item.routeId === routeId)
+    if (route) activeLesionFractions.set(routeId, nearestRouteFraction(route.points, anchor.point))
+  }
+
+  const complete = activeScenario.degree === 'complete'
   const group = new THREE.Group()
-  group.name = `coronary lesion marker · ${CORONARY_LESION.routeId}`
+  group.name = `coronary lesion marker · ${activeScenario.id}`
   group.position.set(...anchor.point)
   group.visible = false
 
-  const ringGeometry = new THREE.TorusGeometry(0.0042, 0.0014, 8, 28)
+  const ringGeometry = new THREE.TorusGeometry(
+    complete ? 0.0072 : 0.0062,
+    complete ? 0.0022 : 0.0018,
+    8,
+    28,
+  )
   const ringMaterial = new THREE.MeshBasicMaterial({
-    color: '#ef5a46',
+    color: complete ? '#d63d2e' : '#ef5a46',
     transparent: true,
     opacity: 0.96,
     depthTest: false,
@@ -538,7 +596,7 @@ function addLesionMarker(root: THREE.Group) {
     new THREE.Vector3(...anchor.tangent),
   )
 
-  const glowGeometry = new THREE.SphereGeometry(0.0095, 12, 10)
+  const glowGeometry = new THREE.SphereGeometry(complete ? 0.014 : 0.012, 12, 10)
   const glowMaterial = new THREE.MeshBasicMaterial({
     color: '#ff8a76',
     transparent: true,
@@ -551,7 +609,7 @@ function addLesionMarker(root: THREE.Group) {
   const glow = new THREE.Mesh(glowGeometry, glowMaterial)
   glow.renderOrder = 11
 
-  const plaqueGeometry = new THREE.SphereGeometry(0.0021, 10, 8)
+  const plaqueGeometry = new THREE.SphereGeometry(complete ? 0.0038 : 0.0028, 10, 8)
   const plaqueMaterial = new THREE.MeshBasicMaterial({
     color: '#b8543f',
     transparent: true,
@@ -564,7 +622,24 @@ function addLesionMarker(root: THREE.Group) {
   plaque.renderOrder = 13
 
   group.add(ring, glow, plaque)
-  root.add(group)
+  if (complete) {
+    const clotGeometry = new THREE.SphereGeometry(0.0022, 10, 8)
+    const clotMaterial = new THREE.MeshBasicMaterial({
+      color: '#6e241d',
+      transparent: true,
+      opacity: 0.96,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    })
+    const clot = new THREE.Mesh(clotGeometry, clotMaterial)
+    clot.renderOrder = 14
+    group.add(clot)
+    ownedGeometries.add(clotGeometry)
+    ownedMaterials.add(clotMaterial)
+  }
+
+  modelRoot.add(group)
   lesionGroup = group
   lesionGlowMaterial = glowMaterial
   ownedGeometries.add(ringGeometry)
@@ -673,7 +748,7 @@ function addHraFlowOverlay(root: THREE.Group, flowData: HraFlowData) {
     flowPhaseGroups.set(phase.phaseId, phaseGroup)
     root.add(phaseGroup)
   }
-  addLesionMarker(root)
+  syncLesionMarker()
   setFlowPhase(props.flowPhaseId || flowPhases[0]?.phaseId)
 }
 
@@ -697,7 +772,7 @@ function setFlowPhase(phaseId?: string) {
       .filter((item): item is HraFlowPhase => Boolean(item)),
   ]
   activeFlowRoutes = phasesToShow.flatMap(collectRouteVisuals)
-  lesionPhaseActive = activeFlowRoutes.some((visual) => visual.obstructed)
+  lesionPhaseActive = activeFlowRoutes.some((visual) => isAffectedRoute(visual.route.routeId, activeScenario))
   restoreMaterials()
   styleFlowVessels(phasesToShow.flatMap((item) => item.routes.flatMap((route) => route.meshNames)))
   setInternalView(true, false)
@@ -816,6 +891,9 @@ async function init() {
   activeFlowPhase = null
   activeFlowRoutes = []
   flowMeshNames = new Set()
+  activeScenario = getCoronaryScenario(props.coronaryScenario)
+  activeLesionFractions = new Map()
+  lesionPhaseActive = false
   flowElapsedSeconds = 0
   lastAnimationTime = 0
   lastFlowProgressEmission = 0
@@ -1019,14 +1097,22 @@ async function init() {
           flowPathCount: activeFlowRoutes.length,
           flowReferencePhaseIds: activeFlowReferenceIds,
           flowReferenceActive: activeFlowReferenceIds.length > 0,
-          coronaryFlowState: props.coronaryFlow ?? 'normal',
-          coronaryFlowPasses: compareActive() ? 2 : 1,
-          coronaryLesionRouteId: CORONARY_LESION.routeId,
+          coronaryScenarioId: activeScenario.id,
+          coronaryDegree: activeScenario.degree,
+          coronaryCompare: compareActive(),
+          coronaryLesionRouteId: activeScenario.lesionRouteId,
           coronaryLesionPhaseActive: lesionPhaseActive,
           coronaryLesionVisible: lesionGroup?.visible ?? false,
-          coronaryObstructedRouteIds: activeFlowRoutes.filter((visual) => visual.obstructed).map((visual) => visual.route.routeId),
+          coronaryLesionFractions: Object.fromEntries(activeLesionFractions),
+          coronaryAffectedRouteIds: activeFlowRoutes
+            .filter((visual) => isAffectedRoute(visual.route.routeId, activeScenario))
+            .map((visual) => visual.route.routeId),
           flowParticleVisibleCount: activeFlowRoutes.reduce(
             (sum, visual) => sum + visual.particles.filter((particle) => particle.visible).length,
+            0,
+          ),
+          flowParticleHiddenCount: activeFlowRoutes.reduce(
+            (sum, visual) => sum + visual.particles.filter((particle) => !particle.visible).length,
             0,
           ),
           flowPathPointCount: activeFlowRoutes.reduce((sum, route) => sum + route.points.length, 0),
@@ -1086,6 +1172,7 @@ function cleanup() {
   lesionGroup = null
   lesionGlowMaterial = null
   lesionPhaseActive = false
+  activeLesionFractions = new Map()
   if (modelRoot) {
     const geometries = new Set<THREE.BufferGeometry>()
     modelRoot.traverse((object) => {
@@ -1141,7 +1228,13 @@ watch(() => [props.mode, props.flowDemo] as const, ([mode, flowDemo], [previousM
 watch(() => props.flowPhaseId, (phaseId) => {
   if (state.value === 'ready' && props.flowDemo) setFlowPhase(phaseId)
 })
-watch(() => props.coronaryFlow, () => {
+watch(() => props.coronaryScenario, () => {
+  syncLesionMarker()
+  lesionPhaseActive = activeFlowRoutes.some((visual) => isAffectedRoute(visual.route.routeId, activeScenario))
+  updateCanvasAriaLabel()
+  if (state.value === 'ready') updateStatusAttributes()
+})
+watch(() => props.coronaryCompare, () => {
   updateCanvasAriaLabel()
   if (state.value === 'ready') updateStatusAttributes()
 })

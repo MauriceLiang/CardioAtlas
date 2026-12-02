@@ -1779,10 +1779,13 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .flow-details .flow-speed-controls button { min-height: 40px; }
   .flow-details .flow-source { gap: 5px 9px; font-size: 12px; line-height: 1.7; }
   .flow-details .flow-source { overflow-wrap: anywhere; }
-  .flow-compare-switch { display: inline-flex; padding: 2px; border: 1px solid var(--ca-line-strong); border-radius: 8px; background: var(--ca-surface-2); }
-  .flow-compare-switch button { min-height: 30px; padding: 0 10px; border: 0; border-radius: 6px; color: var(--ca-ink-2); background: transparent; font-size: 11px; white-space: nowrap; cursor: pointer; }
-  .flow-compare-switch button:hover:not([aria-pressed="true"]) { color: var(--ca-ink); background: var(--ca-surface-hover); }
-  .flow-compare-switch button[aria-pressed="true"] { color: #fff; background: var(--ca-accent); }
+  .flow-scenario-picker { display: flex; gap: 3px; max-width: 100%; padding: 2px; overflow-x: auto; border: 1px solid var(--ca-line-strong); border-radius: 8px; background: var(--ca-surface-2); scrollbar-width: none; }
+  .flow-scenario-picker::-webkit-scrollbar { display: none; }
+  .flow-scenario-picker button { flex: 0 0 auto; min-height: 30px; padding: 0 9px; border: 0; border-radius: 6px; color: var(--ca-ink-2); background: transparent; font-size: 11px; white-space: nowrap; cursor: pointer; }
+  .flow-scenario-picker button:hover:not([aria-pressed="true"]) { color: var(--ca-ink); background: var(--ca-surface-hover); }
+  .flow-scenario-picker button[aria-pressed="true"] { color: #fff; background: var(--ca-accent); }
+  .flow-compare-toggle { min-height: 34px; padding: 0 10px; font-size: 11px; white-space: nowrap; }
+  .flow-compare-toggle[aria-pressed="true"] { border-color: var(--ca-accent-line); color: var(--ca-ink); background: var(--ca-accent-surface); }
   .flow-compare-labels { position: absolute; inset: auto 12px 12px; z-index: 2; display: flex; justify-content: space-between; pointer-events: none; }
   .flow-compare-labels span { padding: 5px 10px; border: 1px solid var(--ca-line-strong); border-radius: 999px; color: var(--ca-ink); background: rgb(13 17 24 / 80%); font-size: 11px; font-weight: 650; letter-spacing: .02em; backdrop-filter: blur(6px); }
   .flow-compare-labels span:last-child { border-color: rgb(239 90 70 / 58%); color: #ffb4a7; }
@@ -1791,16 +1794,17 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .coronary-compare-panel { display: grid; gap: 12px; padding: 15px; border: 1px solid var(--ca-line-strong); border-radius: 12px; background: var(--ca-surface-2); }
   .coronary-compare-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .coronary-compare-heading h3 { margin: 0; color: var(--ca-ink); font-size: 16px; }
-  .coronary-compare-current { flex: 0 0 auto; padding: 3px 8px; border: 1px solid var(--ca-accent-line); border-radius: 999px; color: var(--ca-accent-soft); background: var(--ca-accent-surface); font: 10px var(--ca-font-mono); }
   .coronary-compare-intro { margin: 0; color: var(--ca-ink-2); font-size: 12.5px; line-height: 1.65; }
   .coronary-lumen-figure { margin: 0; padding: 8px 8px 4px; border: 1px solid var(--ca-line); border-radius: 10px; background: var(--ca-bg-2); }
   .coronary-lumen-figure svg { display: block; width: 100%; height: auto; max-height: 150px; }
   .lumen-wall { fill: #2f3947; stroke: #61708a; stroke-width: 2; }
   .lumen-blood { fill: #e2685c; }
   .lumen-plaque { fill: #b58a55; }
+  .lumen-clot { fill: #6e241d; }
   .lumen-sample text { fill: var(--ca-ink-2); font-size: 11px; text-anchor: middle; }
   .lumen-note { fill: var(--ca-ink-3); font-size: 10px; }
   .coronary-compare-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .coronary-compare-columns.is-single { grid-template-columns: minmax(0, 1fr); }
   .coronary-state-card { display: grid; align-content: start; gap: 7px; padding: 10px; border: 1px solid var(--ca-line); border-radius: 9px; background: var(--ca-surface); opacity: .72; transition: opacity 160ms ease, border-color 160ms ease; }
   .coronary-state-card[data-active="true"] { opacity: 1; border-color: var(--ca-accent-line); }
   .coronary-state-card h4 { margin: 0; color: var(--ca-ink); font-size: 12.5px; }
@@ -1811,6 +1815,11 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .coronary-state-card dd { margin: 0; color: var(--ca-ink-2); font-size: 11.5px; line-height: 1.5; }
   .coronary-compare-note,
   .coronary-compare-boundary { margin: 0; color: var(--ca-ink-3); font-size: 11px; line-height: 1.6; }
+  .coronary-impact { display: grid; gap: 4px; padding: 9px 11px; border: 1px solid var(--ca-line); border-radius: 8px; background: var(--ca-surface); }
+  .coronary-impact strong { color: var(--ca-ink); font-size: 12px; }
+  .coronary-impact p { margin: 0; color: var(--ca-ink-2); font-size: 11.5px; line-height: 1.6; }
+  .coronary-impact[data-urgency="emergency"] { border-color: rgb(239 90 70 / 55%); background: rgb(60 22 20 / 55%); }
+  .coronary-impact[data-urgency="emergency"] strong { color: #ffb4a7; }
   .coronary-compare-source { margin: 0; color: var(--ca-ink-3); font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
   .coronary-compare-source a { color: var(--ca-accent-soft); }
 }
@@ -2196,8 +2205,9 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .flow-details .flow-speed-controls button { min-height: 36px; }
   .flow-details .flow-source { font-size: 11px; }
   .flow-viewer-toolbar .toolbar-title { display: none; }
-  .flow-compare-switch { flex: 1 1 auto; width: auto; min-width: 0; }
-  .flow-compare-switch button { flex: 1 1 0; min-height: 34px; padding: 0 4px; font-size: 10px; }
+  .flow-scenario-picker { flex: 1 1 100%; width: 100%; }
+  .flow-scenario-picker button { flex: 1 0 auto; min-height: 34px; padding: 0 7px; font-size: 10px; }
+  .flow-compare-toggle { min-height: 34px; font-size: 10px; }
   .flow-compare-labels { inset: auto 8px 8px; }
   .flow-compare-labels span { padding: 4px 8px; font-size: 10px; }
   .flow-compare-badge { left: 8px; bottom: 8px; font-size: 10px; }

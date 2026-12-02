@@ -6,8 +6,14 @@ import HeartFlowDemo from '../features/heart3d/HeartFlowDemo.vue'
 import FlowNavigation from '../features/heart3d/FlowNavigation.vue'
 import flowManifest from '../../../data/assets/hra_heart_flow_manifest.json'
 import { resolveFlowRoute } from '../lib/workspaceRoutes.mjs'
-import { isComparablePhase } from '../lib/coronaryFlow'
-import type { CoronaryFlowState } from '../lib/coronaryFlow'
+import {
+  CORONARY_SCENARIOS,
+  CORONARY_SCENARIO_IDS,
+  getCoronaryScenario,
+  hasBlockage,
+  isComparablePhase,
+} from '../lib/coronaryFlow'
+import type { CoronaryScenarioId } from '../lib/coronaryFlow'
 
 const route = useRoute()
 const router = useRouter()
@@ -17,12 +23,9 @@ const flowSpeed = ref(1)
 const flowTimeSeconds = ref(0)
 const flowModelReady = ref(false)
 const fallbackNotice = ref('')
-const coronaryFlow = ref<CoronaryFlowState>('compare')
-const coronaryFlowOptions: Array<{ id: CoronaryFlowState; label: string }> = [
-  { id: 'normal', label: '正常血流' },
-  { id: 'obstructed', label: '冠状动脉阻塞' },
-  { id: 'compare', label: '并排对比' },
-]
+const scenarioId = ref<CoronaryScenarioId>('lad-partial')
+const compareEnabled = ref(true)
+const scenario = computed(() => getCoronaryScenario(scenarioId.value))
 const flowState = computed(() => resolveFlowRoute(
   route.query.mode,
   route.query.phase,
@@ -30,7 +33,8 @@ const flowState = computed(() => resolveFlowRoute(
 ))
 const currentFlowPhase = computed(() => flowManifest.routes.phases.find((phase) => phase.phaseId === flowState.value.phaseId) || null)
 const comparisonApplicable = computed(() => flowState.value.mode === 'coronary' && isComparablePhase(flowState.value.phaseId))
-const canvasCoronaryFlow = computed<CoronaryFlowState>(() => comparisonApplicable.value ? coronaryFlow.value : 'normal')
+const canvasScenario = computed<CoronaryScenarioId>(() => comparisonApplicable.value ? scenarioId.value : 'normal')
+const canvasCompare = computed(() => comparisonApplicable.value && hasBlockage(scenario.value) && compareEnabled.value)
 
 watch(
   () => [route.query.mode, route.query.phase] as const,
@@ -81,10 +85,6 @@ function resetFlow() {
   viewer.value?.resetFlow()
   flowTimeSeconds.value = 0
 }
-
-function setCoronaryFlow(state: CoronaryFlowState) {
-  coronaryFlow.value = state
-}
 </script>
 
 <template>
@@ -104,15 +104,23 @@ function setCoronaryFlow(state: CoronaryFlowState) {
               <span class="status-dot" aria-hidden="true"></span>
               <span>当前路径叠加到 HRA 心脏参考模型</span>
             </div>
-            <div v-if="comparisonApplicable" class="flow-compare-switch" role="group" aria-label="冠状动脉血流状态">
+            <div v-if="comparisonApplicable" class="flow-scenario-picker" role="group" aria-label="阻塞情形">
               <button
-                v-for="option in coronaryFlowOptions"
-                :key="option.id"
+                v-for="id in CORONARY_SCENARIO_IDS"
+                :key="id"
                 type="button"
-                :aria-pressed="coronaryFlow === option.id"
-                @click="setCoronaryFlow(option.id)"
-              >{{ option.label }}</button>
+                :aria-pressed="scenarioId === id"
+                @click="scenarioId = id"
+              >{{ CORONARY_SCENARIOS[id].shortLabel }}</button>
             </div>
+            <button
+              v-if="comparisonApplicable && hasBlockage(scenario)"
+              class="secondary-button flow-compare-toggle"
+              type="button"
+              :aria-pressed="compareEnabled"
+              title="同时显示正常血流和当前阻塞情形"
+              @click="compareEnabled = !compareEnabled"
+            >并排对比</button>
             <div class="toolbar-actions flow-view-actions">
               <el-button
                 size="small"
@@ -144,21 +152,24 @@ function setCoronaryFlow(state: CoronaryFlowState) {
             :flow-playing="flowPlaying"
             :flow-speed="flowSpeed"
             :flow-phase-id="flowState.phaseId"
-            :coronary-flow="canvasCoronaryFlow"
+            :coronary-scenario="canvasScenario"
+            :coronary-compare="canvasCompare"
             hide-credit
             @asset-ready="onAssetReady"
             @asset-error="onAssetError"
             @flow-progress="flowTimeSeconds = $event"
           />
-          <div v-if="canvasCoronaryFlow === 'compare'" class="flow-compare-labels" aria-hidden="true">
+          <div v-if="canvasCompare" class="flow-compare-labels" aria-hidden="true">
             <span>正常血流</span>
-            <span>冠状动脉阻塞</span>
+            <span>{{ scenario.label }}</span>
           </div>
-          <div v-if="canvasCoronaryFlow === 'compare'" class="flow-compare-divider" aria-hidden="true"></div>
-          <div v-else-if="canvasCoronaryFlow === 'obstructed'" class="flow-compare-badge" role="status">
-            冠状动脉阻塞 · 管腔狭窄、下游血流受限
-          </div>
-          <div v-if="currentFlowPhase && canvasCoronaryFlow !== 'compare'" class="heart-flow-overlay" role="note">
+          <div v-if="canvasCompare" class="flow-compare-divider" aria-hidden="true"></div>
+          <div
+            v-else-if="canvasScenario !== 'normal'"
+            class="flow-compare-badge"
+            role="status"
+          >{{ scenario.label }} · {{ scenario.degree === 'complete' ? '下游血流中断' : '下游血流减少' }}</div>
+          <div v-if="currentFlowPhase && !canvasCompare" class="heart-flow-overlay" role="note">
             <strong>{{ currentFlowPhase.title }}</strong>
             <span v-for="path in currentFlowPhase.routes.slice(0, 2)" :key="path.routeId">{{ path.label }}</span>
             <small v-if="currentFlowPhase.routes.length > 2">另有 {{ currentFlowPhase.routes.length - 2 }} 条同阶段路径，详见讲解面板。</small>
@@ -175,8 +186,9 @@ function setCoronaryFlow(state: CoronaryFlowState) {
         :time-seconds="flowTimeSeconds"
         :speed="flowSpeed"
         :ready="flowModelReady"
-        :coronary-flow="canvasCoronaryFlow"
+        :scenario-id="canvasScenario"
         :comparison-applicable="comparisonApplicable"
+        :compare-enabled="canvasCompare"
         @toggle-playback="flowPlaying = !flowPlaying"
         @reset="resetFlow"
         @speed-change="flowSpeed = $event"
