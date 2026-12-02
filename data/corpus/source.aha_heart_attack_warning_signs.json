@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "source.aha_heart_attack_warning_signs",
+  "title": "Warning Signs of a Heart Attack",
+  "url": "https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack",
+  "checkedAt": "2026-11-16",
+  "licenseNote": "只保存来源元数据、项目原创短摘要与来源链接；不复制图像或整段文字，界面急救提示采用联系所在地急救服务的地区中性表达。",
+  "reviewStatus": "draft",
+  "revision": "0.1",
+  "sections": [
+    {
+      "sectionKey": "aha_upper_body_and_associated_signs",
+      "heading": "胸部以外的警示表现与伴随信号",
+      "statementIds": [
+        "statement.jaw_pain_may_accompany_cardiac_events",
+        "statement.back_pain_may_accompany_cardiac_events",
+        "statement.palpitations_may_accompany_cardiac_events",
+        "statement.dizziness_may_accompany_cardiac_events"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.jaw_pain",
+        "symptom.back_pain",
+        "symptom.palpitations",
+        "symptom.dizziness"
+      ]
+    }
+  ]
+}

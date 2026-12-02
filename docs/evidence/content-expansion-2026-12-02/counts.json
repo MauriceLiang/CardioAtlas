@@ -1,0 +1,71 @@
+{
+  "new": {
+    "entities": 35,
+    "statements": 72,
+    "relations": 54,
+    "corpusSections": 25,
+    "encyclopediaArticles": 35,
+    "topics": 3
+  },
+  "newEntityIdsByKind": {
+    "condition": [
+      "condition.acute_coronary_syndrome",
+      "condition.angina",
+      "condition.myocardial_infarction",
+      "condition.silent_ischemia",
+      "condition.stable_angina",
+      "condition.unstable_angina"
+    ],
+    "mechanism": [
+      "mechanism.calcification",
+      "mechanism.coronary_spasm",
+      "mechanism.coronary_thrombosis",
+      "mechanism.endothelial_dysfunction",
+      "mechanism.myocardial_ischemia",
+      "mechanism.plaque_rupture",
+      "mechanism.supply_demand_mismatch",
+      "mechanism.vascular_inflammation"
+    ],
+    "risk_factor": [
+      "risk.age",
+      "risk.diabetes",
+      "risk.family_history",
+      "risk.high_blood_cholesterol",
+      "risk.high_blood_pressure",
+      "risk.obesity",
+      "risk.physical_inactivity",
+      "risk.smoking",
+      "risk.stress",
+      "risk.unhealthy_diet"
+    ],
+    "symptom": [
+      "symptom.arm_or_shoulder_pain",
+      "symptom.back_pain",
+      "symptom.dizziness",
+      "symptom.indigestion_like_discomfort",
+      "symptom.jaw_pain",
+      "symptom.palpitations",
+      "symptom.upper_abdominal_discomfort"
+    ],
+    "treatment": [
+      "treatment.cabg",
+      "treatment.cardiac_rehabilitation",
+      "treatment.medicines_overview",
+      "treatment.pci"
+    ]
+  },
+  "newTopicIds": [
+    "topic.angina_vs_heart_attack",
+    "topic.risk_factors_prevention",
+    "topic.treatment_overview"
+  ],
+  "totals": {
+    "sources": 23,
+    "entities": 61,
+    "statements": 159,
+    "relations": 77,
+    "knowledgeChunks": 76,
+    "topics": 6,
+    "scenes": 1
+  }
+}

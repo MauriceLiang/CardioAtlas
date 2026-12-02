@@ -19,6 +19,69 @@
         "condition.coronary_heart_disease",
         "mechanism.atherosclerosis"
       ]
+    },
+    {
+      "sectionKey": "chd_prevention_and_vessel_health",
+      "heading": "从危险因素到血管健康",
+      "statementIds": [
+        "statement.smoking_diet_activity_support_prevention",
+        "statement.vessel_damage_may_involve_high_bp_or_diabetes",
+        "statement.risk_factors_can_begin_in_childhood"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "risk.smoking",
+        "risk.unhealthy_diet",
+        "risk.physical_inactivity",
+        "risk.high_blood_pressure",
+        "risk.diabetes"
+      ]
+    },
+    {
+      "sectionKey": "coronary_vessel_function_and_spasm",
+      "heading": "冠状动脉功能与痉挛",
+      "statementIds": [
+        "statement.coronary_vessels_may_fail_to_dilate_normally",
+        "statement.vascular_inflammation_may_damage_coronary_walls",
+        "statement.coronary_spasm_temporarily_narrows_artery",
+        "statement.plaque_in_small_vessels_causes_microvascular_disease"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.coronary_spasm",
+        "mechanism.vascular_inflammation",
+        "mechanism.atherosclerosis",
+        "anatomy.coronary_arteries"
+      ]
+    },
+    {
+      "sectionKey": "plaque_calcium_and_clots",
+      "heading": "斑块钙化与血凝块",
+      "statementIds": [
+        "statement.plaque_contains_calcium",
+        "statement.plaque_can_promote_clots"
+      ],
+      "entityIds": [
+        "mechanism.calcification",
+        "mechanism.coronary_thrombosis",
+        "mechanism.myocardial_ischemia",
+        "condition.coronary_heart_disease"
+      ]
+    },
+    {
+      "sectionKey": "vessel_function_and_spasm",
+      "heading": "血管功能异常与冠状动脉痉挛",
+      "statementIds": [
+        "statement.vessel_wall_injury_may_impair_function",
+        "statement.coronary_spasm_can_narrow_artery"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "mechanism.supply_demand_mismatch",
+        "mechanism.endothelial_dysfunction",
+        "mechanism.vascular_inflammation",
+        "mechanism.coronary_spasm"
+      ]
     }
   ]
 }

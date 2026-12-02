@@ -534,6 +534,8 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
     --ca-graph-mechanism: #e8b46a;
     --ca-graph-symptom: #7fb4e8;
     --ca-graph-anatomy: #74c9a8;
+    --ca-graph-risk: #c39aec;
+    --ca-graph-treatment: #74cfd4;
     --app-header-offset: 56px;
     --ca-workspace-columns: 296px minmax(440px, 1fr) 380px;
     --ca-workspace-columns-compact: minmax(170px, .78fr) minmax(0, 1.42fr) minmax(230px, .9fr);
@@ -1393,6 +1395,8 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .graph-kind-legend .kind-mechanism { border-color: var(--ca-graph-mechanism); }
   .graph-kind-legend .kind-symptom { border-color: var(--ca-graph-symptom); }
   .graph-kind-legend .kind-anatomy { border-color: var(--ca-graph-anatomy); }
+  .graph-kind-legend .kind-risk_factor { border-color: var(--ca-graph-risk); }
+  .graph-kind-legend .kind-treatment { border-color: var(--ca-graph-treatment); }
   .graph-kind-legend small,
   .graph-relation-legend-list small { margin-left: auto; color: var(--ca-ink-3); font: 10px var(--ca-font-mono); font-variant-numeric: tabular-nums; }
   .graph-relation-rail > .graph-relation-note { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--ca-line); }

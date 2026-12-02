@@ -62,6 +62,35 @@
         "condition.coronary_heart_disease",
         "symptom.fatigue"
       ]
+    },
+    {
+      "sectionKey": "cad_risk_factor_associations",
+      "heading": "冠心病的常见危险因素",
+      "statementIds": [
+        "statement.smoking_may_increase_cad_likelihood",
+        "statement.high_blood_pressure_may_increase_cad_likelihood",
+        "statement.high_cholesterol_may_increase_cad_likelihood",
+        "statement.diabetes_may_increase_cad_likelihood",
+        "statement.obesity_may_increase_cad_likelihood",
+        "statement.physical_inactivity_may_increase_cad_likelihood",
+        "statement.unhealthy_diet_may_increase_cad_likelihood",
+        "statement.family_history_may_increase_cad_likelihood",
+        "statement.older_age_may_increase_cad_likelihood",
+        "statement.stress_management_listed_in_cad_prevention"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "risk.smoking",
+        "risk.high_blood_pressure",
+        "risk.high_blood_cholesterol",
+        "risk.diabetes",
+        "risk.obesity",
+        "risk.physical_inactivity",
+        "risk.unhealthy_diet",
+        "risk.stress",
+        "risk.age",
+        "risk.family_history"
+      ]
     }
   ]
 }

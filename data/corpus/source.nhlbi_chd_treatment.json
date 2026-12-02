@@ -58,6 +58,45 @@
       "entityIds": [
         "condition.coronary_heart_disease"
       ]
+    },
+    {
+      "sectionKey": "treatment_cabg",
+      "heading": "冠状动脉旁路移植术",
+      "statementIds": [
+        "statement.cabg_creates_a_detour_around_blocked_coronary_arteries",
+        "statement.cabg_is_a_heart_surgery_for_serious_coronary_disease"
+      ],
+      "entityIds": [
+        "treatment.cabg",
+        "condition.coronary_heart_disease"
+      ]
+    },
+    {
+      "sectionKey": "treatment_medicines_overview",
+      "heading": "冠心病的药物治疗概览",
+      "statementIds": [
+        "statement.medicines_can_reduce_chest_pain_and_manage_worsening_conditions",
+        "statement.medicines_can_relax_vessels_and_reduce_heart_work",
+        "statement.nitrates_can_dilate_coronary_arteries",
+        "statement.antiplatelet_therapy_may_combine_aspirin_with_another_medicine",
+        "statement.cholesterol_medicines_may_slow_plaque_buildup"
+      ],
+      "entityIds": [
+        "treatment.medicines_overview",
+        "condition.coronary_heart_disease"
+      ]
+    },
+    {
+      "sectionKey": "treatment_pci",
+      "heading": "经皮冠状动脉介入治疗",
+      "statementIds": [
+        "statement.pci_uses_a_catheter_and_balloon_to_open_the_artery",
+        "statement.pci_is_performed_for_serious_coronary_disease"
+      ],
+      "entityIds": [
+        "treatment.pci",
+        "condition.coronary_heart_disease"
+      ]
     }
   ]
 }

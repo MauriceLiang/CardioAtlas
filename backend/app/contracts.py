@@ -21,6 +21,8 @@ class EntityKind(StrEnum):
     CONDITION = "condition"
     MECHANISM = "mechanism"
     SYMPTOM = "symptom"
+    RISK_FACTOR = "risk_factor"
+    TREATMENT = "treatment"
 
 
 class ReviewStatus(StrEnum):

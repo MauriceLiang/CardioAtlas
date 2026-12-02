@@ -1,4 +1,4 @@
-export type EntityKind = 'anatomy' | 'condition' | 'mechanism' | 'symptom'
+export type EntityKind = 'anatomy' | 'condition' | 'mechanism' | 'symptom' | 'risk_factor' | 'treatment'
 
 export interface Entity {
   id: string

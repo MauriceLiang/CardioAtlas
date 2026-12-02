@@ -29,6 +29,17 @@
       "entityIds": [
         "condition.coronary_heart_disease"
       ]
+    },
+    {
+      "sectionKey": "referral_cardiac_rehab_may_be_recommended_by_provider",
+      "heading": "补充说明：心脏康复",
+      "statementIds": [
+        "statement.cardiac_rehab_may_be_recommended_by_provider"
+      ],
+      "entityIds": [
+        "treatment.cardiac_rehabilitation",
+        "condition.coronary_heart_disease"
+      ]
     }
   ]
 }

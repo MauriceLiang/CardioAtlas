@@ -15,7 +15,7 @@ const targetId = ref('')
 const startSearch = ref('')
 const targetSearch = ref('')
 const activeQuery = ref<'neighborhood' | 'path'>('neighborhood')
-const layoutMode = ref<'concentric' | 'breadthfirst'>('concentric')
+const layoutMode = ref<'cose' | 'concentric' | 'breadthfirst'>('cose')
 const zoomLevel = ref(1)
 const entityOptions = ref<Entity[]>([])
 const meshEntityIds = ref(new Set<string>())
@@ -60,6 +60,8 @@ const nodeLabel: Record<GraphNode['kind'], string> = {
   condition: '疾病主题',
   mechanism: '机制',
   symptom: '表现',
+  risk_factor: '危险因素',
+  treatment: '治疗方式',
 }
 const relationLabels: Record<string, string> = {
   PART_OF: '属于',
@@ -75,7 +77,7 @@ function relationLabel(type: string) {
   return relationLabels[type] || type
 }
 
-const kindOrder: GraphNode['kind'][] = ['condition', 'mechanism', 'symptom', 'anatomy']
+const kindOrder: GraphNode['kind'][] = ['condition', 'mechanism', 'symptom', 'risk_factor', 'treatment', 'anatomy']
 
 const kindCounts = computed(() => {
   const counts = new Map<GraphNode['kind'], number>()
@@ -294,14 +296,34 @@ function layoutOptions(): cytoscape.LayoutOptions {
       animate: false,
     }
   }
+  if (layoutMode.value === 'breadthfirst') {
+    return {
+      name: 'breadthfirst',
+      directed: true,
+      fit: true,
+      padding,
+      spacingFactor: 1.15,
+      nodeDimensionsIncludeLabels: true,
+      animate: false,
+    }
+  }
+  return coseLayoutOptions()
+}
+
+function coseLayoutOptions(): cytoscape.LayoutOptions {
+  const padding = cy && cy.width() < 640 ? 28 : 48
   return {
-    name: 'breadthfirst',
-    directed: true,
+    name: 'cose',
     fit: true,
     padding,
-    spacingFactor: 1.15,
-    nodeDimensionsIncludeLabels: true,
     animate: false,
+    randomize: false,
+    nodeRepulsion: 12000,
+    idealEdgeLength: 90,
+    edgeElasticity: 100,
+    gravity: 60,
+    numIter: 800,
+    nodeDimensionsIncludeLabels: true,
   }
 }
 
@@ -342,6 +364,12 @@ function focusInCanvas(collection: cytoscape.CollectionReturnValue) {
   related.select()
 }
 
+function focusView(collection: cytoscape.CollectionReturnValue) {
+  if (!cy) return
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  cy.animate({ center: { eles: collection }, zoom: Math.max(cy.zoom(), 1.1) }, { duration: reduceMotion ? 0 : 180 })
+}
+
 function focusNode(nodeId: string) {
   if (!cy) return
   const node = cy.getElementById(nodeId)
@@ -349,6 +377,7 @@ function focusNode(nodeId: string) {
   cy.elements().unselect()
   node.select()
   focusInCanvas(node)
+  focusView(node)
 }
 
 function focusEdge(edgeId: string) {
@@ -358,6 +387,7 @@ function focusEdge(edgeId: string) {
   cy.elements().unselect()
   edge.select()
   focusInCanvas(edge)
+  focusView(edge)
 }
 
 function clearCanvasFocus() {
@@ -393,7 +423,7 @@ function fitGraph() {
   syncZoom()
 }
 
-function setLayout(mode: 'concentric' | 'breadthfirst') {
+function setLayout(mode: 'cose' | 'concentric' | 'breadthfirst') {
   layoutMode.value = mode
   applyLayout()
 }
@@ -422,6 +452,8 @@ onMounted(() => {
     mechanism: graphColor('--ca-graph-mechanism'),
     symptom: graphColor('--ca-graph-symptom'),
     anatomy: graphColor('--ca-graph-anatomy'),
+    risk: graphColor('--ca-graph-risk'),
+    treatment: graphColor('--ca-graph-treatment'),
   }
   cy = cytoscape({
     container: cyHost.value,
@@ -434,6 +466,8 @@ onMounted(() => {
       { selector: 'node[kind = "mechanism"]', style: { 'border-color': palette.mechanism } },
       { selector: 'node[kind = "symptom"]', style: { 'border-color': palette.symptom } },
       { selector: 'node[kind = "anatomy"]', style: { 'border-color': palette.anatomy } },
+      { selector: 'node[kind = "risk_factor"]', style: { 'border-color': palette.risk } },
+      { selector: 'node[kind = "treatment"]', style: { 'border-color': palette.treatment } },
       { selector: 'edge', style: { width: '1.5px', 'line-color': palette.edge, 'target-arrow-color': palette.edge, 'target-arrow-shape': 'triangle', 'arrow-scale': 0.9, 'curve-style': 'bezier' } },
       { selector: 'edge.show-label', style: { label: 'data(label)', 'font-size': '12px', color: palette.text, 'text-background-color': palette.canvas, 'text-background-opacity': 1, 'text-background-padding': '4px', 'text-rotation': 'autorotate' } },
       { selector: 'edge:selected', style: { label: 'data(label)', 'font-size': '12px', color: palette.text, 'text-background-color': palette.canvas, 'text-background-opacity': 1, 'text-background-padding': '4px', 'text-rotation': 'autorotate' } },
@@ -608,6 +642,7 @@ onBeforeUnmount(() => {
         <div class="cytoscape-canvas" ref="cyHost" data-testid="graph-canvas"></div>
         <div v-if="visibleNodes.length" class="graph-canvas-toolbar" role="group" aria-label="画布视图控制">
           <div class="graph-layout-switch" role="group" aria-label="图谱布局">
+            <button type="button" :aria-pressed="layoutMode === 'cose'" :class="{ 'is-active': layoutMode === 'cose' }" @click="setLayout('cose')">力导向</button>
             <button type="button" :aria-pressed="layoutMode === 'concentric'" :class="{ 'is-active': layoutMode === 'concentric' }" @click="setLayout('concentric')">环状</button>
             <button type="button" :aria-pressed="layoutMode === 'breadthfirst'" :class="{ 'is-active': layoutMode === 'breadthfirst' }" @click="setLayout('breadthfirst')">层次</button>
           </div>

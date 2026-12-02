@@ -1,0 +1,11 @@
+{
+  "entityCount": 61,
+  "sourceCount": 23,
+  "statementCount": 159,
+  "relationCount": 77,
+  "entitiesWithMissingSources": 0,
+  "statementsWithMissingSourceLinks": 0,
+  "relationsWithMissingEvidence": 0,
+  "result": "PASS",
+  "neo4jVersion": "2026.10.2"
+}

@@ -1,0 +1,77 @@
+{
+  "id": "topic.treatment_overview",
+  "revision": "0.1",
+  "reviewStatus": "draft",
+  "title": "冠心病治疗方式概览",
+  "purpose": "了解药物、介入、搭桥和心脏康复在冠心病管理中的一般角色；不提供个人治疗选择。",
+  "steps": [
+    {
+      "id": "medicines",
+      "factIds": [
+        "statement.medicines_can_reduce_chest_pain_and_manage_worsening_conditions",
+        "statement.cholesterol_medicines_may_slow_plaque_buildup"
+      ],
+      "professionalText": "部分药物可帮助减轻或预防胸部疼痛，也可用于管理可能加重冠心病的基础健康问题；降胆固醇药物还可能减慢斑块累积。",
+      "patientText": "药物在冠心病管理中用于缓解症状和控制相关健康问题，具体方案由医疗专业人员制定。",
+      "sourceIds": [
+        "source.nhlbi_chd_treatment"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "treatment.medicines_overview"
+      }
+    },
+    {
+      "id": "pci",
+      "factIds": [
+        "statement.pci_uses_a_catheter_and_balloon_to_open_the_artery"
+      ],
+      "professionalText": "经皮冠状动脉介入治疗通过带球囊的导管到达病变部位，将狭窄的冠状动脉撑开，以改善血流。",
+      "patientText": "介入治疗用导管和球囊把狭窄的冠状动脉撑开，帮助改善心脏供血。",
+      "sourceIds": [
+        "source.nhlbi_chd_treatment"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "treatment.pci"
+      }
+    },
+    {
+      "id": "cabg",
+      "factIds": [
+        "statement.cabg_creates_a_detour_around_blocked_coronary_arteries"
+      ],
+      "professionalText": "冠状动脉旁路移植术利用胸壁动脉或腿部静脉等健康血管，为受阻的冠状动脉建立绕行通路。",
+      "patientText": "搭桥手术用健康血管为受阻的冠状动脉建立一条绕行通路。",
+      "sourceIds": [
+        "source.nhlbi_chd_treatment"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "treatment.cabg"
+      }
+    },
+    {
+      "id": "cardiac-rehabilitation",
+      "factIds": [
+        "statement.cardiac_rehab_may_be_recommended_by_provider",
+        "statement.cardiac_rehab_aims_to_restore_active_life_and_lower_future_risk"
+      ],
+      "professionalText": "医疗专业人员可能建议转介心脏康复；该项目在医疗监督下结合运动、教育和风险因素管理，帮助参与者恢复活动并降低未来心脏问题的风险。",
+      "patientText": "心脏康复是在医疗监督下进行的综合项目，帮助恢复活动并学习管理风险因素。",
+      "sourceIds": [
+        "source.nhlbi_chd_living_with",
+        "source.medlineplus_cardiac_rehabilitation"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "treatment.cardiac_rehabilitation"
+      }
+    }
+  ],
+  "teachBackQuestions": [
+    "药物、介入和搭桥在冠心病管理中分别扮演什么角色？",
+    "为什么治疗选择必须由专业团队评估？"
+  ],
+  "disclaimer": "课程教学演示内容，依据公开机构资料整理；用于一般知识学习和软件交互展示，不用于个人诊断、分诊或治疗决策。"
+}

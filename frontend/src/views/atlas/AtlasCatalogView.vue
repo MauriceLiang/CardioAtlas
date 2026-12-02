@@ -41,6 +41,8 @@ const kindLabels: Record<EntityKind, string> = {
   condition: '疾病主题',
   mechanism: '病理机制',
   symptom: '常见表现',
+  risk_factor: '危险因素',
+  treatment: '治疗方式',
 }
 
 const relationLabels: Record<string, string> = {
@@ -78,7 +80,7 @@ function readQueryString(value: unknown) {
 }
 
 function readKind(value: unknown): EntityKind | '' {
-  return value === 'anatomy' || value === 'condition' || value === 'mechanism' || value === 'symptom' ? value : ''
+  return value === 'anatomy' || value === 'condition' || value === 'mechanism' || value === 'symptom' || value === 'risk_factor' || value === 'treatment' ? value : ''
 }
 
 function makeCatalogQuery(query = submittedQuery.value, selectedId = readQueryString(route.query.entityId), selectedKind = kind.value) {

@@ -27,6 +27,8 @@ class CuratedCorpusTests(unittest.TestCase):
         self.assertEqual(symptom_document["chunkIds"], [
             "chunk.nhlbi_chd_symptoms.symptom_spectrum",
             "chunk.nhlbi_chd_symptoms.silent_chd",
+            "chunk.nhlbi_chd_symptoms.nhlbi_abdominal_and_indigestion_signals",
+            "chunk.nhlbi_chd_symptoms.silent_and_exertional_ischemia",
         ])
 
     def test_document_must_be_draft(self) -> None:

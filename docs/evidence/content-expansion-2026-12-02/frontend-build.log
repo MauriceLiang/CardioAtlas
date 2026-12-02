@@ -1,0 +1,44 @@
+
+> cardioatlas-frontend@1.3.0 build
+> npm run typecheck && vite build
+
+
+> cardioatlas-frontend@1.3.0 typecheck
+> vue-tsc --noEmit
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 3723 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                    0.90 kB │ gzip:   0.51 kB
+dist/assets/ChatSubgraph-D0nzfuBN.css              1.05 kB │ gzip:   0.47 kB
+dist/assets/AssistantView-DaJZp0U2.css            24.46 kB │ gzip:   4.57 kB
+dist/assets/index-C2T8ya-W.css                   171.69 kB │ gzip:  28.50 kB
+dist/assets/rolldown-runtime-DK3Fl9T5.js           0.15 kB │ gzip:   0.15 kB
+dist/assets/visualTargets-DotKXmSG.js              0.73 kB │ gzip:   0.46 kB
+dist/assets/AtlasLayout-BKIj0TV-.js                0.97 kB │ gzip:   0.57 kB
+dist/assets/HomeView-TzAVnmWb.js                   1.19 kB │ gzip:   0.77 kB
+dist/assets/graph-MTRq4vwk.js                      1.40 kB │ gzip:   0.59 kB
+dist/assets/SourceList-Cr4V2pR-.js                 2.86 kB │ gzip:   1.43 kB
+dist/assets/ChatSubgraph-BctFfoYl.js               3.13 kB │ gzip:   1.58 kB
+dist/assets/AtlasSymptomsView-B1NqfxbT.js          6.54 kB │ gzip:   2.93 kB
+dist/assets/AtlasTopicsView-CGm4PY4n.js            7.81 kB │ gzip:   3.31 kB
+dist/assets/runtime-dom.esm-bundler-BCCv2R4d.js   11.96 kB │ gzip:   5.24 kB
+dist/assets/AtlasCatalogView-Diy2UyTA.js          12.48 kB │ gzip:   4.99 kB
+dist/assets/ExploreView-B-QitJrF.js               14.64 kB │ gzip:   6.30 kB
+dist/assets/FlowView-Cif8SCeH.js                  22.07 kB │ gzip:   9.28 kB
+dist/assets/GraphView-D9_tcsCA.js                 22.34 kB │ gzip:   7.75 kB
+dist/assets/focus-trap-CqQVAdCe.js                35.86 kB │ gzip:  13.71 kB
+dist/assets/AssistantView-BmZIfII2.js             75.48 kB │ gzip:  27.29 kB
+dist/assets/vue-router-h81sTBis.js                93.65 kB │ gzip:  35.97 kB
+dist/assets/index-ba8XS1v6.js                    135.47 kB │ gzip:  47.51 kB
+dist/assets/cytoscape.esm-DaJm_o37.js            434.40 kB │ gzip: 137.65 kB
+dist/assets/HeartCanvas-BVAPx7qV.js              631.26 kB │ gzip: 160.68 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 443ms

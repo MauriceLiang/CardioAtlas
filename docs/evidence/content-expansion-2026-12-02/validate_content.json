@@ -1,0 +1,2040 @@
+{
+  "result": "PASS",
+  "schemaAndReferences": "valid",
+  "errors": [],
+  "seedHash": "465e6ea9664086748973ccb70c5a554eae4661e31012527d28d6d04f8204510f",
+  "graphVersion": "graph-465e6ea96640",
+  "recordCounts": {
+    "sources": 23,
+    "entities": 61,
+    "statements": 159,
+    "relations": 77,
+    "knowledgeChunks": 76,
+    "scenes": 1,
+    "topics": 6,
+    "seedTotal": 320
+  },
+  "reviewStatusCounts": {
+    "draft": 403
+  },
+  "unapprovedRecords": [
+    {
+      "id": "source.nhlbi_heart_blood_flow",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.nhlbi_chd_causes",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.nhlbi_chd_symptoms",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.nhlbi_heart_anatomy",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.nhlbi_chd_diagnosis",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.aha_heart_attack_warning_signs",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.ahrq_teachback",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.ncbi_papillary_muscles",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.ncbi_aorta",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.ncbi_heart_arteries",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.ncbi_heart_veins",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.ncbi_lung_veins",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.ncbi_brachiocephalic_veins",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.ncbi_superior_vena_cava",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.ncbi_inferior_vena_cava",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.ncbi_pulmonary_arteries",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.nhlbi_chd_treatment",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.medlineplus_coronary_artery_disease",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.medlineplus_heart_attack",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.medlineplus_angina",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.medlineplus_cardiac_rehabilitation",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.nhlbi_chd_living_with",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "source.mdpi_jcm_cad_review_2024",
+      "reviewStatus": "draft",
+      "recordType": "sources"
+    },
+    {
+      "id": "anatomy.left_coronary_artery",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.right_coronary_artery",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.myocardium",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "condition.coronary_heart_disease",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.plaque_buildup",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.coronary_stenosis",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.reduced_myocardial_perfusion",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.chest_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.shortness_of_breath",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.heart",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.coronary_arteries",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.aorta",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.left_atrium",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.right_atrium",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.left_ventricle",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.right_ventricle",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.interventricular_septum",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.circumflex_artery",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.left_anterior_descending_artery",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.right_marginal_artery",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "anatomy.posterior_descending_artery",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.atherosclerosis",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.neck_pain",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.cold_sweat",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.nausea",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.fatigue",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "condition.acute_coronary_syndrome",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "condition.angina",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "condition.myocardial_infarction",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "condition.silent_ischemia",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "condition.stable_angina",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "condition.unstable_angina",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.calcification",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.coronary_spasm",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.coronary_thrombosis",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.endothelial_dysfunction",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.myocardial_ischemia",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.plaque_rupture",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.supply_demand_mismatch",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "mechanism.vascular_inflammation",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "risk.age",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "risk.diabetes",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "risk.family_history",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "risk.high_blood_cholesterol",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "risk.high_blood_pressure",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "risk.obesity",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "risk.physical_inactivity",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "risk.smoking",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "risk.stress",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "risk.unhealthy_diet",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.arm_or_shoulder_pain",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.back_pain",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.dizziness",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.indigestion_like_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.jaw_pain",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.palpitations",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "symptom.upper_abdominal_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "treatment.cabg",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "treatment.cardiac_rehabilitation",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "treatment.medicines_overview",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "treatment.pci",
+      "reviewStatus": "draft",
+      "recordType": "entities"
+    },
+    {
+      "id": "statement.left_coronary_supply",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.right_coronary_supply",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.plaque_can_narrow_arteries",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.narrowing_can_reduce_heart_flow",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_may_include_chest_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_may_include_shortness_of_breath",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.coronary_arteries_branch_from_aorta",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.left_and_right_coronary_arteries",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.circumflex_branches_from_left_coronary",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.lad_branches_from_left_coronary",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.right_marginal_branches_from_right_coronary",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.posterior_descending_branches_from_right_coronary",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.heart_has_four_chambers",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.myocardium_is_middle_muscle_layer",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.atherosclerosis_is_plaque_buildup",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.plaque_buildup_major_chd_cause",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_can_be_silent",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_may_include_neck_pain",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_diagnosis_uses_multiple_inputs",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.coronary_arteries_supply_myocardium",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.coronary_vessel_response_may_be_impaired",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.heart_attack_warning_signs_need_urgent_help",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.teachback_checks_clear_explanation",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_treatment_plan_is_individualized",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_treatment_options_include_lifestyle_medicines_procedures",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.heart_healthy_lifestyle_is_part_of_treatment",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_medicines_manage_symptoms_or_risk_factors",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.pci_opens_narrowed_coronary_arteries",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.stent_may_keep_artery_open_after_pci",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cabg_uses_healthy_vessels_to_bypass_blockages",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cabg_is_used_for_severe_multivessel_disease",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cad_is_a_common_type_of_heart_disease",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cad_develops_with_plaque_buildup",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.plaque_buildup_narrows_coronary_arteries",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cad_symptoms_vary_and_may_be_absent",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cad_chest_discomfort_may_spread_to_other_areas",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cad_may_be_associated_with_angina_and_other_heart_problems",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.angina_is_chest_discomfort_from_reduced_myocardial_flow",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cad_assessment_may_use_tests",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cad_prevention_targets_modifiable_risk_factors",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.heart_attack_is_also_called_myocardial_infarction",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.heart_attack_occurs_when_blood_flow_is_blocked",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.heart_attack_most_often_relates_to_cad",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.coronary_spasm_can_less_commonly_cause_heart_attack",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.heart_attack_symptoms_vary_and_may_include_multiple_signs",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.quick_heart_attack_treatment_can_limit_damage",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.heart_attack_risk_factors_include_modifiable_conditions",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_may_present_with_cold_sweat",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_may_present_with_nausea",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_may_present_with_unusual_fatigue",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_risk_factors_include_medical_conditions",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_risk_factors_include_smoking_and_lifestyle",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cad_diagnosis_may_include_ecg",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cad_diagnosis_may_include_stress_test",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cad_diagnosis_may_include_blood_tests",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cad_diagnosis_may_include_imaging_or_angiography",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_medicines_may_lower_cholesterol",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_medicines_may_reduce_clot_risk",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_medicines_may_manage_blood_pressure_or_heart_rate",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.heart_attack_treatment_may_include_medicines_oxygen_and_procedures",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.heart_attack_symptoms_may_differ_in_women",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.heart_attack_symptoms_can_be_mild_or_severe",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.stable_angina_has_a_pattern_and_eases_with_rest",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.unstable_angina_is_an_emergency_warning",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.variant_angina_occurs_at_rest",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.not_all_chest_pain_is_angina",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cardiac_rehabilitation_is_supervised_program",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cardiac_rehabilitation_includes_exercise_education_counseling",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cardiac_rehabilitation_may_reduce_hospitalization_and_death_risk",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_follow_up_includes_regular_visits_and_medication_review",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chd_heart_healthy_lifestyle_includes_sleep_and_risk_factor_checks",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cad_professional_assessment_uses_multimodal_testing",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.ccta_evaluates_coronary_anatomy_and_plaque",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cac_scoring_quantifies_coronary_calcium",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.stress_imaging_detects_myocardial_ischemia",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.acs_revascularization_strategy_depends_on_presentation_and_anatomy",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.primary_pci_is_standard_for_stemi_culprit_lesions",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cardiogenic_shock_is_a_severe_acs_complication",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.ccs_revascularization_and_medical_therapy_are_individualized",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.left_main_revascularization_requires_heart_team_assessment",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.pcsk9_inhibitors_lower_ldl_cholesterol",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.inclisiran_lowers_ldl_cholesterol",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.acs_antithrombotic_therapy_is_individualized",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.colchicine_is_studied_as_anti_inflammatory_therapy",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.sglt2_inhibitors_have_effects_beyond_glucose_lowering",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.new_pci_devices_and_techniques_are_evolving",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.professional_review_does_not_replace_individual_assessment",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.acs_distinguished_by_symptoms_ecg_and_biomarkers",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.acs_includes_unstable_angina_and_mi_subtypes",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.acs_involve_acute_coronary_ischemia",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.acs_often_first_clinical_manifestation_of_cad",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.age_and_other_factors_in_risk_scores",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.angina_is_a_manifestation_of_cad",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.angina_is_discomfort_from_reduced_blood_flow",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.angina_may_feel_like_pressure_or_indigestion",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.angina_reflects_insufficient_myocardial_flow",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.antiplatelet_therapy_may_combine_aspirin_with_another_medicine",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.arm_or_shoulder_pain_may_accompany_cardiac_events",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.back_pain_may_accompany_cardiac_events",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cabg_creates_a_detour_around_blocked_coronary_arteries",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cabg_is_a_heart_surgery_for_serious_coronary_disease",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cad_risk_models_include_common_factors",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cardiac_rehab_aims_to_restore_active_life_and_lower_future_risk",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cardiac_rehab_may_be_recommended_by_provider",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cardiac_rehab_supports_recovery_after_chd_procedures",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cardiac_rehab_targets_risk_factors",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cardiac_rehab_teaches_risk_factor_reduction",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.cholesterol_medicines_may_slow_plaque_buildup",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chronic_coronary_syndrome_involves_oxygen_mismatch",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chronic_coronary_syndrome_may_be_asymptomatic",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.chronic_coronary_syndrome_reflects_supply_demand_mismatch",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.coronary_spasm_can_narrow_artery",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.coronary_spasm_temporarily_narrows_artery",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.coronary_vessels_may_fail_to_dilate_normally",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.diabetes_may_increase_cad_likelihood",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.dizziness_may_accompany_cardiac_events",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.exertional_symptoms_may_ease_with_rest",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.family_history_may_increase_cad_likelihood",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.high_blood_pressure_may_increase_cad_likelihood",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.high_cholesterol_may_increase_cad_likelihood",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.indigestion_like_discomfort_may_accompany_cardiac_events",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.inflammation_is_linked_to_atherosclerosis",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.jaw_pain_may_accompany_cardiac_events",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.medicines_can_reduce_chest_pain_and_manage_worsening_conditions",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.medicines_can_relax_vessels_and_reduce_heart_work",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.myocardial_infarction_associated_symptoms",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.myocardial_infarction_chest_discomfort_and_duration",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.myocardial_infarction_differs_from_sudden_cardiac_arrest",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.myocardial_infarction_is_sudden_flow_blockage",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.myocardial_infarction_less_commonly_from_coronary_spasm",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.myocardial_infarction_may_feel_like_heartburn",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.myocardial_infarction_most_often_caused_by_cad",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.myocardial_infarction_upper_body_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.nitrates_can_dilate_coronary_arteries",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.not_all_chest_discomfort_indicates_angina",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.obesity_may_increase_cad_likelihood",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.older_age_may_increase_cad_likelihood",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.overweight_smoking_inactivity_are_risk_factors",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.palpitations_may_accompany_cardiac_events",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.pci_is_performed_for_serious_coronary_disease",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.pci_uses_a_catheter_and_balloon_to_open_the_artery",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.persistent_or_rest_chest_pain_may_signal_heart_attack",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.physical_inactivity_may_increase_cad_likelihood",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.plaque_can_promote_clots",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.plaque_contains_calcium",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.plaque_in_small_vessels_causes_microvascular_disease",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.risk_factors_can_begin_in_childhood",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.shortness_of_breath_may_be_only_heart_attack_symptom",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.silent_coronary_disease_may_have_no_symptoms",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.smoking_diet_activity_support_prevention",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.smoking_may_increase_cad_likelihood",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.stable_angina_most_common_with_regular_pattern",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.stress_management_listed_in_cad_prevention",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.unhealthy_diet_may_increase_cad_likelihood",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.unstable_angina_unpredictable_and_rest_onset",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.upper_abdominal_discomfort_may_accompany_cardiac_events",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.vascular_inflammation_may_damage_coronary_walls",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.vessel_damage_may_involve_high_bp_or_diabetes",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "statement.vessel_wall_injury_may_impair_function",
+      "reviewStatus": "draft",
+      "recordType": "statements"
+    },
+    {
+      "id": "rel.left_coronary_supplies_myocardium",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.right_coronary_supplies_myocardium",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.plaque_contributes_to_stenosis",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.stenosis_may_reduce_perfusion",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.chd_may_present_with_chest_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.chd_may_present_with_shortness_of_breath",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.left_atrium_part_of_heart",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.right_atrium_part_of_heart",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.left_ventricle_part_of_heart",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.right_ventricle_part_of_heart",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.myocardium_part_of_heart",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.left_coronary_part_of_coronary_arteries",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.right_coronary_part_of_coronary_arteries",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.circumflex_part_of_left_coronary",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.lad_part_of_left_coronary",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.right_marginal_part_of_right_coronary",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.posterior_descending_part_of_right_coronary",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.coronary_arteries_supply_myocardium",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.chd_may_present_with_neck_pain",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.plaque_may_contribute_to_chd",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.chd_may_present_with_cold_sweat",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.chd_may_present_with_nausea",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.chd_may_present_with_unusual_fatigue",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.age_may_contribute_to_chd",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.angina_may_present_with_arm_or_shoulder_pain",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.angina_may_present_with_back_pain",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.angina_may_present_with_indigestion_like_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.angina_may_present_with_jaw_pain",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.angina_may_present_with_neck_pain",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.atherosclerosis_may_contribute_to_angina",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.cabg_about_coronary_heart_disease",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.calcification_may_contribute_to_coronary_heart_disease",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.cardiac_rehabilitation_about_coronary_heart_disease",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.coronary_heart_disease_may_present_with_angina",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.coronary_heart_disease_may_present_with_arm_or_shoulder_pain",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.coronary_heart_disease_may_present_with_back_pain",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.coronary_heart_disease_may_present_with_dizziness",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.coronary_heart_disease_may_present_with_indigestion_like_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.coronary_heart_disease_may_present_with_jaw_pain",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.coronary_heart_disease_may_present_with_palpitations",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.coronary_heart_disease_may_present_with_silent_ischemia",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.coronary_heart_disease_may_present_with_upper_abdominal_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.coronary_spasm_may_contribute_to_coronary_heart_disease",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.coronary_spasm_may_contribute_to_myocardial_infarction",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.coronary_thrombosis_may_contribute_to_coronary_heart_disease",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.coronary_thrombosis_may_contribute_to_myocardial_infarction",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.diabetes_may_contribute_to_chd",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.endothelial_dysfunction_may_contribute_to_coronary_heart_disease",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.family_history_may_contribute_to_chd",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.high_blood_cholesterol_may_contribute_to_chd",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.high_blood_pressure_may_contribute_to_chd",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.medicines_overview_about_coronary_heart_disease",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.myocardial_infarction_may_present_with_arm_or_shoulder_pain",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.myocardial_infarction_may_present_with_back_pain",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.myocardial_infarction_may_present_with_dizziness",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.myocardial_infarction_may_present_with_indigestion_like_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.myocardial_infarction_may_present_with_jaw_pain",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.myocardial_infarction_may_present_with_neck_pain",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.myocardial_infarction_may_present_with_palpitations",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.myocardial_infarction_may_present_with_upper_abdominal_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.myocardial_infarction_part_of_acute_coronary_syndrome",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.myocardial_ischemia_may_contribute_to_acute_coronary_syndrome",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.myocardial_ischemia_may_contribute_to_angina",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.myocardial_ischemia_may_contribute_to_myocardial_infarction",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.obesity_may_contribute_to_chd",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.pci_about_coronary_heart_disease",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.physical_inactivity_may_contribute_to_chd",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.plaque_rupture_may_contribute_to_myocardial_infarction",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.reduced_myocardial_perfusion_may_contribute_to_angina",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.smoking_may_contribute_to_chd",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.stable_angina_part_of_angina",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.supply_demand_mismatch_may_contribute_to_coronary_heart_disease",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.supply_demand_mismatch_may_contribute_to_stable_angina",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.unhealthy_diet_may_contribute_to_chd",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.unstable_angina_part_of_acute_coronary_syndrome",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.unstable_angina_part_of_angina",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "rel.vascular_inflammation_may_contribute_to_coronary_heart_disease",
+      "reviewStatus": "draft",
+      "recordType": "relations"
+    },
+    {
+      "id": "chunk.coronary_origin",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.coronary_supply_myocardium",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.coronary_left_right",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.left_coronary_supply",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.circumflex_branch",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.lad_branch",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.right_coronary_supply",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.right_marginal_branch",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.posterior_descending_branch",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.heart_four_chambers",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.myocardium_layer",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.atherosclerosis_definition",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.plaque_chd_cause",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.plaque_narrowing",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.stenosis_flow",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.coronary_vessel_response",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.chd_chest_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.chd_breathlessness",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.chd_neck_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.chd_silent",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.chd_diagnosis_inputs",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.heart_attack_urgent_signs",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.teachback_method",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_symptoms.silent_chd",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_treatment.procedures",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_treatment.treatment_overview",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_coronary_artery_disease.unusual_fatigue",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_heart_attack.additional_symptoms",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_angina.angina_types",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_angina.chest_pain_boundary",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_cardiac_rehabilitation.rehab_program",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_heart_attack.heart_attack_treatment",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_heart_attack.symptom_variation",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_causes.risk_factors",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_diagnosis.heart_tests",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_living_with.lifestyle_management",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_living_with.rehab_and_follow_up",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_treatment.medicines_overview",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.mdpi_jcm_cad_review_2024.acs_revascularization",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.mdpi_jcm_cad_review_2024.devices_and_boundary",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.mdpi_jcm_cad_review_2024.diagnostic_imaging",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.mdpi_jcm_cad_review_2024.medical_therapy",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.aha_heart_attack_warning_signs.aha_upper_body_and_associated_signs",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.mdpi_jcm_cad_review_2024.acs_and_ischemia",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.mdpi_jcm_cad_review_2024.acute_coronary_syndrome_definition",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.mdpi_jcm_cad_review_2024.cad_risk_models_common_factors",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.mdpi_jcm_cad_review_2024.chronic_coronary_syndrome_and_stable_angina",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.mdpi_jcm_cad_review_2024.supply_demand_and_inflammation",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_angina.angina_and_blood_flow",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_angina.angina_definition_and_cad_link",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_angina.angina_type_distinctions",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_cardiac_rehabilitation.cardiac_rehab_risk_factor_education",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_cardiac_rehabilitation.treatment_cardiac_rehabilitation",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_coronary_artery_disease.cad_risk_factor_associations",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_heart_attack.medlineplus_arm_and_shoulder_discomfort",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_heart_attack.myocardial_infarction_definition",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.medlineplus_heart_attack.myocardial_infarction_symptom_range",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_causes.chd_prevention_and_vessel_health",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_causes.coronary_vessel_function_and_spasm",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_causes.plaque_calcium_and_clots",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_causes.vessel_function_and_spasm",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_living_with.referral_cardiac_rehab_may_be_recommended_by_provider",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_symptoms.nhlbi_abdominal_and_indigestion_signals",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_symptoms.silent_and_exertional_ischemia",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_treatment.treatment_cabg",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_treatment.treatment_medicines_overview",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "chunk.nhlbi_chd_treatment.treatment_pci",
+      "reviewStatus": "draft",
+      "recordType": "knowledgeChunks"
+    },
+    {
+      "id": "scene.coronary_stenosis",
+      "reviewStatus": "draft",
+      "recordType": "scenes"
+    },
+    {
+      "id": "topic.angina_vs_heart_attack",
+      "reviewStatus": "draft",
+      "recordType": "topics"
+    },
+    {
+      "id": "topic.coronary_stenosis",
+      "reviewStatus": "draft",
+      "recordType": "topics"
+    },
+    {
+      "id": "topic.coronary_supply",
+      "reviewStatus": "draft",
+      "recordType": "topics"
+    },
+    {
+      "id": "topic.risk_factors_prevention",
+      "reviewStatus": "draft",
+      "recordType": "topics"
+    },
+    {
+      "id": "topic.symptom_not_diagnosis",
+      "reviewStatus": "draft",
+      "recordType": "topics"
+    },
+    {
+      "id": "topic.treatment_overview",
+      "reviewStatus": "draft",
+      "recordType": "topics"
+    }
+  ],
+  "publicationEligible": false,
+  "medicalReview": "pending human review; this validator does not approve content",
+  "sourceCheck": "URL syntax and cross-references checked; source text, currentness, licensing, and medical accuracy require human review"
+}

@@ -93,6 +93,62 @@
         "symptom.shortness_of_breath",
         "symptom.fatigue"
       ]
+    },
+    {
+      "sectionKey": "medlineplus_arm_and_shoulder_discomfort",
+      "heading": "手臂与肩部的不适",
+      "statementIds": [
+        "statement.arm_or_shoulder_pain_may_accompany_cardiac_events"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.arm_or_shoulder_pain"
+      ]
+    },
+    {
+      "sectionKey": "myocardial_infarction_definition",
+      "heading": "心肌梗死的定义与病因",
+      "statementIds": [
+        "statement.myocardial_infarction_is_sudden_flow_blockage",
+        "statement.myocardial_infarction_differs_from_sudden_cardiac_arrest",
+        "statement.myocardial_infarction_most_often_caused_by_cad",
+        "statement.myocardial_infarction_less_commonly_from_coronary_spasm"
+      ],
+      "entityIds": [
+        "condition.myocardial_infarction",
+        "condition.coronary_heart_disease",
+        "mechanism.atherosclerosis",
+        "mechanism.plaque_rupture",
+        "mechanism.coronary_thrombosis",
+        "mechanism.coronary_spasm",
+        "anatomy.myocardium"
+      ]
+    },
+    {
+      "sectionKey": "myocardial_infarction_symptom_range",
+      "heading": "心肌梗死可能出现的症状",
+      "statementIds": [
+        "statement.myocardial_infarction_chest_discomfort_and_duration",
+        "statement.myocardial_infarction_may_feel_like_heartburn",
+        "statement.myocardial_infarction_upper_body_discomfort",
+        "statement.myocardial_infarction_associated_symptoms",
+        "statement.shortness_of_breath_may_be_only_heart_attack_symptom"
+      ],
+      "entityIds": [
+        "condition.myocardial_infarction",
+        "symptom.chest_discomfort",
+        "symptom.shortness_of_breath",
+        "symptom.arm_or_shoulder_pain",
+        "symptom.back_pain",
+        "symptom.jaw_pain",
+        "symptom.neck_pain",
+        "symptom.upper_abdominal_discomfort",
+        "symptom.indigestion_like_discomfort",
+        "symptom.palpitations",
+        "symptom.dizziness",
+        "symptom.cold_sweat",
+        "symptom.nausea"
+      ]
     }
   ]
 }

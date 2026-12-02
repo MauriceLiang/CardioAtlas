@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "indexPath": "index/cardioatlas-demo.sqlite3",
+  "indexVersion": "fts5-4cc65501fed93cfe",
+  "chunkCount": 76,
+  "manifestChunkCount": 76,
+  "reviewStatusMutationAllowed": false,
+  "localVectorIndex": {
+    "result": "DISABLED"
+  }
+}

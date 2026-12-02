@@ -74,7 +74,7 @@ paths:
         required: false
         schema:
           type: string
-          enum: [anatomy, condition, mechanism, symptom]
+          enum: [anatomy, condition, mechanism, symptom, risk_factor, treatment]
       - name: page
         in: query
         required: false
@@ -1337,6 +1337,8 @@ components:
           - condition
           - mechanism
           - symptom
+          - risk_factor
+          - treatment
         zhName: *id001
         enName: *id001
         summary: *id001

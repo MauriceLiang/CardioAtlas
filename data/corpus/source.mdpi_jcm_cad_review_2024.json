@@ -84,6 +84,78 @@
         "mechanism.coronary_stenosis",
         "anatomy.coronary_arteries"
       ]
+    },
+    {
+      "sectionKey": "acs_and_ischemia",
+      "heading": "急性冠脉综合征与心肌缺血",
+      "statementIds": [
+        "statement.acs_involve_acute_coronary_ischemia"
+      ],
+      "entityIds": [
+        "mechanism.myocardial_ischemia",
+        "condition.acute_coronary_syndrome"
+      ]
+    },
+    {
+      "sectionKey": "acute_coronary_syndrome_definition",
+      "heading": "急性冠脉综合征的范围与识别",
+      "statementIds": [
+        "statement.acs_includes_unstable_angina_and_mi_subtypes",
+        "statement.acs_distinguished_by_symptoms_ecg_and_biomarkers",
+        "statement.acs_often_first_clinical_manifestation_of_cad"
+      ],
+      "entityIds": [
+        "condition.acute_coronary_syndrome",
+        "condition.unstable_angina",
+        "condition.myocardial_infarction",
+        "mechanism.myocardial_ischemia",
+        "condition.coronary_heart_disease"
+      ]
+    },
+    {
+      "sectionKey": "cad_risk_models_common_factors",
+      "heading": "心血管风险评估模型中的常见因素",
+      "statementIds": [
+        "statement.cad_risk_models_include_common_factors",
+        "statement.age_and_other_factors_in_risk_scores"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "risk.family_history",
+        "risk.high_blood_cholesterol",
+        "risk.diabetes",
+        "risk.high_blood_pressure",
+        "risk.smoking",
+        "risk.age"
+      ]
+    },
+    {
+      "sectionKey": "chronic_coronary_syndrome_and_stable_angina",
+      "heading": "慢性冠脉综合征与稳定型心绞痛",
+      "statementIds": [
+        "statement.chronic_coronary_syndrome_reflects_supply_demand_mismatch",
+        "statement.chronic_coronary_syndrome_may_be_asymptomatic"
+      ],
+      "entityIds": [
+        "condition.stable_angina",
+        "condition.angina",
+        "condition.silent_ischemia",
+        "mechanism.supply_demand_mismatch",
+        "condition.coronary_heart_disease"
+      ]
+    },
+    {
+      "sectionKey": "supply_demand_and_inflammation",
+      "heading": "氧供需失衡与血管炎症",
+      "statementIds": [
+        "statement.chronic_coronary_syndrome_involves_oxygen_mismatch",
+        "statement.inflammation_is_linked_to_atherosclerosis"
+      ],
+      "entityIds": [
+        "mechanism.supply_demand_mismatch",
+        "mechanism.vascular_inflammation",
+        "condition.coronary_heart_disease"
+      ]
     }
   ]
 }

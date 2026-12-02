@@ -1,0 +1,8 @@
+{
+  "result": "PASS",
+  "vectorBackend": "sqlite",
+  "vectorVersion": "sqlite-vector-a0edef6f68903dcb",
+  "model": "BAAI/bge-small-zh-v1.5@46fbe35fd437+qzh1",
+  "indexedChunkCount": 76,
+  "backend": "sqlite"
+}

@@ -5,7 +5,9 @@
         "anatomy",
         "condition",
         "mechanism",
-        "symptom"
+        "symptom",
+        "risk_factor",
+        "treatment"
       ],
       "title": "EntityKind",
       "type": "string"

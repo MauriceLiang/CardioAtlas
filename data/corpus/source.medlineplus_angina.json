@@ -32,6 +32,52 @@
         "condition.coronary_heart_disease",
         "symptom.chest_discomfort"
       ]
+    },
+    {
+      "sectionKey": "angina_and_blood_flow",
+      "heading": "心绞痛与心肌供血",
+      "statementIds": [
+        "statement.angina_reflects_insufficient_myocardial_flow"
+      ],
+      "entityIds": [
+        "mechanism.myocardial_ischemia",
+        "condition.angina"
+      ]
+    },
+    {
+      "sectionKey": "angina_definition_and_cad_link",
+      "heading": "心绞痛的定义与冠心病的关系",
+      "statementIds": [
+        "statement.angina_is_discomfort_from_reduced_blood_flow",
+        "statement.angina_may_feel_like_pressure_or_indigestion",
+        "statement.angina_is_a_manifestation_of_cad",
+        "statement.not_all_chest_discomfort_indicates_angina"
+      ],
+      "entityIds": [
+        "condition.angina",
+        "condition.coronary_heart_disease",
+        "symptom.chest_discomfort",
+        "symptom.jaw_pain",
+        "symptom.arm_or_shoulder_pain",
+        "symptom.back_pain",
+        "symptom.neck_pain",
+        "symptom.indigestion_like_discomfort",
+        "mechanism.reduced_myocardial_perfusion",
+        "mechanism.atherosclerosis"
+      ]
+    },
+    {
+      "sectionKey": "angina_type_distinctions",
+      "heading": "心绞痛类型的区别",
+      "statementIds": [
+        "statement.stable_angina_most_common_with_regular_pattern",
+        "statement.unstable_angina_unpredictable_and_rest_onset"
+      ],
+      "entityIds": [
+        "condition.angina",
+        "condition.stable_angina",
+        "condition.unstable_angina"
+      ]
     }
   ]
 }

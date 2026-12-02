@@ -125,7 +125,7 @@ class SprintZeroTests(unittest.TestCase):
 
         self.assertEqual(report["result"], "PASS", report["errors"])
         self.assertGreaterEqual(report["recordCounts"]["knowledgeChunks"], 15)
-        self.assertEqual(report["recordCounts"]["topics"], 3)
+        self.assertGreaterEqual(report["recordCounts"]["topics"], 3)
         self.assertFalse(report["publicationEligible"])
         self.assertIn("pending human review", report["medicalReview"])
 

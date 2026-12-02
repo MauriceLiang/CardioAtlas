@@ -32,6 +32,36 @@
       "entityIds": [
         "condition.coronary_heart_disease"
       ]
+    },
+    {
+      "sectionKey": "nhlbi_abdominal_and_indigestion_signals",
+      "heading": "上腹部与消化不良样表现",
+      "statementIds": [
+        "statement.upper_abdominal_discomfort_may_accompany_cardiac_events",
+        "statement.indigestion_like_discomfort_may_accompany_cardiac_events"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "symptom.upper_abdominal_discomfort",
+        "symptom.indigestion_like_discomfort"
+      ]
+    },
+    {
+      "sectionKey": "silent_and_exertional_ischemia",
+      "heading": "静默表现与劳力相关症状",
+      "statementIds": [
+        "statement.silent_coronary_disease_may_have_no_symptoms",
+        "statement.exertional_symptoms_may_ease_with_rest",
+        "statement.persistent_or_rest_chest_pain_may_signal_heart_attack"
+      ],
+      "entityIds": [
+        "condition.silent_ischemia",
+        "condition.coronary_heart_disease",
+        "condition.myocardial_infarction",
+        "symptom.chest_discomfort",
+        "symptom.shortness_of_breath",
+        "symptom.neck_pain"
+      ]
     }
   ]
 }

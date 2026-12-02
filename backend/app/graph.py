@@ -30,6 +30,8 @@ ENTITY_LABELS = {
     EntityKind.CONDITION: "Condition",
     EntityKind.MECHANISM: "Mechanism",
     EntityKind.SYMPTOM: "Symptom",
+    EntityKind.RISK_FACTOR: "RiskFactor",
+    EntityKind.TREATMENT: "Treatment",
 }
 RELATION_TYPES = tuple(item.value for item in RelationType if item is not RelationType.SUPPORTED_BY)
 

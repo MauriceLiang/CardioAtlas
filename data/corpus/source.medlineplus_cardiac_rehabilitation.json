@@ -19,6 +19,36 @@
         "condition.coronary_heart_disease",
         "anatomy.heart"
       ]
+    },
+    {
+      "sectionKey": "cardiac_rehab_risk_factor_education",
+      "heading": "心脏康复中的危险因素管理",
+      "statementIds": [
+        "statement.cardiac_rehab_targets_risk_factors",
+        "statement.overweight_smoking_inactivity_are_risk_factors"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "risk.high_blood_pressure",
+        "risk.high_blood_cholesterol",
+        "risk.diabetes",
+        "risk.obesity",
+        "risk.smoking",
+        "risk.physical_inactivity"
+      ]
+    },
+    {
+      "sectionKey": "treatment_cardiac_rehabilitation",
+      "heading": "心脏康复",
+      "statementIds": [
+        "statement.cardiac_rehab_aims_to_restore_active_life_and_lower_future_risk",
+        "statement.cardiac_rehab_teaches_risk_factor_reduction",
+        "statement.cardiac_rehab_supports_recovery_after_chd_procedures"
+      ],
+      "entityIds": [
+        "treatment.cardiac_rehabilitation",
+        "condition.coronary_heart_disease"
+      ]
     }
   ]
 }
