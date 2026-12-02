@@ -78,6 +78,18 @@
         "condition.stable_angina",
         "condition.unstable_angina"
       ]
+    },
+    {
+      "sectionKey": "variant_angina",
+      "heading": "变异型心绞痛",
+      "statementIds": [
+        "statement.variant_angina_is_a_type_of_angina",
+        "statement.variant_angina_may_cause_chest_discomfort"
+      ],
+      "entityIds": [
+        "condition.variant_angina",
+        "symptom.chest_discomfort"
+      ]
     }
   ]
 }

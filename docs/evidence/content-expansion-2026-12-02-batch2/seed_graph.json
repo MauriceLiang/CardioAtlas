@@ -1,0 +1,14 @@
+{
+  "result": "PASS",
+  "seedHash": "dea961d27f01d1218b509f2373bada81daf3d7f53893ab2580ea65599faae24b",
+  "graphVersion": "graph-dea961d27f01",
+  "sourceCount": 24,
+  "statementCount": 183,
+  "entityCount": 81,
+  "relationCount": 99,
+  "reviewStatusCounts": {
+    "draft": 387
+  },
+  "mode": "seed",
+  "neo4jVersion": "2026.10.2"
+}

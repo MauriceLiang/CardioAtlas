@@ -1,0 +1,80 @@
+{
+  "id": "topic.atherosclerosis_biology",
+  "revision": "0.1",
+  "reviewStatus": "draft",
+  "title": "动脉粥样硬化与血栓形成",
+  "purpose": "理解斑块形成、斑块破裂、血栓和心肌缺血之间的机制联系。",
+  "steps": [
+    {
+      "id": "plaque",
+      "factIds": [
+        "statement.atherosclerosis_is_plaque_buildup",
+        "statement.plaque_buildup_narrows_coronary_arteries"
+      ],
+      "professionalText": "动脉粥样硬化是动脉内斑块累积的过程；斑块增长会使冠状动脉变窄，减少流向心肌的血液和氧气。",
+      "patientText": "斑块在冠状动脉内累积，会让血管变窄、血流减少。",
+      "sourceIds": [
+        "source.nhlbi_chd_causes",
+        "source.medlineplus_coronary_artery_disease"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "mechanism.atherosclerosis"
+      }
+    },
+    {
+      "id": "rupture-clot",
+      "factIds": [
+        "statement.myocardial_infarction_most_often_caused_by_cad",
+        "statement.plaque_can_promote_clots"
+      ],
+      "professionalText": "心肌梗死最常见的病因是冠状动脉疾病；斑块可能破裂，血液在斑块周围形成血栓并堵塞动脉。",
+      "patientText": "斑块破裂后可能形成血栓，堵塞冠状动脉。",
+      "sourceIds": [
+        "source.medlineplus_heart_attack",
+        "source.nhlbi_chd_causes"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "mechanism.plaque_rupture"
+      }
+    },
+    {
+      "id": "ischemia",
+      "factIds": [
+        "statement.myocardial_infarction_is_sudden_flow_blockage",
+        "statement.heart_attack_occurs_when_blood_flow_is_blocked"
+      ],
+      "professionalText": "当冠状动脉血流突然受阻，心肌无法获得足够氧气；若未及时处理，心肌可能开始坏死。",
+      "patientText": "血流突然受阻时，心肌会缺血；这是需要立即求助的急症。",
+      "sourceIds": [
+        "source.medlineplus_heart_attack",
+        "source.nhlbi_chd_causes"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "condition.myocardial_infarction"
+      }
+    },
+    {
+      "id": "boundary",
+      "factIds": [
+        "statement.professional_review_does_not_replace_individual_assessment"
+      ],
+      "professionalText": "专业综述总结的是群体证据和一般概念，不能替代个人临床评估、诊断或治疗决策。",
+      "patientText": "本页只解释一般机制，不能用于判断个人病情。",
+      "sourceIds": [
+        "source.mdpi_jcm_cad_review_2024"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "mechanism.atherosclerosis"
+      }
+    }
+  ],
+  "teachBackQuestions": [
+    "斑块破裂后可能发生什么？",
+    "为什么不能根据症状自行判断冠心病？"
+  ],
+  "disclaimer": "课程教学演示内容，依据公开机构资料整理；用于一般知识学习和软件交互展示，不用于个人诊断、分诊或治疗决策。"
+}

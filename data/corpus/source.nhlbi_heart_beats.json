@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "source.nhlbi_heart_beats",
+  "title": "How the Heart Works: How the Heart Beats",
+  "url": "https://www.nhlbi.nih.gov/health/heart/heart-beats",
+  "checkedAt": "2026-12-02",
+  "licenseNote": "只保存官方来源元数据、项目原创短摘要与来源链接；不复制网页图片、视频或整段说明文字。",
+  "reviewStatus": "draft",
+  "revision": "0.1",
+  "sections": [
+    {
+      "sectionKey": "cardiac_conduction",
+      "heading": "心脏传导系统",
+      "statementIds": [
+        "statement.cardiac_conduction_system_controls_rate_and_rhythm",
+        "statement.sa_node_initiates_electrical_signal",
+        "statement.av_node_slows_electrical_signal",
+        "statement.conduction_system_includes_sa_and_av_nodes",
+        "statement.conduction_system_is_part_of_heart"
+      ],
+      "entityIds": [
+        "anatomy.sinoatrial_node",
+        "anatomy.atrioventricular_node",
+        "anatomy.cardiac_conduction_system",
+        "anatomy.heart"
+      ]
+    }
+  ]
+}

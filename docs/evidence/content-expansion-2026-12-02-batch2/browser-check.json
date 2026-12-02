@@ -1,0 +1,32 @@
+{
+  "catalog": {
+    "count": "81 个条目",
+    "rows": 81
+  },
+  "anatomy": {
+    "count": "31 个条目",
+    "rows": 31
+  },
+  "valve": {
+    "title": "主动脉瓣",
+    "kind": "解剖结构",
+    "sections": [
+      "主动脉瓣的位置与作用",
+      "学习边界"
+    ]
+  },
+  "topicCount": 10,
+  "topicDetail": "心脏解剖基础",
+  "stepCount": "第 1 / 4 步",
+  "graph": {
+    "counts": "44 个节点56 条关系",
+    "kinds": [
+      "疾病主题8",
+      "机制10",
+      "表现13",
+      "危险因素9",
+      "治疗方式4"
+    ]
+  },
+  "errors": []
+}

@@ -1,0 +1,77 @@
+{
+  "id": "topic.diagnosis_tests",
+  "revision": "0.1",
+  "reviewStatus": "draft",
+  "title": "冠心病检查能看什么",
+  "purpose": "了解心电图、负荷试验、影像和造影在冠心病评估中的一般作用与边界。",
+  "steps": [
+    {
+      "id": "inputs",
+      "factIds": [
+        "statement.chd_diagnosis_uses_multiple_inputs"
+      ],
+      "professionalText": "冠心病诊断由医疗服务提供者结合症状、个人与家族病史、风险因素和心脏检查结果进行评估。",
+      "patientText": "医生会结合症状、病史、风险因素和检查结果综合评估。",
+      "sourceIds": [
+        "source.nhlbi_chd_diagnosis"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "condition.coronary_heart_disease"
+      }
+    },
+    {
+      "id": "ecg-stress",
+      "factIds": [
+        "statement.cad_diagnosis_may_include_ecg",
+        "statement.cad_diagnosis_may_include_stress_test"
+      ],
+      "professionalText": "心电图记录心脏电信号；负荷试验可在心脏负荷增加时观察心脏反应，并结合心电图或影像检查。",
+      "patientText": "心电图看心脏电信号，负荷试验看心脏在负荷增加时的反应。",
+      "sourceIds": [
+        "source.nhlbi_chd_diagnosis"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "anatomy.heart"
+      }
+    },
+    {
+      "id": "imaging-angiography",
+      "factIds": [
+        "statement.cad_diagnosis_may_include_imaging_or_angiography",
+        "statement.ccta_evaluates_coronary_anatomy_and_plaque"
+      ],
+      "professionalText": "心脏 CT、冠状动脉钙化扫描、心脏 MRI、PET 或有创冠状动脉造影等检查可用于观察冠状动脉和心肌血流；CCTA 可无创评估冠状动脉解剖和斑块。",
+      "patientText": "影像和造影检查可以观察冠状动脉结构和心肌血流。",
+      "sourceIds": [
+        "source.nhlbi_chd_diagnosis",
+        "source.mdpi_jcm_cad_review_2024"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "anatomy.coronary_arteries"
+      }
+    },
+    {
+      "id": "boundary",
+      "factIds": [
+        "statement.professional_review_does_not_replace_individual_assessment"
+      ],
+      "professionalText": "这些检查的作用是提供信息；具体选择和个人结果解释需要由专业团队完成。",
+      "patientText": "检查不能替代专业评估，具体项目应由医生决定。",
+      "sourceIds": [
+        "source.mdpi_jcm_cad_review_2024"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "condition.coronary_heart_disease"
+      }
+    }
+  ],
+  "teachBackQuestions": [
+    "心电图和负荷试验分别提供什么信息？",
+    "为什么检查项目不能由个人自行决定？"
+  ],
+  "disclaimer": "课程教学演示内容，依据公开机构资料整理；用于一般知识学习和软件交互展示，不用于个人诊断、分诊或治疗决策。"
+}

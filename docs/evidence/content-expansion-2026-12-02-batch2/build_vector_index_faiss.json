@@ -1,0 +1,8 @@
+{
+  "result": "PASS",
+  "vectorBackend": "faiss",
+  "vectorVersion": "faiss-6d864bcc339e0b8e",
+  "model": "BAAI/bge-small-zh-v1.5@46fbe35fd437+qzh1",
+  "indexedChunkCount": 85,
+  "backend": "faiss"
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "source.nhlbi_heart_anatomy",
+  "title": "How the Heart Works: What the Heart Looks Like",
+  "url": "https://www.nhlbi.nih.gov/health/heart/anatomy",
+  "checkedAt": "2026-11-30",
+  "licenseNote": "只保存官方来源元数据、项目原创短摘要与来源链接；不复制网页图片、视频或整段说明文字。",
+  "reviewStatus": "draft",
+  "revision": "0.1",
+  "sections": [
+    {
+      "sectionKey": "heart_wall_layers",
+      "heading": "心内膜与心包",
+      "statementIds": [
+        "statement.endocardium_lines_chambers_and_valves",
+        "statement.pericardium_surrounds_and_protects_heart"
+      ],
+      "entityIds": [
+        "anatomy.endocardium",
+        "anatomy.pericardium",
+        "anatomy.heart"
+      ]
+    }
+  ]
+}

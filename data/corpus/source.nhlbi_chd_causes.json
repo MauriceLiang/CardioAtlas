@@ -82,6 +82,16 @@
         "mechanism.vascular_inflammation",
         "mechanism.coronary_spasm"
       ]
+    },
+    {
+      "sectionKey": "coronary_microvascular_disease",
+      "heading": "冠状动脉微血管病变",
+      "statementIds": [
+        "statement.coronary_microvascular_disease_involves_small_vessels"
+      ],
+      "entityIds": [
+        "condition.coronary_microvascular_disease"
+      ]
     }
   ]
 }

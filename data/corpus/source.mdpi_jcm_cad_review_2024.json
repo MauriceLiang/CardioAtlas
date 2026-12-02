@@ -156,6 +156,28 @@
         "mechanism.vascular_inflammation",
         "condition.coronary_heart_disease"
       ]
+    },
+    {
+      "sectionKey": "coronary_microvascular_dysfunction",
+      "heading": "冠状动脉微血管功能障碍",
+      "statementIds": [
+        "statement.coronary_microvascular_dysfunction_involves_microcirculation_changes",
+        "statement.coronary_microvascular_disease_may_cause_angina"
+      ],
+      "entityIds": [
+        "mechanism.coronary_microvascular_dysfunction",
+        "condition.coronary_microvascular_disease"
+      ]
+    },
+    {
+      "sectionKey": "chronic_coronary_syndrome_entity",
+      "heading": "慢性冠脉综合征",
+      "statementIds": [
+        "statement.chronic_coronary_syndrome_is_a_cad_related_clinical_syndrome"
+      ],
+      "entityIds": [
+        "condition.chronic_coronary_syndrome"
+      ]
     }
   ]
 }
