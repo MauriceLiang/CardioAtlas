@@ -1,0 +1,205 @@
+{
+  "result": "PASS",
+  "timestamp": "2026-12-02T11:51:40.173Z",
+  "baseUrl": "http://127.0.0.1:5174",
+  "routeResults": [
+    {
+      "route": "/",
+      "recoveredAfter": "model asset retry",
+      "attempts": 2,
+      "reducedMotion": {
+        "canvasPreference": "true",
+        "preference": true,
+        "dampingEnabled": false
+      },
+      "accessibility": {
+        "headingCount": 2,
+        "visibleControlCount": 9,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "心脉图谱 首页",
+          "isBody": false
+        },
+        "keyboardTraversal": {
+          "visibleControls": 9,
+          "reachedControls": 9,
+          "complete": true
+        }
+      },
+      "motionPreferenceRestored": {
+        "preference": false,
+        "dampingEnabled": true
+      }
+    },
+    {
+      "route": "/explore",
+      "recoveredAfter": "visual manifest retry",
+      "attempts": 2,
+      "accessibility": {
+        "headingCount": 1,
+        "visibleControlCount": 16,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "心脉图谱 首页",
+          "isBody": false
+        },
+        "keyboardTraversal": {
+          "visibleControls": 16,
+          "reachedControls": 16,
+          "complete": true
+        }
+      }
+    },
+    {
+      "route": "/atlas",
+      "recoveredAfter": "/api/v1/catalog/entities retry",
+      "attempts": 2,
+      "accessibility": {
+        "headingCount": 6,
+        "visibleControlCount": 91,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "心脉图谱 首页",
+          "isBody": false
+        },
+        "keyboardTraversal": {
+          "visibleControls": 91,
+          "reachedControls": 91,
+          "complete": true
+        }
+      }
+    },
+    {
+      "route": "/graph",
+      "recoveredAfter": "/api/v1/graph/overview retry",
+      "attempts": 2,
+      "accessibility": {
+        "headingCount": 4,
+        "visibleControlCount": 13,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "心脉图谱 首页",
+          "isBody": false
+        },
+        "keyboardTraversal": {
+          "visibleControls": 13,
+          "reachedControls": 13,
+          "complete": true
+        }
+      }
+    },
+    {
+      "route": "/assistant",
+      "recoveredAfter": "chat turn retry",
+      "attempts": 2,
+      "accessibility": {
+        "headingCount": 2,
+        "visibleControlCount": 18,
+        "unnamedControls": [],
+        "imagesWithoutAlt": [],
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "firstTabStop": {
+          "tag": "a",
+          "name": "心脉图谱 首页",
+          "isBody": false
+        },
+        "keyboardTraversal": {
+          "visibleControls": 18,
+          "reachedControls": 18,
+          "complete": true
+        }
+      }
+    }
+  ],
+  "refreshedRoutes": [
+    "/",
+    "/explore",
+    "/flow?mode=coronary&phase=coronary-arterial-supply",
+    "/atlas",
+    "/graph",
+    "/assistant"
+  ],
+  "historyNavigation": [
+    "home → explore",
+    "back → home",
+    "forward → explore"
+  ],
+  "expectedTransientFailures": [
+    {
+      "path": "/assets/heart-realistic-neshallads.glb",
+      "status": 503
+    },
+    {
+      "path": "/api/v1/visual/manifest",
+      "status": 503
+    },
+    {
+      "path": "/api/v1/catalog/entities",
+      "status": 503
+    },
+    {
+      "path": "/api/v1/graph/overview",
+      "status": 503
+    },
+    {
+      "path": "/api/v1/chat/sessions/0bf47a60-dfd3-4029-860c-4dafedfce317/messages",
+      "status": 503
+    }
+  ],
+  "expectedMissingSourceErrors": [],
+  "notFoundResponses": [],
+  "mobileWidths": [
+    {
+      "path": "/",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/explore",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/flow?mode=coronary&phase=coronary-arterial-supply",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/atlas",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/graph",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "path": "/assistant",
+      "viewport": 390,
+      "document": 390
+    }
+  ],
+  "uncaughtErrors": [],
+  "consoleErrors": [],
+  "expectedFailureConsoleErrorCount": 5,
+  "externalRequests": 0,
+  "scope": "accessible names/headings/alt, Tab traversal of all detected visible controls, and reduced-motion damping behavior; not a full WCAG audit"
+}

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { ElPopover } from 'element-plus'
 import { InfoFilled } from '@element-plus/icons-vue'
 import flowManifest from '../../../../data/assets/hra_heart_flow_manifest.json'
+import { referencePhaseIds } from '../../lib/flowReference'
 import modelManifest from '../../../../data/assets/model_asset_manifest.json'
 
 type FlowMode = 'whole' | 'coronary'
@@ -25,7 +26,14 @@ const allPhases = flowManifest.routes.phases
 const phase = computed(() => allPhases.find((item) => item.phaseId === props.phaseId && item.mode === props.mode)
   || allPhases.find((item) => item.mode === props.mode))
 const progress = computed(() => Math.min(Math.max(props.timeSeconds / flowManifest.routes.animationDurationSeconds, 0), 1))
-const hasAnimatedRoutes = computed(() => Boolean(phase.value?.routes.length))
+const referencePhases = computed(() => {
+  if (!phase.value) return []
+  return referencePhaseIds(phase.value.phaseId)
+    .map((id) => allPhases.find((item) => item.phaseId === id))
+    .filter((item): item is typeof allPhases[number] => Boolean(item))
+})
+const hasAnimatedRoutes = computed(() => Boolean(phase.value?.routes.length) || referencePhases.value.length > 0)
+const usesReferenceFlow = computed(() => Boolean(phase.value && !phase.value.routes.length && referencePhases.value.length))
 const stenosisStepIndex = ref(0)
 const stenosisSteps = [
   { id: 'healthy', label: '通畅血管', title: '冠状动脉为心肌供血', description: '冠状动脉把含氧血和营养物质送到心肌。此处显示的是一般解剖原理。' },
@@ -63,7 +71,7 @@ const stenosisPlaqueRadius = computed(() => stenosisStepIndex.value === 0 ? 0 : 
           <strong>{{ route.label }}</strong>
         </li>
       </ol>
-      <p v-else class="flow-off-model">本阶段发生在当前心脏模型范围之外，不绘制虚构的血管连线。</p>
+      <p v-else class="flow-off-model">本阶段发生在当前心脏模型范围之外，不绘制虚构的血管连线。画布以相邻模型内路径作位置参考，不代表本阶段本身。</p>
       <p class="flow-phase-boundary">{{ phase.boundary }}</p>
     </article>
 
@@ -106,7 +114,7 @@ const stenosisPlaqueRadius = computed(() => stenosisStepIndex.value === 0 ? 0 : 
     </section>
 
     <div v-if="hasAnimatedRoutes" class="flow-demo-current" aria-live="polite">
-      <h3>{{ playing ? '粒子沿各条标示路径前进' : '动画已暂停' }}</h3>
+      <h3>{{ playing ? (usesReferenceFlow ? '粒子沿相邻模型内路径前进（位置参考）' : '粒子沿各条标示路径前进') : '动画已暂停' }}</h3>
       <p class="flow-ready-status">{{ ready ? '路径已叠加到当前 HRA 模型' : '正在载入 HRA 模型与路径' }}</p>
       <p class="flow-time-label">动画时间 {{ timeSeconds.toFixed(1) }} / {{ flowManifest.routes.animationDurationSeconds.toFixed(1) }} 秒</p>
       <p>本动画只表达方向，不代表流量比例、速度或心动周期。</p>
@@ -137,7 +145,7 @@ const stenosisPlaqueRadius = computed(() => stenosisStepIndex.value === 0 ? 0 : 
         >{{ option }}×</button>
       </div>
     </div>
-    <p v-else class="flow-demo-current flow-off-model" role="status">
+    <p v-if="!hasAnimatedRoutes" class="flow-demo-current flow-off-model" role="status">
       当前为模型外生理环节。可使用上方步骤切换继续观看模型内路径。
     </p>
 

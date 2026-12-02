@@ -130,7 +130,7 @@ function resetFlow() {
             <strong>{{ currentFlowPhase.title }}</strong>
             <span v-for="path in currentFlowPhase.routes.slice(0, 2)" :key="path.routeId">{{ path.label }}</span>
             <small v-if="currentFlowPhase.routes.length > 2">另有 {{ currentFlowPhase.routes.length - 2 }} 条同阶段路径，详见讲解面板。</small>
-            <small v-else-if="!currentFlowPhase.routes.length">本阶段为模型外环节，不绘制虚构连线。</small>
+            <small v-else-if="!currentFlowPhase.routes.length">本阶段为模型外环节；画布以相邻模型内路径作位置参考，不绘制虚构连线。</small>
           </div>
         </div>
       </section>

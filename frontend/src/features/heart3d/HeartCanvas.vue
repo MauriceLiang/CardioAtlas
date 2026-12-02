@@ -7,6 +7,7 @@ import modelManifest from '../../../../data/assets/model_asset_manifest.json'
 import flowManifest from '../../../../data/assets/hra_heart_flow_manifest.json'
 import meshMap from '../../../../data/assets/mesh_map.json'
 import { heartChamberMeshNames, heartCoreMeshNames, internalStructureMeshNames, peripheralMeshNames } from './modelViewConfig'
+import { referencePhaseIds } from '../../lib/flowReference'
 
 type LoadState = 'loading' | 'ready' | 'failed'
 type ModelMode = 'showcase' | 'reference'
@@ -51,7 +52,7 @@ type HraFlowData = {
   routeCount: number
   phases: HraFlowPhase[]
 }
-type FlowRouteVisual = { route: HraFlowRoute; points: [number, number, number][]; particles: THREE.Mesh[] }
+type FlowRouteVisual = { route: HraFlowRoute; points: [number, number, number][]; particles: THREE.Object3D[] }
 
 const props = defineProps<{
   entityId: string | null
@@ -104,6 +105,14 @@ let flowPhaseGroups = new Map<string, THREE.Group>()
 let activeFlowPhase: HraFlowPhase | null = null
 let activeFlowRoutes: FlowRouteVisual[] = []
 let flowMeshNames = new Set<string>()
+let activeFlowReferenceIds: string[] = []
+const FLOW_TUBE_RADIUS = 0.00095
+const FLOW_TUBE_GLOW_RADIUS = 0.0023
+const FLOW_PARTICLE_RADIUS = 0.0013
+const FLOW_PARTICLE_GLOW_RADIUS = 0.0034
+const particleUp = new THREE.Vector3(0, 1, 0)
+const particleDirection = new THREE.Vector3()
+const particleQuaternion = new THREE.Quaternion()
 const meshByName = new Map<string, THREE.Mesh>()
 const baseMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>()
 const baseMaterialStates = new Map<THREE.Material, { transparent: boolean; opacity: number; depthWrite: boolean }>()
@@ -279,6 +288,8 @@ function updateStatusAttributes() {
   host.value.dataset.flowRoutes = String(activeFlowRoutes.length)
   host.value.dataset.flowRouteMeshes = activeFlowRoutes.flatMap((route) => route.route.meshNames).join(',')
   host.value.dataset.flowPathPoints = String(activeFlowRoutes.reduce((sum, route) => sum + route.points.length, 0))
+  host.value.dataset.flowReference = activeFlowReferenceIds.length ? 'true' : 'false'
+  host.value.dataset.flowReferencePhases = activeFlowReferenceIds.join(',')
   host.value.dataset.flowTime = flowElapsedSeconds.toFixed(3)
 }
 
@@ -343,13 +354,47 @@ function positionFlowParticles() {
       const fraction = samplePosition - before
       const from = route.points[before]
       const to = route.points[after]
-      route.particles[index].position.set(
+      const particle = route.particles[index]
+      particle.position.set(
         from[0] + (to[0] - from[0]) * fraction,
         from[1] + (to[1] - from[1]) * fraction,
         from[2] + (to[2] - from[2]) * fraction,
       )
+      particleDirection.set(to[0] - from[0], to[1] - from[1], to[2] - from[2])
+      if (particleDirection.lengthSq() > 1e-12) {
+        particleDirection.normalize()
+        particleQuaternion.setFromUnitVectors(particleUp, particleDirection)
+        particle.quaternion.copy(particleQuaternion)
+      }
     }
   }
+}
+
+function collectRouteVisuals(phase: HraFlowPhase): FlowRouteVisual[] {
+  const group = flowPhaseGroups.get(phase.phaseId)
+  return phase.routes.map((route) => {
+    const particles: THREE.Object3D[] = []
+    if (group) {
+      for (const child of group.children) {
+        if (child.name.startsWith(`animated flow particle · ${route.routeId} ·`)) particles.push(child)
+      }
+    }
+    return { route, points: route.points, particles }
+  })
+}
+
+function setGroupEmphasis(group: THREE.Group, emphasized: boolean) {
+  group.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return
+    const materials = Array.isArray(object.material) ? object.material : [object.material]
+    for (const material of materials) {
+      const base = material.userData.baseOpacity
+      if (typeof base === 'number') {
+        material.opacity = emphasized ? base : base * 0.45
+        material.needsUpdate = true
+      }
+    }
+  })
 }
 
 function addHraFlowOverlay(root: THREE.Group, flowData: HraFlowData) {
@@ -358,21 +403,40 @@ function addHraFlowOverlay(root: THREE.Group, flowData: HraFlowData) {
   for (const phase of flowPhases) {
     const phaseGroup = new THREE.Group()
     phaseGroup.name = `HRA flow phase · ${phase.phaseId}`
-    phaseGroup.visible = phase.phaseId === props.flowPhaseId
-    const routeVisuals: FlowRouteVisual[] = []
+    phaseGroup.visible = false
     for (const route of phase.routes) {
       const points = route.points
       const curve = new THREE.CatmullRomCurve3(points.map((point) => new THREE.Vector3(...point)), false, 'centripetal')
-      const tubeGeometry = new THREE.TubeGeometry(curve, points.length * 2, 0.00036, 8, false)
+
+      const glowGeometry = new THREE.TubeGeometry(curve, points.length * 2, FLOW_TUBE_GLOW_RADIUS, 8, false)
+      const glowMaterial = new THREE.MeshBasicMaterial({
+        color: phase.color,
+        transparent: true,
+        opacity: 0.18,
+        depthTest: false,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false,
+      })
+      glowMaterial.userData.baseOpacity = 0.18
+      const glowLine = new THREE.Mesh(glowGeometry, glowMaterial)
+      glowLine.name = `HRA flow glow · ${route.routeId}`
+      glowLine.renderOrder = 5
+      phaseGroup.add(glowLine)
+      ownedGeometries.add(glowGeometry)
+      ownedMaterials.add(glowMaterial)
+
+      const tubeGeometry = new THREE.TubeGeometry(curve, points.length * 2, FLOW_TUBE_RADIUS, 8, false)
       const tubeMaterial = new THREE.MeshBasicMaterial({
         color: phase.color,
         transparent: true,
-        opacity: 0.96,
+        opacity: 0.95,
         depthTest: false,
         depthWrite: false,
         blending: THREE.NormalBlending,
         toneMapped: false,
       })
+      tubeMaterial.userData.baseOpacity = 0.95
       const flowLine = new THREE.Mesh(tubeGeometry, tubeMaterial)
       flowLine.name = `HRA flow route · ${route.routeId}`
       flowLine.renderOrder = 6
@@ -380,9 +444,10 @@ function addHraFlowOverlay(root: THREE.Group, flowData: HraFlowData) {
       ownedGeometries.add(tubeGeometry)
       ownedMaterials.add(tubeMaterial)
 
-      const particleGeometry = new THREE.SphereGeometry(0.0009, 12, 10)
+      const particleGeometry = new THREE.ConeGeometry(FLOW_PARTICLE_RADIUS, FLOW_PARTICLE_RADIUS * 3, 8)
+      const haloGeometry = new THREE.SphereGeometry(FLOW_PARTICLE_GLOW_RADIUS, 10, 8)
       const particleMaterial = new THREE.MeshBasicMaterial({
-        color: '#fff4c1',
+        color: '#fff6cf',
         transparent: true,
         opacity: 0.98,
         depthTest: false,
@@ -390,23 +455,36 @@ function addHraFlowOverlay(root: THREE.Group, flowData: HraFlowData) {
         blending: THREE.NormalBlending,
         toneMapped: false,
       })
+      particleMaterial.userData.baseOpacity = 0.98
+      const haloMaterial = new THREE.MeshBasicMaterial({
+        color: phase.color,
+        transparent: true,
+        opacity: 0.2,
+        depthTest: false,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false,
+      })
+      haloMaterial.userData.baseOpacity = 0.2
       ownedGeometries.add(particleGeometry)
+      ownedGeometries.add(haloGeometry)
       ownedMaterials.add(particleMaterial)
-      const particles = Array.from({ length: 5 }, (_, index) => {
-        const particle = new THREE.Mesh(particleGeometry, particleMaterial)
+      ownedMaterials.add(haloMaterial)
+      const particleCount = Math.max(2, Math.min(6, Math.ceil(route.pathLengthModelUnits / 0.075)))
+      const particles = Array.from({ length: particleCount }, (_, index) => {
+        const particle = new THREE.Group()
         particle.name = `animated flow particle · ${route.routeId} · ${index + 1}`
-        particle.renderOrder = 8
+        const core = new THREE.Mesh(particleGeometry, particleMaterial)
+        core.renderOrder = 9
+        const halo = new THREE.Mesh(haloGeometry, haloMaterial)
+        halo.renderOrder = 8
+        particle.add(core, halo)
         phaseGroup.add(particle)
         return particle
       })
-      routeVisuals.push({ route, points, particles })
     }
     flowPhaseGroups.set(phase.phaseId, phaseGroup)
     root.add(phaseGroup)
-    if (phase.phaseId === props.flowPhaseId) {
-      activeFlowPhase = phase
-      activeFlowRoutes = routeVisuals
-    }
   }
   setFlowPhase(props.flowPhaseId || flowPhases[0]?.phaseId)
   positionFlowParticles()
@@ -415,25 +493,25 @@ function addHraFlowOverlay(root: THREE.Group, flowData: HraFlowData) {
 function setFlowPhase(phaseId?: string) {
   const phase = flowPhases.find((item) => item.phaseId === phaseId) || flowPhases[0]
   if (!phase) return
-  for (const [id, group] of flowPhaseGroups) group.visible = id === phase.phaseId
-  activeFlowPhase = phase
-  activeFlowRoutes = phase.routes.map((route) => ({
-    route,
-    points: route.points,
-    particles: [],
-  }))
-  const selectedGroup = flowPhaseGroups.get(phase.phaseId)
-  if (selectedGroup) {
-    for (const child of selectedGroup.children) {
-      if (child instanceof THREE.Mesh && child.name.startsWith('animated flow particle')) {
-        const routeId = child.name.split(' · ')[1]
-        const route = activeFlowRoutes.find((item) => item.route.routeId === routeId)
-        route?.particles.push(child)
-      }
-    }
+  const referenceIds = phase.routes.length
+    ? []
+    : referencePhaseIds(phase.phaseId).filter((id) => flowPhaseGroups.has(id))
+  activeFlowReferenceIds = [...referenceIds]
+  const visibleIds = new Set([phase.phaseId, ...referenceIds])
+  for (const [id, group] of flowPhaseGroups) {
+    group.visible = visibleIds.has(id)
+    setGroupEmphasis(group, id === phase.phaseId)
   }
+  activeFlowPhase = phase
+  const phasesToShow = [
+    phase,
+    ...referenceIds
+      .map((id) => flowPhases.find((item) => item.phaseId === id))
+      .filter((item): item is HraFlowPhase => Boolean(item)),
+  ]
+  activeFlowRoutes = phasesToShow.flatMap(collectRouteVisuals)
   restoreMaterials()
-  styleFlowVessels(phase.routes.flatMap((route) => route.meshNames))
+  styleFlowVessels(phasesToShow.flatMap((item) => item.routes.flatMap((route) => route.meshNames)))
   setInternalView(true, false)
   flowElapsedSeconds = 0
   positionFlowParticles()
@@ -759,6 +837,8 @@ async function init() {
           flowPhaseTitle: activeFlowPhase?.title ?? null,
           flowRouteIds: activeFlowRoutes.map((route) => route.route.routeId),
           flowPathCount: activeFlowRoutes.length,
+          flowReferencePhaseIds: activeFlowReferenceIds,
+          flowReferenceActive: activeFlowReferenceIds.length > 0,
           flowPathPointCount: activeFlowRoutes.reduce((sum, route) => sum + route.points.length, 0),
           flowParticleCount: activeFlowRoutes.reduce((sum, route) => sum + route.particles.length, 0),
           flowMeshNames: Array.from(flowMeshNames),
