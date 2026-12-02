@@ -12,7 +12,11 @@ const router = useRouter()
 const defaultGraphEntityId = 'condition.coronary_heart_disease'
 const startId = ref(typeof route.query.entityId === 'string' ? route.query.entityId : '')
 const targetId = ref('')
-const entitySearch = ref('')
+const startSearch = ref('')
+const targetSearch = ref('')
+const activeQuery = ref<'neighborhood' | 'path'>('neighborhood')
+const layoutMode = ref<'concentric' | 'breadthfirst'>('concentric')
+const zoomLevel = ref(1)
 const entityOptions = ref<Entity[]>([])
 const meshEntityIds = ref(new Set<string>())
 const graph = ref<GraphViewData | null>(null)
@@ -32,12 +36,16 @@ const queryMode = ref<'neighborhood' | 'path' | null>(null)
 let queryController: AbortController | null = null
 let detailController: AbortController | null = null
 let cy: cytoscape.Core | null = null
+let resizeObserver: ResizeObserver | null = null
+let resizeTimer: number | undefined
 
-const filteredEntityOptions = computed(() => {
-  const query = entitySearch.value.trim().toLocaleLowerCase()
-  if (!query) return entityOptions.value
-  return entityOptions.value.filter((entity) => `${entity.zhName} ${entity.enName || ''} ${entity.id}`.toLocaleLowerCase().includes(query))
-})
+function filterEntities(query: string) {
+  const normalized = query.trim().toLocaleLowerCase()
+  if (!normalized) return entityOptions.value
+  return entityOptions.value.filter((entity) => `${entity.zhName} ${entity.enName || ''} ${entity.id}`.toLocaleLowerCase().includes(normalized))
+}
+const filteredStartOptions = computed(() => filterEntities(startSearch.value))
+const filteredTargetOptions = computed(() => filterEntities(targetSearch.value))
 const visibleNodes = computed(() => graph.value?.nodes ?? pathNodes.value)
 const visibleEdges = computed(() => graph.value?.edges ?? pathEdges.value)
 const selectedNodeEdges = computed(() => {
@@ -67,12 +75,50 @@ function relationLabel(type: string) {
   return relationLabels[type] || type
 }
 
-function filterEntityOptions(query: string) {
-  entitySearch.value = query
+const kindOrder: GraphNode['kind'][] = ['condition', 'mechanism', 'symptom', 'anatomy']
+
+const kindCounts = computed(() => {
+  const counts = new Map<GraphNode['kind'], number>()
+  for (const node of visibleNodes.value) counts.set(node.kind, (counts.get(node.kind) || 0) + 1)
+  return [...counts.entries()]
+    .sort((a, b) => kindOrder.indexOf(a[0]) - kindOrder.indexOf(b[0]))
+    .map(([kind, count]) => ({ kind, label: nodeLabel[kind], count }))
+})
+
+const relationCounts = computed(() => {
+  const counts = new Map<string, number>()
+  for (const edge of visibleEdges.value) counts.set(edge.type, (counts.get(edge.type) || 0) + 1)
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([type, count]) => ({ type, label: relationLabel(type), count }))
+})
+
+function entityName(id: string) {
+  return entityOptions.value.find((entity) => entity.id === id)?.zhName || id
 }
 
-function resetEntitySearch() {
-  entitySearch.value = ''
+function filterStartOptions(query: string) {
+  startSearch.value = query
+}
+
+function resetStartSearch() {
+  startSearch.value = ''
+}
+
+function filterTargetOptions(query: string) {
+  targetSearch.value = query
+}
+
+function resetTargetSearch() {
+  targetSearch.value = ''
+}
+
+function handleStartVisible(visible: boolean) {
+  if (!visible) resetStartSearch()
+}
+
+function handleTargetVisible(visible: boolean) {
+  if (!visible) resetTargetSearch()
 }
 
 function graphNodeLabel(id: string) {
@@ -141,6 +187,7 @@ async function loadNeighborhood() {
     return
   }
   queryMode.value = 'neighborhood'
+  activeQuery.value = 'neighborhood'
   loading.value = true
   error.value = ''
   graph.value = null
@@ -171,6 +218,7 @@ async function findPath() {
     return
   }
   queryMode.value = 'path'
+  activeQuery.value = 'path'
   loading.value = true
   error.value = ''
   graph.value = null
@@ -201,6 +249,7 @@ async function loadNodeDetails(node: GraphNode) {
   selectedEntity.value = null
   nodeError.value = ''
   nodeLoading.value = true
+  focusNode(node.id)
   try {
     selectedEntity.value = (await getEntity(node.id, controller.signal)).data.entity
   } catch (cause) {
@@ -216,23 +265,144 @@ function renderGraph() {
   const nodes = graph.value?.nodes ?? pathNodes.value
   const edges = graph.value?.edges ?? pathEdges.value
   const elements: cytoscape.ElementDefinition[] = [
-    ...nodes.map((node) => ({ data: { id: node.id, label: node.label, kind: nodeLabel[node.kind] } })),
+    ...nodes.map((node) => ({ data: { id: node.id, label: node.label, kind: node.kind, kindLabel: nodeLabel[node.kind] } })),
     ...edges.map((edge) => ({
       data: { id: edge.id, source: edge.fromId, target: edge.toId, label: relationLabel(edge.type), relation: edge },
     })),
   ]
   cy.elements().remove()
-  if (!elements.length) return
-  cy.resize()
+  if (!elements.length) {
+    syncZoom()
+    return
+  }
   cy.add(elements)
-  cy.layout({ name: 'breadthfirst', directed: true, fit: true, padding: 56, spacingFactor: 1.08, nodeDimensionsIncludeLabels: true }).run()
-  cy.fit(cy.elements(), 56)
+  applyLayout()
+}
+
+function layoutOptions(): cytoscape.LayoutOptions {
+  const padding = cy && cy.width() < 640 ? 28 : 48
+  if (layoutMode.value === 'concentric') {
+    return {
+      name: 'concentric',
+      fit: true,
+      padding,
+      minNodeSpacing: 44,
+      levelWidth: () => 2,
+      concentric: (node: cytoscape.NodeSingular) => node.degree(false),
+      avoidOverlap: true,
+      nodeDimensionsIncludeLabels: true,
+      animate: false,
+    }
+  }
+  return {
+    name: 'breadthfirst',
+    directed: true,
+    fit: true,
+    padding,
+    spacingFactor: 1.15,
+    nodeDimensionsIncludeLabels: true,
+    animate: false,
+  }
+}
+
+function applyLayout() {
+  if (!cy) return
+  const elements = cy.elements()
+  if (!elements.length) {
+    syncZoom()
+    return
+  }
+  cy.resize()
+  syncNodeScale()
+  const layout = cy.layout(layoutOptions())
+  layout.on('layoutstop', () => {
+    if (!cy) return
+    cy.fit(elements, cy.width() < 640 ? 28 : 48)
+    syncZoom()
+  })
+  layout.run()
+}
+
+function syncNodeScale() {
+  if (!cy) return
+  const narrow = cy.width() < 700
+  cy.style().selector('node').style({
+    width: narrow ? '132px' : '156px',
+    height: narrow ? '50px' : '58px',
+    'font-size': narrow ? '12px' : '13px',
+    'text-max-width': narrow ? '116px' : '140px',
+  }).update()
+}
+
+function focusInCanvas(collection: cytoscape.CollectionReturnValue) {
+  if (!cy) return
+  const related = collection.union(collection.connectedEdges()).union(collection.connectedEdges().connectedNodes())
+  cy.elements().addClass('is-dimmed')
+  related.removeClass('is-dimmed')
+  related.select()
+}
+
+function focusNode(nodeId: string) {
+  if (!cy) return
+  const node = cy.getElementById(nodeId)
+  if (!node.length) return
+  cy.elements().unselect()
+  node.select()
+  focusInCanvas(node)
+}
+
+function focusEdge(edgeId: string) {
+  if (!cy) return
+  const edge = cy.getElementById(edgeId)
+  if (!edge.length) return
+  cy.elements().unselect()
+  edge.select()
+  focusInCanvas(edge)
+}
+
+function clearCanvasFocus() {
+  if (!cy) return
+  cy.elements().unselect()
+  cy.elements().removeClass('is-dimmed')
+}
+
+function clearSelection() {
+  detailController?.abort()
+  selectedEdge.value = null
+  selectedNode.value = null
+  selectedEntity.value = null
+  nodeError.value = ''
+  nodeLoading.value = false
+  clearCanvasFocus()
+}
+
+function syncZoom() {
+  zoomLevel.value = cy ? cy.zoom() : 1
+}
+
+function zoomBy(factor: number) {
+  if (!cy) return
+  const level = Math.min(cy.maxZoom(), Math.max(cy.minZoom(), cy.zoom() * factor))
+  cy.zoom({ level, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } })
+  syncZoom()
+}
+
+function fitGraph() {
+  if (!cy || !cy.elements().length) return
+  cy.fit(cy.elements(), cy.width() < 640 ? 28 : 48)
+  syncZoom()
+}
+
+function setLayout(mode: 'concentric' | 'breadthfirst') {
+  layoutMode.value = mode
+  applyLayout()
 }
 
 function selectEdge(edge: GraphEdge) {
   selectedEdge.value = edge
   selectedNode.value = null
   selectedEntity.value = null
+  focusEdge(edge.id)
 }
 
 function graphColor(name: string) {
@@ -243,35 +413,63 @@ onMounted(() => {
   if (!cyHost.value) return
   const palette = {
     text: graphColor('--ca-ink'),
-    node: graphColor('--ca-surface'),
+    node: graphColor('--ca-surface-2'),
     border: graphColor('--ca-line-strong'),
     edge: graphColor('--ca-graph-edge'),
     canvas: graphColor('--ca-bg-2'),
     accent: graphColor('--ca-accent'),
+    condition: graphColor('--ca-graph-condition'),
+    mechanism: graphColor('--ca-graph-mechanism'),
+    symptom: graphColor('--ca-graph-symptom'),
+    anatomy: graphColor('--ca-graph-anatomy'),
   }
   cy = cytoscape({
     container: cyHost.value,
     elements: [],
-    minZoom: 0.35,
-    maxZoom: 2.2,
+    minZoom: 0.15,
+    maxZoom: 3,
     style: [
-      { selector: 'node', style: { label: 'data(label)', 'text-wrap': 'wrap', 'text-max-width': '152px', 'font-size': '14px', color: palette.text, 'text-valign': 'center', 'text-halign': 'center', width: '168px', height: '64px', shape: 'round-rectangle', 'background-color': palette.node, 'border-width': '1px', 'border-color': palette.border } },
-      { selector: 'edge', style: { label: '', width: '1.5px', 'line-color': palette.edge, 'target-arrow-color': palette.edge, 'target-arrow-shape': 'triangle', 'curve-style': 'bezier' } },
-      { selector: 'edge:selected', style: { label: 'data(label)', 'font-size': '13px', color: palette.text, 'text-background-color': palette.canvas, 'text-background-opacity': 1, 'text-background-padding': '5px' } },
+      { selector: 'node', style: { label: 'data(label)', 'text-wrap': 'wrap', 'text-max-width': '140px', 'font-size': '13px', 'line-height': 1.3, color: palette.text, 'text-valign': 'center', 'text-halign': 'center', width: '156px', height: '58px', shape: 'round-rectangle', 'background-color': palette.node, 'border-width': '1.5px', 'border-color': palette.border } },
+      { selector: 'node[kind = "condition"]', style: { 'border-color': palette.condition } },
+      { selector: 'node[kind = "mechanism"]', style: { 'border-color': palette.mechanism } },
+      { selector: 'node[kind = "symptom"]', style: { 'border-color': palette.symptom } },
+      { selector: 'node[kind = "anatomy"]', style: { 'border-color': palette.anatomy } },
+      { selector: 'edge', style: { width: '1.5px', 'line-color': palette.edge, 'target-arrow-color': palette.edge, 'target-arrow-shape': 'triangle', 'arrow-scale': 0.9, 'curve-style': 'bezier' } },
+      { selector: 'edge.show-label', style: { label: 'data(label)', 'font-size': '12px', color: palette.text, 'text-background-color': palette.canvas, 'text-background-opacity': 1, 'text-background-padding': '4px', 'text-rotation': 'autorotate' } },
+      { selector: 'edge:selected', style: { label: 'data(label)', 'font-size': '12px', color: palette.text, 'text-background-color': palette.canvas, 'text-background-opacity': 1, 'text-background-padding': '4px', 'text-rotation': 'autorotate' } },
       { selector: ':selected', style: { 'border-width': '3px', 'border-color': palette.accent, 'line-color': palette.accent, 'target-arrow-color': palette.accent } },
+      { selector: '.is-dimmed', style: { opacity: 0.18 } },
+      { selector: 'node.is-dimmed', style: { 'text-opacity': 0.2 } },
     ],
-    layout: { name: 'breadthfirst', directed: true, fit: true, padding: 56, spacingFactor: 1.08, nodeDimensionsIncludeLabels: true },
   })
   cy.on('tap', 'edge', (event) => {
-    selectedEdge.value = event.target.data('relation') as GraphEdge
-    selectedNode.value = null
-    selectedEntity.value = null
+    selectEdge(event.target.data('relation') as GraphEdge)
   })
   cy.on('tap', 'node', (event) => {
     const id = event.target.id()
     const node = [...(graph.value?.nodes ?? pathNodes.value)].find((item) => item.id === id)
     if (node) void loadNodeDetails(node)
   })
+  cy.on('tap', (event) => {
+    if (event.target === cy) clearSelection()
+  })
+  cy.on('mouseover', 'edge', (event) => {
+    event.target.addClass('show-label')
+  })
+  cy.on('mouseout', 'edge', (event) => {
+    event.target.removeClass('show-label')
+  })
+  cy.on('zoom', syncZoom)
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(() => {
+      window.clearTimeout(resizeTimer)
+      resizeTimer = window.setTimeout(() => {
+        cy?.resize()
+        applyLayout()
+      }, 140)
+    })
+    resizeObserver.observe(cyHost.value)
+  }
   if (startId.value) {
     void loadStats()
     void loadEntityOptions()
@@ -300,6 +498,9 @@ onBeforeUnmount(() => {
   lifecycleController.abort()
   queryController?.abort()
   detailController?.abort()
+  window.clearTimeout(resizeTimer)
+  resizeObserver?.disconnect()
+  resizeObserver = null
   cy?.destroy()
   cy = null
 })
@@ -314,10 +515,14 @@ onBeforeUnmount(() => {
       </header>
 
       <section class="graph-search-panel" aria-label="关系查询">
-        <div class="graph-query-block">
+        <div class="graph-query-mode" role="group" aria-label="查询方式">
+          <button type="button" :aria-pressed="activeQuery === 'neighborhood'" :class="{ 'is-active': activeQuery === 'neighborhood' }" @click="activeQuery = 'neighborhood'">邻域</button>
+          <button type="button" :aria-pressed="activeQuery === 'path'" :class="{ 'is-active': activeQuery === 'path' }" @click="activeQuery = 'path'">有向路径</button>
+        </div>
+
+        <div v-if="activeQuery === 'neighborhood'" class="graph-query-block" role="group" aria-label="查询邻域">
           <div class="graph-query-heading">
             <h2 class="graph-section-label">查询邻域</h2>
-            <span>2 跳</span>
           </div>
           <div class="graph-input-group graph-input-stacked">
             <label>
@@ -329,23 +534,24 @@ onBeforeUnmount(() => {
                 placeholder="搜索知识实体"
                 filterable
                 clearable
-                :filter-method="filterEntityOptions"
+                :filter-method="filterStartOptions"
                 popper-class="graph-select-popper"
-                @change="resetEntitySearch"
+                @change="resetStartSearch"
+                @visible-change="handleStartVisible"
               >
-                <el-option v-for="entity in filteredEntityOptions" :key="entity.id" :value="entity.id" :label="entity.zhName" :title="`${entity.enName || entity.zhName} · ${entity.id}`" />
+                <el-option v-for="entity in filteredStartOptions" :key="entity.id" :value="entity.id" :label="entity.zhName" :title="`${entity.enName || entity.zhName} · ${entity.id}`" />
               </el-select>
             </label>
             <button class="primary-button" type="button" :disabled="loading" @click="loadNeighborhood">{{ loading ? '查询中…' : '查看 2 跳邻域' }}</button>
           </div>
         </div>
 
-        <div class="graph-query-block graph-path-query">
+        <div v-else class="graph-query-block" role="group" aria-label="查询有向路径">
           <div class="graph-query-heading">
             <h2 class="graph-section-label">有向路径</h2>
             <span>最多 3 跳</span>
           </div>
-          <p class="graph-path-context">起点使用当前中心实体</p>
+          <p class="graph-path-context">起点：{{ startId ? entityName(startId) : '先选择中心实体' }}</p>
           <div class="graph-input-group graph-input-stacked">
             <label>
               <span>终点实体</span>
@@ -356,11 +562,12 @@ onBeforeUnmount(() => {
                 placeholder="搜索终点实体"
                 filterable
                 clearable
-                :filter-method="filterEntityOptions"
+                :filter-method="filterTargetOptions"
                 popper-class="graph-select-popper"
-                @change="resetEntitySearch"
+                @change="resetTargetSearch"
+                @visible-change="handleTargetVisible"
               >
-                <el-option v-for="entity in filteredEntityOptions" :key="entity.id" :value="entity.id" :label="entity.zhName" :title="`${entity.enName || entity.zhName} · ${entity.id}`" />
+                <el-option v-for="entity in filteredTargetOptions" :key="entity.id" :value="entity.id" :label="entity.zhName" :title="`${entity.enName || entity.zhName} · ${entity.id}`" />
               </el-select>
             </label>
             <button class="secondary-button" type="button" :disabled="loading" @click="findPath">查找关系路径</button>
@@ -388,7 +595,7 @@ onBeforeUnmount(() => {
     <main class="graph-network-panel" aria-label="知识关系网络">
       <header class="graph-network-heading">
         <div>
-          <strong>{{ queryMode === 'path' ? '有向关系路径' : graph?.nodes.length ? `${graphNodeLabel(startId)}关系网络` : '关系网络' }}</strong>
+          <h2>{{ queryMode === 'path' ? '有向关系路径' : graph?.nodes.length ? `${graphNodeLabel(startId)}关系网络` : '关系网络' }}</h2>
           <span>{{ loading ? '正在查询…' : graph?.graphVersion ? `数据版本 ${graph.graphVersion}` : '仅显示当前模式可查询的关系' }}</span>
         </div>
         <div v-if="graph || pathNodes.length" class="graph-result-counts">
@@ -399,6 +606,17 @@ onBeforeUnmount(() => {
 
       <section class="graph-workspace" aria-label="知识关系可视化">
         <div class="cytoscape-canvas" ref="cyHost" data-testid="graph-canvas"></div>
+        <div v-if="visibleNodes.length" class="graph-canvas-toolbar" role="group" aria-label="画布视图控制">
+          <div class="graph-layout-switch" role="group" aria-label="图谱布局">
+            <button type="button" :aria-pressed="layoutMode === 'concentric'" :class="{ 'is-active': layoutMode === 'concentric' }" @click="setLayout('concentric')">环状</button>
+            <button type="button" :aria-pressed="layoutMode === 'breadthfirst'" :class="{ 'is-active': layoutMode === 'breadthfirst' }" @click="setLayout('breadthfirst')">层次</button>
+          </div>
+          <span class="graph-toolbar-divider" aria-hidden="true"></span>
+          <button type="button" class="graph-tool-button" aria-label="缩小" @click="zoomBy(0.8)">−</button>
+          <span class="graph-zoom-value" aria-live="polite">{{ Math.round(zoomLevel * 100) }}%</span>
+          <button type="button" class="graph-tool-button" aria-label="放大" @click="zoomBy(1.25)">+</button>
+          <button type="button" class="graph-fit-button" @click="fitGraph">适配</button>
+        </div>
         <div v-if="(graph?.nodes.length ?? pathNodes.length) === 0" class="graph-empty" data-testid="graph-empty">
           <strong>{{ loading ? '正在读取图谱关系…' : queryMode ? '当前查询没有可展示的关系' : '选择中心实体查看关系' }}</strong>
           <p v-if="stats">当前可查询数据包含 {{ stats.entityCount }} 个实体、{{ stats.relationCount }} 条关系。</p>
@@ -427,13 +645,14 @@ onBeforeUnmount(() => {
       </details>
       <footer class="graph-network-footer">
         <span>关系依据来源引用链绘制</span>
-        <span>拖动画布以调整视图</span>
+        <span>滚轮缩放 · 拖动平移</span>
       </footer>
     </main>
 
     <aside class="graph-relation-rail" :class="{ 'is-detail-selected': selectedNode || selectedEdge }" aria-label="关系详情与来源">
       <header class="graph-rail-heading relation-rail-heading">
-        <h2>{{ selectedNode ? '实体详情' : '关系详情' }}</h2>
+        <h2>{{ selectedNode ? '实体详情' : selectedEdge ? '关系详情' : '图谱概览' }}</h2>
+        <button v-if="selectedNode || selectedEdge" class="text-action" type="button" @click="clearSelection">返回概览</button>
       </header>
       <template v-if="selectedNode">
         <div v-if="nodeLoading" class="graph-relation-empty" role="status">正在读取实体详情…</div>
@@ -492,20 +711,39 @@ onBeforeUnmount(() => {
         <SourceList :source-ids="selectedEdge.sourceIds" label="查看关系来源" />
         <p class="graph-relation-note">关系方向和语义可通过来源条目追踪；结构相邻不表示血液会直接流过。</p>
       </template>
-      <div v-else class="graph-relation-empty">
-        <strong>从关系开始阅读</strong>
-        <p>点击画布中的连线，可查看关系方向、陈述 ID 与可追溯来源。</p>
-        <ol class="graph-detail-steps" aria-label="查看关系步骤">
-          <li><span>01</span>选中一条关系</li>
-          <li><span>02</span>核对来源引用</li>
-        </ol>
-      </div>
-      <div class="graph-relation-legend">
-        <p class="graph-section-label">阅读图谱</p>
-        <div><i class="legend-node" aria-hidden="true"></i><span>实体节点</span></div>
-        <div><i class="legend-edge" aria-hidden="true"></i><span>有来源关系</span></div>
-        <small>画布仅绘制服务返回的实体和关系。</small>
-      </div>
+      <template v-else>
+        <section class="graph-overview" aria-label="当前网络概览">
+          <p class="graph-section-label">当前网络</p>
+          <dl class="graph-summary-counts">
+            <div><dt>节点</dt><dd>{{ visibleNodes.length }}</dd></div>
+            <div><dt>关系</dt><dd>{{ visibleEdges.length }}</dd></div>
+          </dl>
+          <p>点击画布中的节点或连线，查看实体、关系方向与可追溯来源。</p>
+        </section>
+
+        <section v-if="kindCounts.length" class="graph-legend-section" aria-label="节点类型">
+          <p class="graph-section-label">节点类型</p>
+          <ul class="graph-kind-legend">
+            <li v-for="item in kindCounts" :key="item.kind">
+              <i :class="`kind-${item.kind}`" aria-hidden="true"></i>
+              <span>{{ item.label }}</span>
+              <small>{{ item.count }}</small>
+            </li>
+          </ul>
+        </section>
+
+        <section v-if="relationCounts.length" class="graph-legend-section" aria-label="关系类型">
+          <p class="graph-section-label">关系类型</p>
+          <ul class="graph-relation-legend-list">
+            <li v-for="item in relationCounts" :key="item.type">
+              <span>{{ item.label }}</span>
+              <small>{{ item.count }}</small>
+            </li>
+          </ul>
+        </section>
+
+        <p class="graph-relation-note">画布仅绘制服务返回的实体和关系；结构相邻不表示必然因果，也不表示血液会直接流过。</p>
+      </template>
     </aside>
   </section>
 </template>

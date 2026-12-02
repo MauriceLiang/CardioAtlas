@@ -20,11 +20,8 @@ onMounted(async () => {
 <template>
   <div class="app-shell">
     <header class="site-header">
-      <RouterLink class="brand" to="/" aria-label="CardioAtlas 首页">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span>
-          <strong>CardioAtlas</strong>
-        </span>
+      <RouterLink class="brand" to="/" aria-label="心脉图谱 首页">
+        <strong>心脉图谱</strong>
       </RouterLink>
 
       <nav class="main-nav" aria-label="主导航">
