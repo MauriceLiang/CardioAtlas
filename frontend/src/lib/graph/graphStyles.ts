@@ -73,6 +73,10 @@ export function buildGraphStyle(palette: GraphPalette): cytoscape.StylesheetStyl
       style: { opacity: 0.8, 'arrow-scale': 0.8 },
     },
     {
+      selector: 'edge.is-leaf',
+      style: { width: 1.15, opacity: 0.78 },
+    },
+    {
       selector: 'edge.is-selected, edge.is-hovered',
       style: {
         width: 1.9,

@@ -250,6 +250,7 @@ function syncElements(result: GraphResult, nodes: SimNode[], links: SimLink[]) {
   if (!cy) return
   const nodeIds = new Set(nodes.map((node) => node.id))
   const edgeIds = new Set(result.edges.map((edge) => edge.id))
+  const degreeById = new Map(nodes.map((node) => [node.id, node.degree]))
   cy.batch(() => {
     cy!.edges().forEach((edge) => {
       if (!edgeIds.has(edge.id())) edge.remove()
@@ -288,6 +289,7 @@ function syncElements(result: GraphResult, nodes: SimNode[], links: SimLink[]) {
 
     for (const edge of result.edges) {
       const isPath = result.mode === 'path'
+      const isLeaf = degreeById.get(edge.fromId) === 1 || degreeById.get(edge.toId) === 1
       let element = cy!.getElementById(edge.id)
       if (!element.length) {
         cy!.add({
@@ -299,11 +301,12 @@ function syncElements(result: GraphResult, nodes: SimNode[], links: SimLink[]) {
             label: props.relationLabel(edge.type),
             relation: edge,
           },
-          classes: isPath ? 'is-path' : '',
+          classes: [isPath ? 'is-path' : '', isLeaf ? 'is-leaf' : ''].filter(Boolean).join(' '),
         })
       } else {
         element.data({ label: props.relationLabel(edge.type), relation: edge })
         element.toggleClass('is-path', isPath)
+        element.toggleClass('is-leaf', isLeaf)
       }
     }
   })

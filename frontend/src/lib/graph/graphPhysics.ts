@@ -22,6 +22,7 @@ export interface SimLink extends SimulationLinkDatum<SimNode> {
   id: string
   source: string | SimNode
   target: string | SimNode
+  leaf?: boolean
 }
 
 export interface SimulationData {
@@ -36,6 +37,8 @@ export const GRAPH_PHYSICS = Object.freeze({
   chargeDistanceMax: 720,
   linkDistance: 110,
   linkStrength: 0.25,
+  leafLinkDistance: 82,
+  leafLinkStrength: 0.55,
   linkIterations: 1,
   centerStrength: 0.045,
   collisionPadding: 8,
@@ -152,6 +155,11 @@ export function buildSimulationData(result: Pick<GraphResult, 'nodes' | 'edges' 
   for (const node of nodes) {
     node.degree = neighbors.get(node.id)?.size || 0
     node.radius = nodeRadius(node.degree)
+  }
+  for (const link of links) {
+    const source = typeof link.source === 'string' ? link.source : link.source.id
+    const target = typeof link.target === 'string' ? link.target : link.target.id
+    link.leaf = nodeById.get(source)?.degree === 1 || nodeById.get(target)?.degree === 1
   }
   assignInitialPositions(nodes, result.centerId && nodeById.has(result.centerId) ? result.centerId : null)
   return { nodes, links, errors }

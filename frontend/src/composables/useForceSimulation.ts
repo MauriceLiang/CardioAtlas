@@ -30,8 +30,8 @@ export function createForceSimulation(callbacks: ForceSimulationCallbacks) {
 
   const linkForce = forceLink<SimNode, SimLink>([])
     .id((node) => node.id)
-    .distance(p.linkDistance)
-    .strength(p.linkStrength)
+    .distance((link) => link.leaf ? p.leafLinkDistance : p.linkDistance)
+    .strength((link) => link.leaf ? p.leafLinkStrength : p.linkStrength)
     .iterations(p.linkIterations)
 
   const simulation: Simulation<SimNode, SimLink> = forceSimulation<SimNode>([])

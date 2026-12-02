@@ -48,6 +48,21 @@ test('degree counts unique neighbours and parallel edges produce one spring', ()
   assert.deepEqual(data.errors, [])
 })
 
+test('links touching a degree-one node are marked as leaf links', () => {
+  const data = buildSimulationData(result(
+    [node('condition.a'), node('condition.b'), node('condition.c'), node('condition.d')],
+    [
+      edge('edge.ab', 'condition.a', 'condition.b'),
+      edge('edge.bc', 'condition.b', 'condition.c'),
+      edge('edge.ca', 'condition.c', 'condition.a'),
+      edge('edge.cd', 'condition.c', 'condition.d'),
+    ],
+  ))
+  const byId = new Map(data.links.map((item) => [item.id, item]))
+  assert.equal(byId.get('condition.a::condition.b').leaf, false)
+  assert.equal(byId.get('condition.c::condition.d').leaf, true)
+})
+
 test('initial layout is deterministic and keeps the center at the origin', () => {
   const input = result(
     [node('condition.a'), node('condition.b'), node('anatomy.c'), node('symptom.d')],
