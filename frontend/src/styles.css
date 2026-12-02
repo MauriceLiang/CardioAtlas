@@ -505,9 +505,9 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
     --ca-workspace-columns: 296px minmax(440px, 1fr) 380px;
     --ca-workspace-columns-compact: minmax(170px, .78fr) minmax(0, 1.42fr) minmax(230px, .9fr);
     --ca-workspace-columns-stacked: minmax(0, .86fr) minmax(0, 1.08fr) minmax(0, 1.06fr);
-    --ca-workbench-list-width: 276px;
+    --ca-workbench-list-width: 248px;
     --ca-workbench-detail-width: 360px;
-    --ca-workbench-rail-inset: 20px 18px 18px;
+    --ca-workbench-rail-inset: 18px 16px 16px;
     --ca-workbench-content-gutter: 16px;
     --ca-success: #5ad6ac;
     --ca-warning: #f5bb68;
@@ -2096,7 +2096,14 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
     .graph-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; min-height: 0; overflow: visible; align-content: start; }
     .main-content:has(.graph-view) { overflow-y: auto; }
     .main-content:has(.graph-view) > .graph-view { flex: 0 0 auto; align-self: flex-start; }
-    .graph-filter-rail { grid-column: 1; grid-row: 1; height: auto; align-self: start; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--ca-line); }
+    .graph-filter-rail { order: 0; grid-column: 1; grid-row: 1; height: auto; align-self: start; padding: 12px 14px 14px; border-right: 0; border-top: 0; border-bottom: 1px solid var(--ca-line); }
+    .graph-filter-rail .graph-rail-heading h1 { font-size: 20px; }
+    .graph-filter-rail .graph-rail-heading > p:last-child { margin-top: 4px; font-size: 11px; line-height: 1.5; }
+    .graph-filter-rail .graph-query-mode { margin-bottom: 10px; }
+    .graph-filter-rail .graph-search-panel { margin-top: 12px; }
+    .graph-filter-rail .graph-query-heading { margin-bottom: 6px; }
+    .graph-filter-rail .graph-input-stacked .primary-button,
+    .graph-filter-rail .graph-input-stacked .secondary-button { min-height: 36px; }
     .graph-network-panel { grid-column: 1; grid-row: 2; height: auto; align-self: start; min-height: 0; padding: 8px; grid-template-rows: auto 360px auto auto; gap: 6px; }
     .graph-network-panel .graph-workspace { height: 360px; min-height: 0; }
     .graph-network-heading strong { font-size: 14px; }

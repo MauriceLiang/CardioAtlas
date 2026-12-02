@@ -228,7 +228,7 @@ await routeState.remove()
 // Each API page recovers from one temporary service error through its visible Retry control.
 const pageCases = [
   { path: '/atlas', endpoint: '/api/v1/catalog/entities', ready: () => waitForAnyVisible(['[data-testid="catalog-empty"]', '.entity-row']) },
-  { path: '/graph', endpoint: '/api/v1/graph/stats', heading: '知识图谱', ready: () => waitForAnyVisible(['[data-testid="graph-empty"]', '.graph-accessible-index button']) },
+  { path: '/graph', endpoint: '/api/v1/graph/overview', heading: '知识图谱', ready: () => waitForAnyVisible(['[data-testid="graph-empty"]', '.graph-accessible-index button']) },
 ]
 
 for (const testCase of pageCases) {

@@ -21,6 +21,7 @@
 | GET | `/mechanisms/{mechanism_id}` | ID | `entity,scene,steps,sourceIds,limitations` | 404 |
 | GET | `/visual/manifest` | 无 | `assetVersion,meshMappings,sceneIds,license` | 503 未审计 |
 | GET | `/visual/scenes/{scene_id}` | scene ID | `kind,steps,actions,disclaimer` | 404 |
+| GET | `/graph/overview` | 无 | `nodes,edges,sources,graphVersion`（当前课程 allowlist 的完整图谱） | 503 |
 | GET | `/graph/neighborhood` | `entity_id,depth=1` | `nodes,edges,sources,graphVersion` | 404/503 |
 | GET | `/graph/path` | `from_id,to_id,max_depth=3` | `nodes,edges,found` | 404/503 |
 | GET | `/graph/stats` | 无 | `entityCount,relationCount,sourceCount,graphVersion` | 503 |

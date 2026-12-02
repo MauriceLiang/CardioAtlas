@@ -1,0 +1,147 @@
+{
+  "result": "PASS",
+  "testedAt": "2026-12-02T10:50:43.671Z",
+  "baseUrl": "http://127.0.0.1:5174",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "network": {
+    "nodes": 44,
+    "edges": 56,
+    "zoom": 0.8888497811321417
+  },
+  "metrics": {
+    "network": {
+      "nodes": 44,
+      "edges": 56,
+      "zoom": 0.8888497811321417
+    },
+    "drag": {
+      "followP95": 0.83,
+      "alphaTarget": 0.25,
+      "draggingId": "condition.coronary_heart_disease"
+    },
+    "neighborMoved": 98.26,
+    "frameP95": 50,
+    "releaseAlpha": [
+      0.026,
+      0.017,
+      0.0111,
+      0.0072,
+      0.0049,
+      0.0032,
+      0.0021,
+      0.0019
+    ],
+    "idleTicks": 0,
+    "checks": 17
+  },
+  "checks": [
+    {
+      "id": "KG-01",
+      "status": "PASS",
+      "detail": "44 nodes / 56 edges, circle canvas, no layout switch"
+    },
+    {
+      "id": "KG-02",
+      "status": "PASS",
+      "followP95": 0.83,
+      "alphaTarget": 0.25
+    },
+    {
+      "id": "KG-03",
+      "status": "PASS",
+      "neighborMoved": 98.26
+    },
+    {
+      "id": "KG-16",
+      "status": "PASS",
+      "frameP95": 50,
+      "frames": 90,
+      "note": "headless SwiftShader; not a target-device FPS claim"
+    },
+    {
+      "id": "KG-04",
+      "status": "PASS",
+      "alphaSamples": [
+        0.026,
+        0.017,
+        0.0111,
+        0.0072,
+        0.0049,
+        0.0032,
+        0.0021,
+        0.0019
+      ]
+    },
+    {
+      "id": "KG-05",
+      "status": "PASS",
+      "detail": "second drag released cleanly; no stuck constraints"
+    },
+    {
+      "id": "KG-06",
+      "status": "PASS",
+      "zoomIn": 1.14,
+      "zoomOut": 0.58,
+      "zoomedFollow": 0.8,
+      "zoomedOutFollow": 0.7
+    },
+    {
+      "id": "KG-07",
+      "status": "PASS",
+      "zoomFrom": 0.72,
+      "zoomTo": 0.76
+    },
+    {
+      "id": "KG-08",
+      "status": "PASS",
+      "detail": "node click, blank clear, and edge selection from keyboard list"
+    },
+    {
+      "id": "KG-09",
+      "status": "PASS",
+      "detail": "double click recentres without a layout change"
+    },
+    {
+      "id": "KG-10a",
+      "status": "PASS",
+      "detail": "503 keeps previous result; retry recovers"
+    },
+    {
+      "id": "KG-10b",
+      "status": "PASS",
+      "nodes": 2,
+      "edges": 1
+    },
+    {
+      "id": "KG-11",
+      "status": "PASS",
+      "detail": "route change during drag leaves no constraint or heat"
+    },
+    {
+      "id": "KG-12",
+      "status": "PASS",
+      "size": {
+        "width": 457.71875,
+        "height": 521
+      }
+    },
+    {
+      "id": "KG-13",
+      "status": "PASS",
+      "detail": "keyboard list opens entity details"
+    },
+    {
+      "id": "KG-15",
+      "status": "PASS",
+      "settlingTicks": 0,
+      "idleTicks": 0
+    },
+    {
+      "id": "KG-14",
+      "status": "PASS",
+      "detail": "drag remains usable with reduced motion"
+    }
+  ],
+  "pageErrors": [],
+  "expectedConsoleErrorCount": 1
+}

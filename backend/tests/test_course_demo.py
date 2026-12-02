@@ -31,6 +31,7 @@ class CoursePreviewIntegrationTests(unittest.TestCase):
                 sources = client.get("/api/v1/catalog/sources")
                 symptoms = client.get("/api/v1/catalog/entities?kind=symptom")
                 graph = client.get("/api/v1/graph/stats")
+                overview = client.get("/api/v1/graph/overview")
                 mechanisms = client.get("/api/v1/mechanisms")
                 mechanism = client.get("/api/v1/mechanisms/mechanism.coronary_stenosis")
                 manifest = client.get("/api/v1/visual/manifest")
@@ -40,7 +41,7 @@ class CoursePreviewIntegrationTests(unittest.TestCase):
 
         for name, response in (
             ("health", health), ("entities", entities), ("sources", sources),
-            ("symptoms", symptoms), ("graph", graph),
+            ("symptoms", symptoms), ("graph", graph), ("overview", overview),
             ("mechanisms", mechanisms), ("mechanism", mechanism),
             ("manifest", manifest),
             ("retrieval", retrieval), ("explain", explain), ("urgent", urgent),
@@ -53,6 +54,8 @@ class CoursePreviewIntegrationTests(unittest.TestCase):
         self.assertGreaterEqual(len(sources.json()["data"]["items"]), 1)
         self.assertGreaterEqual(len(symptoms.json()["data"]["items"]), 1)
         self.assertGreaterEqual(graph.json()["data"]["entityCount"], 1)
+        self.assertGreaterEqual(len(overview.json()["data"]["nodes"]), 1)
+        self.assertGreaterEqual(len(overview.json()["data"]["edges"]), 1)
         self.assertGreaterEqual(len(mechanisms.json()["data"]["items"]), 1)
         self.assertEqual(mechanism.json()["data"]["scene"]["sceneId"], "scene.coronary_stenosis")
         self.assertEqual(len(manifest.json()["data"]["meshMappings"]), 2)

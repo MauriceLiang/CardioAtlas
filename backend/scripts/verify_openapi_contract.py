@@ -88,6 +88,7 @@ def compare_openapi_contract() -> dict[str, Any]:
         ("/visual/manifest", "get"),
         ("/visual/mesh-education", "get"),
         ("/visual/scenes/{scene_id}", "get"),
+        ("/graph/overview", "get"),
         ("/graph/neighborhood", "get"),
         ("/graph/path", "get"),
         ("/graph/stats", "get"),

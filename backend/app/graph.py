@@ -497,6 +497,41 @@ class GraphRepository:
             )
             return [_public_source_data(record["source"]) for record in records]
 
+    def overview(self, graph_version: str) -> dict[str, Any]:
+        relation_filter = self._relation_is_public_query("relation")
+        entity_filter = "entity.reviewStatus = 'approved' AND " + self._source_is_approved_query("entity")
+        with self._public_session() as session:
+            entity_records = list(session.run(
+                f"MATCH (entity:Entity) WHERE {entity_filter} RETURN entity ORDER BY entity.id"
+            ))
+            relation_records = list(session.run(
+                f"""MATCH (from:Entity)-[relation]->(to:Entity)
+                WHERE {relation_filter}
+                    AND from.reviewStatus = 'approved' AND {self._source_is_approved_query('from')}
+                    AND to.reviewStatus = 'approved' AND {self._source_is_approved_query('to')}
+                RETURN relation, from.id AS fromId, to.id AS toId ORDER BY relation.id""",
+                relation_types=RELATION_TYPES,
+            ))
+        nodes = [self._node_data(record["entity"]) for record in entity_records]
+        edges = [
+            {
+                "id": record["relation"]["id"],
+                "fromId": record["fromId"],
+                "toId": record["toId"],
+                "type": record["relation"].type,
+                "statementId": record["relation"]["statementId"],
+                "sourceIds": record["relation"]["sourceIds"],
+            }
+            for record in relation_records
+        ]
+        source_ids = {source_id for edge in edges for source_id in edge["sourceIds"]}
+        return {
+            "nodes": nodes,
+            "edges": edges,
+            "sources": self._public_sources(source_ids),
+            "graphVersion": graph_version,
+        }
+
     def neighborhood(self, entity_id: str, depth: int, limit: int, graph_version: str) -> dict[str, Any] | None:
         relation_filter = self._relation_is_public_query("relation")
         node_filter = "node.reviewStatus = 'approved' AND " + self._source_is_approved_query("node")

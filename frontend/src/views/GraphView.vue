@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import SourceList from '../components/SourceList.vue'
 import ForceGraphCanvas from '../components/graph/ForceGraphCanvas.vue'
-import { getEntity, getGraphPath, getGraphStats, getNeighborhood, getVisualManifest, listEntities } from '../api/graph'
+import { getEntity, getGraphOverview, getGraphPath, getGraphStats, getNeighborhood, getVisualManifest, listEntities } from '../api/graph'
 import type { Entity, GraphEdge, GraphNode, GraphStats } from '../api/graph'
 import type { GraphResult } from '../lib/graph/graphPhysics'
 import { createQueryGate } from '../lib/graph/queryGate'
@@ -11,7 +11,6 @@ import { createMeshEntityIds } from '../lib/visualTargets.mjs'
 
 const route = useRoute()
 const router = useRouter()
-const defaultGraphEntityId = 'condition.coronary_heart_disease'
 const startId = ref(typeof route.query.entityId === 'string' ? route.query.entityId : '')
 const targetId = ref('')
 const startSearch = ref('')
@@ -29,7 +28,7 @@ const selectedEntity = ref<Entity | null>(null)
 const nodeLoading = ref(false)
 const nodeError = ref('')
 const lifecycleController = new AbortController()
-const queryMode = ref<'neighborhood' | 'path' | null>(null)
+const queryMode = ref<'overview' | 'neighborhood' | 'path' | null>(null)
 let queryController: AbortController | null = null
 let detailController: AbortController | null = null
 const queryGate = createQueryGate()
@@ -121,10 +120,6 @@ const relationCounts = computed(() => {
     .map(([type, count]) => ({ type, label: relationLabel(type), count }))
 })
 
-function entityName(id: string) {
-  return entityOptions.value.find((entity) => entity.id === id)?.zhName || id
-}
-
 function filterStartOptions(query: string) {
   startSearch.value = query
 }
@@ -132,6 +127,22 @@ function filterStartOptions(query: string) {
 function resetStartSearch() {
   startSearch.value = ''
 }
+
+function handleStartChange(value: string | null) {
+  resetStartSearch()
+  if (value) void loadNeighborhood()
+  else void loadOverview()
+}
+
+function handlePathStartChange(value: string | null) {
+  resetStartSearch()
+  if (!value) void loadOverview()
+}
+
+const queryActionLabel = computed(() => {
+  if (loading.value) return '查询中…'
+  return startId.value.trim() ? '查看 2 跳邻域' : '查看完整图谱'
+})
 
 function filterTargetOptions(query: string) {
   targetSearch.value = query
@@ -182,11 +193,9 @@ async function loadEntityOptions(): Promise<boolean> {
 
 async function initializeGraph() {
   error.value = ''
-  const [statsReady, entitiesReady] = await Promise.all([loadStats(), loadEntityOptions()])
-  if (!startId.value && statsReady && entitiesReady && entityOptions.value.some((entity) => entity.id === defaultGraphEntityId)) {
-    startId.value = defaultGraphEntityId
-  }
-  if (startId.value && queryMode.value === null) void loadNeighborhood()
+  await Promise.all([loadStats(), loadEntityOptions()])
+  if (startId.value) void loadNeighborhood()
+  else void loadOverview()
 }
 
 function retry() {
@@ -197,6 +206,10 @@ function retry() {
   }
   if (queryMode.value === 'neighborhood' || startId.value.trim()) {
     void loadNeighborhood()
+    return
+  }
+  if (queryMode.value === 'overview') {
+    void loadOverview()
     return
   }
   void initializeGraph()
@@ -227,6 +240,34 @@ function commitResult(result: GraphResult) {
   }
   if (selectedEdge.value) {
     selectedEdge.value = result.edges.find((edge) => edge.id === selectedEdge.value?.id) ?? null
+  }
+}
+
+async function loadOverview() {
+  queryMode.value = 'overview'
+  loading.value = true
+  error.value = ''
+  const { controller, generation } = beginQuery()
+  if (route.query.entityId) await router.replace({ path: '/graph' })
+  if (!queryGate.isCurrent(generation)) return
+  try {
+    const data = (await getGraphOverview(controller.signal)).data
+    if (!queryGate.isCurrent(generation)) return
+    commitResult({
+      key: `overview:${data.graphVersion}`,
+      nodes: data.nodes,
+      edges: data.edges,
+      centerId: null,
+      mode: 'overview',
+      graphVersion: data.graphVersion,
+    })
+  } catch (cause) {
+    if (cause instanceof DOMException && cause.name === 'AbortError') return
+    if (queryGate.isCurrent(generation)) {
+      error.value = cause instanceof Error ? cause.message : '完整图谱暂不可用'
+    }
+  } finally {
+    if (queryGate.isCurrent(generation)) loading.value = false
   }
 }
 
@@ -366,12 +407,8 @@ watch(() => route.query.entityId, (value) => {
     void loadNeighborhood()
     return
   }
-  queryGate.invalidate()
-  queryController?.abort()
-  renderResult.value = null
-  queryMode.value = null
   clearSelection()
-  error.value = ''
+  void loadOverview()
 })
 
 onBeforeUnmount(() => {
@@ -411,13 +448,13 @@ onBeforeUnmount(() => {
                 clearable
                 :filter-method="filterStartOptions"
                 popper-class="graph-select-popper"
-                @change="resetStartSearch"
+                @change="handleStartChange"
                 @visible-change="handleStartVisible"
               >
                 <el-option v-for="entity in filteredStartOptions" :key="entity.id" :value="entity.id" :label="entity.zhName" :title="`${entity.enName || entity.zhName} · ${entity.id}`" />
               </el-select>
             </label>
-            <button class="primary-button" type="button" :disabled="loading" @click="loadNeighborhood">{{ loading ? '查询中…' : '查看 2 跳邻域' }}</button>
+            <button class="primary-button" type="button" :disabled="loading" @click="startId.trim() ? loadNeighborhood() : loadOverview()">{{ queryActionLabel }}</button>
           </div>
         </div>
 
@@ -426,8 +463,24 @@ onBeforeUnmount(() => {
             <h2 class="graph-section-label">有向路径</h2>
             <span>最多 3 跳</span>
           </div>
-          <p class="graph-path-context">起点：{{ startId ? entityName(startId) : '先选择中心实体' }}</p>
           <div class="graph-input-group graph-input-stacked">
+            <label>
+              <span>起点实体</span>
+              <el-select
+                v-model="startId"
+                class="graph-entity-select"
+                aria-label="起点实体"
+                placeholder="搜索起点实体"
+                filterable
+                clearable
+                :filter-method="filterStartOptions"
+                popper-class="graph-select-popper"
+                @change="handlePathStartChange"
+                @visible-change="handleStartVisible"
+              >
+                <el-option v-for="entity in filteredStartOptions" :key="entity.id" :value="entity.id" :label="entity.zhName" :title="`${entity.enName || entity.zhName} · ${entity.id}`" />
+              </el-select>
+            </label>
             <label>
               <span>终点实体</span>
               <el-select
@@ -452,25 +505,15 @@ onBeforeUnmount(() => {
         <p class="field-note">仅可选择当前模式提供的知识实体。请勿输入个人健康描述、病历或正在发生的症状。</p>
       </section>
 
-      <section class="graph-rail-stats" aria-label="知识图谱统计">
-        <p class="graph-section-label">当前数据</p>
-        <div class="graph-stat-grid">
-          <div><strong>{{ stats?.entityCount ?? '—' }}</strong><span>实体</span></div>
-          <div><strong>{{ stats?.relationCount ?? '—' }}</strong><span>关系</span></div>
-          <div><strong>{{ stats?.sourceCount ?? '—' }}</strong><span>来源</span></div>
-        </div>
-      </section>
-
       <p v-if="error" class="inline-error graph-error" role="alert">
         {{ error }} <button class="text-action" type="button" @click="retry">重试</button>
       </p>
-      <p class="graph-rail-note">箭头表示来源中的关系方向，不代表诊断或必然因果。</p>
     </aside>
 
     <main class="graph-network-panel" aria-label="知识关系网络">
       <header class="graph-network-heading">
         <div>
-          <h2>{{ committedMode === 'path' ? '有向关系路径' : renderResult?.nodes.length ? `${graphNodeLabel(startId)}关系网络` : '关系网络' }}</h2>
+          <h2>{{ committedMode === 'path' ? '有向关系路径' : committedMode === 'overview' ? '完整知识图谱' : renderResult?.nodes.length ? `${graphNodeLabel(startId)}关系网络` : '关系网络' }}</h2>
           <span>{{ loading ? (renderResult ? '正在查询，显示上一次结果…' : '正在查询…') : renderResult?.graphVersion ? `数据版本 ${renderResult.graphVersion}` : '仅显示当前模式可查询的关系' }}</span>
         </div>
         <div v-if="renderResult" class="graph-result-counts">
@@ -490,7 +533,7 @@ onBeforeUnmount(() => {
           @clear-selection="clearSelection"
         />
         <div v-if="(renderResult?.nodes.length ?? 0) === 0" class="graph-empty" data-testid="graph-empty">
-          <strong>{{ loading ? '正在读取图谱关系…' : committedMode ? '当前查询没有可展示的关系' : '选择中心实体查看关系' }}</strong>
+          <strong>{{ loading ? '正在读取图谱关系…' : committedMode === 'overview' ? '当前没有可展示的图谱关系' : committedMode ? '当前查询没有可展示的关系' : '选择中心实体查看关系' }}</strong>
           <p v-if="stats">当前可查询数据包含 {{ stats.entityCount }} 个实体、{{ stats.relationCount }} 条关系。</p>
           <p v-else>正在读取实际图谱统计；连接失败时不会回退到预绘制的示例数据。</p>
         </div>

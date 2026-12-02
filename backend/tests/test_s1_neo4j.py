@@ -95,6 +95,7 @@ class Neo4jSprintOneIntegrationTests(unittest.TestCase):
             draft_mechanism = client.get("/api/v1/mechanisms/mechanism.coronary_stenosis")
             missing_scene = client.get("/api/v1/visual/scenes/scene.coronary_stenosis")
             stats = client.get("/api/v1/graph/stats")
+            overview = client.get("/api/v1/graph/overview")
             draft_entity = client.get("/api/v1/catalog/entities/anatomy.left_coronary_artery")
             draft_graph = client.get(
                 "/api/v1/graph/neighborhood",
@@ -111,6 +112,9 @@ class Neo4jSprintOneIntegrationTests(unittest.TestCase):
         self.assertEqual(draft_mechanism.status_code, 404)
         self.assertEqual(draft_mechanism.json()["error"]["code"], "CONTENT_NOT_APPROVED")
         self.assertEqual(missing_scene.status_code, 404)
+        self.assertEqual(overview.status_code, 200)
+        self.assertEqual(overview.json()["data"]["nodes"], [])
+        self.assertEqual(overview.json()["data"]["edges"], [])
         self.assertEqual(
             {key: stats.json()["data"][key] for key in ("entityCount", "relationCount", "sourceCount")},
             {"entityCount": 0, "relationCount": 0, "sourceCount": 0},

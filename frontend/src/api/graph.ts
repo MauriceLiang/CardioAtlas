@@ -186,6 +186,10 @@ export function getSource(id: string, signal?: AbortSignal) {
   return get<Source>(`/catalog/sources/${encodeURIComponent(id)}`, signal)
 }
 
+export function getGraphOverview(signal?: AbortSignal) {
+  return get<GraphView>('/graph/overview', signal)
+}
+
 export function getNeighborhood(id: string, depth = 2, signal?: AbortSignal) {
   const params = new URLSearchParams({ entity_id: id, depth: String(depth) })
   return get<GraphView>(`/graph/neighborhood?${params}`, signal)

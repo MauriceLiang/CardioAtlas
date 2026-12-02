@@ -97,7 +97,6 @@ function updateLabelVisibility() {
   if (!cy) return
   cy.nodes().removeClass('label-hidden')
   const zoom = cy.zoom()
-  if (zoom < 0.55) return
   const priority = (node: cytoscape.NodeSingular) => {
     if (node.id() === props.result?.centerId || node.id() === props.selectedNodeId || node.id() === hoveredNodeId) return 0
     return Number(node.data('degree') || 0) >= 4 ? 1 : 2
@@ -108,6 +107,17 @@ function updateLabelVisibility() {
     || a.id().localeCompare(b.id()))
   const kept: ReturnType<typeof labelRect>[] = []
   for (const node of ordered) {
+    const rank = priority(node)
+    const degree = Number(node.data('degree') || 0)
+    const hideForZoom = zoom < 0.55
+      ? rank > 0 && degree < 8
+      : zoom < 0.9
+        ? rank > 1
+        : false
+    if (hideForZoom) {
+      node.addClass('label-hidden')
+      continue
+    }
     const rect = labelRect(node)
     if (kept.some((item) => rectsOverlap(item, rect))) node.addClass('label-hidden')
     else kept.push(rect)

@@ -29,6 +29,7 @@ await page.route('**/api/v1/**', async (route) => {
     '/api/v1/health': { status: 'degraded', services: { content: 'awaiting_review' }, versions: {} },
     '/api/v1/visual/manifest': { assetVersion: 'fixture', meshMappings: [], sceneIds: [], license: 'fixture only' },
     '/api/v1/catalog/entities': { items: [], total: 0, page: 1 },
+    '/api/v1/graph/overview': { nodes: [], edges: [], sources: [], graphVersion: 'fixture' },
     '/api/v1/graph/stats': { entityCount: 0, relationCount: 0, sourceCount: 0, graphVersion: 'fixture' },
   }
   return route.fulfill({

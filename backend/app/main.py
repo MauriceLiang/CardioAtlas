@@ -1244,6 +1244,16 @@ def get_graph_neighborhood(
 
 
 @app.get(
+    f"{API_PREFIX}/graph/overview",
+    response_model=SuccessEnvelope[GraphViewData],
+    operation_id="getGraphOverview",
+    responses={503: {"model": FailureEnvelope}},
+)
+def get_graph_overview(request: Request) -> SuccessEnvelope[GraphViewData]:
+    return _success(request, _graph_call(request, lambda repo: repo.overview(load_graph_version())))
+
+
+@app.get(
     f"{API_PREFIX}/graph/path",
     response_model=SuccessEnvelope[GraphPathData],
     operation_id="getGraphPath",

@@ -83,7 +83,7 @@ class SprintZeroTests(unittest.TestCase):
         result = compare_openapi_contract()
         self.assertEqual(result["result"], "PASS")
         self.assertIn("/api/v1/health", result["checkedPaths"])
-        self.assertEqual(result["checkedOperationCount"], 22)
+        self.assertEqual(result["checkedOperationCount"], 23)
         self.assertEqual(result["unimplementedContractPaths"], 0)
 
     def test_actual_model_and_coronary_mappings_match_hash(self):

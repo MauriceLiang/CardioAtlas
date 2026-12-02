@@ -6,7 +6,7 @@ export interface GraphResult {
   nodes: readonly GraphNode[]
   edges: readonly GraphEdge[]
   centerId: string | null
-  mode: 'neighborhood' | 'path'
+  mode: 'neighborhood' | 'path' | 'overview'
   graphVersion?: string
 }
 

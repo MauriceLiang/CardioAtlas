@@ -392,6 +392,25 @@ paths:
           minimum: 1
           maximum: 2
           default: 1
+  /graph/overview:
+    get:
+      tags:
+      - Graph
+      operationId: getGraphOverview
+      summary: Approved full graph for the current course allowlist.
+      responses:
+        '200':
+          description: Valid response with typed data envelope; statuses such as blocked/degraded appear in data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_GetGraphOverview'
+        '503':
+          description: Error 503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
   /graph/path:
     get:
       tags:
@@ -1723,6 +1742,17 @@ components:
       - meta
       additionalProperties: false
     Response_GetGraphNeighborhood:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/GraphView'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+      additionalProperties: false
+    Response_GetGraphOverview:
       type: object
       properties:
         data:

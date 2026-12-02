@@ -1,6 +1,6 @@
 # 机器可读契约（设计阶段）
 
-- `openapi.yaml`：19 个 P0 HTTP API 路径及请求参数、typed envelope、错误响应；**不是实际运行服务**。
+- `openapi.yaml`：20 个 P0 HTTP API 路径及请求参数、typed envelope、错误响应；**不是实际运行服务**。
 - `entity.schema.json`：统一医学概念/结构实体。
 - `relation.schema.json`：有来源、审核状态的 KG 关系。
 - `visual_action.schema.json`：只允许安全的 3D/2D 联动动作。
