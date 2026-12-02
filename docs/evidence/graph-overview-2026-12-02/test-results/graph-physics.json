@@ -1,34 +1,34 @@
 {
   "result": "PASS",
-  "testedAt": "2026-12-02T10:50:43.671Z",
+  "testedAt": "2026-12-02T10:55:48.827Z",
   "baseUrl": "http://127.0.0.1:5174",
   "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
   "network": {
     "nodes": 44,
     "edges": 56,
-    "zoom": 0.8888497811321417
+    "zoom": 0.9358788700809324
   },
   "metrics": {
     "network": {
       "nodes": 44,
       "edges": 56,
-      "zoom": 0.8888497811321417
+      "zoom": 0.9358788700809324
     },
     "drag": {
-      "followP95": 0.83,
+      "followP95": 0.6,
       "alphaTarget": 0.25,
       "draggingId": "condition.coronary_heart_disease"
     },
-    "neighborMoved": 98.26,
+    "neighborMoved": 95.75,
     "frameP95": 50,
     "releaseAlpha": [
-      0.026,
-      0.017,
+      0.0251,
+      0.0164,
       0.0111,
       0.0072,
-      0.0049,
-      0.0032,
-      0.0021,
+      0.0047,
+      0.0031,
+      0.002,
       0.0019
     ],
     "idleTicks": 0,
@@ -43,13 +43,17 @@
     {
       "id": "KG-02",
       "status": "PASS",
-      "followP95": 0.83,
-      "alphaTarget": 0.25
+      "followP95": 0.6,
+      "alphaTarget": 0.25,
+      "cursors": [
+        "grab",
+        "grabbing"
+      ]
     },
     {
       "id": "KG-03",
       "status": "PASS",
-      "neighborMoved": 98.26
+      "neighborMoved": 95.75
     },
     {
       "id": "KG-16",
@@ -62,13 +66,13 @@
       "id": "KG-04",
       "status": "PASS",
       "alphaSamples": [
-        0.026,
-        0.017,
+        0.0251,
+        0.0164,
         0.0111,
         0.0072,
-        0.0049,
-        0.0032,
-        0.0021,
+        0.0047,
+        0.0031,
+        0.002,
         0.0019
       ]
     },
@@ -80,10 +84,10 @@
     {
       "id": "KG-06",
       "status": "PASS",
-      "zoomIn": 1.14,
-      "zoomOut": 0.58,
-      "zoomedFollow": 0.8,
-      "zoomedOutFollow": 0.7
+      "zoomIn": 1.15,
+      "zoomOut": 0.59,
+      "zoomedFollow": 1.16,
+      "zoomedOutFollow": 0.68
     },
     {
       "id": "KG-07",

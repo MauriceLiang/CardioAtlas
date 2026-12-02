@@ -140,6 +140,11 @@ const simulation = createForceSimulation({
   },
 })
 
+function setCursor(value: string) {
+  const container = cy?.container()
+  if (container) container.style.cursor = value
+}
+
 function emitZoom() {
   if (!cy) return
   zoomLevel.value = cy.zoom()
@@ -311,6 +316,7 @@ function clearCanvas() {
   if (!cy) return
   cy.batch(() => cy!.elements().remove())
   simulation.stop()
+  setCursor('')
   previousNodeIds = new Set()
   previousLinkKey = ''
   previousMode = null
@@ -350,6 +356,7 @@ function releaseDragState() {
   if (dragCandidateId) simulation.cancelDrag()
   dragCandidateId = null
   dragMoved = false
+  setCursor('')
 }
 
 function handleResize() {
@@ -398,11 +405,13 @@ function bindEvents() {
     focusNode(event.target.id())
   })
   cy.on('mouseover', 'node', (event) => {
+    setCursor('grab')
     hoveredNodeId = event.target.id()
     hoveredEdgeId = null
     paint()
   })
   cy.on('mouseout', 'node', () => {
+    setCursor('')
     hoveredNodeId = null
     paint()
   })
@@ -416,6 +425,7 @@ function bindEvents() {
     paint()
   })
   cy.on('grab', 'node', (event) => {
+    setCursor('grabbing')
     dragCandidateId = event.target.id()
     dragStartRendered = event.target.renderedPosition()
     dragMoved = false
@@ -435,6 +445,7 @@ function bindEvents() {
     simulation.dragTo(id, position.x, position.y)
   })
   cy.on('free', 'node', (event) => {
+    setCursor('grab')
     const id = event.target.id()
     if (dragCandidateId !== id) return
     if (dragMoved) {

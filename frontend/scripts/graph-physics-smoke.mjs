@@ -63,12 +63,16 @@ async function dragNode(id, dx, dy, steps = 12, sampleFollow = true) {
   const start = await pointFor(id)
   const box = await canvasBox()
   const followErrors = []
+  const cursor = () => page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="graph-canvas"]')).cursor)
   await page.mouse.move(start.x, start.y)
+  const hoverCursor = await cursor()
   await page.mouse.down()
+  let dragCursor = ''
   let pointer = start
   for (let index = 1; index <= steps; index += 1) {
     pointer = { x: start.x + (dx * index) / steps, y: start.y + (dy * index) / steps }
     await page.mouse.move(pointer.x, pointer.y)
+    if (index === 1) dragCursor = await cursor()
     if (sampleFollow) {
       const state = await snapshot()
       const node = state.nodes.find((item) => item.id === id)
@@ -80,7 +84,7 @@ async function dragNode(id, dx, dy, steps = 12, sampleFollow = true) {
   const dragging = await snapshot()
   const draggingNode = dragging.nodes.find((item) => item.id === id)
   await page.mouse.up()
-  return { start, pointer, followErrors, dragging, draggingNode, box }
+  return { start, pointer, followErrors, dragging, draggingNode, box, hoverCursor, dragCursor }
 }
 
 try {
@@ -102,7 +106,9 @@ try {
   const drag = await dragNode(centerId, 126, 56)
   const followP95 = [...drag.followErrors].sort((a, b) => a - b)[Math.floor(drag.followErrors.length * 0.95)] || 0
   assert.ok(followP95 <= 4, `follow error p95 ${followP95}`)
-  checks.push({ id: 'KG-02', status: 'PASS', followP95: +followP95.toFixed(2), alphaTarget: drag.dragging.alphaTarget })
+  assert.equal(drag.hoverCursor, 'grab', `hover cursor ${drag.hoverCursor}`)
+  assert.equal(drag.dragCursor, 'grabbing', `drag cursor ${drag.dragCursor}`)
+  checks.push({ id: 'KG-02', status: 'PASS', followP95: +followP95.toFixed(2), alphaTarget: drag.dragging.alphaTarget, cursors: [drag.hoverCursor, drag.dragCursor] })
   metrics.drag = { followP95: +followP95.toFixed(2), alphaTarget: drag.dragging.alphaTarget, draggingId: drag.dragging.draggingId }
 
   const neighborMid = drag.dragging.nodes.find((item) => item.id === neighborId)

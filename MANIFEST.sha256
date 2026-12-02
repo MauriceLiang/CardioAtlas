@@ -394,7 +394,7 @@ a2940d20b8433847023fd744b66108eda1a795e4c7fc267d23fa1fea74ac6a66  docs/evidence/
 4799e2d2d9622a774df44a082f6f411ee3b4784d971dc39b13ba159c6fda0d47  docs/evidence/graph-force-2026-12-02/screenshots/kg-10-path.png
 0df84f154d3ea03bc6fc91dc7219fbe24350fe7d24cbd38028a9b147e6313f60  docs/evidence/graph-force-2026-12-02/screenshots/kg-mobile.png
 1695f838e6a6655dc5d86e7e43c4a577de9a2f50409ccf5e8afb7d9fa64f8b8d  docs/evidence/graph-force-2026-12-02/test-results/graph-physics.json
-3d0b5c0e354294d8ce87560c89a600daef751ac55ebaaf749a92129bee8a3c63  docs/evidence/graph-overview-2026-12-02/README.md
+75b8d109bfdbcf7059ad9097ad9f400ff285a1260d4263ca4d4e64d52397773c  docs/evidence/graph-overview-2026-12-02/README.md
 f5dd3caa1462e892355d75eb16ad9ba74e60859a947ca851f7f3862e9afd0a52  docs/evidence/graph-overview-2026-12-02/full-graph-desktop.png
 281ac274a6d9e49655cf9b81ffba1f59661b4c2e338534463d0d2c4a8f0f5b29  docs/evidence/graph-overview-2026-12-02/full-graph-desktop2.png
 d86c843d7880ddf5a4a22923b4dde651b5759236db98e28fd1e45b5f7ecadbc9  docs/evidence/graph-overview-2026-12-02/full-graph-mobile.png
@@ -419,10 +419,10 @@ be298b268fbb409fe17871dd5f61633a44375fc9e8963cc4c07255e66f152031  docs/evidence/
 05e84eebc349f6664a92eb49b7aefb4bfa9ce690c3a1d46a9eb0490e28992ff2  docs/evidence/graph-overview-2026-12-02/regression/ui-journey/07-assistant-evidence.png
 e4193f069d14f651b0de464c08fe2e1cb0dcb23b76b2fbff437e7532abdabc3e  docs/evidence/graph-overview-2026-12-02/regression/ui-journey/08-urgent-safety.png
 142656c90bb3da9259bc53921ab8d92238860ca052b6321aa016d791f9e34052  docs/evidence/graph-overview-2026-12-02/regression/video/page@fe72744a1f50cb863bef0ee1d9760fda.webm
-190e4e354ef801dcabcad777630fa0e8f3dca933311cd91d0b02e87a275071de  docs/evidence/graph-overview-2026-12-02/screenshots/kg-01-initial.png
-86b4537dc476947f2aae24d2b040436bf05acc9af5fa79952e2845c3b3af55d6  docs/evidence/graph-overview-2026-12-02/screenshots/kg-04-after-release.png
-13f4fd658c7b38d0313c06503ebef41a34c46a3267884dedd3bc544b2bf8865c  docs/evidence/graph-overview-2026-12-02/screenshots/kg-10-path.png
-f154ebf822da5c1bc6ec3fb5853f322c1e53185e3058421938fcaa0613e146da  docs/evidence/graph-overview-2026-12-02/test-results/graph-physics.json
+95bd7a292f908fb77a5a8ccfaed14232e7b2662e9f1cd61bf08c280a143cbfc8  docs/evidence/graph-overview-2026-12-02/screenshots/kg-01-initial.png
+1cedd3ee64c5cd0a56ced6f09525de73f2d9fcfa4fbc3120b904b38ab54fc034  docs/evidence/graph-overview-2026-12-02/screenshots/kg-04-after-release.png
+c098df0798cea200a741605fc5b3d31ef95ee3a1b29e013dedb7b51d9f9df653  docs/evidence/graph-overview-2026-12-02/screenshots/kg-10-path.png
+5c63e0527606f70accdca60d69ab94fade81db1f910dc3c6b39f95b841960291  docs/evidence/graph-overview-2026-12-02/test-results/graph-physics.json
 c4a6337f0f743b6dd66d29e16405a381bf851320d5d815e93a2d5f333f167f6f  docs/evidence/heart-model-acceptance-2026-11-16.png
 9e7d9f58887dbbd66d9bad3aa50115d950d7d1ad58abfabee7ffaf420913cd92  docs/evidence/heart-model-full-view-2026-11-16.png
 83ba9bce99fe1b439999c9a2677c9fbec2efc7961d25631e85e735600279850f  docs/evidence/heart_model_reaudit_2026-11-16.md
@@ -483,7 +483,7 @@ d9f318747a126ce2247661af67852b185def7789492eabfad7bba322be087c33  frontend/.nvmr
 cf23468a0849d0bd1a469c1d495d11ced7049d4f728422740e39876686f10841  frontend/scripts/course-demo-browser-smoke.mjs
 039b8eb866e567bd04412618d311824586be755e0db3722996f5a2809fba8c86  frontend/scripts/course-demo-journey.mjs
 0c1622c993a0d0bce4e52911cd435c48721fee1e5d691637a43ebf41a2d0deed  frontend/scripts/g0-browser-smoke.mjs
-ff91eec615b6a2bdd68febb686efccf268be77e753e9f48cfaaa8946a32edd01  frontend/scripts/graph-physics-smoke.mjs
+75199b5e2c522157e69b1ea1a6ad1a189f1758c0a7b9fce2825a1e215d3392f1  frontend/scripts/graph-physics-smoke.mjs
 6d230173fbc1d18f0b04f778ed93d755edc7de65c43a41474ad22ad5ab1508a8  frontend/scripts/heart-flow-smoke.mjs
 296e004509aad352c6642ff4e6b8e49155e3db71f8d6458faad14325eec6dad7  frontend/scripts/s1-browser-smoke.mjs
 95cb59db499f5a94b1920a13aafe08fd87b297dfa3de278cda8dac58e057ae5f  frontend/scripts/s2-browser-smoke.mjs
@@ -497,7 +497,7 @@ b0fa2c98b824ad6c9c438e43f759a372a41346f3cc7dfd717f86fb842715b176  frontend/src/a
 7b673c23a556e7ebedfc3f00100c0f92b93afd666ff1e6efc8008e2a8476ec81  frontend/src/api/types.ts
 74c6d60d567aa056bf9506bec6adeae85ab1e91d43ef4b943109ea3ccb5bdf6e  frontend/src/components/assistant/ChatSubgraph.vue
 a417d391917f1679ee68eac201a1e0faff68770a5ddd93af4cbfc9d9aceac7b0  frontend/src/components/atlas/EntityGraphDrawer.vue
-8679651428dd5c6c83a9416b7b5e0195130bdba1d9b6aa9174e143ae4d79296a  frontend/src/components/graph/ForceGraphCanvas.vue
+e49b4605f9e62a9e29de8dfe9eaaa095d630ca28315ac006a2c5e2f6f2451ba4  frontend/src/components/graph/ForceGraphCanvas.vue
 719f661c81f76bc65ad02c613b3549d26ee40e80bf9b6b67cedea6c1c63b2042  frontend/src/composables/useForceSimulation.ts
 a602f25fe05071ec2af3b761d709229a0ca504bcdfeea64f52eea55aaf4f9ada  frontend/src/features/heart3d/HeartCanvas.vue
 ecf479f1a35be15a9e19c8dcaf75620a94eec68d456513b8625c4564b232435b  frontend/src/features/heart3d/HeartFlowDemo.vue
