@@ -1,0 +1,54 @@
+{
+  "result": "PASS",
+  "fixtureOnly": true,
+  "checkedAt": "2026-12-02T08:41:42.080Z",
+  "baseUrl": "http://127.0.0.1:5174",
+  "topLevelNavigation": [
+    "心脏探索",
+    "血流演示",
+    "医学百科",
+    "知识图谱",
+    "智能问答"
+  ],
+  "atlasSections": [
+    "知识目录",
+    "症状学习",
+    "专题讲解"
+  ],
+  "flowState": {
+    "mode": "coronary",
+    "phase": "coronary-arterial-supply",
+    "invalidFallbackPhase": "systemic-venous-return"
+  },
+  "legacyRoutes": [
+    "/symptoms?symptomId=symptom.demo",
+    "/present?topicId=topic.demo&audience=professional",
+    "/mechanism?step=3",
+    "/mechanism?mode=coronary&phase=coronary-arterial-supply&sceneId=scene.demo",
+    "/explore?mode=reference&demo=coronary_stenosis&sceneId=scene.demo"
+  ],
+  "mobileWidths": {
+    "atlas": {
+      "viewport": 390,
+      "document": 390
+    },
+    "flow": {
+      "viewport": 390,
+      "document": 390
+    }
+  },
+  "mobileFlowOrder": {
+    "navigation": 1,
+    "viewer": 2
+  },
+  "pageErrors": [],
+  "unexpectedResponses": [],
+  "screenshots": [
+    "workspace-home-desktop.png",
+    "workspace-atlas-desktop.png",
+    "workspace-flow-desktop.png",
+    "workspace-flow-normalized.png",
+    "workspace-atlas-mobile.png",
+    "workspace-flow-mobile.png"
+  ]
+}

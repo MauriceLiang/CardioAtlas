@@ -55,7 +55,7 @@ python3 scripts/start-course-demo.py
 | 心脏探索 | `/explore` | 静态解剖浏览、网格定位与结构详情 |
 | 血流演示 | `/flow?mode=whole\|coronary&phase=...` | 沿 HRA 参考模型查看全心或冠脉路径及原理讲解；阶段必须来自流动 manifest |
 | 医学百科 | `/atlas` | 知识目录；疾病条目的常见表现与相关疾病主题内嵌在详情中，关系图以右侧抽屉展示 |
-| 知识图谱 | `/graph` | 浏览实体、关系和证据 |
+| 知识图谱 | `/graph` | 实时力导向网络：圆形节点、拖动牵引与回弹、缩放平移，浏览实体、关系和证据 |
 | 智能问答 | `/assistant` | 查询教学资料、查看证据与安全拦截 |
 
 旧路由保留兼容：`/symptoms?symptomId=...` → `/atlas?entityId=...`、`/present` → `/atlas`、`/mechanism` → `/flow`；`/mechanism` 上明确有效的模式/阶段按 manifest 校验后保留。`/explore?mode=reference&demo=heart_flow` 及旧冠脉演示值统一转到 `/flow?mode=whole`。废弃的 `sceneId`、`mechanismId`、`step` 不恢复为不存在的仿真状态。`/circulation` 与 `/quiz` 仍属 P1。**不能为了页面数量复刻后台管理界面。**

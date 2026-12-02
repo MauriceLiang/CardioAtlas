@@ -15,6 +15,7 @@
     "test:assistant-chat": "node scripts/assistant-conversation-ux-smoke.mjs",
     "test:g0": "node scripts/g0-browser-smoke.mjs",
     "test:heart-flow": "node scripts/heart-flow-smoke.mjs",
+    "test:graph-physics": "node scripts/graph-physics-smoke.mjs",
     "test:s2": "node scripts/s2-browser-smoke.mjs",
     "test:coronary-flow": "npm run test:heart-flow",
     "test:cfd-flow": "npm run test:heart-flow",
@@ -28,6 +29,7 @@
     "@element-plus/icons-vue": "2.3.2",
     "@lucide/vue": "1.72.0",
     "cytoscape": "3.34.0",
+    "d3-force": "3.0.1",
     "element-plus": "2.14.5",
     "pinia": "3.0.4",
     "three": "0.180.0",
@@ -35,6 +37,7 @@
     "vue-router": "4.6.4"
   },
   "devDependencies": {
+    "@types/d3-force": "3.0.10",
     "@types/three": "0.169.0",
     "@vitejs/plugin-vue": "6.0.10",
     "playwright": "1.64.1",

@@ -1323,21 +1323,16 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .graph-result-counts { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
   .graph-result-counts span { display: flex; align-items: baseline; gap: 4px; color: var(--ca-ink-2); font-size: 10px; }
   .graph-result-counts strong { color: var(--ca-ink); font: 12px var(--ca-font-mono); font-variant-numeric: tabular-nums; }
-  .graph-network-panel .graph-workspace { min-height: 0; height: 100%; margin: 0; overflow: hidden; border-color: var(--ca-line); border-radius: 12px; background: radial-gradient(ellipse at center, #131a25, var(--ca-bg) 72%); }
+  .graph-network-panel .graph-workspace { min-height: 0; height: 100%; margin: 0; overflow: hidden; border-color: var(--ca-line); border-radius: 12px; background: var(--ca-bg-2); }
+  .force-graph-canvas { position: absolute; inset: 0; }
   .graph-network-panel .cytoscape-canvas { min-height: 0; }
   .graph-canvas-toolbar { position: absolute; z-index: 2; top: 12px; right: 12px; display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--ca-line); border-radius: 9px; background: rgb(23 31 42 / 92%); backdrop-filter: blur(6px); }
-  .graph-layout-switch { display: flex; gap: 2px; }
-  .graph-layout-switch button,
   .graph-tool-button,
   .graph-fit-button { min-width: 28px; min-height: 28px; padding: 0 6px; border: 0; border-radius: 6px; color: var(--ca-ink-2); background: transparent; font: 11px var(--ca-font-ui); cursor: pointer; }
-  .graph-layout-switch button.is-active { color: var(--ca-ink); background: var(--ca-surface-hover); }
-  .graph-layout-switch button:hover,
   .graph-tool-button:hover,
   .graph-fit-button:hover { color: var(--ca-ink); background: var(--ca-surface-hover); }
-  .graph-layout-switch button:focus-visible,
   .graph-tool-button:focus-visible,
   .graph-fit-button:focus-visible { outline: 2px solid var(--ca-focus); outline-offset: 1px; }
-  .graph-toolbar-divider { width: 1px; height: 18px; background: var(--ca-line); }
   .graph-zoom-value { min-width: 38px; color: var(--ca-ink-3); font: 10px var(--ca-font-mono); font-variant-numeric: tabular-nums; text-align: center; }
   .graph-overview > p:last-child { margin: 0; color: var(--ca-ink-2); font-size: 11px; line-height: 1.7; }
   .graph-summary-counts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 11px 0 13px; padding: 11px 0; border-top: 1px solid var(--ca-line); border-bottom: 1px solid var(--ca-line); }
@@ -1351,13 +1346,13 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .graph-relation-legend-list li { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 5px 0; border-top: 1px solid var(--ca-line); color: var(--ca-ink-2); font-size: 11px; }
   .graph-kind-legend li:first-child,
   .graph-relation-legend-list li:first-child { border-top: 0; }
-  .graph-kind-legend i { width: 10px; height: 10px; flex: 0 0 auto; border: 1.5px solid var(--ca-line-strong); border-radius: 3px; }
-  .graph-kind-legend .kind-condition { border-color: var(--ca-graph-condition); }
-  .graph-kind-legend .kind-mechanism { border-color: var(--ca-graph-mechanism); }
-  .graph-kind-legend .kind-symptom { border-color: var(--ca-graph-symptom); }
-  .graph-kind-legend .kind-anatomy { border-color: var(--ca-graph-anatomy); }
-  .graph-kind-legend .kind-risk_factor { border-color: var(--ca-graph-risk); }
-  .graph-kind-legend .kind-treatment { border-color: var(--ca-graph-treatment); }
+  .graph-kind-legend i { width: 10px; height: 10px; flex: 0 0 auto; border: 0; border-radius: 50%; background: var(--ca-ink-3); }
+  .graph-kind-legend .kind-condition { background: var(--ca-graph-condition); }
+  .graph-kind-legend .kind-mechanism { background: var(--ca-graph-mechanism); }
+  .graph-kind-legend .kind-symptom { background: var(--ca-graph-symptom); }
+  .graph-kind-legend .kind-anatomy { background: var(--ca-graph-anatomy); }
+  .graph-kind-legend .kind-risk_factor { background: var(--ca-graph-risk); }
+  .graph-kind-legend .kind-treatment { background: var(--ca-graph-treatment); }
   .graph-kind-legend small,
   .graph-relation-legend-list small { margin-left: auto; color: var(--ca-ink-3); font: 10px var(--ca-font-mono); font-variant-numeric: tabular-nums; }
   .graph-relation-rail > .graph-relation-note { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--ca-line); }
