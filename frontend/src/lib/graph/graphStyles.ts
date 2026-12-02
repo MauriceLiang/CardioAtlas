@@ -96,6 +96,14 @@ export function buildGraphStyle(palette: GraphPalette): cytoscape.StylesheetStyl
       style: { 'text-opacity': 0.2 },
     },
     {
+      selector: 'node:active',
+      style: { 'overlay-opacity': 0, 'overlay-padding': 0, 'overlay-color': 'transparent' },
+    },
+    {
+      selector: 'edge:active',
+      style: { 'overlay-opacity': 0, 'overlay-padding': 0, 'overlay-color': 'transparent' },
+    },
+    {
       selector: 'node.label-hidden',
       style: { 'text-opacity': 0 },
     },

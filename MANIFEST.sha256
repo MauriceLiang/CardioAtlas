@@ -339,11 +339,13 @@ ebd4d0b4a9d2e39ff4cfbfbcfad95e1c73f4db1740007ab50fbabd0153c99c83  docs/evidence/
 24b1e0b2a0fee5e92a2b81dff2c5732b2d7edaa88933609316efbd5ab18369b2  docs/evidence/graph-drawer-2026-12-02/ui-journey/08-urgent-safety.png
 f715abdf7942dc5b0408e764f7e9a56eccf2205e2dc7ab174a23b507c9d08f67  docs/evidence/graph-drawer-2026-12-02/verification.md
 2f41c5c73cdf486fb0e9c0da4ef1e4b4d72f252e9554fce9d46df36a8fb9a11b  docs/evidence/graph-drawer-2026-12-02/video/page@2506ff247c7eef77875adce8ac0cdfe2.webm
-8ce0e5047303a05d24ab0d38cc39de6911bf9952a9a64d71c2a0768181574011  docs/evidence/graph-force-2026-12-02/README.md
+3816144bf76e914aa0af10ad3448a08283052a8449af1b3933c213b17a80f6a1  docs/evidence/graph-force-2026-12-02/README.md
 017814a90010d30fae0d3aee8e48662a4340da9bc1a70ecf78ea0fafcd802a66  docs/evidence/graph-force-2026-12-02/after-drag.png
 a316d07e239789cc1c2197de2720a23f686222333d2d5985ff312607b910d646  docs/evidence/graph-force-2026-12-02/after-labels.png
 9f9e3c53fd140287ce91bfea18ccb7a4e77836647fc8a61386c35cba159e1901  docs/evidence/graph-force-2026-12-02/after-labels2.png
 38d3ce54ff3cf5f162b423fdd0d7747e30144695e67c492dc33baf68af604590  docs/evidence/graph-force-2026-12-02/before-drag.png
+84cf276463bc32dee4287569375f621d96b8bb091a34dcce319d1b82b00766d0  docs/evidence/graph-force-2026-12-02/drag-ghost-after.png
+493a744164e7fc61a9e1eb67316acc601d5cb6e40d3b445ac0d61435e827be2b  docs/evidence/graph-force-2026-12-02/drag-ghost.png
 7f244771875a5afc65ef23b5189b874085d757984a9f15c488c248ae7a59fba2  docs/evidence/graph-force-2026-12-02/path-mode.png
 4ee2ad92e9716a8994f0ad97059a5b1a9a0e5cc45f5bdc84cac7c6c81c64cf19  docs/evidence/graph-force-2026-12-02/regression/course-demo-journey.json
 75585e2b7d4c396cf66ced146fc4e5c7c3f7fc86d24312844138172f2fd8cfe1  docs/evidence/graph-force-2026-12-02/regression/screenshots/s7-review-flow-fixture.png
@@ -449,7 +451,7 @@ a602f25fe05071ec2af3b761d709229a0ca504bcdfeea64f52eea55aaf4f9ada  frontend/src/f
 ecf479f1a35be15a9e19c8dcaf75620a94eec68d456513b8625c4564b232435b  frontend/src/features/heart3d/HeartFlowDemo.vue
 85b17b15df6ce169312887b7d98c7f98099a7b3c70125ac949f7dfe36007628d  frontend/src/features/heart3d/modelViewConfig.ts
 52c436c742ef6d2de818e6a57cef94389566cd0312259459f921d80ba99076d5  frontend/src/lib/graph/graphPhysics.ts
-f0888cdfdce50b35f57cae64f7550b4a6e34499d3902e4aa18d02f8567a08afd  frontend/src/lib/graph/graphStyles.ts
+2e49cb3d6db16fd3a78d4afc49fe92a79e6018c89fefad99de333750dabd0f47  frontend/src/lib/graph/graphStyles.ts
 98d0b25b1496c9f61a28f7e0e5d19c90f7a916eb6297b1a0f78e0a3e4e345c6d  frontend/src/lib/graph/queryGate.ts
 3248f0b200f20c3a39c3fcaab4310056d80050a79adfefa1638230500474ed0a  frontend/src/lib/visualTargets.d.mts
 d274729eebd22283798a20a7a3cec5c9d5e68046bda64a22beb1e813a4de8355  frontend/src/lib/visualTargets.mjs
