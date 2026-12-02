@@ -51,6 +51,36 @@ const selectedNodeEdges = computed(() => {
     : []
 })
 
+interface SelectedRelationItem {
+  edge: GraphEdge
+  label: string
+  outgoing: boolean
+}
+
+const relationTypeOrder = ['PART_OF', 'SUPPLIES', 'MAY_CONTRIBUTE_TO', 'MAY_PRESENT_WITH', 'ILLUSTRATED_BY', 'SUPPORTED_BY', 'ABOUT']
+
+const selectedNodeRelationGroups = computed(() => {
+  const selectedId = selectedNode.value?.id
+  if (!selectedId) return []
+  const groups = new Map<string, { type: string; label: string; items: SelectedRelationItem[] }>()
+  for (const edge of selectedNodeEdges.value) {
+    const outgoing = edge.fromId === selectedId
+    const otherId = outgoing ? edge.toId : edge.fromId
+    let group = groups.get(edge.type)
+    if (!group) {
+      group = { type: edge.type, label: relationLabel(edge.type), items: [] }
+      groups.set(edge.type, group)
+    }
+    group.items.push({ edge, label: graphNodeLabel(otherId), outgoing })
+  }
+  return [...groups.values()].sort((left, right) => {
+    const leftIndex = relationTypeOrder.indexOf(left.type)
+    const rightIndex = relationTypeOrder.indexOf(right.type)
+    return (leftIndex === -1 ? relationTypeOrder.length : leftIndex) - (rightIndex === -1 ? relationTypeOrder.length : rightIndex)
+      || right.items.length - left.items.length
+  })
+})
+
 const nodeLabel: Record<GraphNode['kind'], string> = {
   anatomy: '解剖',
   condition: '疾病主题',
@@ -502,38 +532,46 @@ onBeforeUnmount(() => {
           {{ nodeError }} <button class="text-action" type="button" @click="loadNodeDetails(selectedNode!)">重试</button>
         </p>
         <template v-else-if="selectedEntity">
-          <div class="graph-selected-relation">
-            <span class="relation-kind">{{ nodeLabel[selectedEntity.kind] }}</span>
+          <div class="graph-selected-relation graph-entity-detail">
+            <span class="graph-entity-kind" :class="`kind-${selectedEntity.kind}`"><i aria-hidden="true"></i>{{ nodeLabel[selectedEntity.kind] }}</span>
             <strong>{{ selectedEntity.zhName }}</strong>
             <small v-if="selectedEntity.enName" class="graph-entity-en-name">{{ selectedEntity.enName }}</small>
-            <small class="graph-entity-id">{{ selectedEntity.id }}</small>
           </div>
           <p class="graph-node-summary">{{ selectedEntity.summary }}</p>
+          <div class="detail-links">
+            <RouterLink :to="{ path: '/atlas', query: { entityId: selectedEntity.id } }">打开百科详情</RouterLink>
+            <RouterLink v-if="meshEntityIds.has(selectedEntity.id)" :to="{ path: '/explore', query: { entityId: selectedEntity.id } }">在 3D 中定位</RouterLink>
+          </div>
+          <p v-if="!meshEntityIds.has(selectedEntity.id)" class="not-modeled-note graph-model-note">参考模型没有此实体的独立网格映射</p>
+          <details class="technical-reference graph-entity-id">
+            <summary>技术标识</summary>
+            <code>{{ selectedEntity.id }}</code>
+          </details>
           <section class="graph-node-relations" aria-label="当前图谱中的直接关系">
             <header class="graph-node-section-heading">
               <h3>直接关系</h3>
               <span>{{ selectedNodeEdges.length }} 条</span>
             </header>
-            <button
-              v-for="edge in selectedNodeEdges"
-              :key="edge.id"
-              class="graph-node-relation"
-              type="button"
-              :aria-label="`${relationLabel(edge.type)}：${graphNodeLabel(edge.fromId)}到${graphNodeLabel(edge.toId)}，查看来源`"
-              @click="selectEdgeById(edge.id)"
-            >
-              <span class="graph-node-relation-kind">{{ relationLabel(edge.type) }}</span>
-              <span class="graph-node-relation-flow">
-                {{ graphNodeLabel(edge.fromId) }} <span aria-hidden="true">→</span> {{ graphNodeLabel(edge.toId) }}
-              </span>
-            </button>
+            <p class="graph-relation-hint">箭头相对当前实体</p>
+            <div v-for="group in selectedNodeRelationGroups" :key="group.type" class="graph-relation-group">
+              <p class="graph-relation-group-label">{{ group.label }} <span>{{ group.items.length }}</span></p>
+              <ul class="graph-relation-chips">
+                <li v-for="item in group.items" :key="item.edge.id">
+                  <button
+                    class="graph-node-relation"
+                    type="button"
+                    :title="`${graphNodeLabel(item.edge.fromId)} → ${graphNodeLabel(item.edge.toId)}`"
+                    :aria-label="`${relationLabel(item.edge.type)}：${graphNodeLabel(item.edge.fromId)}到${graphNodeLabel(item.edge.toId)}，查看来源`"
+                    @click="selectEdgeById(item.edge.id)"
+                  >
+                    <span class="graph-relation-direction" aria-hidden="true">{{ item.outgoing ? '→' : '←' }}</span>
+                    <span class="graph-node-relation-target">{{ item.label }}</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
             <p v-if="!selectedNodeEdges.length" class="graph-node-relations-empty">当前查询结果中没有与此实体直接相连的关系。</p>
           </section>
-          <div class="detail-links">
-            <RouterLink :to="{ path: '/atlas', query: { entityId: selectedEntity.id } }">打开百科详情</RouterLink>
-            <RouterLink v-if="meshEntityIds.has(selectedEntity.id)" :to="{ path: '/explore', query: { entityId: selectedEntity.id } }">在 3D 中定位</RouterLink>
-            <span v-else class="not-modeled-note">参考模型没有此实体的独立网格映射</span>
-          </div>
           <SourceList :source-ids="selectedEntity.sourceIds" label="查看该实体的来源" />
         </template>
       </template>
