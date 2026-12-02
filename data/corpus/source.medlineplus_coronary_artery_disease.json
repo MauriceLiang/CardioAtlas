@@ -91,6 +91,44 @@
         "risk.age",
         "risk.family_history"
       ]
+    },
+    {
+      "sectionKey": "prevention_diet_activity_weight",
+      "heading": "饮食、活动与体重",
+      "statementIds": [
+        "statement.heart_healthy_diet_is_prevention_step",
+        "statement.regular_activity_is_prevention_step",
+        "statement.healthy_weight_is_prevention_step"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "risk.unhealthy_diet",
+        "risk.physical_inactivity",
+        "risk.obesity"
+      ]
+    },
+    {
+      "sectionKey": "prevention_smoke_alcohol_sleep",
+      "heading": "吸烟、饮酒与睡眠",
+      "statementIds": [
+        "statement.avoid_secondhand_smoke_is_prevention_step",
+        "statement.limiting_alcohol_is_prevention_step",
+        "statement.good_sleep_is_prevention_step"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "risk.smoking"
+      ]
+    },
+    {
+      "sectionKey": "prevention_boundary",
+      "heading": "预防建议的边界",
+      "statementIds": [
+        "statement.lifestyle_prevention_may_help_but_not_guarantee"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease"
+      ]
     }
   ]
 }

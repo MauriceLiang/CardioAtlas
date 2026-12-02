@@ -1,0 +1,194 @@
+{
+  "result": "PASS",
+  "errors": [],
+  "documentCount": 14,
+  "documents": [
+    {
+      "sourceId": "source.aha_heart_attack_warning_signs",
+      "sectionCount": 1,
+      "statementCount": 4,
+      "entityCount": 5,
+      "chunkIds": [
+        "chunk.aha_heart_attack_warning_signs.aha_upper_body_and_associated_signs"
+      ]
+    },
+    {
+      "sourceId": "source.mdpi_jcm_cad_review_2024",
+      "sectionCount": 12,
+      "statementCount": 29,
+      "entityCount": 25,
+      "chunkIds": [
+        "chunk.mdpi_jcm_cad_review_2024.diagnostic_imaging",
+        "chunk.mdpi_jcm_cad_review_2024.acs_revascularization",
+        "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+        "chunk.mdpi_jcm_cad_review_2024.medical_therapy",
+        "chunk.mdpi_jcm_cad_review_2024.devices_and_boundary",
+        "chunk.mdpi_jcm_cad_review_2024.acs_and_ischemia",
+        "chunk.mdpi_jcm_cad_review_2024.acute_coronary_syndrome_definition",
+        "chunk.mdpi_jcm_cad_review_2024.cad_risk_models_common_factors",
+        "chunk.mdpi_jcm_cad_review_2024.chronic_coronary_syndrome_and_stable_angina",
+        "chunk.mdpi_jcm_cad_review_2024.supply_demand_and_inflammation",
+        "chunk.mdpi_jcm_cad_review_2024.coronary_microvascular_dysfunction",
+        "chunk.mdpi_jcm_cad_review_2024.chronic_coronary_syndrome_entity"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_angina",
+      "sectionCount": 6,
+      "statementCount": 13,
+      "entityCount": 14,
+      "chunkIds": [
+        "chunk.medlineplus_angina.angina_types",
+        "chunk.medlineplus_angina.chest_pain_boundary",
+        "chunk.medlineplus_angina.angina_and_blood_flow",
+        "chunk.medlineplus_angina.angina_definition_and_cad_link",
+        "chunk.medlineplus_angina.angina_type_distinctions",
+        "chunk.medlineplus_angina.variant_angina"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_cardiac_rehabilitation",
+      "sectionCount": 4,
+      "statementCount": 8,
+      "entityCount": 9,
+      "chunkIds": [
+        "chunk.medlineplus_cardiac_rehabilitation.rehab_program",
+        "chunk.medlineplus_cardiac_rehabilitation.cardiac_rehab_risk_factor_education",
+        "chunk.medlineplus_cardiac_rehabilitation.treatment_cardiac_rehabilitation",
+        "chunk.medlineplus_cardiac_rehabilitation.rehab_team_plan"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "sectionCount": 8,
+      "statementCount": 27,
+      "entityCount": 19,
+      "chunkIds": [
+        "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+        "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+        "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+        "chunk.medlineplus_coronary_artery_disease.unusual_fatigue",
+        "chunk.medlineplus_coronary_artery_disease.cad_risk_factor_associations",
+        "chunk.medlineplus_coronary_artery_disease.prevention_diet_activity_weight",
+        "chunk.medlineplus_coronary_artery_disease.prevention_smoke_alcohol_sleep",
+        "chunk.medlineplus_coronary_artery_disease.prevention_boundary"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_heart_attack",
+      "sectionCount": 9,
+      "statementCount": 22,
+      "entityCount": 24,
+      "chunkIds": [
+        "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+        "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+        "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+        "chunk.medlineplus_heart_attack.additional_symptoms",
+        "chunk.medlineplus_heart_attack.heart_attack_treatment",
+        "chunk.medlineplus_heart_attack.symptom_variation",
+        "chunk.medlineplus_heart_attack.medlineplus_arm_and_shoulder_discomfort",
+        "chunk.medlineplus_heart_attack.myocardial_infarction_definition",
+        "chunk.medlineplus_heart_attack.myocardial_infarction_symptom_range"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_causes",
+      "sectionCount": 6,
+      "statementCount": 14,
+      "entityCount": 16,
+      "chunkIds": [
+        "chunk.nhlbi_chd_causes.risk_factors",
+        "chunk.nhlbi_chd_causes.chd_prevention_and_vessel_health",
+        "chunk.nhlbi_chd_causes.coronary_vessel_function_and_spasm",
+        "chunk.nhlbi_chd_causes.plaque_calcium_and_clots",
+        "chunk.nhlbi_chd_causes.vessel_function_and_spasm",
+        "chunk.nhlbi_chd_causes.coronary_microvascular_disease"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_diagnosis",
+      "sectionCount": 1,
+      "statementCount": 4,
+      "entityCount": 3,
+      "chunkIds": [
+        "chunk.nhlbi_chd_diagnosis.heart_tests"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_living_with",
+      "sectionCount": 6,
+      "statementCount": 11,
+      "entityCount": 5,
+      "chunkIds": [
+        "chunk.nhlbi_chd_living_with.rehab_and_follow_up",
+        "chunk.nhlbi_chd_living_with.lifestyle_management",
+        "chunk.nhlbi_chd_living_with.referral_cardiac_rehab_may_be_recommended_by_provider",
+        "chunk.nhlbi_chd_living_with.smoking_cessation_and_mental_health",
+        "chunk.nhlbi_chd_living_with.follow_up_and_medication_safety",
+        "chunk.nhlbi_chd_living_with.cardiac_rehab_quality_of_life"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_symptoms",
+      "sectionCount": 4,
+      "statementCount": 9,
+      "entityCount": 8,
+      "chunkIds": [
+        "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+        "chunk.nhlbi_chd_symptoms.silent_chd",
+        "chunk.nhlbi_chd_symptoms.nhlbi_abdominal_and_indigestion_signals",
+        "chunk.nhlbi_chd_symptoms.silent_and_exertional_ischemia"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_treatment",
+      "sectionCount": 7,
+      "statementCount": 20,
+      "entityCount": 7,
+      "chunkIds": [
+        "chunk.nhlbi_chd_treatment.treatment_overview",
+        "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+        "chunk.nhlbi_chd_treatment.procedures",
+        "chunk.nhlbi_chd_treatment.medicines_overview",
+        "chunk.nhlbi_chd_treatment.treatment_cabg",
+        "chunk.nhlbi_chd_treatment.treatment_medicines_overview",
+        "chunk.nhlbi_chd_treatment.treatment_pci"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_heart_anatomy",
+      "sectionCount": 1,
+      "statementCount": 2,
+      "entityCount": 3,
+      "chunkIds": [
+        "chunk.nhlbi_heart_anatomy.heart_wall_layers"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_heart_beats",
+      "sectionCount": 1,
+      "statementCount": 5,
+      "entityCount": 4,
+      "chunkIds": [
+        "chunk.nhlbi_heart_beats.cardiac_conduction"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_heart_blood_flow",
+      "sectionCount": 3,
+      "statementCount": 11,
+      "entityCount": 12,
+      "chunkIds": [
+        "chunk.nhlbi_heart_blood_flow.heart_valves",
+        "chunk.nhlbi_heart_blood_flow.great_vessels",
+        "chunk.nhlbi_heart_blood_flow.coronary_veins"
+      ]
+    }
+  ],
+  "existingChunkCount": 85,
+  "reviewStatusCounts": {
+    "draft": 303
+  },
+  "reviewStatusMutationAllowed": false,
+  "note": "本校验只检查结构与来源链；语料保持 draft，不代表医学审核或临床批准。"
+}

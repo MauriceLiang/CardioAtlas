@@ -22,7 +22,7 @@ class SprintOneSeedValidationTests(unittest.TestCase):
         manifest = load_course_manifest(project_root)
         self.assertEqual(
             (len(data["sources"]), len(data["statements"]), len(data["entities"]), len(data["relations"])),
-            (len(manifest["sourceIds"]), 183, 81, 99),
+            (len(manifest["sourceIds"]), 198, 81, 99),
         )
         statuses = {
             item.reviewStatus.value

@@ -1,0 +1,80 @@
+{
+  "id": "topic.cardiac_rehabilitation",
+  "revision": "0.1",
+  "reviewStatus": "draft",
+  "title": "心脏康复：目标与组成",
+  "purpose": "了解心脏康复的监督方式、组成、可能获益和转介边界。",
+  "steps": [
+    {
+      "id": "what-is",
+      "factIds": [
+        "statement.cardiac_rehabilitation_is_supervised_program"
+      ],
+      "professionalText": "心脏康复是医疗监督下的项目，面向心肌梗死、PCI 或 CABG 后、心绞痛或心力衰竭等人群。",
+      "patientText": "心脏康复是在医疗监督下帮助心脏病患者恢复的项目。",
+      "sourceIds": [
+        "source.medlineplus_cardiac_rehabilitation"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "treatment.cardiac_rehabilitation"
+      }
+    },
+    {
+      "id": "components",
+      "factIds": [
+        "statement.cardiac_rehabilitation_includes_exercise_education_counseling",
+        "statement.cardiac_rehab_team_plan_includes_exercise_education_stress_counseling"
+      ],
+      "professionalText": "心脏康复通常包括运动训练、心脏健康教育、风险因素管理和压力咨询，并由专业团队制定计划。",
+      "patientText": "心脏康复通常包含运动、健康教育和压力管理。",
+      "sourceIds": [
+        "source.medlineplus_cardiac_rehabilitation"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "treatment.cardiac_rehabilitation"
+      }
+    },
+    {
+      "id": "benefits",
+      "factIds": [
+        "statement.cardiac_rehabilitation_may_reduce_hospitalization_and_death_risk",
+        "statement.cardiac_rehab_may_improve_quality_of_life",
+        "statement.cardiac_rehab_aims_to_restore_active_life_and_lower_future_risk"
+      ],
+      "professionalText": "研究显示心脏康复与降低住院和死亡风险相关，并可能改善生活质量、帮助恢复活动；这是群体信息，不是个人预后预测。",
+      "patientText": "心脏康复可能帮助恢复活动、改善生活质量，并降低未来心脏问题的风险。",
+      "sourceIds": [
+        "source.nhlbi_chd_living_with",
+        "source.medlineplus_cardiac_rehabilitation"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "treatment.cardiac_rehabilitation"
+      }
+    },
+    {
+      "id": "boundary",
+      "factIds": [
+        "statement.cardiac_rehab_may_be_recommended_by_provider",
+        "statement.professional_review_does_not_replace_individual_assessment"
+      ],
+      "professionalText": "医疗专业人员可能建议转介心脏康复；是否适合、具体计划和强度需要个体化评估。",
+      "patientText": "是否参加心脏康复、具体怎么安排，应由医疗团队评估。",
+      "sourceIds": [
+        "source.nhlbi_chd_living_with",
+        "source.mdpi_jcm_cad_review_2024"
+      ],
+      "visualAction": {
+        "type": "none",
+        "targetId": "treatment.cardiac_rehabilitation"
+      }
+    }
+  ],
+  "teachBackQuestions": [
+    "心脏康复通常包含哪些内容？",
+    "为什么心脏康复计划需要个体化评估？"
+  ],
+  "disclaimer": "课程教学演示内容，依据公开机构资料整理；用于一般知识学习和软件交互展示，不用于个人诊断、分诊或治疗决策。"
+}

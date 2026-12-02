@@ -1,0 +1,400 @@
+{
+  "result": "PASS",
+  "mode": "write",
+  "documents": [
+    {
+      "sourceId": "source.aha_heart_attack_warning_signs",
+      "sectionCount": 1,
+      "candidateCount": 1,
+      "candidateIds": [
+        "chunk.aha_heart_attack_warning_signs.aha_upper_body_and_associated_signs"
+      ]
+    },
+    {
+      "sourceId": "source.mdpi_jcm_cad_review_2024",
+      "sectionCount": 12,
+      "candidateCount": 12,
+      "candidateIds": [
+        "chunk.mdpi_jcm_cad_review_2024.diagnostic_imaging",
+        "chunk.mdpi_jcm_cad_review_2024.acs_revascularization",
+        "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+        "chunk.mdpi_jcm_cad_review_2024.medical_therapy",
+        "chunk.mdpi_jcm_cad_review_2024.devices_and_boundary",
+        "chunk.mdpi_jcm_cad_review_2024.acs_and_ischemia",
+        "chunk.mdpi_jcm_cad_review_2024.acute_coronary_syndrome_definition",
+        "chunk.mdpi_jcm_cad_review_2024.cad_risk_models_common_factors",
+        "chunk.mdpi_jcm_cad_review_2024.chronic_coronary_syndrome_and_stable_angina",
+        "chunk.mdpi_jcm_cad_review_2024.supply_demand_and_inflammation",
+        "chunk.mdpi_jcm_cad_review_2024.coronary_microvascular_dysfunction",
+        "chunk.mdpi_jcm_cad_review_2024.chronic_coronary_syndrome_entity"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_angina",
+      "sectionCount": 6,
+      "candidateCount": 6,
+      "candidateIds": [
+        "chunk.medlineplus_angina.angina_types",
+        "chunk.medlineplus_angina.chest_pain_boundary",
+        "chunk.medlineplus_angina.angina_and_blood_flow",
+        "chunk.medlineplus_angina.angina_definition_and_cad_link",
+        "chunk.medlineplus_angina.angina_type_distinctions",
+        "chunk.medlineplus_angina.variant_angina"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_cardiac_rehabilitation",
+      "sectionCount": 4,
+      "candidateCount": 4,
+      "candidateIds": [
+        "chunk.medlineplus_cardiac_rehabilitation.rehab_program",
+        "chunk.medlineplus_cardiac_rehabilitation.cardiac_rehab_risk_factor_education",
+        "chunk.medlineplus_cardiac_rehabilitation.treatment_cardiac_rehabilitation",
+        "chunk.medlineplus_cardiac_rehabilitation.rehab_team_plan"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "sectionCount": 8,
+      "candidateCount": 8,
+      "candidateIds": [
+        "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+        "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+        "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+        "chunk.medlineplus_coronary_artery_disease.unusual_fatigue",
+        "chunk.medlineplus_coronary_artery_disease.cad_risk_factor_associations",
+        "chunk.medlineplus_coronary_artery_disease.prevention_diet_activity_weight",
+        "chunk.medlineplus_coronary_artery_disease.prevention_smoke_alcohol_sleep",
+        "chunk.medlineplus_coronary_artery_disease.prevention_boundary"
+      ]
+    },
+    {
+      "sourceId": "source.medlineplus_heart_attack",
+      "sectionCount": 9,
+      "candidateCount": 9,
+      "candidateIds": [
+        "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+        "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+        "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+        "chunk.medlineplus_heart_attack.additional_symptoms",
+        "chunk.medlineplus_heart_attack.heart_attack_treatment",
+        "chunk.medlineplus_heart_attack.symptom_variation",
+        "chunk.medlineplus_heart_attack.medlineplus_arm_and_shoulder_discomfort",
+        "chunk.medlineplus_heart_attack.myocardial_infarction_definition",
+        "chunk.medlineplus_heart_attack.myocardial_infarction_symptom_range"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_causes",
+      "sectionCount": 6,
+      "candidateCount": 6,
+      "candidateIds": [
+        "chunk.nhlbi_chd_causes.risk_factors",
+        "chunk.nhlbi_chd_causes.chd_prevention_and_vessel_health",
+        "chunk.nhlbi_chd_causes.coronary_vessel_function_and_spasm",
+        "chunk.nhlbi_chd_causes.plaque_calcium_and_clots",
+        "chunk.nhlbi_chd_causes.vessel_function_and_spasm",
+        "chunk.nhlbi_chd_causes.coronary_microvascular_disease"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_diagnosis",
+      "sectionCount": 1,
+      "candidateCount": 1,
+      "candidateIds": [
+        "chunk.nhlbi_chd_diagnosis.heart_tests"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_living_with",
+      "sectionCount": 6,
+      "candidateCount": 6,
+      "candidateIds": [
+        "chunk.nhlbi_chd_living_with.rehab_and_follow_up",
+        "chunk.nhlbi_chd_living_with.lifestyle_management",
+        "chunk.nhlbi_chd_living_with.referral_cardiac_rehab_may_be_recommended_by_provider",
+        "chunk.nhlbi_chd_living_with.smoking_cessation_and_mental_health",
+        "chunk.nhlbi_chd_living_with.follow_up_and_medication_safety",
+        "chunk.nhlbi_chd_living_with.cardiac_rehab_quality_of_life"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_symptoms",
+      "sectionCount": 4,
+      "candidateCount": 4,
+      "candidateIds": [
+        "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+        "chunk.nhlbi_chd_symptoms.silent_chd",
+        "chunk.nhlbi_chd_symptoms.nhlbi_abdominal_and_indigestion_signals",
+        "chunk.nhlbi_chd_symptoms.silent_and_exertional_ischemia"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_chd_treatment",
+      "sectionCount": 7,
+      "candidateCount": 7,
+      "candidateIds": [
+        "chunk.nhlbi_chd_treatment.treatment_overview",
+        "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+        "chunk.nhlbi_chd_treatment.procedures",
+        "chunk.nhlbi_chd_treatment.medicines_overview",
+        "chunk.nhlbi_chd_treatment.treatment_cabg",
+        "chunk.nhlbi_chd_treatment.treatment_medicines_overview",
+        "chunk.nhlbi_chd_treatment.treatment_pci"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_heart_anatomy",
+      "sectionCount": 1,
+      "candidateCount": 1,
+      "candidateIds": [
+        "chunk.nhlbi_heart_anatomy.heart_wall_layers"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_heart_beats",
+      "sectionCount": 1,
+      "candidateCount": 1,
+      "candidateIds": [
+        "chunk.nhlbi_heart_beats.cardiac_conduction"
+      ]
+    },
+    {
+      "sourceId": "source.nhlbi_heart_blood_flow",
+      "sectionCount": 3,
+      "candidateCount": 3,
+      "candidateIds": [
+        "chunk.nhlbi_heart_blood_flow.heart_valves",
+        "chunk.nhlbi_heart_blood_flow.great_vessels",
+        "chunk.nhlbi_heart_blood_flow.coronary_veins"
+      ]
+    }
+  ],
+  "newChunkIds": [
+    "chunk.medlineplus_cardiac_rehabilitation.rehab_team_plan",
+    "chunk.medlineplus_coronary_artery_disease.prevention_boundary",
+    "chunk.medlineplus_coronary_artery_disease.prevention_diet_activity_weight",
+    "chunk.medlineplus_coronary_artery_disease.prevention_smoke_alcohol_sleep",
+    "chunk.nhlbi_chd_living_with.cardiac_rehab_quality_of_life",
+    "chunk.nhlbi_chd_living_with.follow_up_and_medication_safety",
+    "chunk.nhlbi_chd_living_with.smoking_cessation_and_mental_health"
+  ],
+  "newChunks": [
+    {
+      "chunkId": "chunk.medlineplus_cardiac_rehabilitation.rehab_team_plan",
+      "sourceId": "source.medlineplus_cardiac_rehabilitation",
+      "statementIds": [
+        "statement.cardiac_rehab_team_plan_includes_exercise_education_stress_counseling"
+      ],
+      "title": "康复团队计划",
+      "url": "https://medlineplus.gov/cardiacrehabilitation.html",
+      "textZh": "心脏康复通常由专业团队制定计划，包含运动训练、健康教育和压力咨询。",
+      "entityIds": [
+        "treatment.cardiac_rehabilitation",
+        "condition.coronary_heart_disease"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.medlineplus_coronary_artery_disease.prevention_boundary",
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "statementIds": [
+        "statement.lifestyle_prevention_may_help_but_not_guarantee"
+      ],
+      "title": "预防建议的边界",
+      "url": "https://medlineplus.gov/coronaryarterydisease.html",
+      "textZh": "这些生活方式步骤可能有助于降低风险或延缓进展，但不能保证完全避免冠心病。",
+      "entityIds": [
+        "condition.coronary_heart_disease"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.medlineplus_coronary_artery_disease.prevention_diet_activity_weight",
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "statementIds": [
+        "statement.heart_healthy_diet_is_prevention_step",
+        "statement.regular_activity_is_prevention_step",
+        "statement.healthy_weight_is_prevention_step"
+      ],
+      "title": "饮食、活动与体重",
+      "url": "https://medlineplus.gov/coronaryarterydisease.html",
+      "textZh": "选择有益心脏的饮食被列为可能降低冠心病风险或延缓进展的生活方式步骤。\n规律身体活动被列为可能降低冠心病风险的生活方式步骤。\n达到或维持健康体重被列为可能降低风险的生活方式步骤。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "risk.unhealthy_diet",
+        "risk.physical_inactivity",
+        "risk.obesity"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.medlineplus_coronary_artery_disease.prevention_smoke_alcohol_sleep",
+      "sourceId": "source.medlineplus_coronary_artery_disease",
+      "statementIds": [
+        "statement.avoid_secondhand_smoke_is_prevention_step",
+        "statement.limiting_alcohol_is_prevention_step",
+        "statement.good_sleep_is_prevention_step"
+      ],
+      "title": "吸烟、饮酒与睡眠",
+      "url": "https://medlineplus.gov/coronaryarterydisease.html",
+      "textZh": "不吸烟并避免二手烟被列为可能降低风险的生活方式步骤。\n限制饮酒被列入可能降低冠心病风险的生活方式建议。\n获得足够优质睡眠被列入可能降低风险的生活方式建议。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "risk.smoking"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "MedlinePlus（美国国家医学图书馆 NLM/NIH）公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.nhlbi_chd_living_with.cardiac_rehab_quality_of_life",
+      "sourceId": "source.nhlbi_chd_living_with",
+      "statementIds": [
+        "statement.cardiac_rehab_may_improve_quality_of_life"
+      ],
+      "title": "心脏康复与生活质量",
+      "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/living-with",
+      "textZh": "心脏康复可能帮助参与者恢复活动并改善生活质量；具体效果因人而异。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "treatment.cardiac_rehabilitation"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "美国 NIH/NHLBI 公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.nhlbi_chd_living_with.follow_up_and_medication_safety",
+      "sourceId": "source.nhlbi_chd_living_with",
+      "statementIds": [
+        "statement.do_not_change_medicines_without_provider",
+        "statement.tell_provider_about_otc_and_supplements",
+        "statement.contact_provider_for_new_or_worsening_symptoms",
+        "statement.schedule_follow_up_visits_and_blood_tests"
+      ],
+      "title": "随访与用药安全",
+      "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/living-with",
+      "textZh": "不要自行改变药物剂量或漏服，除非医疗团队明确指示。\n就诊时应告知医疗团队正在使用的非处方药和补充剂。\n出现新症状、症状加重或血压/血糖问题时，应联系医疗团队。\n随访频率和血液检查安排应与医疗团队讨论。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "treatment.medicines_overview"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "美国 NIH/NHLBI 公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    },
+    {
+      "chunkId": "chunk.nhlbi_chd_living_with.smoking_cessation_and_mental_health",
+      "sourceId": "source.nhlbi_chd_living_with",
+      "statementIds": [
+        "statement.smoking_cessation_benefit_starts_soon",
+        "statement.mental_health_support_is_part_of_chd_care"
+      ],
+      "title": "戒烟获益与心理支持",
+      "url": "https://www.nhlbi.nih.gov/health/coronary-heart-disease/living-with",
+      "textZh": "戒烟后冠心病风险会随时间下降，并可能继续降低；这是群体层面的信息。\n与冠心病共存可能带来恐惧、焦虑、抑郁或压力；可与医疗团队、咨询师或支持群体讨论。",
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "risk.smoking"
+      ],
+      "reviewStatus": "draft",
+      "licenseNote": "美国 NIH/NHLBI 公开页面；只保存来源元数据与原创中文摘要，不复制图片、视频或整段文字。",
+      "checkedAt": "2026-12-01",
+      "revision": "0.1"
+    }
+  ],
+  "unchangedChunkIds": [
+    "chunk.aha_heart_attack_warning_signs.aha_upper_body_and_associated_signs",
+    "chunk.mdpi_jcm_cad_review_2024.acs_and_ischemia",
+    "chunk.mdpi_jcm_cad_review_2024.acs_revascularization",
+    "chunk.mdpi_jcm_cad_review_2024.acute_coronary_syndrome_definition",
+    "chunk.mdpi_jcm_cad_review_2024.cad_risk_models_common_factors",
+    "chunk.mdpi_jcm_cad_review_2024.ccs_revascularization",
+    "chunk.mdpi_jcm_cad_review_2024.chronic_coronary_syndrome_and_stable_angina",
+    "chunk.mdpi_jcm_cad_review_2024.chronic_coronary_syndrome_entity",
+    "chunk.mdpi_jcm_cad_review_2024.coronary_microvascular_dysfunction",
+    "chunk.mdpi_jcm_cad_review_2024.devices_and_boundary",
+    "chunk.mdpi_jcm_cad_review_2024.diagnostic_imaging",
+    "chunk.mdpi_jcm_cad_review_2024.medical_therapy",
+    "chunk.mdpi_jcm_cad_review_2024.supply_demand_and_inflammation",
+    "chunk.medlineplus_angina.angina_and_blood_flow",
+    "chunk.medlineplus_angina.angina_definition_and_cad_link",
+    "chunk.medlineplus_angina.angina_type_distinctions",
+    "chunk.medlineplus_angina.angina_types",
+    "chunk.medlineplus_angina.chest_pain_boundary",
+    "chunk.medlineplus_angina.variant_angina",
+    "chunk.medlineplus_cardiac_rehabilitation.cardiac_rehab_risk_factor_education",
+    "chunk.medlineplus_cardiac_rehabilitation.rehab_program",
+    "chunk.medlineplus_cardiac_rehabilitation.treatment_cardiac_rehabilitation",
+    "chunk.medlineplus_coronary_artery_disease.assessment_and_prevention",
+    "chunk.medlineplus_coronary_artery_disease.cad_risk_factor_associations",
+    "chunk.medlineplus_coronary_artery_disease.symptoms_and_related_problems",
+    "chunk.medlineplus_coronary_artery_disease.unusual_fatigue",
+    "chunk.medlineplus_coronary_artery_disease.what_is_cad",
+    "chunk.medlineplus_heart_attack.additional_symptoms",
+    "chunk.medlineplus_heart_attack.heart_attack_treatment",
+    "chunk.medlineplus_heart_attack.medlineplus_arm_and_shoulder_discomfort",
+    "chunk.medlineplus_heart_attack.myocardial_infarction_definition",
+    "chunk.medlineplus_heart_attack.myocardial_infarction_symptom_range",
+    "chunk.medlineplus_heart_attack.other_causes_and_symptoms",
+    "chunk.medlineplus_heart_attack.symptom_variation",
+    "chunk.medlineplus_heart_attack.treatment_and_risk_factors",
+    "chunk.medlineplus_heart_attack.what_happens_in_heart_attack",
+    "chunk.nhlbi_chd_causes.chd_prevention_and_vessel_health",
+    "chunk.nhlbi_chd_causes.coronary_microvascular_disease",
+    "chunk.nhlbi_chd_causes.coronary_vessel_function_and_spasm",
+    "chunk.nhlbi_chd_causes.plaque_calcium_and_clots",
+    "chunk.nhlbi_chd_causes.risk_factors",
+    "chunk.nhlbi_chd_causes.vessel_function_and_spasm",
+    "chunk.nhlbi_chd_diagnosis.heart_tests",
+    "chunk.nhlbi_chd_living_with.lifestyle_management",
+    "chunk.nhlbi_chd_living_with.referral_cardiac_rehab_may_be_recommended_by_provider",
+    "chunk.nhlbi_chd_living_with.rehab_and_follow_up",
+    "chunk.nhlbi_chd_symptoms.nhlbi_abdominal_and_indigestion_signals",
+    "chunk.nhlbi_chd_symptoms.silent_and_exertional_ischemia",
+    "chunk.nhlbi_chd_symptoms.silent_chd",
+    "chunk.nhlbi_chd_symptoms.symptom_spectrum",
+    "chunk.nhlbi_chd_treatment.lifestyle_and_medicines",
+    "chunk.nhlbi_chd_treatment.medicines_overview",
+    "chunk.nhlbi_chd_treatment.procedures",
+    "chunk.nhlbi_chd_treatment.treatment_cabg",
+    "chunk.nhlbi_chd_treatment.treatment_medicines_overview",
+    "chunk.nhlbi_chd_treatment.treatment_overview",
+    "chunk.nhlbi_chd_treatment.treatment_pci",
+    "chunk.nhlbi_heart_anatomy.heart_wall_layers",
+    "chunk.nhlbi_heart_beats.cardiac_conduction",
+    "chunk.nhlbi_heart_blood_flow.coronary_veins",
+    "chunk.nhlbi_heart_blood_flow.great_vessels",
+    "chunk.nhlbi_heart_blood_flow.heart_valves"
+  ],
+  "conflicts": [],
+  "errors": [],
+  "reviewStatusMutationAllowed": false,
+  "applied": {
+    "writtenChunkIds": [
+      "chunk.medlineplus_cardiac_rehabilitation.rehab_team_plan",
+      "chunk.medlineplus_coronary_artery_disease.prevention_boundary",
+      "chunk.medlineplus_coronary_artery_disease.prevention_diet_activity_weight",
+      "chunk.medlineplus_coronary_artery_disease.prevention_smoke_alcohol_sleep",
+      "chunk.nhlbi_chd_living_with.cardiac_rehab_quality_of_life",
+      "chunk.nhlbi_chd_living_with.follow_up_and_medication_safety",
+      "chunk.nhlbi_chd_living_with.smoking_cessation_and_mental_health"
+    ],
+    "knowledgeChunkCount": 92,
+    "registryChunkCount": 92,
+    "manifestChunkCount": 92
+  }
+}

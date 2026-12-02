@@ -49,6 +49,17 @@
         "treatment.cardiac_rehabilitation",
         "condition.coronary_heart_disease"
       ]
+    },
+    {
+      "sectionKey": "rehab_team_plan",
+      "heading": "康复团队计划",
+      "statementIds": [
+        "statement.cardiac_rehab_team_plan_includes_exercise_education_stress_counseling"
+      ],
+      "entityIds": [
+        "treatment.cardiac_rehabilitation",
+        "condition.coronary_heart_disease"
+      ]
     }
   ]
 }

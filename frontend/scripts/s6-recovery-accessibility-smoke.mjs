@@ -82,6 +82,8 @@ async function waitForAnyVisible(selectors) {
 }
 
 async function inspectBasicAccessibility(routeName) {
+  await page.locator('[role="alert"]').first().waitFor({ state: 'hidden', timeout: 1000 }).catch(() => {})
+  await page.waitForTimeout(250)
   const result = await page.evaluate(() => {
     const visible = (element) => {
       if (element.closest('details:not([open])')) return false

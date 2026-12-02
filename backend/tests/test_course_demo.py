@@ -59,7 +59,7 @@ class CoursePreviewIntegrationTests(unittest.TestCase):
         self.assertGreaterEqual(len(association.json()["data"]["graph"]["edges"]), 1)
         self.assertGreaterEqual(len(mechanisms.json()["data"]["items"]), 1)
         self.assertEqual(mechanism.json()["data"]["scene"]["sceneId"], "scene.coronary_stenosis")
-        self.assertEqual(len(topic_list.json()["data"]["items"]), 10)
+        self.assertEqual(len(topic_list.json()["data"]["items"]), 12)
         self.assertGreaterEqual(len(handout.json()["data"]["sections"]), 1)
         self.assertEqual(len(manifest.json()["data"]["meshMappings"]), 2)
         self.assertGreaterEqual(len(retrieval.json()["data"]["items"]), 1)

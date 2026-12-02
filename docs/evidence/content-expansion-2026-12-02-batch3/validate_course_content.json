@@ -1,0 +1,35 @@
+{
+  "result": "PASS",
+  "errors": [],
+  "manifest": "data/demo/course_content_manifest.json",
+  "manifestCounts": {
+    "sourceIds": 24,
+    "statementIds": 198,
+    "entityIds": 81,
+    "relationIds": 99,
+    "supportRelationIds": 215,
+    "chunkIds": 92,
+    "sceneIds": 1,
+    "topicIds": 12
+  },
+  "courseMode": "course_demo",
+  "reviewStatusMutationAllowed": false,
+  "reviewStatusCounts": {
+    "draft": 507
+  },
+  "seedHash": "359f737a1c85b9eb421223f7ea9311ed57e84c76d3ab45cc4d79ec2a59b3bcdc",
+  "meshAssetSha256": "738f4ef251728c2d52e9abb00191efa0e7d1f1b4079dc0a5451855130b49a946",
+  "meshEducationConceptCount": 45,
+  "meshEducationCoveredMeshes": 51,
+  "encyclopediaArticleCount": 81,
+  "encyclopediaArticleSha256": "2c8a05d93208b7768825f0bbf75069039b07cc685946cdcfe87f78556c8bbc8b",
+  "sourceDomains": [
+    "medlineplus.gov",
+    "www.ahrq.gov",
+    "www.heart.org",
+    "www.mdpi.com",
+    "www.ncbi.nlm.nih.gov",
+    "www.nhlbi.nih.gov"
+  ],
+  "sourceCheck": "HTTPS、域名 allowlist、引用链、实际 GLB 网格及已知文案风险已由脚本检查；医学内容仍为 draft，不代表临床审核。"
+}

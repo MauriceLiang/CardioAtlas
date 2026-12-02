@@ -40,6 +40,43 @@
         "treatment.cardiac_rehabilitation",
         "condition.coronary_heart_disease"
       ]
+    },
+    {
+      "sectionKey": "smoking_cessation_and_mental_health",
+      "heading": "戒烟获益与心理支持",
+      "statementIds": [
+        "statement.smoking_cessation_benefit_starts_soon",
+        "statement.mental_health_support_is_part_of_chd_care"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "risk.smoking"
+      ]
+    },
+    {
+      "sectionKey": "follow_up_and_medication_safety",
+      "heading": "随访与用药安全",
+      "statementIds": [
+        "statement.do_not_change_medicines_without_provider",
+        "statement.tell_provider_about_otc_and_supplements",
+        "statement.contact_provider_for_new_or_worsening_symptoms",
+        "statement.schedule_follow_up_visits_and_blood_tests"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "treatment.medicines_overview"
+      ]
+    },
+    {
+      "sectionKey": "cardiac_rehab_quality_of_life",
+      "heading": "心脏康复与生活质量",
+      "statementIds": [
+        "statement.cardiac_rehab_may_improve_quality_of_life"
+      ],
+      "entityIds": [
+        "condition.coronary_heart_disease",
+        "treatment.cardiac_rehabilitation"
+      ]
     }
   ]
 }
