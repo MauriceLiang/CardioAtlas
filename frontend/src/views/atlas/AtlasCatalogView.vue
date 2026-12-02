@@ -50,6 +50,7 @@ const kindLabels: Record<EntityKind, string> = {
 const relationLabels: Record<string, string> = {
   PART_OF: '属于',
   SUPPLIES: '供血至',
+  AFFECTS: '影响',
   MAY_CONTRIBUTE_TO: '可能促成',
   MAY_PRESENT_WITH: '可能伴随',
   ILLUSTRATED_BY: '示意图',

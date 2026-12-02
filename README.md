@@ -91,7 +91,7 @@ CARDIOATLAS_DEMO_MODE=true
 
 ## 6. 当前实现与本地启动
 
-截至 2026-12-02，课程版提供 6 个路由、Neo4j 图谱、92 个 chunk 的 FTS5 + FAISS 混合检索、知识目录内嵌症状关联、急症输入拦截及来源摘录。课程展示范围集中记录于 `data/demo/course_content_manifest.json`，495 条底层候选仍全部为 `draft`；Neo4j 已导入当前语料，FAISS 与 SQLite 回退均可工作。M1 Pro/Chrome 的 Metal、拾取和连续课程旅程记录见 `docs/delivery/45_课程展示交付阻塞与完成清单.md` 和 `docs/evidence/`；本轮最终成品证据见 `docs/evidence/final-product-2026-12-01/`。启动方式现统一为本机 Neo4j、FastAPI 和 Vite；旧的 G1/生产发布风险记录仅用于未来正式产品评估，不是课程演示的签收门槛。
+截至 2026-12-02，课程版提供 6 个路由、Neo4j 图谱、92 个 chunk 的 FTS5 + FAISS 混合检索、知识目录内嵌症状关联、急症输入拦截及来源摘录。课程展示范围集中记录于 `data/demo/course_content_manifest.json`，501 条底层候选仍全部为 `draft`；Neo4j 已导入当前语料，FAISS 与 SQLite 回退均可工作。M1 Pro/Chrome 的 Metal、拾取和连续课程旅程记录见 `docs/delivery/45_课程展示交付阻塞与完成清单.md` 和 `docs/evidence/`；本轮最终成品证据见 `docs/evidence/final-product-2026-12-01/`。启动方式现统一为本机 Neo4j、FastAPI 和 Vite；旧的 G1/生产发布风险记录仅用于未来正式产品评估，不是课程演示的签收门槛。
 
 2026-11-24 的前端信息架构重构将上述功能整理为五个一级工作区，并把医学百科拆为三个嵌套路由；`/explore` 只承担解剖浏览，血流演示使用独立 `/flow` 深链接。当前分支的浏览器验收结果和截图见 [`docs/evidence/course-demo/2026-11-24-five-workspaces/`](docs/evidence/course-demo/2026-11-24-five-workspaces/)。导航专用测试使用空数据 fixture；同目录另有真实 `course_demo` API/Neo4j 连续旅程、画布拾取、八路由恢复检查和六份新生成的 A4 PDF 证据。当前分支使用 SwiftShader 浏览器，Metal/目标设备性能未复测；所有候选医学内容仍为 `draft`，课程 allowlist 展示不代表正式批准或临床审核。
 

@@ -4,7 +4,7 @@
 
 节点：`Anatomy`（心脏解剖）、`Condition`（冠心病等一般性医学概念）、`Mechanism`（斑块、狭窄、供血变化）、`Symptom`（常见表现）、`Statement`（可审核事实）、`Source`（权威出处）、`VisualScene`（原理示意）。公共 `id,zhName,reviewStatus,revision`；`Statement` 包含 `textZh,sourceIds`。
 
-关系：`PART_OF`, `SUPPLIES`, `MAY_CONTRIBUTE_TO`, `MAY_PRESENT_WITH`, `ILLUSTRATED_BY`, `SUPPORTED_BY`, `ABOUT`。关系属性 `relId,statementId,sourceIds,reviewStatus`；**方向是语义约束**，不得因 Cypher 无向便利而输出反向因果。
+关系：`PART_OF`, `SUPPLIES`, `AFFECTS`, `MAY_CONTRIBUTE_TO`, `MAY_PRESENT_WITH`, `ILLUSTRATED_BY`, `SUPPORTED_BY`, `ABOUT`。`AFFECTS` 表示疾病或机制影响解剖结构/功能，用于连接疾病簇与解剖簇。关系属性 `relId,statementId,sourceIds,reviewStatus`；**方向是语义约束**，不得因 Cypher 无向便利而输出反向因果。
 
 ## 2. 示例合理路径（示意，须逐边审校）
 

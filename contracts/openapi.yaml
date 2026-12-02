@@ -1204,6 +1204,7 @@ components:
           - MAY_PRESENT_WITH
           - ILLUSTRATED_BY
           - SUPPORTED_BY
+          - AFFECTS
           - ABOUT
         statementId: *id002
         sourceIds:

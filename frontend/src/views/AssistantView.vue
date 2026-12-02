@@ -709,7 +709,7 @@ function relatedGraphEdges(message: ChatMessage) {
 
 function relationLabel(type: string) {
   const labels: Record<string, string> = {
-    PART_OF: '属于', SUPPLIES: '供血给', MAY_CONTRIBUTE_TO: '可能参与',
+    PART_OF: '属于', SUPPLIES: '供血给', AFFECTS: '影响', MAY_CONTRIBUTE_TO: '可能参与',
     MAY_PRESENT_WITH: '可能伴随', ILLUSTRATED_BY: '由示意图说明', ABOUT: '相关主题',
   }
   return labels[type] ?? type
