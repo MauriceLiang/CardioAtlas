@@ -1,0 +1,88 @@
+{
+  "result": "PASS",
+  "modelAsset": "HRA heart.glb",
+  "flowScope": [
+    "systemic venous return",
+    "right heart and pulmonary artery branches",
+    "four pulmonary veins and left atrium",
+    "left-heart outflow to aorta",
+    "aortic branches",
+    "coronary arterial supply",
+    "myocardial microcirculation",
+    "coronary venous return"
+  ],
+  "navigation": "独立 /flow 工作区、默认冠脉循环、旧 /mechanism 深链和 coronary_stenosis 查询兼容",
+  "phases": 8,
+  "wholeCirculationPhases": 5,
+  "coronaryPhases": 3,
+  "geometryRegisteredPaths": 22,
+  "currentPhase": "coronary-venous-return",
+  "currentRoutes": [
+    "great-cardiac-vein-to-ra",
+    "middle-cardiac-vein-to-ra",
+    "small-cardiac-vein-to-ra",
+    "posterior-lv-vein-to-ra",
+    "oblique-vein-to-ra",
+    "anterior-cardiac-vein-to-ra"
+  ],
+  "currentPathPoints": 1680,
+  "animatedMarkers": 15,
+  "renderedTriangles": 675653,
+  "internalViewEnabled": true,
+  "assetResponses": [
+    {
+      "url": "/assets/heart.glb",
+      "status": 200
+    },
+    {
+      "url": "/assets/hra-heart-flow-routes.json",
+      "status": 200
+    },
+    {
+      "url": "/assets/heart.glb",
+      "status": 200
+    },
+    {
+      "url": "/assets/hra-heart-flow-routes.json",
+      "status": 200
+    },
+    {
+      "url": "/assets/heart.glb",
+      "status": 200
+    },
+    {
+      "url": "/assets/hra-heart-flow-routes.json",
+      "status": 200
+    },
+    {
+      "url": "/assets/heart.glb",
+      "status": 200
+    },
+    {
+      "url": "/assets/hra-heart-flow-routes.json",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": 0,
+  "coronaryComparison": "LAD and RCA partial narrowing plus complete occlusion presets, with side-by-side normal flow",
+  "ladPartialVisibleParticles": 4,
+  "ladOcclusionHiddenParticles": 2,
+  "rcaOcclusionHiddenParticles": 2,
+  "screenshots": [
+    "whole-heart-systemic-venous-return.png",
+    "whole-heart-right-heart-pulmonary-outflow.png",
+    "whole-heart-pulmonary-veins-left-atrium.png",
+    "whole-heart-left-heart-aortic-output.png",
+    "whole-heart-aortic-output.png",
+    "coronary-arterial-supply.png",
+    "coronary-lad-partial-compare.png",
+    "coronary-lad-occlusion-compare.png",
+    "coronary-rca-partial-compare.png",
+    "coronary-rca-occlusion-single.png",
+    "coronary-normal.png",
+    "coronary-microcirculation-off-model.png",
+    "heart-flow-coronary-venous-return.png"
+  ],
+  "timestamp": "2026-12-03T00:25:17.043Z"
+}

@@ -3,8 +3,8 @@
 
 Named vessel segments follow their source triangle meshes. Chamber and valve
 transitions use a short interior chord through the source geometry centroid.
-Lung, body, and myocardial microcirculation are deliberately documented as
-off-model transitions; this is an educational path animation, not CFD.
+Myocardial microcirculation is deliberately documented as an off-model
+transition; this is an educational path animation, not CFD.
 Requires Python 3, NumPy, and VTK.
 """
 
@@ -477,20 +477,9 @@ PHASE_DEFINITIONS = [
         ],
     },
     {
-        "phaseId": "pulmonary-gas-exchange",
-        "mode": "whole",
-        "step": 3,
-        "title": "肺循环 · 气体交换",
-        "summary": "肺动脉把低氧血带到肺部毛细血管；血液在肺泡周围摄取氧、释放二氧化碳，随后由肺静脉回到左心房。",
-        "oxygenation": "模型外环节",
-        "color": "#8e9fff",
-        "boundary": "肺组织与肺毛细血管不在当前心脏 GLB 中，因此只作文字说明，不以直线把肺动脉和肺静脉相连。",
-        "routes": [],
-    },
-    {
         "phaseId": "pulmonary-venous-return",
         "mode": "whole",
-        "step": 4,
+        "step": 3,
         "title": "肺静脉回流 · 四支进入左心房",
         "summary": "肺部氧合后的血液经肺静脉回到左心房。参考 HRA 网格显示常见的四支肺静脉，分别展示其进入左心房的路线。",
         "oxygenation": "氧合血 · 红色示意",
@@ -506,7 +495,7 @@ PHASE_DEFINITIONS = [
     {
         "phaseId": "left-heart-aortic-output",
         "mode": "whole",
-        "step": 5,
+        "step": 4,
         "title": "左心流出 · 主动脉瓣入主动脉",
         "summary": "左心房内的氧合血经二尖瓣进入左心室；左心室收缩时，血液通过主动脉瓣进入升主动脉。",
         "oxygenation": "氧合血 · 红色示意",
@@ -519,7 +508,7 @@ PHASE_DEFINITIONS = [
     {
         "phaseId": "systemic-aortic-output",
         "mode": "whole",
-        "step": 6,
+        "step": 5,
         "title": "主动脉输出 · 体循环",
         "summary": "主动脉弓分出头臂动脉、左颈总动脉和左锁骨下动脉；降主动脉继续向躯干及下肢供血。",
         "oxygenation": "氧合血 · 红色示意",
@@ -531,17 +520,6 @@ PHASE_DEFINITIONS = [
             {"routeId": "aorta-to-left-subclavian", "label": "升主动脉 → 主动脉弓 → 左锁骨下动脉", "meshes": [AORTA, ARCH, LSA_A, LSA_B], "startMode": "near", "endMode": "far"},
             {"routeId": "aorta-to-descending-aorta", "label": "升主动脉 → 主动脉弓 → 降主动脉", "meshes": [AORTA, ARCH, DA_A, DA_B], "startMode": "near", "endMode": "far"},
         ],
-    },
-    {
-        "phaseId": "systemic-microcirculation-return",
-        "mode": "whole",
-        "step": 7,
-        "title": "体循环 · 组织交换与静脉回流",
-        "summary": "主动脉分支将血液送往全身组织；血液在组织毛细血管交换氧和营养后，经外周静脉回到上、下腔静脉，再进入右心房，完成体循环。",
-        "oxygenation": "模型外环节",
-        "color": "#8e9fff",
-        "boundary": "全身器官、组织毛细血管、外周静脉不在当前心脏 GLB 中，本阶段只说明循环关系，不绘制虚构的躯体血管路径。",
-        "routes": [],
     },
     {
         "phaseId": "coronary-arterial-supply",

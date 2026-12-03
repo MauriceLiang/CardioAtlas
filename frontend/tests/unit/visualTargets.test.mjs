@@ -35,11 +35,11 @@ test('visual action links require approved entities and matching visual destinat
   assert.deepEqual(links, [
     { label: '在 3D 模型中定位', to: { path: '/explore', query: { entityId: 'anatomy.left_coronary' } } },
     { label: '在 3D 模型中定位', to: { path: '/explore', query: { entityId: 'anatomy.left_coronary' } } },
-    { label: '在血流演示中查看全心循环路径', to: { path: '/flow', query: { mode: 'whole' } } },
+    { label: '在血流演示中查看冠脉血流', to: { path: '/flow', query: { mode: 'coronary' } } },
   ])
 })
 
-test('a mechanism link opens the HRA 3D whole-heart flow path when its scene is allowed', () => {
+test('a mechanism link opens the coronary flow comparison when its scene is allowed', () => {
   const [link] = createVisualActionLinks([
     { type: 'show_diagram', targetId: 'mechanism.stenosis', sceneId: 'scene.stenosis' },
   ], {
@@ -48,5 +48,5 @@ test('a mechanism link opens the HRA 3D whole-heart flow path when its scene is 
     sceneIds: new Set(['scene.stenosis']),
   })
 
-  assert.deepEqual(link.to, { path: '/flow', query: { mode: 'whole' } })
+  assert.deepEqual(link.to, { path: '/flow', query: { mode: 'coronary' } })
 })

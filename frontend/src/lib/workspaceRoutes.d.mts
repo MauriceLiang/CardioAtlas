@@ -24,5 +24,5 @@ export function legacyFlowTarget(query?: Record<string, unknown>): {
 
 export function legacyExploreFlowTarget(query?: Record<string, unknown>): {
   path: '/flow'
-  query: { mode: 'whole' }
+  query: { mode: 'coronary' }
 } | null

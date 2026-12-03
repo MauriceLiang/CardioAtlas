@@ -30,7 +30,7 @@ test('flow route accepts only a phase belonging to the selected manifest mode', 
     mode: 'coronary', phaseId: 'coronary-start',
   })
   assert.deepEqual(resolveFlowRoute('unknown', 'missing', phases), {
-    mode: 'whole', phaseId: 'whole-start',
+    mode: 'coronary', phaseId: 'coronary-start',
   })
 })
 
@@ -39,12 +39,12 @@ test('legacy paths preserve only supported state and point to the new workspaces
     path: '/atlas', query: { entityId: 'symptom.chest_discomfort' },
   })
   assert.deepEqual(legacySymptomsTarget({}), { path: '/atlas', query: {} })
-  assert.deepEqual(legacyFlowTarget(), { path: '/flow', query: { mode: 'whole' } })
+  assert.deepEqual(legacyFlowTarget(), { path: '/flow', query: { mode: 'coronary' } })
   assert.deepEqual(legacyFlowTarget({ mode: 'coronary', phase: 'coronary-start', step: '3' }), {
     path: '/flow', query: { mode: 'coronary', phase: 'coronary-start' },
   })
   assert.deepEqual(legacyExploreFlowTarget({ demo: 'coronary_stenosis', step: 'narrowed' }), {
-    path: '/flow', query: { mode: 'whole' },
+    path: '/flow', query: { mode: 'coronary' },
   })
   assert.equal(legacyExploreFlowTarget({ demo: 'not-a-demo' }), null)
 })

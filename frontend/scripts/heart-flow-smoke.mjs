@@ -55,6 +55,8 @@ try {
   assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-reference'), 'false')
   assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-path-points'), '560')
   assert.match(await page.locator('.flow-route-card').innerText(), /下腔静脉[\s\S]*右心房[\s\S]*上腔静脉/)
+  assert.equal(await page.locator('.flow-phase-nav button').count(), 5)
+  assert.match(await page.locator('.flow-mode-switch').innerText(), /冠脉循环[\s\S]*正常循环背景/)
 
   let stats = await page.evaluate(() => window.__cardioAtlasDebug?.stats())
   assert.equal(stats?.flowDemo, true)
@@ -85,20 +87,9 @@ try {
 
   await phaseButtons.nth(2).click()
   await page.locator('.heart-canvas-host').evaluate((host) => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-  assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-phase'), 'pulmonary-gas-exchange')
-  assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-routes'), '6')
-  assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-reference'), 'true')
-  assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-reference-phases'), 'right-heart-pulmonary-outflow,pulmonary-venous-return')
-  assert.match(await page.locator('.flow-route-card').innerText(), /肺泡周围|肺部毛细血管/)
-  assert.match(await page.locator('.flow-route-card').innerText(), /不以直线把肺动脉和肺静脉相连/)
-  assert.match(await page.locator('.flow-demo-current').innerText(), /相邻模型内路径前进/)
-  await page.getByRole('button', { name: '暂停动画' }).waitFor()
-  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-lung-exchange-off-model.png'), fullPage: false, timeout: 30000 })
-
-  await phaseButtons.nth(3).click()
-  await page.locator('.heart-canvas-host').evaluate((host) => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-phase'), 'pulmonary-venous-return')
   assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-routes'), '4')
+  assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-reference'), 'false')
   assert.match(await page.locator('.flow-route-card').innerText(), /肺静脉[\s\S]*左上肺静脉[\s\S]*左下肺静脉[\s\S]*右上肺静脉[\s\S]*右下肺静脉[\s\S]*左心房/)
   stats = await page.evaluate(() => window.__cardioAtlasDebug?.stats())
   activeMeshes = (await page.locator('.heart-canvas-host').getAttribute('data-flow-route-meshes')).split(',')
@@ -107,7 +98,7 @@ try {
   assert.ok(!activeMeshes.includes('VH_M_heart_left_ventricle'))
   await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-pulmonary-veins-left-atrium.png'), fullPage: false, timeout: 30000 })
 
-  await phaseButtons.nth(4).click()
+  await phaseButtons.nth(3).click()
   await page.locator('.heart-canvas-host').evaluate((host) => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-phase'), 'left-heart-aortic-output')
   assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-routes'), '1')
@@ -118,21 +109,11 @@ try {
   assert.ok(activeMeshes.includes('VH_M_aortic_valve'))
   await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-left-heart-aortic-output.png'), fullPage: false, timeout: 30000 })
 
-  await phaseButtons.nth(5).click()
+  await phaseButtons.nth(4).click()
   await page.locator('.heart-canvas-host').evaluate((host) => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-phase'), 'systemic-aortic-output')
   assert.match(await page.locator('.flow-route-card').innerText(), /头臂动脉[\s\S]*左颈总动脉[\s\S]*左锁骨下动脉[\s\S]*降主动脉/)
   await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-aortic-output.png'), fullPage: false, timeout: 30000 })
-
-  await phaseButtons.nth(6).click()
-  await page.locator('.heart-canvas-host').evaluate((host) => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-  assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-phase'), 'systemic-microcirculation-return')
-  assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-routes'), '6')
-  assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-reference'), 'true')
-  assert.equal(await page.locator('.heart-canvas-host').getAttribute('data-flow-reference-phases'), 'systemic-aortic-output,systemic-venous-return')
-  assert.match(await page.locator('.flow-route-card').innerText(), /组织毛细血管[\s\S]*外周静脉[\s\S]*上、下腔静脉/)
-  assert.match(await page.locator('.flow-route-card').innerText(), /不绘制虚构的躯体血管路径/)
-  await page.screenshot({ path: resolve(screenshotDir, 'whole-heart-systemic-return-off-model.png'), fullPage: false, timeout: 30000 })
 
   await page.getByRole('button', { name: '冠脉循环' }).click()
   await page.locator('.heart-canvas-host').evaluate((host) => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
@@ -289,12 +270,19 @@ try {
 
   await page.screenshot({ path: resolve(screenshotDir, 'heart-flow-coronary-venous-return.png'), fullPage: false, timeout: 30000 })
   await page.goto(`${baseUrl}/mechanism?sceneId=scene.coronary_stenosis`, { waitUntil: 'domcontentloaded' })
-  await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'whole')
+  await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'coronary' && url.searchParams.get('phase') === 'coronary-arterial-supply')
   assert.equal(await page.locator('.heart-flow-demo').count(), 1, 'legacy mechanism route should redirect to the heart-flow demo')
   await page.goto(`${baseUrl}/explore?mode=previous&demo=coronary_stenosis`, { waitUntil: 'domcontentloaded' })
-  await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'whole')
+  await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'coronary' && url.searchParams.get('phase') === 'coronary-arterial-supply')
   await page.locator('.heart-flow-demo').waitFor()
   assert.equal(await page.locator('.heart-flow-demo').count(), 1, 'legacy coronary demo query should open the heart-flow demo')
+  await page.goto(`${baseUrl}/flow`, { waitUntil: 'domcontentloaded' })
+  await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'coronary' && url.searchParams.get('phase') === 'coronary-arterial-supply')
+  assert.equal(
+    await page.locator('.flow-mode-switch').getByRole('button', { name: '冠脉循环' }).getAttribute('aria-pressed'),
+    'true',
+    'a bare /flow URL should open the coronary comparison',
+  )
   assert.ok(assetResponses.length >= 2)
   assert.ok(assetResponses.every((item) => item.status === 200), 'each HRA model or route asset response should succeed')
   assert.deepEqual([...new Set(assetResponses.map((item) => item.url))].sort(), ['/assets/heart.glb', '/assets/hra-heart-flow-routes.json'])
@@ -303,10 +291,10 @@ try {
   const result = {
     result: 'PASS',
     modelAsset: 'HRA heart.glb',
-    flowScope: ['systemic venous return', 'right heart and pulmonary artery branches', 'pulmonary gas exchange', 'four pulmonary veins and left atrium', 'left-heart outflow to aorta', 'aortic branches', 'systemic tissue exchange and venous return', 'coronary arterial supply', 'myocardial microcirculation', 'coronary venous return'],
-    navigation: '独立 /flow 工作区、旧 /mechanism 深链和 coronary_stenosis 查询兼容',
-    phases: 10,
-    wholeCirculationPhases: 7,
+    flowScope: ['systemic venous return', 'right heart and pulmonary artery branches', 'four pulmonary veins and left atrium', 'left-heart outflow to aorta', 'aortic branches', 'coronary arterial supply', 'myocardial microcirculation', 'coronary venous return'],
+    navigation: '独立 /flow 工作区、默认冠脉循环、旧 /mechanism 深链和 coronary_stenosis 查询兼容',
+    phases: 8,
+    wholeCirculationPhases: 5,
     coronaryPhases: 3,
     geometryRegisteredPaths: 22,
     currentPhase: stats.flowPhaseId,
@@ -322,7 +310,7 @@ try {
     ladPartialVisibleParticles: ladPartialStats?.flowParticleVisibleCount,
     ladOcclusionHiddenParticles: ladOcclusionStats?.flowParticleHiddenCount,
     rcaOcclusionHiddenParticles: rcaOcclusionStats?.flowParticleHiddenCount,
-    screenshots: ['whole-heart-systemic-venous-return.png', 'whole-heart-right-heart-pulmonary-outflow.png', 'whole-heart-lung-exchange-off-model.png', 'whole-heart-pulmonary-veins-left-atrium.png', 'whole-heart-left-heart-aortic-output.png', 'whole-heart-aortic-output.png', 'whole-heart-systemic-return-off-model.png', 'coronary-arterial-supply.png', 'coronary-lad-partial-compare.png', 'coronary-lad-occlusion-compare.png', 'coronary-rca-partial-compare.png', 'coronary-rca-occlusion-single.png', 'coronary-normal.png', 'coronary-microcirculation-off-model.png', 'heart-flow-coronary-venous-return.png'],
+    screenshots: ['whole-heart-systemic-venous-return.png', 'whole-heart-right-heart-pulmonary-outflow.png', 'whole-heart-pulmonary-veins-left-atrium.png', 'whole-heart-left-heart-aortic-output.png', 'whole-heart-aortic-output.png', 'coronary-arterial-supply.png', 'coronary-lad-partial-compare.png', 'coronary-lad-occlusion-compare.png', 'coronary-rca-partial-compare.png', 'coronary-rca-occlusion-single.png', 'coronary-normal.png', 'coronary-microcirculation-off-model.png', 'heart-flow-coronary-venous-return.png'],
     timestamp: new Date().toISOString(),
   }
   await writeFile(resolve(resultsDir, 'whole-heart-flow.json'), `${JSON.stringify(result, null, 2)}\n`)

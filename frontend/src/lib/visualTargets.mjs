@@ -29,10 +29,10 @@ export function createVisualActionLinks(actions, allowed) {
       && typeof action.sceneId === 'string'
       && allowed.sceneIds.has(action.sceneId)) {
       links.push({
-        label: '在血流演示中查看全心循环路径',
+        label: '在血流演示中查看冠脉血流',
         to: {
           path: '/flow',
-          query: { mode: 'whole' },
+          query: { mode: 'coronary' },
         },
       })
     }

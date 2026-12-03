@@ -47,7 +47,7 @@ const scenarioBlockage = computed(() => hasBlockage(scenario.value))
   <section class="heart-flow-demo scene-step-panel" aria-label="心脏全循环与冠脉血流演示">
     <div class="flow-demo-heading">
       <h2>心脏血液循环</h2>
-      <p>沿当前 3D 心脏与血管网格逐段演示；肺部、全身组织和心肌微循环作为模型外环节讲解。</p>
+      <p>冠脉阶段可并排对比正常与阻塞情形；正常循环背景使用同一 HRA 模型路径，心肌微循环以相邻路径作位置参考。</p>
     </div>
 
     <article v-if="phase" class="flow-route-card" aria-live="polite">

@@ -104,16 +104,16 @@ try {
   await page.goto(`${baseUrl}/flow?mode=coronary&phase=invalid-phase`, { waitUntil: 'domcontentloaded' })
   await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'coronary' && url.searchParams.get('phase') === 'coronary-arterial-supply')
   await page.goto(`${baseUrl}/flow?mode=invalid&phase=invalid-phase`, { waitUntil: 'domcontentloaded' })
-  await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'whole' && url.searchParams.has('phase'))
+  await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'coronary' && url.searchParams.get('phase') === 'coronary-arterial-supply')
   const normalizedWholePhase = new URL(page.url()).searchParams.get('phase')
   await page.screenshot({ path: resolve(screenshotDir, 'workspace-flow-normalized.png'), fullPage: true })
 
   const legacyCases = [
     { path: '/symptoms?symptomId=symptom.demo', pathname: '/atlas', query: ['entityId', 'symptom.demo'] },
     { path: '/present?topicId=topic.demo&audience=professional', pathname: '/atlas', query: ['', ''] },
-    { path: '/mechanism?step=3', pathname: '/flow', query: ['mode', 'whole'] },
+    { path: '/mechanism?step=3', pathname: '/flow', query: ['mode', 'coronary'] },
     { path: '/mechanism?mode=coronary&phase=coronary-arterial-supply&sceneId=scene.demo', pathname: '/flow', query: ['phase', 'coronary-arterial-supply'] },
-    { path: '/explore?mode=reference&demo=coronary_stenosis&sceneId=scene.demo', pathname: '/flow', query: ['mode', 'whole'] },
+    { path: '/explore?mode=reference&demo=coronary_stenosis&sceneId=scene.demo', pathname: '/flow', query: ['mode', 'coronary'] },
   ]
   for (const item of legacyCases) {
     await page.goto(`${baseUrl}${item.path}`, { waitUntil: 'domcontentloaded' })

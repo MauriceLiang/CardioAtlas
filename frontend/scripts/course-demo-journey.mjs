@@ -184,6 +184,8 @@ try {
 
   await page.getByRole('link', { name: '血流演示', exact: true }).click()
   await page.waitForURL((url) => url.pathname === '/flow', { timeout: 15000 })
+  await page.getByRole('button', { name: '正常循环背景' }).click()
+  await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'whole' && url.searchParams.get('phase') === 'systemic-venous-return', { timeout: 15000 })
   await page.locator('.heart-flow-overlay').waitFor({ state: 'visible', timeout: 15000 })
   await page.locator('.heart-canvas-host[data-state="ready"]').waitFor({ timeout: 30000 })
   const cfdPanel = page.locator('.heart-flow-demo')

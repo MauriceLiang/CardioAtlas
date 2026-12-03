@@ -1,54 +1,42 @@
 {
   "result": "PASS",
-  "timestamp": "2026-11-16T14:05:25.787Z",
+  "timestamp": "2026-12-03T00:34:04.525Z",
   "baseUrl": "http://127.0.0.1:5174",
   "desktopViewport": {
     "width": 1440,
     "height": 900
   },
   "pages": [
-    "/symptoms",
-    "/mechanism",
-    "/present"
+    "/atlas",
+    "/flow"
   ],
-  "approvedContentCounts": {
-    "symptoms": 0,
-    "mechanisms": 0,
-    "presentationTopics": 0
+  "contentMode": "course_demo",
+  "availableContentCounts": {
+    "catalogEntities": 81
   },
   "apiResponses": [
     {
-      "path": "/api/v1/symptoms",
+      "path": "/api/v1/catalog/entities",
       "status": 200
     },
     {
-      "path": "/api/v1/mechanisms",
-      "status": 200
-    },
-    {
-      "path": "/api/v1/present/topics",
+      "path": "/api/v1/catalog/entities/anatomy.tricuspid_valve",
       "status": 200
     }
   ],
-  "apiCallCount": 5,
+  "apiCallCount": 2,
   "mobileWidths": [
     {
-      "path": "/symptoms",
+      "path": "/atlas",
       "viewport": 390,
       "document": 390
     },
     {
-      "path": "/mechanism",
-      "viewport": 390,
-      "document": 390
-    },
-    {
-      "path": "/present",
+      "path": "/flow?mode=whole&phase=systemic-venous-return",
       "viewport": 390,
       "document": 390
     }
   ],
   "personalHealthInputFields": 0,
-  "emergencyNotice": "generic local emergency services prompt shown on symptom page",
   "pageErrors": []
 }

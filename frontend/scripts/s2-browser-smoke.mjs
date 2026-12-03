@@ -45,7 +45,7 @@ const entityCount = await page.locator('.entity-row').count()
 assert.equal(await page.locator('main textarea').count(), 0)
 await page.screenshot({ path: resolve(screenshotDir, 's2-atlas-catalog.png'), fullPage: true })
 
-await page.goto(`${baseUrl}/flow`, { waitUntil: 'domcontentloaded' })
+await page.goto(`${baseUrl}/flow?mode=whole&phase=systemic-venous-return`, { waitUntil: 'domcontentloaded' })
 await page.waitForURL((url) => url.pathname === '/flow' && url.searchParams.get('mode') === 'whole' && url.searchParams.get('phase') === 'systemic-venous-return')
 await page.getByRole('heading', { name: '心脏血液循环' }).waitFor()
 await page.locator('.heart-canvas-host[data-state="ready"]').waitFor({ timeout: 30000 })

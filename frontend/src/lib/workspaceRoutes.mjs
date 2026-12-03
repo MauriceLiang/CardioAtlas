@@ -18,7 +18,7 @@ function queryString(value) {
 }
 
 export function resolveFlowRoute(modeValue, phaseValue, phases) {
-  const mode = modeValue === 'coronary' || modeValue === 'whole' ? modeValue : 'whole'
+  const mode = modeValue === 'whole' || modeValue === 'coronary' ? modeValue : 'coronary'
   const eligiblePhases = Array.isArray(phases)
     ? phases.filter((phase) => phase && phase.mode === mode && typeof phase.phaseId === 'string')
     : []
@@ -37,7 +37,7 @@ export function legacySymptomsTarget(query = {}) {
 }
 
 export function legacyFlowTarget(query = {}) {
-  const mode = query.mode === 'coronary' ? 'coronary' : 'whole'
+  const mode = query.mode === 'whole' ? 'whole' : 'coronary'
   const phase = queryString(query.phase)
   return {
     path: '/flow',

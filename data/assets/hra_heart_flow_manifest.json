@@ -7,9 +7,9 @@
   },
   "routes": {
     "file": "/assets/hra-heart-flow-routes.json",
-    "sha256": "0ff1a5b42dc7dfa5d2a42ec3af2470fb6eb530c3ae3a7ec52cf4c789776cedfe",
-    "byteLength": 211897,
-    "phaseCount": 10,
+    "sha256": "21c283d4c59b4662d32682c5a567de5b87fcb4b613538a432c79964e9587143e",
+    "byteLength": 210907,
+    "phaseCount": 8,
     "count": 22,
     "animationDurationSeconds": 5,
     "phases": [
@@ -95,20 +95,9 @@
         ]
       },
       {
-        "phaseId": "pulmonary-gas-exchange",
-        "mode": "whole",
-        "step": 3,
-        "title": "肺循环 · 气体交换",
-        "summary": "肺动脉把低氧血带到肺部毛细血管；血液在肺泡周围摄取氧、释放二氧化碳，随后由肺静脉回到左心房。",
-        "oxygenation": "模型外环节",
-        "color": "#8e9fff",
-        "boundary": "肺组织与肺毛细血管不在当前心脏 GLB 中，因此只作文字说明，不以直线把肺动脉和肺静脉相连。",
-        "routes": []
-      },
-      {
         "phaseId": "pulmonary-venous-return",
         "mode": "whole",
-        "step": 4,
+        "step": 3,
         "title": "肺静脉回流 · 四支进入左心房",
         "summary": "肺部氧合后的血液经肺静脉回到左心房。参考 HRA 网格显示常见的四支肺静脉，分别展示其进入左心房的路线。",
         "oxygenation": "氧合血 · 红色示意",
@@ -156,7 +145,7 @@
       {
         "phaseId": "left-heart-aortic-output",
         "mode": "whole",
-        "step": 5,
+        "step": 4,
         "title": "左心流出 · 主动脉瓣入主动脉",
         "summary": "左心房内的氧合血经二尖瓣进入左心室；左心室收缩时，血液通过主动脉瓣进入升主动脉。",
         "oxygenation": "氧合血 · 红色示意",
@@ -184,7 +173,7 @@
       {
         "phaseId": "systemic-aortic-output",
         "mode": "whole",
-        "step": 6,
+        "step": 5,
         "title": "主动脉输出 · 体循环",
         "summary": "主动脉弓分出头臂动脉、左颈总动脉和左锁骨下动脉；降主动脉继续向躯干及下肢供血。",
         "oxygenation": "氧合血 · 红色示意",
@@ -248,17 +237,6 @@
             ]
           }
         ]
-      },
-      {
-        "phaseId": "systemic-microcirculation-return",
-        "mode": "whole",
-        "step": 7,
-        "title": "体循环 · 组织交换与静脉回流",
-        "summary": "主动脉分支将血液送往全身组织；血液在组织毛细血管交换氧和营养后，经外周静脉回到上、下腔静脉，再进入右心房，完成体循环。",
-        "oxygenation": "模型外环节",
-        "color": "#8e9fff",
-        "boundary": "全身器官、组织毛细血管、外周静脉不在当前心脏 GLB 中，本阶段只说明循环关系，不绘制虚构的躯体血管路径。",
-        "routes": []
       },
       {
         "phaseId": "coronary-arterial-supply",
