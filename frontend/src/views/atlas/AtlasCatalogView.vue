@@ -4,7 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import SourceList from '../../components/SourceList.vue'
 import EntityGraphDrawer from '../../components/atlas/EntityGraphDrawer.vue'
 import { getEntity, getNeighborhood, getVisualManifest, listEntities } from '../../api/graph'
-import type { CourseEducation, Entity, EntityKind, GraphView as GraphViewData } from '../../api/graph'
+import type { EncyclopediaArticle, Entity, EntityKind, GraphView as GraphViewData } from '../../api/graph'
 import { createMeshEntityIds } from '../../lib/visualTargets.mjs'
 
 const route = useRoute()
@@ -19,7 +19,7 @@ const items = ref<Entity[]>([])
 const total = ref(0)
 const selected = ref<Entity | null>(null)
 const sourceIds = ref<string[]>([])
-const courseEducation = ref<CourseEducation | null>(null)
+const encyclopediaArticle = ref<EncyclopediaArticle | null>(null)
 const mappedMeshIds = ref(new Set<string>())
 const neighborhood = ref<GraphViewData | null>(null)
 const loading = ref(false)
@@ -144,7 +144,7 @@ async function loadEntities() {
     if (!current) {
       selected.value = null
       sourceIds.value = []
-      courseEducation.value = null
+      encyclopediaArticle.value = null
       neighborhood.value = null
       detailLoading.value = false
       mobileDetailOpen.value = false
@@ -164,7 +164,7 @@ async function loadEntities() {
       error.value = cause instanceof Error ? cause.message : '知识目录暂不可用'
       selected.value = null
       sourceIds.value = []
-      courseEducation.value = null
+      encyclopediaArticle.value = null
       neighborhood.value = null
     }
   } finally {
@@ -252,7 +252,7 @@ async function loadEntityDetail(entityId: string) {
   relationshipsError.value = ''
   relationshipsLoading.value = true
   sourceIds.value = []
-  courseEducation.value = null
+  encyclopediaArticle.value = null
   neighborhood.value = null
 
   const [entityResult, neighborhoodResult] = await Promise.allSettled([
@@ -263,10 +263,10 @@ async function loadEntityDetail(entityId: string) {
 
   if (entityResult.status === 'fulfilled') {
     selected.value = entityResult.value.data.entity
-    courseEducation.value = entityResult.value.data.courseEducation || null
+    encyclopediaArticle.value = entityResult.value.data.encyclopediaArticle || null
     sourceIds.value = [...new Set([
       ...entityResult.value.data.sourceIds,
-      ...(courseEducation.value?.sourceIds || []),
+      ...(encyclopediaArticle.value?.sourceIds || []),
     ])]
   } else if (!(entityResult.reason instanceof DOMException && entityResult.reason.name === 'AbortError')) {
     detailError.value = entityResult.reason instanceof Error ? entityResult.reason.message : '实体详情暂不可用'
@@ -431,7 +431,7 @@ onBeforeUnmount(() => {
         <div v-if="loading && !items.length" class="catalog-state" role="status">正在加载知识目录…</div>
         <div v-else-if="!items.length" class="catalog-state catalog-empty" data-testid="catalog-empty">
           <strong>{{ submittedQuery || kind ? '没有符合条件的条目' : '当前没有可用的知识条目' }}</strong>
-          <p v-if="!error">{{ submittedQuery || kind ? '调整关键词或类型筛选后再试。' : '课程资料暂时没有可展示的目录条目。' }}</p>
+          <p v-if="!error">{{ submittedQuery || kind ? '调整关键词或类型筛选后再试。' : '知识目录暂时没有可展示的条目。' }}</p>
           <button v-if="submittedQuery || kind" class="text-action" type="button" @click="clearFilters">清除筛选</button>
         </div>
         <ul
@@ -519,8 +519,8 @@ onBeforeUnmount(() => {
             <p v-else class="catalog-subtle-state">当前条目没有其他直接关联。</p>
           </section>
 
-          <section v-if="courseEducation" class="catalog-article" aria-label="医学知识介绍">
-            <article v-for="section in courseEducation.sections" :key="section.heading" class="catalog-article-section">
+          <section v-if="encyclopediaArticle" class="catalog-article" aria-label="医学知识介绍">
+            <article v-for="section in encyclopediaArticle.sections" :key="section.heading" class="catalog-article-section">
               <h2>{{ section.heading }}</h2>
               <p v-for="(paragraph, index) in section.paragraphs" :key="`${section.heading}-${index}`">{{ paragraph }}</p>
             </article>

@@ -26,8 +26,6 @@ class EntityKind(StrEnum):
 
 
 class ReviewStatus(StrEnum):
-    DRAFT = "draft"
-    REVIEWED = "reviewed"
     APPROVED = "approved"
     DEPRECATED = "deprecated"
 
@@ -155,23 +153,23 @@ class MechanismListData(StrictContract):
     items: list[Entity]
 
 
-class CourseEducationSection(StrictContract):
+class EncyclopediaArticleSection(StrictContract):
     heading: str = Field(min_length=1, max_length=80)
     paragraphs: list[str] = Field(min_length=1, max_length=5)
 
 
-class CourseEducationData(StrictContract):
+class EncyclopediaArticleData(StrictContract):
     revision: str = Field(min_length=1, max_length=40)
     checkedAt: date
     sourceIds: list[CanonicalId] = Field(min_length=1)
-    sections: list[CourseEducationSection] = Field(min_length=2, max_length=6)
+    sections: list[EncyclopediaArticleSection] = Field(min_length=2, max_length=6)
 
 
 class EntityData(StrictContract):
     entity: Entity
     sourceIds: list[CanonicalId]
     visual: dict[str, object]
-    courseEducation: CourseEducationData | None = Field(default=None)
+    encyclopediaArticle: EncyclopediaArticleData | None = Field(default=None)
 
 
 class SourceListData(StrictContract):

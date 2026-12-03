@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 
 const baseUrl = process.env.CARDIOATLAS_BASE_URL || 'http://127.0.0.1:5174'
-const evidenceDir = resolve(process.env.CARDIOATLAS_COURSE_EVIDENCE_DIR || '../docs/evidence/course-demo')
+const evidenceDir = resolve(process.env.CARDIOATLAS_EVIDENCE_DIR || '../docs/evidence/platform-browser')
 await mkdir(evidenceDir, { recursive: true })
 const browser = await chromium.launch({
   headless: true,
@@ -20,7 +20,6 @@ async function visit(route) {
   const response = await page.goto(baseUrl + route, { waitUntil: 'domcontentloaded' })
   assert.equal(response?.status(), 200, route)
   await page.locator('main h1').first().waitFor({ state: 'visible', timeout: 20000 })
-  await page.locator('.course-demo-notice').waitFor({ state: 'visible', timeout: 20000 })
   passed.push(route.split('?')[0])
 }
 
@@ -28,7 +27,7 @@ try {
   const health = await page.request.get(baseUrl + '/api/v1/health')
   assert.equal(health.status(), 200)
   const status = await health.json()
-  assert.equal(status.data.services.content, 'course_demo', 'must only run against an explicit local course preview')
+  assert.equal(status.data.services.content, 'loaded', 'formal content must be loaded')
 
   await visit('/')
   await page.waitForFunction(() => document.querySelector('.home-showcase [data-testid="asset-loading"]')?.getAttribute('data-state') === 'ready', null, { timeout: 45000 })
@@ -81,7 +80,7 @@ try {
 
   assert.deepEqual(errors, [], 'browser runtime errors')
   const output = { result: 'PASS', routes: [...new Set(passed)], pageErrors: errors, testedContentMode: status.data.services.content, time: new Date().toISOString() }
-  await writeFile(resolve(evidenceDir, 'course-demo-browser-results.json'), JSON.stringify(output, null, 2) + '\n')
+  await writeFile(resolve(evidenceDir, 'platform-browser-results.json'), JSON.stringify(output, null, 2) + '\n')
   console.log(JSON.stringify(output, null, 2))
 } finally {
   await browser.close()

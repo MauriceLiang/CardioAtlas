@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "description": "课程模式允许的来源域名及其许可/用途说明；新增域名必须在此登记，并与课程 manifest 的 sourceHostAllowlist 完全一致。",
+  "description": "正式语料可引用的来源域名及其许可/用途说明；新增域名须登记并通过 validate_corpus 校验。",
   "hosts": [
     {
       "hostname": "www.nhlbi.nih.gov",

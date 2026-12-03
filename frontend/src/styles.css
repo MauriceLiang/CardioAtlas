@@ -46,15 +46,6 @@ button:focus-visible, a:focus-visible, canvas:focus-visible {
 .main-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .main-nav a { color: #4c535a; text-decoration: none; padding: 9px 12px; border-radius: 7px; font-size: 13px; }
 .main-nav a:hover, .main-nav a.active { color: #173d39; background: #edf3f1; }
-.course-demo-notice {
-  margin: 0;
-  padding: 6px clamp(16px, 4vw, 56px);
-  border-bottom: 1px solid var(--ca-line);
-  color: #e8d2ab;
-  background: var(--ca-surface-2);
-  font-size: 12px;
-  line-height: 1.5;
-}
 .boundary-chip { margin-left: auto; color: #586268; font-size: 12px; }
 .main-content { flex: 1; width: min(1480px, 100%); margin: 0 auto; padding: 32px clamp(18px, 4vw, 56px) 48px; }
 h1, h2, p { margin-top: 0; }

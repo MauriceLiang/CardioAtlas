@@ -1,0 +1,29 @@
+{
+  "result": "PASS",
+  "schemaAndReferences": "valid",
+  "errors": [],
+  "seedHash": "14efc3bcd9525d2d515dadca60bf1f85c5863595f7ef0b07fb2e17465065d3c9",
+  "graphVersion": "graph-14efc3bcd952",
+  "recordCounts": {
+    "sources": 24,
+    "entities": 81,
+    "statements": 198,
+    "relations": 105,
+    "knowledgeChunks": 92,
+    "scenes": 1,
+    "meshEducation": 45,
+    "encyclopediaArticles": 81,
+    "seedTotal": 408
+  },
+  "reviewStatusCounts": {
+    "approved": 627
+  },
+  "meshMappingStatusCounts": {
+    "approved": 2
+  },
+  "unapprovedRecords": [],
+  "publicationEligible": true,
+  "publicationStatus": "formal",
+  "medicalReview": "No clinician review is claimed; approved status follows the project owner's publication directive.",
+  "sourceCheck": "Record schemas, URLs, and source references checked; no claim of clinical validation is made."
+}

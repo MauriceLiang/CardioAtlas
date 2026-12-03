@@ -1172,8 +1172,6 @@ components:
         visualSceneId: *id001
         reviewStatus:
           enum:
-          - draft
-          - reviewed
           - approved
           - deprecated
         revision: *id001
@@ -1213,8 +1211,6 @@ components:
           minItems: 1
         reviewStatus:
           enum:
-          - draft
-          - reviewed
           - approved
           - deprecated
         revision: *id001
@@ -1416,9 +1412,9 @@ components:
         visual:
           type: object
           additionalProperties: true
-        courseEducation:
+        encyclopediaArticle:
           anyOf:
-          - $ref: '#/components/schemas/CourseEducationData'
+          - $ref: '#/components/schemas/EncyclopediaArticleData'
           - type: 'null'
           default: null
       required:
@@ -1426,7 +1422,7 @@ components:
       - sourceIds
       - visual
       additionalProperties: false
-    CourseEducationData:
+    EncyclopediaArticleData:
       type: object
       properties:
         revision:
@@ -1442,14 +1438,14 @@ components:
           minItems: 2
           maxItems: 6
           items:
-            $ref: '#/components/schemas/CourseEducationSection'
+            $ref: '#/components/schemas/EncyclopediaArticleSection'
       required:
       - revision
       - checkedAt
       - sourceIds
       - sections
       additionalProperties: false
-    CourseEducationSection:
+    EncyclopediaArticleSection:
       type: object
       properties:
         heading:

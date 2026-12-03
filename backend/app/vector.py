@@ -201,7 +201,7 @@ def reciprocal_rank_fusion_many(
 
 
 class SQLiteVectorIndex:
-    """Exact cosine search for the small approved teaching corpus; no draft data is indexed."""
+    """Exact cosine search for the small approved teaching corpus; only formally published content is indexed."""
 
     def __init__(self, database_path: Any, lexical_version: str, client: EmbeddingClient) -> None:
         self.database_path = database_path

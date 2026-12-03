@@ -1,6 +1,8 @@
 <div align="center">
 
-# CardioAtlas
+# 面向冠心病健康宣教与医患沟通的可视化智能辅助平台
+
+**CardioAtlas（心脉图谱）** 是本项目的简称与产品标识。
 
 **探索心脏，认识冠心病。**
 
@@ -115,7 +117,7 @@ Neo4j 负责持久化医学实体、关系、事实陈述与来源信息。前�
 
 系统默认展示当前可见的完整图谱；选中实体自动收敛到两跳邻域，并支持有向路径探索。节点的拖动牵引、邻居跟随、释放回弹、缩放和平移用于降低复杂关系网络的浏览成本。
 
-截至 2026-12-02 的[图谱连通性实测](docs/evidence/graph-connectivity-2026-12-02/README.md)，完整课程图谱包含 **81 个实体、105 条关系，1 个连通分量、0 个孤立节点**。关系类型表达知识关联，不代表因果强度或个人患病概率。
+截至 2026-12-02 的[图谱连通性实测](docs/evidence/graph-connectivity-2026-12-02/README.md)，完整正式图谱包含 **81 个实体、105 条关系，1 个连通分量、0 个孤立节点**。关系类型表达知识关联，不代表因果强度或个人患病概率。
 
 ### 03 / 本地混合检索与证据约束问答
 
@@ -130,7 +132,7 @@ Neo4j 负责持久化医学实体、关系、事实陈述与来源信息。前�
 
 ### 04 / 数据治理与可复现工程
 
-医学知识、来源、实体与 3D 网格通过稳定 ID 和 manifest 解耦。来源校验、图谱一致性、接口契约、资产哈希与锁定依赖共同支撑可复现开发；正式审核门禁与课程展示白名单保持分离。
+医学知识、来源、实体与 3D 网格通过稳定 ID 和 manifest 解耦。来源校验、图谱一致性、接口契约、资产哈希与锁定依赖共同支撑可复现开发；正式数据由 API、图谱、百科与检索统一读取。
 
 ## 系统架构
 
@@ -161,7 +163,7 @@ flowchart TB
     API --> A
     API --> S
     G --> N[("Neo4j")]
-    G --> M["来源 / 审核状态 / 课程 manifest"]
+    G --> M["来源 / 正式状态 / 资产清单"]
     A --> F["GLB / mesh map / flow manifest"]
     R --> X[("SQLite FTS5")]
     R --> E["FastEmbed / ONNX"]
@@ -208,23 +210,23 @@ flowchart LR
 
 ## 知识数据
 
-截至 2026-12-02，课程语料候选记录规模如下（见 [AGENTS.md](AGENTS.md) 和 [图谱连通性报告](docs/evidence/graph-connectivity-2026-12-02/README.md)）。
+当前数据统一作为正式数据使用。核心来源与图谱包括 24 个 Source、81 个 Entity、198 个 Statement、105 个 Relation、92 个 KnowledgeChunk 和 1 个 Scene，共 501 条记录；另有 81 个百科条目、45 条网格科普、2 个冠脉网格映射、14 份来源摘要组织稿及 33 个 QA 案例。全部 676 个带状态记录的状态字段均为 `approved`（QA 案例使用 `status`，其余使用 `reviewStatus`）；项目不设演示白名单或草稿模式。
 
-| 数据类型 | 数量 | 含义 |
+| 数据类型 | 数量 | 用途 |
 | :--- | ---: | :--- |
-| Source | 24 | 来源记录 |
+| Source | 24 | 来源与许可元数据 |
 | Entity | 81 | 医学概念与解剖实体 |
 | Statement | 198 | 带来源的事实陈述 |
 | Relation | 105 | 实体间语义关系 |
-| KnowledgeChunk | 92 | 用于检索的知识片段 |
-| Scene | 1 | 场景配置 |
-| **合计** | **501** | 底层候选记录，均为 draft |
+| KnowledgeChunk | 92 | 检索证据片段 |
+| Scene | 1 | 冠脉狭窄原理示意 |
+| Encyclopedia article | 81 | 百科条目详情 |
+| Mesh education | 45 | HRA 结构知识 |
+| Mesh mapping | 2 | 左右冠脉网格对应关系 |
 
-知识关系、陈述与检索片段保留来源链；知识实体不一定对应独立 GLB 网格。医学来源主要包括 NIH/NHLBI、NLM/MedlinePlus、NCBI Bookshelf、AHA、AHRQ 与同行评审开放获取文献。历史来源核对报告只覆盖当时语料，不等同于上述最新数据快照的逐项临床审核。
+内容保留来源链；实体存在不意味着 GLB 中有对应网格。医学来源包括 NIH/NHLBI、NLM/MedlinePlus、NCBI Bookshelf、AHA、AHRQ 与同行评审开放获取文献。`approved` 表示项目正式发布状态，不代表医护审核、临床验证或适用于个体诊疗。
 
-- **课程模式**：显式启用，仅展示 [course_content_manifest.json](data/demo/course_content_manifest.json) 白名单内具有来源链的资料；课程索引独立存放。
-- **正式模式**：仅允许 approved 内容进入发布视图。课程展示、内容校验、导入和索引重建都不会自动改变 draft 审核状态。
-- **隐私**：不收集真实患者病历。对话保存在本机 SQLite（默认 `data/chat/cardioatlas-chat.sqlite3`），使用浏览器匿名标识关联；直接标识在入库前移除，急症原文不保存，用户可以删除历史。启用远端 LLM 后，去标识的教学问题或症状描述可能发送给所配置的模型服务，因此不应输入真实个人健康资料。
+- **隐私**：不收集真实患者病历。对话保存在本机 SQLite（默认 `data/chat/cardioatlas-chat.sqlite3`），使用浏览器匿名标识关联；直接标识在入库前移除，急症原文不保存，用户可以删除历史。启用远端 LLM 后，去标识的问题可能发送给所配置的模型服务，因此不要输入真实个人健康资料。
 
 ## 快速开始
 
@@ -256,14 +258,13 @@ NEO4J_URI=bolt://127.0.0.1:7687
 NEO4J_USERNAME=neo4j
 NEO4J_PASSWORD=your-local-password
 NEO4J_DATABASE=neo4j
-CARDIOATLAS_DEMO_MODE=true
 LLM_ENABLED=false
 VECTOR_SEARCH_ENABLED=false
 ~~~
 
 请替换占位密码，不要提交本机配置或密钥。
 
-### 2. 首次准备课程数据
+### 2. 准备正式数据与图谱
 
 只在新数据库或明确需要重建课程数据时执行。迁移与种子导入会写入配置指向的 Neo4j 实例，请先确认目标数据库；日常启动不需要重复执行。
 
@@ -273,8 +274,9 @@ uv sync --locked
 uv run --env-file ../.env --locked python -m scripts.migrate
 uv run --env-file ../.env --locked python -m scripts.seed_graph --dry-run
 uv run --env-file ../.env --locked python -m scripts.seed_graph
-uv run --env-file ../.env --locked python -m scripts.validate_course_content
-CARDIOATLAS_DEMO_MODE=true uv run --env-file ../.env --locked python -m scripts.build_course_index
+uv run --env-file ../.env --locked python -m scripts.validate_corpus
+uv run --env-file ../.env --locked python -m scripts.validate_content
+uv run --env-file ../.env --locked python -m scripts.build_index
 cd ..
 ~~~
 
@@ -283,10 +285,10 @@ cd ..
 在仓库根目录运行：
 
 ~~~bash
-python3 scripts/start-course-demo.py
+python3 scripts/start-platform.py
 ~~~
 
-启动器检查工具、依赖与端口，启动 FastAPI 和 Vite，并在子进程中启用课程模式。它不会启动 Neo4j、自动导入图谱或重建索引。按 Ctrl+C 同时停止前后端，Neo4j 保持运行。
+启动器检查工具、依赖与端口，启动 FastAPI 和 Vite，并使用统一正式数据。它不会启动 Neo4j、自动导入图谱或重建索引。按 Ctrl+C 同时停止前后端，Neo4j 保持运行。
 
 | 服务 | 地址 |
 | :--- | :--- |
@@ -294,7 +296,7 @@ python3 scripts/start-course-demo.py
 | API 健康检查 | <http://127.0.0.1:8001/api/v1/health> |
 | OpenAPI | <http://127.0.0.1:8001/api/v1/openapi.json> |
 
-健康接口的 `data.services.content` 应显示 `course_demo`，`graph` 应为 `ok`，`retrieval` 应为 `ready`。无桌面浏览器时可加 `--no-browser`。
+健康接口的 `data.services.content` 应显示 `loaded`，`graph` 应为 `ok`，`retrieval` 应为 `ready`。无桌面浏览器时可加 `--no-browser`。
 
 <details>
 <summary><strong>手动启动前后端</strong></summary>
@@ -304,7 +306,7 @@ python3 scripts/start-course-demo.py
 ~~~bash
 cd backend
 uv sync --locked
-CARDIOATLAS_DEMO_MODE=true uv run --env-file ../.env --locked uvicorn app.main:app --host 127.0.0.1 --port 8001
+uv run --env-file ../.env --locked uvicorn app.main:app --host 127.0.0.1 --port 8001
 ~~~
 
 终端二：
@@ -319,7 +321,7 @@ npm run dev
 
 ### 4. 可选：启用本地语义检索
 
-默认 FTS5 即可运行课程展示。若需混合检索，在根目录 `.env` 中设定：
+默认 FTS5 可用于正式知识内容检索。若需混合检索，在根目录 `.env` 中设定：
 
 ~~~dotenv
 VECTOR_SEARCH_ENABLED=true
@@ -329,7 +331,7 @@ VECTOR_BACKEND=faiss
 ~~~bash
 cd backend
 uv run --env-file ../.env --locked python -m scripts.prepare_local_embedding_model
-CARDIOATLAS_DEMO_MODE=true VECTOR_SEARCH_ENABLED=true VECTOR_BACKEND=faiss uv run --env-file ../.env --locked python -m scripts.build_course_index
+VECTOR_SEARCH_ENABLED=true VECTOR_BACKEND=faiss uv run --env-file ../.env --locked python -m scripts.build_vector_index
 ~~~
 
 首次下载固定 ONNX 模型约 95 MB，并校验 SHA-256；权重保存在 Git 忽略的 `data/models/`。重启后端后检查 `vector_search=ready` 和 `vector_backend=faiss`。若需显式选择精确余弦检索，可将 `VECTOR_BACKEND=sqlite` 后重建索引。
@@ -349,7 +351,7 @@ LLM_THINKING_MODE=disabled
 
 以上为仓库默认的 Provider 配置示例，模型名称及服务可用性由实际供应商决定。无 Key 时保持关闭，系统仍可使用图谱、三维功能和检索摘录。
 
-更多说明：[快速开始](docs/delivery/course-demo/QUICK_START.md) · [从零复现与部署运维](docs/delivery/32_从零复现与部署运维.md) · [故障排查](docs/delivery/course-demo/TROUBLESHOOTING.md)。
+更多说明：[从零复现与部署运维](docs/delivery/32_从零复现与部署运维.md)。
 
 ## 质量验证
 
@@ -369,11 +371,12 @@ Recall@K 衡量前 K 条结果是否召回目标证据，MRR 衡量首条相关�
 
 | 日期 | 检查范围 | 仓库已有记录 |
 | :--- | :--- | :--- |
-| 2026-12-01 | 问答、来源引用、急症拦截、会话持久化 | 课程演示验收通过；仍有离题引用改进项 |
+| 2026-12-01 | 问答、来源引用、急症拦截、会话持久化 | 历史版本问答验收通过；仍有离题引用改进项 |
 | 2026-12-02 | 图谱连通性、图谱物理、构建 | 后端 113 tests OK，前端 22/22，物理交互 17/17 |
 | 2026-12-03 | 沉浸式首页及探索转场 | 前端 30/30，构建通过，转场 11 组运行时检查通过 |
+| 2026-12-03 | 全部数据正式化、移除模式与横幅 | 内容/语料/OpenAPI/资产校验通过；后端 110 项（3 项因 Neo4j 未运行跳过）、前端 30/30、构建通过；G0 浏览器流程通过 |
 
-最新首页记录中 G0 草稿网格审核门禁测试仍失败，完整课程旅程未在该轮重跑，Safari 与低端 GPU 未验证；尚未开展真实目标用户及临床有效性评估。完整记录见 [docs/evidence/](docs/evidence/)；CI 状态以 [GitHub Actions](https://github.com/MauriceLiang/CardioAtlas/actions/workflows/quality.yml) 为准。
+2026-12-03 已按项目所有者指示将现有资料统一标为正式数据并移除演示/草稿模式。G0 记录使用 Headless Chrome + SwiftShader，测得 8 FPS，不代表目标 GPU 性能；本机 Neo4j 未运行，因此全站图谱旅程与真实图数据库同步未完成。Safari、低端 GPU、真实目标用户及临床有效性评估也未验证。详细结果见 [docs/evidence/](docs/evidence/)；CI 状态以 [GitHub Actions](https://github.com/MauriceLiang/CardioAtlas/actions/workflows/quality.yml) 为准。
 
 ### 本地测试
 
@@ -385,7 +388,7 @@ uv run --env-file ../.env --locked python -m unittest discover -s tests -v
 uv run --env-file ../.env --locked python -m scripts.assert_consistency
 uv run --locked python -m scripts.verify_openapi_contract
 uv run --locked python -m scripts.validate_content
-uv run --locked python -m scripts.validate_course_content
+uv run --locked python -m scripts.validate_corpus
 uv run --locked python -m scripts.verify_asset
 ~~~
 
@@ -405,7 +408,7 @@ npm run test:heart-flow
 npm run test:assistant-chat
 npm run test:home-flight
 npm run test:recovery
-npm run test:course-demo-journey
+npm run test:platform-journey
 ~~~
 
 浏览器依赖、环境参数和测试脚本见 [frontend/package.json](frontend/package.json)、[测试计划](docs/quality/) 与 [quality.yml](.github/workflows/quality.yml)。fixture 测试不代替真实数据旅程、目标设备性能或医学内容审核。
@@ -429,7 +432,8 @@ CardioAtlas/
 │   └── tests/                 # 后端测试
 ├── data/
 │   ├── assets/                # 3D 资产、映射与血流清单
-│   ├── demo/                  # 课程内容白名单与教学资料
+│   ├── encyclopedia_articles.jsonl # 百科条目
+│   ├── heart_mesh_education.jsonl  # HRA 结构知识
 │   └── registries/            # 数据注册与来源约束
 ├── contracts/                 # OpenAPI 与 JSON Schema 契约
 ├── docs/
@@ -458,7 +462,7 @@ CardioAtlas/
 | [前端开发](docs/frontend/) | 页面规格、状态、3D 交互与无障碍 |
 | [数据与版权](docs/data/) | 种子数据、内容审校、素材与测试用例 |
 | [质量与验收](docs/quality/) | 测试计划、评分映射和医学安全 |
-| [交付与部署](docs/delivery/) | Sprint、运维、课程验收与终期资料 |
+| [交付与部署](docs/delivery/) | 开发进度、运维和交付资料 |
 | [接口契约](contracts/) | OpenAPI、JSON Schema、场景目录 |
 | [运行证据](docs/evidence/) | 实际截图、测试日志与阶段性报告 |
 | [开发 Agent 协议](AGENTS.md) / [启动提示词](AGENT_START_PROMPT.md) | 开发约束、执行顺序与完成定义 |
@@ -488,9 +492,9 @@ CardioAtlas/
 ## 医疗与使用声明
 
 > [!IMPORTANT]
-> CardioAtlas 仅用于医学知识学习、软件工程研究与课程演示。三维模型和血流动画为教学参考，非个体医学影像或临床仿真。知识图谱关系与 AI 回答不能用于个人诊断、分诊、风险评分、开药或治疗决策。请勿录入真实个人健康信息；出现疑似急症时应及时寻求专业医疗帮助，不应依赖系统回答。
+> CardioAtlas 仅用于医学知识学习、医患沟通教育与软件工程研究。三维模型和血流动画为教学参考，非个体医学影像或临床仿真。知识图谱关系与 AI 回答不能用于个人诊断、分诊、风险评分、开药或治疗决策。请勿录入真实个人健康信息；出现疑似急症时应及时寻求专业医疗帮助，不应依赖系统回答。
 
-课程来源核对与工程测试不构成临床审核、医疗器械认证或临床有效性证明。正式发布仍需满足项目记录的审核、安全、许可及验证要求。
+来源核对与工程测试不构成临床审核、医疗器械认证或临床有效性证明。正式数据状态不改变这一边界；内容继续遵循安全、许可及证据引用要求。
 
 ---
 

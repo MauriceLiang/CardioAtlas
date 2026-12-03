@@ -477,7 +477,7 @@ def write_manifest(
                 "The HRA reference represents one male Visible Human subject; it is not patient-specific and does not describe every person's anatomy.",
                 "This is static reference geometry, not a heartbeat, hemodynamic simulation, diagnostic model, or treatment-planning model.",
                 "Some source node names conflict with source label or ontology metadata; the interface displays the retained source label and ontology ID, not an inferred name.",
-                "CardioAtlas mesh-to-knowledge mappings remain draft until reviewed in this project.",
+                "CardioAtlas publishes mesh-to-knowledge mappings as formal teaching material under the project owner's directive; no clinical anatomy review is claimed.",
             ],
         },
     }

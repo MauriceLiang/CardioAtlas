@@ -19,7 +19,7 @@ def _statement(identifier: str, text: str) -> StatementRecord:
         textZh=text,
         sourceIds=["source.nhlbi_chd_symptoms"],
         checkedAt=date(2026, 11, 30),
-        reviewStatus=ReviewStatus.DRAFT,
+        reviewStatus=ReviewStatus.APPROVED,
         revision="0.1",
         reviewer=None,
     )
@@ -50,13 +50,13 @@ class IngestCorpusTests(unittest.TestCase):
         }
         self.assertEqual(planned_ids | set(plan.unchanged), expected_ids)
         self.assertIn("chunk.nhlbi_chd_symptoms.symptom_spectrum", planned_ids | set(plan.unchanged))
-        self.assertTrue(all(record["reviewStatus"] == "draft" for record in plan.new_records))
+        self.assertTrue(all(record["reviewStatus"] == "approved" for record in plan.new_records))
 
     def test_apply_is_idempotent_on_a_copied_project(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             data = root / "data"
-            for name in ("seeds", "corpus", "registries", "demo"):
+            for name in ("seeds", "corpus", "registries"):
                 shutil.copytree(PROJECT_ROOT / "data" / name, data / name)
             (data / "knowledge_chunks.jsonl").parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(PROJECT_ROOT / "data" / "knowledge_chunks.jsonl", data / "knowledge_chunks.jsonl")
@@ -70,6 +70,7 @@ class IngestCorpusTests(unittest.TestCase):
                 for line in (data / "knowledge_chunks.jsonl").read_text(encoding="utf-8").splitlines()
                 if line.strip() and json.loads(line)["chunkId"] not in generated_ids
             ]
+            baseline_chunk_count = len(chunk_lines)
             (data / "knowledge_chunks.jsonl").write_text("\n".join(chunk_lines) + "\n", encoding="utf-8")
 
             first = build_plan(root)
@@ -84,11 +85,9 @@ class IngestCorpusTests(unittest.TestCase):
             self.assertEqual(set(second.unchanged), generated_ids)
 
             registry = json.loads((data / "registries" / "canonical_ids.json").read_text(encoding="utf-8"))
-            manifest = json.loads((data / "demo" / "course_content_manifest.json").read_text(encoding="utf-8"))
             for chunk_id in applied["writtenChunkIds"]:
                 self.assertIn(chunk_id, registry["chunkIds"])
-                self.assertIn(chunk_id, manifest["chunkIds"])
-            self.assertEqual(len((data / "knowledge_chunks.jsonl").read_text(encoding="utf-8").splitlines()), 23 + len(generated_ids))
+            self.assertEqual(len((data / "knowledge_chunks.jsonl").read_text(encoding="utf-8").splitlines()), baseline_chunk_count + len(generated_ids))
 
 
 if __name__ == "__main__":

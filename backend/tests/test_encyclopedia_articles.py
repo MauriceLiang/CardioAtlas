@@ -8,7 +8,6 @@ from unittest.mock import Mock, patch
 
 from fastapi.testclient import TestClient
 from app.content import ContentCatalog
-from app.course_manifest import load_course_manifest
 from app.graph import load_seed_data
 from app.main import app
 
@@ -17,38 +16,32 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 class EncyclopediaArticleTests(unittest.TestCase):
-    def test_course_preview_has_source_backed_articles_for_every_allowed_entity(self) -> None:
-        manifest = load_course_manifest(PROJECT_ROOT)
-        with patch.dict(os.environ, {"CARDIOATLAS_DEMO_MODE": "true"}):
-            catalog = ContentCatalog(PROJECT_ROOT)
-            articles = [catalog.encyclopedia_article(entity_id) for entity_id in manifest["entityIds"]]
+    def test_formal_articles_have_source_backed_content_for_every_entity(self) -> None:
+        entities = load_seed_data()["entities"]
+        catalog = ContentCatalog(PROJECT_ROOT)
+        articles = [catalog.encyclopedia_article(entity.id) for entity in entities]
 
-        self.assertEqual(len(articles), len(manifest["entityIds"]))
+        self.assertEqual(len(articles), len(entities))
         self.assertTrue(all(article is not None for article in articles))
+        source_ids = {source.id for source in load_seed_data()["sources"]}
         for article in articles:
             assert article is not None
             self.assertGreaterEqual(len(article["sections"]), 2)
             self.assertTrue(article["sourceIds"])
-            self.assertTrue(set(article["sourceIds"]).issubset(set(manifest["sourceIds"])))
+            self.assertTrue(set(article["sourceIds"]).issubset(source_ids))
 
         records = [
             json.loads(line)
-            for line in (PROJECT_ROOT / "data" / "demo" / "encyclopedia_articles.jsonl")
+            for line in (PROJECT_ROOT / "data" / "encyclopedia_articles.jsonl")
             .read_text(encoding="utf-8")
             .splitlines()
             if line.strip()
         ]
-        self.assertTrue(all(record["reviewStatus"] == "draft" for record in records))
+        self.assertTrue(all(record["reviewStatus"] == "approved" for record in records))
 
-    def test_formal_mode_does_not_publish_course_draft_articles(self) -> None:
-        with patch.dict(os.environ, {"CARDIOATLAS_DEMO_MODE": "false"}):
-            catalog = ContentCatalog(PROJECT_ROOT)
-        self.assertIsNone(catalog.encyclopedia_article("anatomy.aorta"))
-
-    def test_course_mode_rejects_entity_outside_the_manifest(self) -> None:
-        with patch.dict(os.environ, {"CARDIOATLAS_DEMO_MODE": "true"}):
-            catalog = ContentCatalog(PROJECT_ROOT)
-        self.assertIsNone(catalog.encyclopedia_article("anatomy.not_allowlisted"))
+    def test_unknown_entity_has_no_article(self) -> None:
+        catalog = ContentCatalog(PROJECT_ROOT)
+        self.assertIsNone(catalog.encyclopedia_article("anatomy.not_registered"))
 
     def test_entity_detail_api_includes_course_article_and_request_id(self) -> None:
         entity = next(item for item in load_seed_data()["entities"] if item.id == "anatomy.aorta")
@@ -60,7 +53,7 @@ class EncyclopediaArticleTests(unittest.TestCase):
         }
 
         with (
-            patch.dict(os.environ, {"CARDIOATLAS_DEMO_MODE": "true", "LLM_ENABLED": "false"}),
+            patch.dict(os.environ, {"LLM_ENABLED": "false"}),
             patch("app.main.GraphRepository.from_env", return_value=repository),
         ):
             with TestClient(app) as client:
@@ -69,7 +62,7 @@ class EncyclopediaArticleTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         payload = response.json()
         self.assertTrue(payload["meta"]["request_id"])
-        article = payload["data"]["courseEducation"]
+        article = payload["data"]["encyclopediaArticle"]
         self.assertEqual(len(article["sections"]), 5)
         self.assertIn("source.ncbi_aorta", article["sourceIds"])
         repository.close.assert_called_once()

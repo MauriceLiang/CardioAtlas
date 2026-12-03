@@ -37,7 +37,6 @@ from app.chat.store import (
     ChatVersionConflict,
 )
 from app.content import ContentCatalog
-from app.course_manifest import load_course_manifest
 from app.contracts import (
     CanonicalId,
     CatalogListData,
@@ -79,10 +78,6 @@ from app.safety import SafetyIntent, classify_question, contains_sensitive_chat_
 
 API_PREFIX = "/api/v1"
 SCHEMA_VERSION = "1.3.0"
-def _course_preview() -> bool:
-    return os.getenv("CARDIOATLAS_DEMO_MODE", "false").lower() == "true"
-
-
 def _optional_service_status(name: str) -> str:
     enabled = os.getenv(name, "false").strip().casefold() in {"1", "true", "yes", "on"}
     return "unavailable" if enabled else "disabled"
@@ -216,21 +211,14 @@ def _health_data(request: Request) -> HealthData:
 
     graph_status = getattr(request.app.state, "graph_status", "not_configured")
     try:
-        if _course_preview():
-            load_course_manifest()
         seed_data = load_seed_data()
-        pending_review = any(
-            item.reviewStatus.value != "approved"
-            for collection in ("sources", "statements", "entities", "relations")
-            for item in seed_data[collection]
-        )
-        content_status = "course_demo" if _course_preview() else ("awaiting_review" if pending_review else "loaded")
+        content_status = "loaded"
         graph_version = seed_data["graphVersion"]
     except (OSError, ValueError):
         content_status = "invalid"
         graph_version = "unavailable"
 
-    fully_ready = graph_status == "ok" and content_status in {"loaded", "course_demo"} and asset_state == "verified"
+    fully_ready = graph_status == "ok" and content_status == "loaded" and asset_state == "verified"
     return HealthData(
         status="ok" if fully_ready else "degraded",
         services={
@@ -286,7 +274,7 @@ def _graph_call(request: Request, action: Callable[..., Any], *args: Any, **kwar
 def _retrieval_service(request: Request) -> RetrievalService:
     service = getattr(request.app.state, "retrieval_service", None)
     if service is None:
-        raise ServiceFailure(503, ErrorCode.INDEX_UNAVAILABLE, "教学知识检索暂不可用")
+        raise ServiceFailure(503, ErrorCode.INDEX_UNAVAILABLE, "医学知识检索暂不可用")
     return service
 
 
@@ -542,7 +530,7 @@ async def _stream_chat_turn(
             yield event("stage", stage="retrieving")
             retrieval_service = getattr(request.app.state, "retrieval_service", None)
             if retrieval_service is None:
-                snapshot = _failed_chat_result("教学知识检索当前不可用；系统没有生成医学解释。")
+                snapshot = _failed_chat_result("医学知识检索当前不可用；系统没有生成医学解释。")
                 provider_question = payload.content
                 personal = True
             else:
@@ -736,7 +724,7 @@ def get_entity(
             status = repository.entity_review_status(entity_id)
             code = ErrorCode.CONTENT_NOT_APPROVED if status else ErrorCode.NOT_FOUND
             raise ServiceFailure(404, code, "该实体尚未发布或不存在")
-        data["courseEducation"] = ContentCatalog(Path(__file__).resolve().parents[2]).encyclopedia_article(entity_id)
+        data["encyclopediaArticle"] = ContentCatalog(Path(__file__).resolve().parents[2]).encyclopedia_article(entity_id)
         return _success(request, data)
     except Neo4jError as exc:
         raise ServiceFailure(503, ErrorCode.GRAPH_UNAVAILABLE, "知识图谱暂不可用") from exc
@@ -808,7 +796,7 @@ def get_mechanism(request: Request, mechanism_id: str) -> SuccessEnvelope[Mechan
         if data["entity"]["kind"] != EntityKind.MECHANISM.value:
             raise ServiceFailure(404, ErrorCode.NOT_FOUND, "机制主题不存在")
         catalog = ContentCatalog(Path(__file__).resolve().parents[2])
-        scene_id = data["entity"].get("visualSceneId") or catalog.course_scene_for_mechanism(mechanism_id)
+        scene_id = data["entity"].get("visualSceneId") or catalog.scene_for_mechanism(mechanism_id)
         scene = catalog.scene(scene_id) if scene_id else None
         if scene is None:
             raise ServiceFailure(404, ErrorCode.CONTENT_NOT_APPROVED, "该机制尚无审核通过的原理示意场景")
@@ -845,7 +833,7 @@ def search_evidence(request: Request, payload: RetrievalRequest) -> SuccessEnvel
     try:
         data = service.search(payload.query, payload.entityIds, payload.topK)
     except IndexUnavailable as exc:
-        raise ServiceFailure(503, ErrorCode.INDEX_UNAVAILABLE, "教学知识检索暂不可用") from exc
+        raise ServiceFailure(503, ErrorCode.INDEX_UNAVAILABLE, "医学知识检索暂不可用") from exc
     return _success(request, data)
 
 
@@ -900,7 +888,7 @@ def explain_medical_knowledge(request: Request, payload: ExplainRequest) -> Succ
             {
                 "status": "degraded",
                 "answerMode": "none",
-                "answer": "教学知识检索当前不可用，系统没有生成医学解释。",
+                "answer": "医学知识检索当前不可用，系统没有生成医学解释。",
                 "citations": [],
                 "evidence": [],
                 "queryMode": "unavailable",
@@ -1172,7 +1160,7 @@ def get_visual_manifest(request: Request) -> SuccessEnvelope[VisualManifestData]
             "meshMappings": [
                 {"entityId": item["entityId"], "meshNames": item["meshNames"], "renderMode": item["renderMode"]}
                 for item in mesh_map["mappings"]
-                if item["reviewStatus"] == "approved" or (_course_preview() and item["reviewStatus"] == "draft")
+                if item["reviewStatus"] == "approved"
             ],
             "sceneIds": catalog.approved_scene_ids(),
             "license": asset["license"],

@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 
-const evidenceDir = resolve(process.env.CARDIOATLAS_EVIDENCE_DIR || '../docs/evidence/course-demo/2026-11-24-five-workspaces')
+const evidenceDir = resolve(process.env.CARDIOATLAS_EVIDENCE_DIR || '../docs/evidence/platform/workspace-navigation')
 const screenshotDir = resolve(evidenceDir, 'screenshots')
 const resultsDir = resolve(evidenceDir, 'test-results')
 const baseUrl = process.env.CARDIOATLAS_BASE_URL || 'http://127.0.0.1:5174'

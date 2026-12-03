@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 
 const projectRoot = resolve(import.meta.dirname, '../..')
-const evidenceDir = resolve(projectRoot, process.env.CARDIOATLAS_EVIDENCE_DIR || 'docs/evidence/course-demo/2026-11-21-live-revalidation/whole-heart-flow')
+const evidenceDir = resolve(projectRoot, process.env.CARDIOATLAS_EVIDENCE_DIR || 'docs/evidence/platform/heart-flow')
 const screenshotDir = resolve(evidenceDir, 'screenshots')
 const resultsDir = resolve(evidenceDir, 'test-results')
 const baseUrl = process.env.CARDIOATLAS_BASE_URL || 'http://127.0.0.1:5174'
@@ -35,7 +35,7 @@ page.on('response', (response) => {
 await page.route('**/api/v1/health', (route) => route.fulfill({
   status: 200,
   contentType: 'application/json',
-  body: JSON.stringify({ data: { status: 'degraded', services: { content: 'course_demo' }, versions: {} }, meta: { request_id: 'hra-flow-smoke', schema_version: '1.3.0' } }),
+  body: JSON.stringify({ data: { status: 'degraded', services: { content: 'loaded' }, versions: {} }, meta: { request_id: 'hra-flow-smoke', schema_version: '1.3.0' } }),
 }))
 await page.route('**/api/v1/visual/manifest', (route) => route.fulfill({
   status: 200,

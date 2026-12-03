@@ -1,9 +1,14 @@
-# 内容数据
+# 正式内容数据
 
-- `seeds/`：来源、事实、实体和关系；当前记录均为草稿，须完成人工审核后才能公开。
-- `knowledge_chunks.jsonl`：92 条绑定 Statement、Entity 与 Source 的原创检索候选片段；当前均为 `draft`，正式模式不会进入 FTS5 索引，课程模式使用独立索引。
-- `scenes/`：1 个冠状动脉狭窄原理示意候选场景，当前为 `draft`。
-- `demo/heart_mesh_education.jsonl`：课程演示中按 HRA `sourceConceptId` 映射的结构介绍。`course_content_manifest.json` 显式 allowlist 覆盖 51 个实际网格对应的全部唯一概念编号；介绍与来源记录均保持 `draft`，只在显式课程模式可见。
-- `demo/encyclopedia_articles.jsonl`：课程演示百科中按 `entityId` 映射的解剖、疾病、机制、症状、危险因素和治疗介绍，逐条引用公开来源。文章仅覆盖课程 manifest allowlist 中的 81 个实体，并保持 `draft`；正式模式不会读取这些介绍。
+本目录中的有效内容统一作为正式数据使用，记录状态为 `approved`；不设课程白名单、演示数据隔离或草稿发布流程。
 
-运行时只索引/发布审核状态为 `approved` 且所有引用来源、事实、实体和视觉动作都有效的内容。候选内容的复核项见 `docs/evidence/content_review_summary.md` 与 `docs/evidence/content_review_log.csv`。不要录入真实病历、个人健康描述或未获许可的整篇资料。
+- `seeds/`：来源、事实、实体和关系。
+- `knowledge_chunks.jsonl`：92 条绑定 Statement、Entity 与 Source 的原创检索片段。
+- `scenes/`：冠状动脉狭窄原理示意场景。
+- `heart_mesh_education.jsonl`：基于 HRA `sourceConceptId` 的结构介绍。
+- `encyclopedia_articles.jsonl`：按 `entityId` 映射的百科条目。
+- `corpus/`：来源元数据与原创摘要的章节组织稿，可用确定性流程生成检索片段。
+- `assets/mesh_map.json`：实体与 GLB 网格之间的映射。
+- `qa/qa_cases.jsonl`：检索和安全场景评估条目。
+
+正式发布状态不等于医护审核、临床验证或个体诊疗建议。运行时会校验来源、实体、陈述、场景及网格引用；内容仍受版权许可与医学安全边界约束。不要录入真实病历、个人健康描述或未经许可的整篇资料。

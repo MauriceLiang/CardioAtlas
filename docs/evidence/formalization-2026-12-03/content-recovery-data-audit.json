@@ -1,0 +1,54 @@
+{
+  "seedRecords": {
+    "sources": 24,
+    "statements": 198,
+    "entities": 81,
+    "relations": 105
+  },
+  "seedStatusCounts": {
+    "approved": 408
+  },
+  "knowledgeChunks": 92,
+  "encyclopediaArticles": 81,
+  "encyclopediaArticlesApproved": 81,
+  "encyclopediaArticlesResolvable": 81,
+  "meshEducation": 45,
+  "meshEducationApproved": 45,
+  "qaCases": 33,
+  "qaCaseStatusCounts": {
+    "approved": 33
+  },
+  "scenes": 1,
+  "corpusDocuments": 14,
+  "meshMappings": 2,
+  "neo4jVersion": "2026.10.2",
+  "neo4jNodeStatuses": {
+    "Source": {
+      "approved": 24
+    },
+    "Statement": {
+      "approved": 198
+    },
+    "Entity": {
+      "approved": 81
+    }
+  },
+  "neo4jRelationshipStatuses": {
+    "SUPPLIES:approved": 4,
+    "MAY_CONTRIBUTE_TO:approved": 28,
+    "MAY_PRESENT_WITH:approved": 30,
+    "PART_OF:approved": 35,
+    "SUPPORTED_BY:approved": 215,
+    "ABOUT:approved": 5,
+    "AFFECTS:approved": 3
+  },
+  "neo4jConsistency": {
+    "entityCount": 81,
+    "sourceCount": 24,
+    "statementCount": 198,
+    "relationCount": 105,
+    "entitiesWithMissingSources": 0,
+    "statementsWithMissingSourceLinks": 0,
+    "relationsWithMissingEvidence": 0
+  }
+}

@@ -245,7 +245,7 @@ class ChatApiTests(unittest.TestCase):
 
     def test_real_course_follow_up_retrieves_evidence_outside_prior_entity_set(self) -> None:
         root = Path(__file__).resolve().parents[2]
-        with patch.dict("os.environ", {"CARDIOATLAS_DEMO_MODE": "true", "VECTOR_SEARCH_ENABLED": "false"}):
+        with patch.dict("os.environ", {"VECTOR_SEARCH_ENABLED": "false"}):
             with TemporaryDirectory(prefix="cardioatlas-chat-followup-") as temp:
                 service = RetrievalService(
                     root / "data" / "knowledge_chunks.jsonl",

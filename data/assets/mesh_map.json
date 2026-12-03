@@ -10,7 +10,7 @@
       "sourceConceptId": "UBERON:0001626",
       "mappingSource": "Human Reference Atlas v1.3 official crosswalk",
       "renderMode": "mesh",
-      "reviewStatus": "draft"
+      "reviewStatus": "approved"
     },
     {
       "entityId": "anatomy.right_coronary_artery",
@@ -20,7 +20,7 @@
       "sourceConceptId": "UBERON:0001625",
       "mappingSource": "Human Reference Atlas v1.3 official crosswalk",
       "renderMode": "mesh",
-      "reviewStatus": "draft"
+      "reviewStatus": "approved"
     }
   ]
 }

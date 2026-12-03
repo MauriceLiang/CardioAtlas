@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 
 const baseUrl = process.env.CARDIOATLAS_BASE_URL || 'http://127.0.0.1:8080'
-const evidenceDir = resolve(process.env.CARDIOATLAS_COURSE_EVIDENCE_DIR || '../docs/evidence/course-demo')
+const evidenceDir = resolve(process.env.CARDIOATLAS_EVIDENCE_DIR || '../docs/evidence/platform-journey')
 const screenshotDir = resolve(evidenceDir, 'ui-journey')
 const videoDir = resolve(evidenceDir, 'video')
 await Promise.all([mkdir(screenshotDir, { recursive: true }), mkdir(videoDir, { recursive: true })])
@@ -90,16 +90,15 @@ async function navigateByLink(selector, expectedPath) {
 
 try {
   const healthResponse = await page.request.get(`${baseUrl}/api/v1/health`)
-  assert.equal(healthResponse.status(), 200, 'course API health')
+  assert.equal(healthResponse.status(), 200, 'API health')
   const health = await healthResponse.json()
-  assert.equal(health.data.services.content, 'course_demo', 'explicit course demo must be enabled')
+  assert.equal(health.data.services.content, 'loaded', 'formal content must be loaded')
 
   await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' })
-  await page.locator('.course-demo-notice').waitFor({ state: 'visible', timeout: 20000 })
   const homeModelStartedAt = performance.now()
   await page.waitForFunction(() => document.querySelector('.home-showcase [data-testid="asset-loading"]')?.getAttribute('data-state') === 'ready', null, { timeout: 45000 })
   result.browser.homeModelReadyMs = Math.round(performance.now() - homeModelStartedAt)
-  result.steps.push({ id: 'home', status: 'PASS', visibleCourseNotice: true })
+  result.steps.push({ id: 'home', status: 'PASS', formalContentLoaded: true })
   await screenshot('01-home')
   result.browser.userAgent = await page.evaluate(() => navigator.userAgent)
   result.browser.webglRenderer = await page.evaluate(() => {
@@ -253,7 +252,7 @@ try {
     try { videoPath = await video.path() } catch { videoPath = null }
   }
   result.videoPath = videoPath
-  await writeFile(resolve(evidenceDir, 'course-demo-journey.json'), JSON.stringify(result, null, 2) + '\n')
+  await writeFile(resolve(evidenceDir, 'platform-journey.json'), JSON.stringify(result, null, 2) + '\n')
   await browser.close()
 }
 

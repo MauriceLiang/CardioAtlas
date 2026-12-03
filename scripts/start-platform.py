@@ -106,14 +106,12 @@ def prepare_environment() -> dict[str, str] | None:
         or uri_port is None
     ):
         raise StartupError(
-            "课程启动器连接本机 Neo4j；请将 NEO4J_URI 设置为 bolt://127.0.0.1:端口 "
+            "平台启动器连接本机 Neo4j；请将 NEO4J_URI 设置为 bolt://127.0.0.1:端口 "
             "或 bolt://localhost:端口。"
         )
     child_env["NEO4J_URI"] = uri
     child_env["NEO4J_USERNAME"] = child_env.get("NEO4J_USERNAME", "").strip() or "neo4j"
     child_env["NEO4J_DATABASE"] = child_env.get("NEO4J_DATABASE", "").strip() or "neo4j"
-    # 课程开关只传给本次启动的子进程，不回写 .env。
-    child_env["CARDIOATLAS_DEMO_MODE"] = "true"
     child_env["PYTHONUNBUFFERED"] = "1"
     return child_env
 
@@ -206,7 +204,7 @@ def api_is_ready() -> bool:
     if not isinstance(services, dict):
         return False
     return (
-        services.get("content") == "course_demo"
+        services.get("content") == "loaded"
         and services.get("graph") == "ok"
         and services.get("retrieval") == "ready"
     )
@@ -312,7 +310,7 @@ def main() -> int:
         check_ports()
         install_dependencies()
 
-        log_dir = Path(tempfile.mkdtemp(prefix="cardioatlas-course-demo-"))
+        log_dir = Path(tempfile.mkdtemp(prefix="cardioatlas-platform-"))
         backend_log = log_dir / "backend.log"
         frontend_log = log_dir / "frontend.log"
         print(f"日志目录：{log_dir}", flush=True)

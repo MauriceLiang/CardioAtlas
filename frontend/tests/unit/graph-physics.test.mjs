@@ -12,7 +12,7 @@ import {
 import { createQueryGate } from '../../src/lib/graph/queryGate.ts'
 
 function node(id, kind = 'condition') {
-  return { id, kind, label: id, sourceIds: ['source.test'], renderMode: 'none', reviewStatus: 'draft' }
+  return { id, kind, label: id, sourceIds: ['source.test'], renderMode: 'none', reviewStatus: 'approved' }
 }
 function edge(id, fromId, toId) {
   return { id, fromId, toId, type: 'MAY_PRESENT_WITH', statementId: 'statement.test', sourceIds: ['source.test'] }

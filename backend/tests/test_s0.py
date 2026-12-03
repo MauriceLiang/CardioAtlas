@@ -1,6 +1,7 @@
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
@@ -25,8 +26,9 @@ from scripts.verify_openapi_contract import compare_openapi_contract
 
 class SprintZeroTests(unittest.TestCase):
     def test_health_envelope_reports_actual_degraded_state(self):
-        with TestClient(app) as client:
-            response = client.get("/api/v1/health")
+        with patch.dict("os.environ", {"VECTOR_SEARCH_ENABLED": "false", "LLM_ENABLED": "false"}):
+            with TestClient(app) as client:
+                response = client.get("/api/v1/health")
 
         self.assertEqual(response.status_code, 200)
         body = response.json()
@@ -34,9 +36,9 @@ class SprintZeroTests(unittest.TestCase):
         self.assertEqual(body["data"]["status"], "degraded")
         self.assertEqual(body["data"]["services"]["api"], "ok")
         self.assertIn(body["data"]["services"]["graph"], {"ok", "not_configured", "unavailable"})
-        self.assertEqual(body["data"]["services"]["content"], "awaiting_review")
+        self.assertEqual(body["data"]["services"]["content"], "loaded")
         self.assertEqual(body["data"]["services"]["visual_asset"], "verified")
-        self.assertEqual(body["data"]["services"]["retrieval"], "empty")
+        self.assertEqual(body["data"]["services"]["retrieval"], "ready")
         self.assertEqual(body["data"]["services"]["vector_search"], "not_configured")
         self.assertEqual(body["data"]["services"]["llm"], "disabled")
         self.assertEqual(body["meta"]["schema_version"], "1.3.0")
@@ -120,13 +122,15 @@ class SprintZeroTests(unittest.TestCase):
                 actionId="not-in-contract",
             )
 
-    def test_content_validator_checks_review_package_references_without_approving_records(self):
+    def test_content_validator_reports_owner_published_data_without_claiming_clinical_review(self):
         report = build_content_validation_report()
 
         self.assertEqual(report["result"], "PASS", report["errors"])
         self.assertGreaterEqual(report["recordCounts"]["knowledgeChunks"], 15)
-        self.assertFalse(report["publicationEligible"])
-        self.assertIn("pending human review", report["medicalReview"])
+        self.assertTrue(report["publicationEligible"])
+        self.assertEqual(report["publicationStatus"], "formal")
+        self.assertEqual(report["reviewStatusCounts"], {"approved": 627})
+        self.assertIn("No clinician review is claimed", report["medicalReview"])
 
     def test_scene_content_type_matches_machine_schema(self):
         root = Path(__file__).resolve().parents[2]

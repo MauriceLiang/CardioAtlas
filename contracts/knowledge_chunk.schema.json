@@ -56,8 +56,6 @@
     },
     "reviewStatus": {
       "enum": [
-        "draft",
-        "reviewed",
         "approved",
         "deprecated"
       ]

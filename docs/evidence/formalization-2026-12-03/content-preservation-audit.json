@@ -1,0 +1,248 @@
+{
+  "baseline": "HEAD data JSON/JSONL before formalization",
+  "checkedFileCount": 30,
+  "intentionallyRemovedDataFiles": [
+    "data/demo/course_content_manifest.json"
+  ],
+  "movedContentFiles": [
+    {
+      "from": "data/demo/encyclopedia_articles.jsonl",
+      "to": "data/encyclopedia_articles.jsonl"
+    },
+    {
+      "from": "data/demo/heart_mesh_education.jsonl",
+      "to": "data/heart_mesh_education.jsonl"
+    }
+  ],
+  "fileResults": [
+    {
+      "source": "data/assets/coronary_cfd_asset_manifest.json",
+      "current": "data/assets/coronary_cfd_asset_manifest.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/assets/hra_heart_flow_manifest.json",
+      "current": "data/assets/hra_heart_flow_manifest.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/assets/mesh_map.json",
+      "current": "data/assets/mesh_map.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/assets/model_asset_manifest.json",
+      "current": "data/assets/model_asset_manifest.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/corpus/source.aha_heart_attack_warning_signs.json",
+      "current": "data/corpus/source.aha_heart_attack_warning_signs.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/corpus/source.mdpi_jcm_cad_review_2024.json",
+      "current": "data/corpus/source.mdpi_jcm_cad_review_2024.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/corpus/source.medlineplus_angina.json",
+      "current": "data/corpus/source.medlineplus_angina.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/corpus/source.medlineplus_cardiac_rehabilitation.json",
+      "current": "data/corpus/source.medlineplus_cardiac_rehabilitation.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/corpus/source.medlineplus_coronary_artery_disease.json",
+      "current": "data/corpus/source.medlineplus_coronary_artery_disease.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/corpus/source.medlineplus_heart_attack.json",
+      "current": "data/corpus/source.medlineplus_heart_attack.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/corpus/source.nhlbi_chd_causes.json",
+      "current": "data/corpus/source.nhlbi_chd_causes.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/corpus/source.nhlbi_chd_diagnosis.json",
+      "current": "data/corpus/source.nhlbi_chd_diagnosis.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/corpus/source.nhlbi_chd_living_with.json",
+      "current": "data/corpus/source.nhlbi_chd_living_with.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/corpus/source.nhlbi_chd_symptoms.json",
+      "current": "data/corpus/source.nhlbi_chd_symptoms.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/corpus/source.nhlbi_chd_treatment.json",
+      "current": "data/corpus/source.nhlbi_chd_treatment.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/corpus/source.nhlbi_heart_anatomy.json",
+      "current": "data/corpus/source.nhlbi_heart_anatomy.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/corpus/source.nhlbi_heart_beats.json",
+      "current": "data/corpus/source.nhlbi_heart_beats.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/corpus/source.nhlbi_heart_blood_flow.json",
+      "current": "data/corpus/source.nhlbi_heart_blood_flow.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/demo/encyclopedia_articles.jsonl",
+      "current": "data/encyclopedia_articles.jsonl",
+      "sourceRecords": 81,
+      "currentRecords": 81,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/demo/heart_mesh_education.jsonl",
+      "current": "data/heart_mesh_education.jsonl",
+      "sourceRecords": 45,
+      "currentRecords": 45,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/knowledge_chunks.jsonl",
+      "current": "data/knowledge_chunks.jsonl",
+      "sourceRecords": 92,
+      "currentRecords": 92,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/local_embedding_model_manifest.json",
+      "current": "data/local_embedding_model_manifest.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/qa/qa_cases.jsonl",
+      "current": "data/qa/qa_cases.jsonl",
+      "sourceRecords": 33,
+      "currentRecords": 33,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/registries/canonical_ids.json",
+      "current": "data/registries/canonical_ids.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/registries/source_host_allowlist.json",
+      "current": "data/registries/source_host_allowlist.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/scenes/coronary_stenosis.json",
+      "current": "data/scenes/coronary_stenosis.json",
+      "sourceRecords": 1,
+      "currentRecords": 1,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/seeds/entities.jsonl",
+      "current": "data/seeds/entities.jsonl",
+      "sourceRecords": 81,
+      "currentRecords": 81,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/seeds/relations.jsonl",
+      "current": "data/seeds/relations.jsonl",
+      "sourceRecords": 105,
+      "currentRecords": 105,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/seeds/sources.jsonl",
+      "current": "data/seeds/sources.jsonl",
+      "sourceRecords": 24,
+      "currentRecords": 24,
+      "allSourceEntriesPreserved": true
+    },
+    {
+      "source": "data/seeds/statements.jsonl",
+      "current": "data/seeds/statements.jsonl",
+      "sourceRecords": 198,
+      "currentRecords": 198,
+      "allSourceEntriesPreserved": true
+    }
+  ],
+  "removedExampleDuplicates": [
+    {
+      "removedExampleFile": "examples/entities.draft.jsonl",
+      "recordCount": 3,
+      "allIdsAlreadyInFormalSeed": true
+    },
+    {
+      "removedExampleFile": "examples/sources.draft.jsonl",
+      "recordCount": 3,
+      "allIdsAlreadyInFormalSeed": true
+    }
+  ],
+  "normalization": [
+    "reviewStatus/status publication labels",
+    "source host registry description",
+    "single model mapping publication note"
+  ],
+  "preservationFailures": [],
+  "allOriginalRecordsPreserved": true
+}

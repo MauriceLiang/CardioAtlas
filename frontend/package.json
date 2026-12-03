@@ -23,7 +23,7 @@
     "test:workspaces": "node scripts/workspace-navigation-smoke.mjs",
     "test:recovery": "node scripts/s6-recovery-accessibility-smoke.mjs",
     "test:journey-fixture": "node scripts/s7-review-flow-fixture-smoke.mjs",
-    "test:course-demo-journey": "node scripts/course-demo-journey.mjs",
+    "test:platform-journey": "node scripts/platform-journey.mjs",
     "test:home-flight": "node scripts/home-explore-flight-smoke.mjs"
   },
   "dependencies": {

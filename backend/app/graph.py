@@ -3,7 +3,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import re
 from collections import Counter
 from contextlib import contextmanager
 from pathlib import Path
@@ -20,7 +19,6 @@ from app.contracts import (
     SourceRecord,
     StatementRecord,
 )
-from app.course_manifest import course_id_set, course_ids, load_course_manifest
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SEED_DIR = PROJECT_ROOT / "data" / "seeds"
@@ -122,37 +120,9 @@ def _public_source_data(source: dict[str, Any]) -> dict[str, Any]:
     return {key: source[key] for key in fields if key in source}
 
 
-class _CoursePreviewSession:
-    """For local course demos only; production approval rules remain unchanged."""
-
-    def __init__(self, session: Any, allowed_ids: set[str]) -> None:
-        self._session = session
-        self._allowed_ids = sorted(allowed_ids)
-
-    def run(self, query: str, *args: Any, **kwargs: Any) -> Any:
-        # Only internal fixed Cypher statements pass through this adapter.
-        # This does not modify the draft status of any data in Neo4j.
-        visible_query = re.sub(
-            r"([A-Za-z_][A-Za-z0-9_]*)\.reviewStatus = 'approved'",
-            lambda match: (
-                f"{match.group(1)}.reviewStatus IN ['approved', 'draft'] "
-                f"AND {match.group(1)}.id IN $course_allowed_ids"
-            ),
-            query,
-        )
-        if args and isinstance(args[0], dict):
-            args = ({**args[0], "course_allowed_ids": self._allowed_ids}, *args[1:])
-        else:
-            kwargs["course_allowed_ids"] = self._allowed_ids
-        return self._session.run(visible_query, *args, **kwargs)
-
-
 class GraphRepository:
     def __init__(self, uri: str, username: str, password: str, database: str = "neo4j") -> None:
         self.database = database
-        self.course_preview = os.getenv("CARDIOATLAS_DEMO_MODE", "false").lower() == "true"
-        self.course_manifest = load_course_manifest() if self.course_preview else None
-        self.course_allowed_ids = course_ids(self.course_manifest) if self.course_manifest else set()
         self.driver = GraphDatabase.driver(
             uri,
             auth=(username, password),
@@ -219,6 +189,15 @@ class GraphRepository:
         }
 
     def check_seed_collisions(self, data: dict[str, Any]) -> None:
+        def matches_authoritative_record(actual: dict[str, Any], expected: dict[str, Any]) -> bool:
+            # Publication status is owner-controlled metadata and is synchronized from the checked-in corpus.
+            # Every identity and content property still has to match before an existing record can be updated.
+            return all(
+                actual.get(key) == value
+                for key, value in expected.items()
+                if key != "reviewStatus"
+            )
+
         expected_nodes: dict[str, tuple[str, dict[str, Any]]] = {}
         for entity in data["entities"]:
             expected_nodes[entity.id] = (ENTITY_LABELS[entity.kind], _as_properties(entity))
@@ -242,8 +221,9 @@ class GraphRepository:
                 seen_node_ids.add(record_id)
                 expected_label, expected_properties = expected_nodes[record_id]
                 actual_properties = record["properties"]
-                if expected_label not in record["labels"] or any(
-                    actual_properties.get(key) != value for key, value in expected_properties.items()
+                if (
+                    expected_label not in record["labels"]
+                    or not matches_authoritative_record(actual_properties, expected_properties)
                 ):
                     raise SeedValidationError(f"Neo4j 已有节点与种子不一致，拒绝覆盖：{record_id}")
 
@@ -279,8 +259,9 @@ class GraphRepository:
                 seen_relationship_ids.add(relation_id)
                 expected_type, expected_properties = expected_relationships[relation_id]
                 actual_properties = record["properties"]
-                if record["type"] != expected_type or any(
-                    actual_properties.get(key) != value for key, value in expected_properties.items()
+                if (
+                    record["type"] != expected_type
+                    or not matches_authoritative_record(actual_properties, expected_properties)
                 ):
                     raise SeedValidationError(f"Neo4j 已有关系与种子不一致，拒绝覆盖：{relation_id}")
 
@@ -342,10 +323,7 @@ class GraphRepository:
     @contextmanager
     def _public_session(self):
         with self.driver.session(database=self.database) as session:
-            if getattr(self, "course_preview", False):
-                yield _CoursePreviewSession(session, self.course_allowed_ids)
-            else:
-                yield session
+            yield session
 
     def list_entities(self, q: str | None, kind: EntityKind | None, page: int, size: int) -> dict[str, Any]:
         where = """entity.reviewStatus = 'approved'
@@ -387,8 +365,6 @@ class GraphRepository:
         }
 
     def entity_review_status(self, entity_id: str) -> str | None:
-        if self.course_manifest and entity_id not in course_id_set(self.course_manifest, "entityIds"):
-            return None
         with self._public_session() as session:
             record = session.run(
                 "MATCH (entity:Entity {id: $entity_id}) RETURN entity.reviewStatus AS status",
@@ -417,8 +393,6 @@ class GraphRepository:
         return _public_source_data(record["source"]) if record else None
 
     def source_review_status(self, source_id: str) -> str | None:
-        if self.course_manifest and source_id not in course_id_set(self.course_manifest, "sourceIds"):
-            return None
         with self._public_session() as session:
             record = session.run(
                 "MATCH (source:Source {id: $source_id}) RETURN source.reviewStatus AS status",

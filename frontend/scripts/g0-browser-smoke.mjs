@@ -48,6 +48,7 @@ page.on('console', (message) => {
 const startedAt = Date.now()
 await page.goto(baseUrl, { waitUntil: 'domcontentloaded' })
 await page.getByRole('heading', { name: /探索心脏[\s\S]*认识冠心病/ }).waitFor({ state: 'visible', timeout: 15000 })
+assert.equal(await page.getByText(/课程演示模式：/).count(), 0, '首页不应显示旧课程演示横幅')
 await page.locator('.home-heart-stage').waitFor({ state: 'visible', timeout: 10000 })
 const homeCardStyle = await page.locator('.home-showcase').evaluate((element) => {
   const style = getComputedStyle(element)
@@ -81,8 +82,8 @@ assert.equal(initialStats.assetBytes, 6917536)
 assert.equal(initialStats.meshNames.length, 51)
 
 const coronaryMeshes = [
-  { mesh: 'VH_M_left_coronary_artery', displayName: '左冠状动脉', accessibleName: '左冠状动脉 left coronary artery', interaction: 'structure-list' },
-  { mesh: 'VH_M_right_coronary_artery', displayName: '右冠状动脉', accessibleName: '右冠状动脉 right coronary artery', interaction: ciSoftwareRenderer ? 'structure-list' : 'canvas-pick' },
+  { mesh: 'VH_M_left_coronary_artery', entityId: 'anatomy.left_coronary_artery', displayName: '左冠状动脉', accessibleName: '左冠状动脉 left coronary artery', interaction: 'structure-list' },
+  { mesh: 'VH_M_right_coronary_artery', entityId: 'anatomy.right_coronary_artery', displayName: '右冠状动脉', accessibleName: '右冠状动脉 right coronary artery', interaction: ciSoftwareRenderer ? 'structure-list' : 'canvas-pick' },
 ]
 const picked = []
 async function clickCoronary(item) {
@@ -99,18 +100,19 @@ async function clickCoronary(item) {
     item.displayName,
     { timeout: 15000 },
   )
-  assert.equal(await page.locator('.detail-card[data-selected-entity-id]').count(), 0, '草稿网格映射不能显示为已审核实体')
+  const detailCard = page.locator(`.detail-card[data-selected-entity-id="${item.entityId}"]`)
+  await detailCard.waitFor({ state: 'visible', timeout: 10000 })
 }
 
 for (const item of coronaryMeshes) {
   await clickCoronary(item)
-  picked.push({ meshName: item.mesh, displayName: item.displayName, selectionMethod: item.interaction, publishedEntityLink: false })
+  picked.push({ meshName: item.mesh, entityId: item.entityId, displayName: item.displayName, selectionMethod: item.interaction, publishedEntityLink: true })
 }
 
 await page.getByLabel('搜索心脏结构').fill('二尖瓣')
 await page.locator('.structure-list').getByRole('button', { name: '二尖瓣 mitral valve', exact: true }).click()
 await page.waitForFunction(
-  () => document.querySelector('[data-testid="selected-mesh"]')?.textContent?.trim() === '二尖瓣',
+  () => window.__cardioAtlasDebugInstances?.reference?.stats()?.internalViewEnabled === true,
   null,
   { timeout: 15000 },
 )
@@ -149,7 +151,7 @@ assert.ok(rotationDistance > 0.15, '拖动没有改变相机位置')
 for (let cycle = 0; cycle < 10; cycle += 1) {
   for (const item of coronaryMeshes) await clickCoronary(item)
   await page.getByRole('button', { name: '心脏聚焦' }).click()
-  await page.waitForFunction(() => document.querySelector('[data-testid="selected-mesh"]')?.textContent === '尚未选择结构')
+  await page.waitForFunction(() => !document.querySelector('[data-testid="selected-mesh"]'))
 }
 await page.waitForTimeout(2000)
 const finalStats = await page.evaluate(() => window.__cardioAtlasDebugInstances?.reference?.stats() ?? null)
@@ -165,7 +167,7 @@ assert.equal(finalStats.geometries, 41)
 assert.equal(finalStats.triangles, 265695)
 await page.screenshot({ path: resolve(screenshotDir, 'g0-heart-explorer.png'), fullPage: true })
 
-await page.getByRole('link', { name: 'CardioAtlas 首页', exact: true }).click()
+await page.getByRole('link', { name: '心脉图谱 首页', exact: true }).click()
 await page.waitForURL(baseUrl + '/', { timeout: 10000 })
 await page.waitForFunction(() => document.querySelector('.heart-transition-stage') === null)
 await page.getByRole('link', { name: /开始探索/ }).click()
@@ -213,6 +215,6 @@ await import('node:fs/promises').then(({ writeFile }) => writeFile(resolve(resul
 const video = page.video()
 await context.close()
 const videoPath = await video.path()
-await rename(videoPath, resolve(releaseEvidence ? videoDir : evidenceDir, 'g0-demo.webm'))
+await rename(videoPath, resolve(releaseEvidence ? videoDir : evidenceDir, 'g0-structure-picking.webm'))
 await browser.close()
 console.log(JSON.stringify(results, null, 2))

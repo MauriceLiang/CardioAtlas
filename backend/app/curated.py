@@ -29,7 +29,7 @@ class CuratedSourceDocument(StrictContract):
     url: HttpUrl
     checkedAt: date
     licenseNote: str = Field(min_length=1, max_length=500)
-    reviewStatus: Literal["draft"]
+    reviewStatus: Literal["approved"]
     revision: str = Field(min_length=1, max_length=40)
     sections: list[CuratedSection] = Field(min_length=1)
 

@@ -2,7 +2,7 @@
 
 ## 使用原则
 
-课程版使用公开来源的链接、元数据和 CardioAtlas 原创中文短摘要。项目不复制第三方长段文字、图片、视频、Logo 或 PDF；外部页面的存在不意味着其内容可以整页复用。来源和摘要的 ID 通过 `data/demo/course_content_manifest.json` 限定，所有候选记录保持 `draft`。
+平台使用公开来源的链接、元数据和 CardioAtlas 原创中文摘要。项目不复制第三方长段文字、图片、视频、Logo 或 PDF；外部页面的存在不意味着其内容可以整页复用。所有现有资料统一作为正式数据使用，并保留完整来源引用链。`approved` 表示项目发布状态，不代表医护审核或临床验证。
 
 ## 3D 资产
 
@@ -14,7 +14,7 @@ Realistic Human Heart by neshallads via [Sketchfab](https://sketchfab.com/3d-mod
 
 Human Reference Atlas (HuBMAP)，Heart, Male v1.3 与 Blood Vasculature, Male v1.3；Kristen Browne、Heidi Schlehlein；CC BY 4.0。CardioAtlas 将心脏与心脏血管子树合并用于交互展示，并保留源标签和 ontology ID。
 
-资产 SHA-256、源地址、模型尺寸和处理说明以 [`data/assets/ATTRIBUTION.md`](../../../data/assets/ATTRIBUTION.md) 与 `data/assets/model_asset_manifest.json` 为准。实体到网格的映射也必须通过课程 manifest 的真实 mesh 校验；模型文件上游许可不代替 CardioAtlas 自身的映射证据。
+资产 SHA-256、源地址、模型尺寸和处理说明以 [`data/assets/ATTRIBUTION.md`](../../../data/assets/ATTRIBUTION.md) 与 `data/assets/model_asset_manifest.json` 为准。实体到网格的映射通过实际 GLB mesh 清单校验；模型文件上游许可不代替 CardioAtlas 自身的映射证据。
 
 ## 医学与教学资料
 

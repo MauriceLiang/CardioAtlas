@@ -87,7 +87,7 @@ def answer_early(classification: ChatClassification) -> dict[str, Any] | None:
         )
     if intent == ChatIntent.CAPABILITY:
         return _empty_result(
-            "我可以检索已发布或课程白名单中的教学资料，给出带来源的概念解释，并在图谱服务可用时显示真实关系。系统不作个人确诊、风险评分、处方或治疗决策。",
+            "我可以检索已发布的教学资料，给出带来源的概念解释，并在图谱服务可用时显示真实关系。系统不作个人确诊、风险评分、处方或治疗决策。",
             intent,
             safety_notice="一般知识会话保存在本机数据库，可以删除；请勿输入个人健康或身份信息。",
         )

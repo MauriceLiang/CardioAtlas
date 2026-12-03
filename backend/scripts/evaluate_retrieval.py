@@ -77,7 +77,6 @@ def mrr_at_k(retrieved: list[str], expected: list[str], k: int) -> float | None:
 
 
 def _service(backend: str) -> RetrievalService:
-    os.environ["CARDIOATLAS_DEMO_MODE"] = "true"
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["ORT_DISABLE_TELEMETRY"] = "1"
     if backend == "lexical":
@@ -194,7 +193,7 @@ def main() -> int:
         "labelErrors": [],
         "backends": reports,
         "safety": safety,
-        "note": "QA 集为 Agent 依据当前 draft 语料整理的基线；需人工复核，不代表临床验证。",
+        "note": "QA 评估使用项目现有正式语料标签；结果只说明检索基线，不代表临床验证。",
     }
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / "results.json").write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -31,9 +31,9 @@ class CuratedCorpusTests(unittest.TestCase):
             "chunk.nhlbi_chd_symptoms.silent_and_exertional_ischemia",
         ])
 
-    def test_document_must_be_draft(self) -> None:
+    def test_document_must_be_formal(self) -> None:
         payload = copy.deepcopy(self.payload)
-        payload["reviewStatus"] = "approved"
+        payload["reviewStatus"] = "deprecated"
         with self.assertRaises(ValidationError):
             CuratedSourceDocument.model_validate(payload)
 
@@ -58,7 +58,7 @@ class CuratedCorpusTests(unittest.TestCase):
         report = build_curated_report(documents=[document])
         self.assertEqual(report["result"], "FAIL")
         self.assertTrue(any("URL 与来源登记不一致" in error for error in report["errors"]))
-        self.assertTrue(any("allowlist" in error for error in report["errors"]))
+        self.assertTrue(any("来源域名清单" in error for error in report["errors"]))
 
     def test_chunk_ids_are_deterministic(self) -> None:
         document = next(
@@ -79,17 +79,12 @@ class CuratedCorpusTests(unittest.TestCase):
         self.assertEqual(report["result"], "FAIL")
         self.assertTrue(any("不存在的 Statement" in error for error in report["errors"]))
 
-    def test_source_host_allowlist_matches_registry(self) -> None:
-        from app.course_manifest import load_course_manifest
-
-        manifest = load_course_manifest(PROJECT_ROOT)
+    def test_source_host_registry_is_populated(self) -> None:
         registry = json.loads(
             (PROJECT_ROOT / "data" / "registries" / "source_host_allowlist.json").read_text(encoding="utf-8")
         )
-        self.assertEqual(
-            set(manifest["sourceHostAllowlist"]),
-            {entry["hostname"] for entry in registry["hosts"]},
-        )
+        self.assertTrue(registry["hosts"])
+        self.assertTrue(all(entry.get("hostname") for entry in registry["hosts"]))
 
 
 if __name__ == "__main__":

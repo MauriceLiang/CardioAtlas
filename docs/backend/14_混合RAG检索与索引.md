@@ -8,7 +8,7 @@
 
 `knowledge_chunks.jsonl` 每行：`chunkId,sourceId,title,url,textZh,entityIds,reviewStatus,licenseNote,checkedAt,revision`；中文正文为项目团队对公开资料的**简短原创事实转述**，不大段复制受版权保护的文章。按“一个事实或一组强相关事实”手动分块，建议 100–400 汉字（不是硬上限）。
 
-正式模式索引只接受 `approved` 内容，并先验证语法、Source、Statement、Entity 引用。课程预览模式只读取 `data/demo/course_content_manifest.json` 明列的 allowlist；其中的 `draft` 记录仅限课程展示，状态不会被改写为 `approved`，也不会进入正式模式。FTS5 写入 SQLite；可选向量由本机 FastEmbed/ONNX 加载固定版本的 `BAAI/bge-small-zh-v1.5` 生成，并写入同一 SQLite 文件中的精确向量表。运行时只读本地模型文件，校验 manifest 中的 SHA-256，不调用 embedding API。查询向量使用模型卡建议的中文检索 instruction，文档向量保持原文。两路索引记录内容 hash、模型 ID 和索引版本。小语料向量存储取舍见 [ADR-009](../architecture/09_架构决策记录_ADR.md)，本地 embedding 方案由 ADR-010 更新；实现面向不超过约 1,000 条的候选小语料。
+检索仅读取正式数据中状态为 `approved` 且来源、Statement、Entity 引用有效的 KnowledgeChunk。项目不设预览白名单或独立演示索引。FTS5 写入 SQLite；可选向量由本机 FastEmbed/ONNX 加载固定版本的 `BAAI/bge-small-zh-v1.5` 生成，并写入同一 SQLite 文件中的精确向量表。运行时只读本地模型文件，校验模型 SHA-256，不调用 embedding API。查询向量使用模型卡建议的中文检索 instruction，文档向量保持原文。两路索引记录内容 hash、模型 ID 和索引版本。小语料向量存储取舍见 [ADR-009](../architecture/09_架构决策记录_ADR.md)，本地 embedding 方案由 ADR-010 更新；实现面向不超过约 1,000 条内容。
 
 ## 3. 检索管线
 
@@ -49,4 +49,4 @@ flowchart LR
 
 ## 7. 当前实现状态（更新于 2026-11-19）
 
-已实现 SQLite FTS5、本地 FastEmbed/ONNX embedding、SQLite exact-cosine 向量索引、RRF、来源/实体引用过滤和索引版本/hash。正式模式 `approvedChunkCount=0`，所以正式向量索引仍由审核门禁阻止。课程模式的 manifest allowlist 含 23 个 draft chunk；隔离 SQLite 实测本地建向量索引及 FTS5+向量混合检索通过，未修改审核状态。固定模型文件 SHA-256 校验及 `HF_HUB_OFFLINE=1` 单次推理通过，embedding API 请求数为 0。模型和集成运行证据见 [`docs/evidence/course-demo/README.md`](../evidence/course-demo/README.md)。目前没有经核对的检索 QA 集、alias 词典评估或 Recall/MRR 评测；禁止将示例或测试 fixture 复制进正式内容作为发布资料。
+已实现 SQLite FTS5、本地 FastEmbed/ONNX embedding、SQLite exact-cosine 向量索引、RRF、来源/实体引用过滤和索引版本/hash。当前 JSONL 中有 92 个正式 KnowledgeChunk；用户要求移除模式后，须按当前状态重建索引，并以更新后的实际检索评估记录报告 Recall/MRR。此前的模型与混合检索运行证据仍保留在 `docs/evidence/`，仅代表当时状态。示例与 fixture 不得复制进正式内容。

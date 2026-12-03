@@ -124,8 +124,8 @@ jobs:
           CARDIOATLAS_EVIDENCE_DIR: ${{ github.workspace }}/docs/evidence/release/2026-11-17-be4de5c
         run: |
           set -euo pipefail
-          # S1 expects draft IDs to exist in Neo4j and to be hidden by the approval gate.
-          # A fresh local Neo4j instance has no seed data until explicitly imported.
+          # Seed the formal graph before exercising catalog and graph routes.
+          # A fresh local Neo4j instance has no data until it is imported.
           (cd backend && uv run --locked python -m scripts.migrate)
           (cd backend && uv run --locked python -m scripts.seed_graph)
           (cd backend && uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8001) >/tmp/cardioatlas-backend.log 2>&1 &
@@ -153,21 +153,15 @@ jobs:
         with:
           name: browser-smoke-evidence
           path: |
-            docs/evidence/g0-browser-results.json
-            docs/evidence/s1-browser-results.json
-            docs/evidence/s2-browser-results.json
-            docs/evidence/s3-browser-results.json
-            docs/evidence/g0-home.png
-            docs/evidence/g0-heart-explorer.png
-            docs/evidence/g0-demo.webm
             docs/evidence/release/**/test-results/**
             docs/evidence/release/**/screenshots/**
+            docs/evidence/release/**/traces/**
             docs/evidence/release/**/print/**
             /tmp/cardioatlas-backend.log
             /tmp/cardioatlas-frontend.log
           if-no-files-found: ignore
 
-  course-demo-browser:
+  formal-content-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -175,11 +169,10 @@ jobs:
       NEO4J_USERNAME: neo4j
       NEO4J_PASSWORD: cardioatlas-ci-password
       NEO4J_DATABASE: neo4j
-      CARDIOATLAS_DEMO_MODE: "true"
       CORS_ORIGINS: http://127.0.0.1:5174
       LLM_ENABLED: "false"
       VECTOR_SEARCH_ENABLED: "false"
-      UV_CACHE_DIR: /tmp/cardioatlas-course-uv-cache
+      UV_CACHE_DIR: /tmp/cardioatlas-formal-uv-cache
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -203,13 +196,13 @@ jobs:
           node -e 'const { chromium } = require("./frontend/node_modules/playwright"); console.log("CHROME_BIN=" + chromium.executablePath())' >> "$GITHUB_ENV"
       - name: Start local Neo4j
         run: scripts/ci/start-neo4j.sh
-      - name: Seed local course data and check the eight-page journey
+      - name: Seed formal content and check the platform journey
         run: |
           set -euo pipefail
           (cd backend && uv run --locked python -m scripts.migrate)
           (cd backend && uv run --locked python -m scripts.seed_graph)
-          (cd backend && uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8001) >/tmp/course-backend.log 2>&1 &
-          (cd frontend && npm run dev) >/tmp/course-frontend.log 2>&1 &
+          (cd backend && uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8001) >/tmp/formal-backend.log 2>&1 &
+          (cd frontend && npm run dev) >/tmp/formal-frontend.log 2>&1 &
           for attempt in $(seq 1 60); do
             if curl --fail --silent http://127.0.0.1:8001/api/v1/health >/dev/null && curl --fail --silent http://127.0.0.1:5174/ >/dev/null; then
               break
@@ -218,14 +211,14 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:8001/api/v1/health
           cd frontend
-          node scripts/course-demo-browser-smoke.mjs
-      - name: Upload course demo evidence and diagnostics
+          node scripts/platform-browser-smoke.mjs
+      - name: Upload formal content evidence and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: course-demo-browser-evidence
+          name: formal-content-browser-evidence
           path: |
-            docs/evidence/course-demo/**
-            /tmp/course-backend.log
-            /tmp/course-frontend.log
+            docs/evidence/platform-browser/**
+            /tmp/formal-backend.log
+            /tmp/formal-frontend.log
           if-no-files-found: ignore

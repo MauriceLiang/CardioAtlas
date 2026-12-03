@@ -90,7 +90,7 @@ class VectorRetrievalTests(unittest.TestCase):
             index = SQLiteVectorIndex(database, lexical_version, FakeEmbeddingClient())
             index.rebuild([
                 Chunk("chunk.approved", "Coronary", "matching facts"),
-                Chunk("chunk.draft", "Draft", "matching facts"),
+                Chunk("chunk.deprecated", "Deprecated", "matching facts"),
             ])
             self.assertEqual(index.status, "ready")
             result = index.search("query", 5)

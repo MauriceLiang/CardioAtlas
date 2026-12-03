@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 1.3.1-formal-content — 2026-12-03
+
+- 按项目所有者指示，将现有 Source、Entity、Statement、Relation、KnowledgeChunk、Scene、百科、网格科普、来源摘要、QA 案例和网格映射统一标记为正式数据；当前有效记录均为 `approved`。
+- 移除 `CARDIOATLAS_DEMO_MODE`、课程 manifest allowlist、独立演示索引路径和相关后端分支；百科与网格科普迁入 `data/` 正式目录。
+- 移除前端课程模式横幅与样式；统一健康状态为 `content=loaded`，百科 API 字段改为 `encyclopediaArticle`，启动入口改为 `scripts/start-platform.py`。
+- 保留医学安全与许可边界；正式状态不代表医护审核或临床验证。该变更尚未执行测试或完整端到端浏览器旅程。
+
 ## 1.3.0-native-course-launcher — 2026-11-28
 
 - 将课程演示入口改为 Python 脚本 `scripts/start-course-demo.py`，连接已运行的本机 Neo4j，一条命令并行启动 FastAPI 与 Vite，并检查服务健康状态；启动器不迁移或写入 Neo4j。

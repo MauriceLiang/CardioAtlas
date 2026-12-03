@@ -77,7 +77,7 @@ async function loadMeshEducation(sourceConceptId = selectedStructure.value?.sour
       const code = error instanceof Error && 'code' in error ? String(error.code || '') : ''
       meshEducationErrorCode.value = code
       meshEducationError.value = code === 'CONTENT_NOT_APPROVED'
-        ? '该结构的介绍尚未发布；正式模式只显示已审核内容。'
+        ? '该结构的介绍当前不可用；可在医学百科查看该条目的来源信息。'
         : code === 'NOT_FOUND'
           ? '该结构没有可供展示的介绍。'
           : '该结构的介绍暂时无法加载，请重试。'

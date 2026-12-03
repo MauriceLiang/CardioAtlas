@@ -9,7 +9,6 @@ from typing import Any
 from urllib.parse import urlparse
 
 from app.contracts import KnowledgeChunk, ReviewStatus
-from app.course_manifest import load_course_manifest
 from app.curated import CHUNK_MAX_CHARS, CuratedSourceDocument, load_curated_documents
 from app.graph import PROJECT_ROOT, load_seed_data
 
@@ -37,7 +36,7 @@ def build_curated_report(
     try:
         documents = load_curated_documents(project_root) if documents is None else documents
         seed = load_seed_data(project_root / "data" / "seeds")
-        manifest = load_course_manifest(project_root)
+        registry = json.loads((project_root / "data" / "registries" / "source_host_allowlist.json").read_text(encoding="utf-8"))
         existing_chunks = _load_chunks(project_root / "data" / "knowledge_chunks.jsonl")
     except (OSError, ValueError) as exc:
         return {
@@ -49,7 +48,9 @@ def build_curated_report(
     sources = {item.id: item for item in seed["sources"]}
     statements = {item.id: item for item in seed["statements"]}
     entities = {item.id: item for item in seed["entities"]}
-    hosts = set(manifest.get("sourceHostAllowlist", []))
+    hosts = {entry["hostname"] for entry in registry.get("hosts", []) if isinstance(entry, dict) and entry.get("hostname")}
+    if not hosts:
+        errors.append("source_host_allowlist.json 没有登记任何域名")
     seen_documents: dict[str, str] = {}
     seen_chunk_ids: dict[str, str] = {}
     document_reports: list[dict[str, Any]] = []
@@ -83,7 +84,9 @@ def build_curated_report(
                 errors.append(f"{document.sourceId} 的来源已标记为 deprecated")
             parsed = urlparse(str(document.url))
             if parsed.scheme != "https" or parsed.hostname not in hosts:
-                errors.append(f"{document.sourceId} 的 URL 不在课程来源域名 allowlist 中：{document.url}")
+                errors.append(f"{document.sourceId} 的 URL 不在来源域名清单 中：{document.url}")
+        if document.reviewStatus != "approved":
+            errors.append(f"{document.sourceId} 必须使用 approved 状态")
 
         for section in document.sections:
             if section.sectionKey in section_keys:
@@ -126,6 +129,8 @@ def build_curated_report(
                     errors.append(f"{chunk_id} 的 {statement_id} 没有登记来源 {document.sourceId}")
                 if statement.reviewStatus == ReviewStatus.DEPRECATED:
                     errors.append(f"{chunk_id} 的 {statement_id} 已标记为 deprecated")
+                if statement.reviewStatus != ReviewStatus.APPROVED:
+                    errors.append(f"{chunk_id} 的 {statement_id} 尚未正式发布")
                 total_chars += len(statement.textZh)
                 statement_count += 1
             if total_chars > CHUNK_MAX_CHARS:
@@ -138,6 +143,8 @@ def build_curated_report(
                     continue
                 if entity.reviewStatus == ReviewStatus.DEPRECATED:
                     errors.append(f"{chunk_id} 的 {entity_id} 已标记为 deprecated")
+                if entity.reviewStatus != ReviewStatus.APPROVED:
+                    errors.append(f"{chunk_id} 的 {entity_id} 尚未正式发布")
                 entity_ids_in_document.add(entity_id)
 
         document_reports.append(
@@ -162,13 +169,12 @@ def build_curated_report(
         "documents": document_reports,
         "existingChunkCount": len(existing_chunks),
         "reviewStatusCounts": dict(sorted(status_counts.items())),
-        "reviewStatusMutationAllowed": False,
-        "note": "本校验只检查结构与来源链；语料保持 draft，不代表医学审核或临床批准。",
+        "note": "本校验检查结构与来源链；approved 表示项目正式发布状态，不代表医护人员审核或临床验证。",
     }
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="校验 data/corpus 原创摘要语料的格式、来源链和 draft 状态")
+    parser = argparse.ArgumentParser(description="校验正式语料的格式与来源链")
     parser.add_argument("--output", type=Path, help="可选：将校验报告写入指定路径")
     args = parser.parse_args()
     report = build_curated_report()

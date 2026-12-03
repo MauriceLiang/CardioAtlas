@@ -42,7 +42,7 @@ def build_rows(project_root: Path = PROJECT_ROOT) -> list[dict[str, str]]:
             "review_status": status,
             "reviewer": reviewer,
             "reviewed_at": reviewed_at,
-            "notes": "待人工逐条核对；此导出器不写入审核人、审核日期或审核结论。" if status != "approved" else "需保留可追溯的真实审核记录。",
+            "notes": "正式发布状态由项目所有者指定；未填写真实审核人信息，不代表医护审核。" if status == "approved" else "已退役记录，不作为当前发布内容。",
         })
 
     for item in sources:
@@ -67,21 +67,21 @@ def render_summary(rows: list[dict[str, str]]) -> str:
     for row in rows:
         totals[row["record_type"]] = totals.get(row["record_type"], 0) + 1
     lines = [
-        "# CardioAtlas 内容人工复核包",
+        "# CardioAtlas 正式内容追溯清单",
         "",
-        "> 状态：候选内容待人工复核。本文件由脚本从数据文件生成；不代表内容已获医学、临床或项目组批准。",
+        "> 本文件由正式数据生成。项目所有者已指定现有资料作为正式数据；`approved` 不表示医护人员审核、临床验证或适用于个体诊疗。",
         "",
         "## 清单概况",
         "",
         "| 类型 | 条数 | 当前审核状态 |",
         "|---|---:|---|",
     ]
-    lines.extend(f"| {record_type} | {count} | draft，待人工复核 |" for record_type, count in sorted(totals.items()))
+    lines.extend(f"| {record_type} | {count} | 正式数据 |" for record_type, count in sorted(totals.items()))
     lines.extend([
         "",
-        "逐条记录、来源链接、审核人及审核日期字段见同目录 `content_review_log.csv`。审核人和审核日期目前留空；请审核人本人填写结论及意见。",
+        "逐条记录、来源链接、审核人及审核日期字段见同目录 `content_review_log.csv`。未记录的审核人和日期保持为空，不推断或伪造审核经历。",
         "",
-        "## 必须优先核对的内容",
+        "## 资料边界",
         "",
         "1. 左右冠状动脉及分支的供血范围，尤其是左前降支、回旋支、右缘支和后降支的说法及适用范围。",
         "2. 斑块、血管变窄、冠脉供血变化之间的因果表述，确保没有定量狭窄、血流或个体预后结论。",
@@ -90,19 +90,18 @@ def render_summary(rows: list[dict[str, str]]) -> str:
         "5. 每条知识片段的原创转述准确性、来源许可边界和 URL 可访问性。",
         "6. Three.js 模型 mesh 与冠脉实体的对应关系，以及狭窄场景明确标记为原理示意、不代表患者影像或仿真。",
         "",
-        "## 审核流程",
+        "## 状态说明",
         "",
-        "- 审核人按 CSV 的 `record_id` 逐条核对来源、事实和引用范围。",
-        "- 在 CSV 填写真实姓名/角色、审核日期、结论和具体意见；需要临床审核的内容由具备相应资质的真实审核人完成。",
-        "- 只有数据文件和审核日志完成一致更新后，才可将记录状态改为 `approved`；`approved` 不等于临床验证。",
-        "- 内容校验可验证字段、ID 和引用关系，但不会替代人工来源核查或医学审核。",
+        "- 内容状态统一为正式发布；审核人、审核日期和临床审核状态只记录可追溯的真实信息。",
+        "- 内容仅供健康知识学习和医患沟通使用；不能用于个人诊断、分诊、风险评分、开药或治疗决策。",
+        "- 内容校验检查字段、ID 和引用关系，不构成临床验证。",
         "",
     ])
     return "\n".join(lines)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="导出内容候选人工复核 CSV 与摘要，不伪造审核记录")
+    parser = argparse.ArgumentParser(description="导出正式内容追溯 CSV 与摘要，不伪造审核记录")
     parser.add_argument("--csv", type=Path, default=PROJECT_ROOT / "docs" / "evidence" / "content_review_log.csv")
     parser.add_argument("--summary", type=Path, default=PROJECT_ROOT / "docs" / "evidence" / "content_review_summary.md")
     args = parser.parse_args()

@@ -7,7 +7,6 @@ from pathlib import Path
 from shutil import copytree
 
 from app.graph import SEED_DIR, SeedValidationError, load_seed_data
-from app.course_manifest import load_course_manifest
 
 
 class SprintOneSeedValidationTests(unittest.TestCase):
@@ -16,20 +15,18 @@ class SprintOneSeedValidationTests(unittest.TestCase):
         copytree(SEED_DIR, target)
         return target
 
-    def test_current_seed_has_closed_references_and_draft_review_state(self):
+    def test_current_seed_has_closed_references_and_formal_status(self):
         data = load_seed_data()
-        project_root = Path(__file__).resolve().parents[2]
-        manifest = load_course_manifest(project_root)
         self.assertEqual(
             (len(data["sources"]), len(data["statements"]), len(data["entities"]), len(data["relations"])),
-            (len(manifest["sourceIds"]), 198, 81, 105),
+            (24, 198, 81, 105),
         )
         statuses = {
             item.reviewStatus.value
             for key in ("sources", "statements", "entities", "relations")
             for item in data[key]
         }
-        self.assertEqual(statuses, {"draft"})
+        self.assertEqual(statuses, {"approved"})
 
     def test_missing_source_reference_blocks_seed(self):
         with tempfile.TemporaryDirectory() as temporary:

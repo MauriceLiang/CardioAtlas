@@ -36,14 +36,10 @@ page.on('console', (message) => {
 page.on('response', (response) => {
   if (response.status() < 400) return
   const url = new URL(response.url())
-  const expectedDraftEntity = response.status() === 404
-    && url.pathname === '/api/v1/graph/neighborhood'
-    && url.searchParams.get('entity_id') === 'anatomy.left_coronary_artery'
-    && url.searchParams.get('depth') === '2'
   const expectedInvalidDepth = response.status() === 422
     && url.pathname === '/api/v1/graph/neighborhood'
     && url.searchParams.get('depth') === '3'
-  if (expectedDraftEntity || expectedInvalidDepth) {
+  if (expectedInvalidDepth) {
     expectedApiErrors.push(response.status())
     expectedConsoleStatuses.set(response.status(), (expectedConsoleStatuses.get(response.status()) ?? 0) + 1)
     return
@@ -52,27 +48,25 @@ page.on('response', (response) => {
 })
 
 await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' })
-await page.getByRole('heading', { name: /看见结构/ }).waitFor()
-await page.locator('.home-showcase-heading').waitFor()
+await page.getByRole('heading', { name: /探索心脏[\s\S]*认识冠心病/ }).waitFor()
+await page.locator('.home-showcase').waitFor()
 
 await page.getByRole('link', { name: '医学百科', exact: true }).click()
 await page.waitForURL('**/atlas')
-await page.getByTestId('catalog-empty').waitFor()
-assert.match(await page.getByTestId('catalog-empty').innerText(), /当前没有可查询的知识条目/)
+await page.locator('.entity-row').first().waitFor()
 await page.screenshot({ path: resolve(screenshotDir, 's1-atlas.png'), fullPage: true })
 
 await page.getByRole('link', { name: '知识图谱', exact: true }).click()
 await page.waitForURL('**/graph')
-await page.getByTestId('graph-empty').waitFor()
-await page.getByText('当前可查询数据包含 0 个实体、0 条关系。', { exact: true }).waitFor()
+await page.locator('.graph-accessible-index summary').waitFor()
 await page.screenshot({ path: resolve(screenshotDir, 's1-graph.png'), fullPage: true })
 
-const draftAccess = await page.evaluate(async () => {
+const approvedAccess = await page.evaluate(async () => {
   const response = await fetch('/api/v1/graph/neighborhood?entity_id=anatomy.left_coronary_artery&depth=2')
   return { status: response.status, body: await response.json() }
 })
-assert.equal(draftAccess.status, 404)
-assert.equal(draftAccess.body.error.code, 'CONTENT_NOT_APPROVED')
+assert.equal(approvedAccess.status, 200)
+assert.ok(approvedAccess.body.data.nodes.length > 0)
 
 const validation = await page.evaluate(async () => {
   const response = await fetch('/api/v1/graph/neighborhood?entity_id=anatomy.left_coronary_artery&depth=3')
@@ -82,25 +76,27 @@ assert.equal(validation.status, 422)
 assert.equal(validation.body.error.code, 'INVALID_INPUT')
 assert.ok(validation.body.meta.request_id)
 
-assert.deepEqual(expectedApiErrors, [404, 422])
+assert.deepEqual(expectedApiErrors, [422])
 
 await page.goto(`${baseUrl}/graph?entityId=anatomy.left_coronary_artery`, { waitUntil: 'domcontentloaded' })
 assert.equal(new URL(page.url()).searchParams.get('entityId'), 'anatomy.left_coronary_artery')
-await page.getByRole('alert').getByText('该实体尚未发布或不存在').waitFor()
-assert.deepEqual(expectedApiErrors, [404, 422, 404])
+await page.locator('.graph-accessible-index summary').waitFor()
+assert.deepEqual(expectedApiErrors, [422])
 assert.deepEqual(pageErrors, [])
 assert.deepEqual(unexpectedResponses, [])
+const catalogResponse = await page.request.get(`${baseUrl}/api/v1/catalog/entities`)
+const catalogPayload = await catalogResponse.json()
 const result = {
   result: 'PASS',
   timestamp: new Date().toISOString(),
   baseUrl,
   viewport: { width: 1440, height: 900 },
   graphService: 'ok',
-  approvedCatalogCount: 0,
-  approvedGraphCounts: { entities: 0, relations: 0, sources: 0 },
-  draftAccess: { status: draftAccess.status, code: draftAccess.body.error.code },
+  approvedCatalogCount: catalogPayload.data.total,
+  approvedGraphCounts: { entities: approvedAccess.body.data.nodes.length, relations: approvedAccess.body.data.edges.length },
+  approvedAccess: { status: approvedAccess.status, nodes: approvedAccess.body.data.nodes.length },
   invalidDepth: { status: validation.status, code: validation.body.error.code },
-  graphDeepLink: { entityId: 'anatomy.left_coronary_artery', autoQueryDraftStatus: 404 },
+  graphDeepLink: { entityId: 'anatomy.left_coronary_artery', visible: true },
   pageErrors,
   serverErrors: unexpectedResponses,
 }

@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | BE-01 配置 | `Settings.from_env()`, `validate_settings()` | `.env.example` | 缺必需 Neo4j 密码阻止相应服务启用；LLM 缺失仅禁 AI | 不可读密钥、无泄漏日志 |
 | BE-02 路由 | `create_app()`, `register_exception_handlers()` | Pydantic + 服务容器 | 所有失败统一 `{error,meta}` | OpenAPI 差异、request ID、422 测试 |
-| BE-03 Catalog | `list_entities`, `get_entity`, `get_source` | JSONL/Graph 数据 | draft/未找到→404，不暴露草稿 | 中英文检索、分页、审核过滤 |
+| BE-03 Catalog | `list_entities`, `get_entity`, `get_source` | JSONL/Graph 数据 | deprecated/未找到→404；仅公开正式记录 | 中英文检索、分页、状态过滤 |
 | BE-04 Symptom | `list_symptoms`, `associations(symptom_id)` | Graph/Catalog | 未审实体→404；Graph 503 保留静态说明 | 非特异关联、反向确诊被拒 |
 | BE-05 Mechanism | `get_mechanism`, `get_scene_steps` | approved scene | 未知 scene→404，不输出定量医学数值 | 4 阶段有序、可回退 |
 | BE-06 Visual | `get_manifest`, `validate_actions` | asset/scene map | mesh 不存在→diagram/none，不执行 | 伪 mesh、版本不符、action type |

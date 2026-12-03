@@ -1,0 +1,44 @@
+{
+  "result": "PASS",
+  "timestamp": "2026-12-03T09:01:38.267Z",
+  "baseUrl": "http://127.0.0.1:5175",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "homeModelReadyMs": 2346,
+  "modelReadyMs": 4517,
+  "selectedCoronaryMeshes": [
+    {
+      "meshName": "VH_M_left_coronary_artery",
+      "entityId": "anatomy.left_coronary_artery",
+      "displayName": "左冠状动脉",
+      "selectionMethod": "structure-list",
+      "publishedEntityLink": true
+    },
+    {
+      "meshName": "VH_M_right_coronary_artery",
+      "entityId": "anatomy.right_coronary_artery",
+      "displayName": "右冠状动脉",
+      "selectionMethod": "canvas-pick",
+      "publishedEntityLink": true
+    }
+  ],
+  "internalSelectionAutoPerspective": true,
+  "externalSelectionRestoresMaterials": true,
+  "canvasPickCovered": true,
+  "reasonCanvasPickNotCovered": null,
+  "rotationDistance": 1.5034785239211172,
+  "tenResetMaterialCountStable": true,
+  "assetBytes": 6917536,
+  "assetLoadMs": 29,
+  "measuredFps": 8,
+  "geometries": 41,
+  "textures": 0,
+  "triangles": 265695,
+  "webglRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "routeSwitchReleasedCanvas": true,
+  "routeReentryLoaded": true,
+  "pageErrors": []
+}

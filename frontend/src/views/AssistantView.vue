@@ -1045,7 +1045,7 @@ onBeforeUnmount(() => {
         <section v-else-if="isEmpty" class="chat-empty-state chat-reading-column" aria-labelledby="chat-empty-title">
           <span class="chat-empty-mark" aria-hidden="true"><HeartPulse /></span>
           <h2 id="chat-empty-title">今天想了解什么心脏知识？</h2>
-          <p>基于课程资料回答，并提供可核对的来源与相关知识关系。</p>
+          <p>基于已收录的医学知识回答，并提供可核对的来源与相关知识关系。</p>
           <ul class="chat-suggestions" aria-label="建议问题">
             <li v-for="suggestion in suggestedQuestions" :key="suggestion">
               <button type="button" @click="useSuggestion(suggestion)">{{ suggestion }} <ArrowDown aria-hidden="true" /></button>
@@ -1084,11 +1084,11 @@ onBeforeUnmount(() => {
                   <RouterLink class="navigator-link" :to="{ path: '/atlas', query: { entityId: result.topic.id } }">查看知识条目</RouterLink>
                 </details>
               </div>
-              <section v-if="message.role === 'assistant' && message.status === 'completed' && message.snapshot?.answerMode === 'excerpt' && message.snapshot.evidence.length" class="excerpt-answer" aria-label="检索到的课程资料摘录">
+              <section v-if="message.role === 'assistant' && message.status === 'completed' && message.snapshot?.answerMode === 'excerpt' && message.snapshot.evidence.length" class="excerpt-answer" aria-label="检索到的医学知识资料摘录">
                 <h3>本次检索到的资料摘录</h3>
                 <blockquote v-for="(item, index) in message.snapshot.evidence.slice(0, 3)" :key="item.chunkId">
                   <p>{{ item.passage }}</p>
-                  <cite><span v-if="answerReferences(message.snapshot).some(({ evidence }) => evidence.chunkId === item.chunkId)">[{{ answerReferences(message.snapshot).find(({ evidence }) => evidence.chunkId === item.chunkId)?.number }}] · </span>{{ item.title || item.sourceTitle || '课程资料' }}</cite>
+                  <cite><span v-if="answerReferences(message.snapshot).some(({ evidence }) => evidence.chunkId === item.chunkId)">[{{ answerReferences(message.snapshot).find(({ evidence }) => evidence.chunkId === item.chunkId)?.number }}] · </span>{{ item.title || item.sourceTitle || '医学知识资料' }}</cite>
                 </blockquote>
               </section>
               <p v-if="message.snapshot?.safetyNotice && message.snapshot.answerMode !== 'model' && message.snapshot.safetyNotice !== generalBoundary" class="message-safety-note">{{ message.snapshot.safetyNotice }}</p>
@@ -1170,8 +1170,8 @@ onBeforeUnmount(() => {
       </div>
       <section id="chat-detail-content" class="detail-content" role="tabpanel" :aria-labelledby="`detail-tab-${selectedTab}`">
         <template v-if="selectedTab === 'sources'">
-          <p v-if="selectedSnapshot?.answerMode === 'model'" class="detail-note">{{ selectedSnapshot.safetyNotice === modelBoundary ? '以下内容来自本机课程资料库，模型只按这些片段整理，不是实时联网检索；末尾链接仅用于核对原始来源。' : selectedSnapshot.safetyNotice }}</p>
-          <p v-else-if="selectedSnapshot?.answerMode === 'excerpt'" class="detail-note">以下内容由本机课程资料库检索返回，不是实时联网内容，也不代表模型生成的医学结论。</p>
+          <p v-if="selectedSnapshot?.answerMode === 'model'" class="detail-note">{{ selectedSnapshot.safetyNotice === modelBoundary ? '以下内容来自本机医学知识库，模型只按这些片段整理，不是实时联网检索；末尾链接仅用于核对原始来源。' : selectedSnapshot.safetyNotice }}</p>
+          <p v-else-if="selectedSnapshot?.answerMode === 'excerpt'" class="detail-note">以下内容由本机医学知识库检索返回，不是实时联网内容，也不代表模型生成的医学结论。</p>
           <ol v-if="selectedReferences.length" class="reference-list">
             <li v-for="{ number, evidence } in selectedReferences" :id="`chat-reference-${number}`" :key="evidence.chunkId" :class="{ 'reference-selected': selectedCitation === number }" tabindex="-1">
               <h3><span class="reference-number">[{{ number }}]</span> {{ evidence.title || '引用资料' }}<span class="reference-badge">本地资料</span></h3>

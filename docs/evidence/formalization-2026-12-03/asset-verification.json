@@ -1,0 +1,386 @@
+{
+  "sha256": "738f4ef251728c2d52e9abb00191efa0e7d1f1b4079dc0a5451855130b49a946",
+  "byteLength": 6917536,
+  "glbVersion": 2,
+  "copyright": "3D Reference Organ for Heart, Male v1.3 and the heart vasculature subset from Blood Vasculature, Male v1.3, Human Reference Atlas (HuBMAP), Kristen Browne and Heidi Schlehlein, CC BY 4.0. Combined by CardioAtlas; node labels and ontology identifiers are retained from the source GLBs.",
+  "nodeCount": 70,
+  "meshCount": 51,
+  "totalVertices": 159617,
+  "totalTriangles": 317624,
+  "meshNames": [
+    "VH_M_mitral_valve",
+    "VH_M_tricuspid_valve",
+    "VH_M_aortic_valve",
+    "VH_M_pulmonary_valve",
+    "VH_M_papillary_muscle_of_heart_anterior",
+    "VH_M_papillary_muscle_of_heart_anterolateral",
+    "VH_M_papillary_muscle_of_heart_medial",
+    "VH_M_papillary_muscle_of_heart_posterior",
+    "VH_M_papillary_muscle_of_heart_posteromedial",
+    "VH_M_left_cardiac_atrium",
+    "VH_M_right_cardiac_atrium",
+    "VH_M_heart_right_ventricle",
+    "VH_M_interventricular_septum",
+    "VH_M_heart_left_ventricle",
+    "VH_M_aortic_arch",
+    "VH_M_ascending_aorta",
+    "VH_M_brachiocephalic_artery_b",
+    "VH_M_brachiocephalic_artery_a",
+    "VH_M_left_common_carotid_artery_a",
+    "VH_M_left_common_carotid_artery_b",
+    "VH_M_left_subclavian_artery_a",
+    "VH_M_left_subclavian_artery_b",
+    "VH_M_descending_aorta_a",
+    "VH_M_descending_aorta_b",
+    "VH_M_left_anterior_descending_artery",
+    "VH_M_right_marginal_artery",
+    "VH_M_right_posterior_descending_artery",
+    "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery",
+    "VH_M_left_coronary_artery",
+    "VH_M_right_coronary_artery",
+    "VH_M_diagonal_branch_of_left_anterior_descending_artery",
+    "VH_M_left_marginal_branch",
+    "VH_M_pulmonary_artery_L",
+    "VH_M_pulmonary_artery_R",
+    "VH_M_pulmonary_trunk",
+    "VH_M_great_cardiac_vein",
+    "VH_M_middle_cardiac_vein",
+    "VH_M_oblique_vein_of_left_atrium",
+    "VH_M_anterior_cardiac_vein",
+    "VH_M_coronary_sinus",
+    "VH_M_posterior_vein_of_left_ventricle",
+    "VH_M_small_cardiac_vein",
+    "VH_M_pulmonary_vein_R_inf",
+    "VH_M_pulmonary_vein_R_sup",
+    "VH_M_pulmonary_vein_L_inf",
+    "VH_M_pulmonary_vein_L_sup",
+    "VH_M_brachiocephalic_vein_L",
+    "VH_M_brachiocephalic_vein_R",
+    "VH_M_superior_vena_cava",
+    "VH_M_inferior_vena_cava_b",
+    "VH_M_inferior_vena_cava_a"
+  ],
+  "meshes": [
+    {
+      "name": "VH_M_mitral_valve",
+      "meshName": "VH_M_mitral_valve",
+      "vertices": 3234,
+      "triangles": 6468
+    },
+    {
+      "name": "VH_M_tricuspid_valve",
+      "meshName": "VH_M_tricuspid_valve",
+      "vertices": 6245,
+      "triangles": 12490
+    },
+    {
+      "name": "VH_M_aortic_valve",
+      "meshName": "VH_M_aortic_valve",
+      "vertices": 1372,
+      "triangles": 2680
+    },
+    {
+      "name": "VH_M_pulmonary_valve",
+      "meshName": "VH_M_pulmonary_valve",
+      "vertices": 6644,
+      "triangles": 13288
+    },
+    {
+      "name": "VH_M_papillary_muscle_of_heart_anterior",
+      "meshName": "VH_M_papillary_muscle_of_heart_anterior",
+      "vertices": 341,
+      "triangles": 638
+    },
+    {
+      "name": "VH_M_papillary_muscle_of_heart_anterolateral",
+      "meshName": "VH_M_papillary_muscle_of_heart_anterolateral",
+      "vertices": 261,
+      "triangles": 518
+    },
+    {
+      "name": "VH_M_papillary_muscle_of_heart_medial",
+      "meshName": "VH_M_papillary_muscle_of_heart_medial",
+      "vertices": 90,
+      "triangles": 152
+    },
+    {
+      "name": "VH_M_papillary_muscle_of_heart_posterior",
+      "meshName": "VH_M_papillary_muscle_of_heart_posterior",
+      "vertices": 77,
+      "triangles": 131
+    },
+    {
+      "name": "VH_M_papillary_muscle_of_heart_posteromedial",
+      "meshName": "VH_M_papillary_muscle_of_heart_posteromedial",
+      "vertices": 290,
+      "triangles": 576
+    },
+    {
+      "name": "VH_M_left_cardiac_atrium",
+      "meshName": "VH_M_left_cardiac_atrium",
+      "vertices": 16967,
+      "triangles": 33946
+    },
+    {
+      "name": "VH_M_right_cardiac_atrium",
+      "meshName": "VH_M_right_cardiac_atrium",
+      "vertices": 24068,
+      "triangles": 48186
+    },
+    {
+      "name": "VH_M_heart_right_ventricle",
+      "meshName": "VH_M_heart_right_ventricle",
+      "vertices": 13761,
+      "triangles": 27622
+    },
+    {
+      "name": "VH_M_interventricular_septum",
+      "meshName": "VH_M_interventricular_septum",
+      "vertices": 4039,
+      "triangles": 8074
+    },
+    {
+      "name": "VH_M_heart_left_ventricle",
+      "meshName": "VH_M_heart_left_ventricle",
+      "vertices": 4677,
+      "triangles": 9350
+    },
+    {
+      "name": "VH_M_aortic_arch",
+      "meshName": "VH_M_aortic_arch",
+      "vertices": 1600,
+      "triangles": 3076
+    },
+    {
+      "name": "VH_M_ascending_aorta",
+      "meshName": "VH_M_ascending_aorta",
+      "vertices": 840,
+      "triangles": 1600
+    },
+    {
+      "name": "VH_M_brachiocephalic_artery_b",
+      "meshName": "VH_M_brachiocephalic_artery_b",
+      "vertices": 1500,
+      "triangles": 2964
+    },
+    {
+      "name": "VH_M_brachiocephalic_artery_a",
+      "meshName": "VH_M_brachiocephalic_artery_a",
+      "vertices": 243,
+      "triangles": 446
+    },
+    {
+      "name": "VH_M_left_common_carotid_artery_a",
+      "meshName": "VH_M_left_common_carotid_artery_a",
+      "vertices": 336,
+      "triangles": 630
+    },
+    {
+      "name": "VH_M_left_common_carotid_artery_b",
+      "meshName": "VH_M_left_common_carotid_artery_b",
+      "vertices": 1545,
+      "triangles": 3067
+    },
+    {
+      "name": "VH_M_left_subclavian_artery_a",
+      "meshName": "VH_M_left_subclavian_artery_a",
+      "vertices": 317,
+      "triangles": 589
+    },
+    {
+      "name": "VH_M_left_subclavian_artery_b",
+      "meshName": "VH_M_left_subclavian_artery_b",
+      "vertices": 1190,
+      "triangles": 2317
+    },
+    {
+      "name": "VH_M_descending_aorta_a",
+      "meshName": "VH_M_descending_aorta_a",
+      "vertices": 2546,
+      "triangles": 4984
+    },
+    {
+      "name": "VH_M_descending_aorta_b",
+      "meshName": "VH_M_descending_aorta_b",
+      "vertices": 3917,
+      "triangles": 7666
+    },
+    {
+      "name": "VH_M_left_anterior_descending_artery",
+      "meshName": "VH_M_left_anterior_descending_artery",
+      "vertices": 4491,
+      "triangles": 8940
+    },
+    {
+      "name": "VH_M_right_marginal_artery",
+      "meshName": "VH_M_right_marginal_artery",
+      "vertices": 1071,
+      "triangles": 2120
+    },
+    {
+      "name": "VH_M_right_posterior_descending_artery",
+      "meshName": "VH_M_right_posterior_descending_artery",
+      "vertices": 2525,
+      "triangles": 5028
+    },
+    {
+      "name": "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery",
+      "meshName": "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery",
+      "vertices": 1016,
+      "triangles": 2010
+    },
+    {
+      "name": "VH_M_left_coronary_artery",
+      "meshName": "VH_M_left_coronary_artery",
+      "vertices": 6306,
+      "triangles": 12240
+    },
+    {
+      "name": "VH_M_right_coronary_artery",
+      "meshName": "VH_M_right_coronary_artery",
+      "vertices": 5829,
+      "triangles": 11570
+    },
+    {
+      "name": "VH_M_diagonal_branch_of_left_anterior_descending_artery",
+      "meshName": "VH_M_diagonal_branch_of_left_anterior_descending_artery",
+      "vertices": 1676,
+      "triangles": 3307
+    },
+    {
+      "name": "VH_M_left_marginal_branch",
+      "meshName": "VH_M_left_marginal_branch",
+      "vertices": 984,
+      "triangles": 1948
+    },
+    {
+      "name": "VH_M_pulmonary_artery_L",
+      "meshName": "VH_M_pulmonary_artery_L",
+      "vertices": 3056,
+      "triangles": 6132
+    },
+    {
+      "name": "VH_M_pulmonary_artery_R",
+      "meshName": "VH_M_pulmonary_artery_R",
+      "vertices": 1587,
+      "triangles": 3178
+    },
+    {
+      "name": "VH_M_pulmonary_trunk",
+      "meshName": "VH_M_pulmonary_trunk",
+      "vertices": 1561,
+      "triangles": 3126
+    },
+    {
+      "name": "VH_M_great_cardiac_vein",
+      "meshName": "VH_M_great_cardiac_vein",
+      "vertices": 282,
+      "triangles": 556
+    },
+    {
+      "name": "VH_M_middle_cardiac_vein",
+      "meshName": "VH_M_middle_cardiac_vein",
+      "vertices": 327,
+      "triangles": 642
+    },
+    {
+      "name": "VH_M_oblique_vein_of_left_atrium",
+      "meshName": "VH_M_oblique_vein_of_left_atrium",
+      "vertices": 51,
+      "triangles": 92
+    },
+    {
+      "name": "VH_M_anterior_cardiac_vein",
+      "meshName": "VH_M_anterior_cardiac_vein",
+      "vertices": 201,
+      "triangles": 375
+    },
+    {
+      "name": "VH_M_coronary_sinus",
+      "meshName": "VH_M_coronary_sinus",
+      "vertices": 685,
+      "triangles": 1334
+    },
+    {
+      "name": "VH_M_posterior_vein_of_left_ventricle",
+      "meshName": "VH_M_posterior_vein_of_left_ventricle",
+      "vertices": 310,
+      "triangles": 608
+    },
+    {
+      "name": "VH_M_small_cardiac_vein",
+      "meshName": "VH_M_small_cardiac_vein",
+      "vertices": 903,
+      "triangles": 1802
+    },
+    {
+      "name": "VH_M_pulmonary_vein_R_inf",
+      "meshName": "VH_M_pulmonary_vein_R_inf",
+      "vertices": 2037,
+      "triangles": 4078
+    },
+    {
+      "name": "VH_M_pulmonary_vein_R_sup",
+      "meshName": "VH_M_pulmonary_vein_R_sup",
+      "vertices": 932,
+      "triangles": 1868
+    },
+    {
+      "name": "VH_M_pulmonary_vein_L_inf",
+      "meshName": "VH_M_pulmonary_vein_L_inf",
+      "vertices": 1011,
+      "triangles": 2026
+    },
+    {
+      "name": "VH_M_pulmonary_vein_L_sup",
+      "meshName": "VH_M_pulmonary_vein_L_sup",
+      "vertices": 915,
+      "triangles": 1834
+    },
+    {
+      "name": "VH_M_brachiocephalic_vein_L",
+      "meshName": "VH_M_brachiocephalic_vein_L",
+      "vertices": 7823,
+      "triangles": 15662
+    },
+    {
+      "name": "VH_M_brachiocephalic_vein_R",
+      "meshName": "VH_M_brachiocephalic_vein_R",
+      "vertices": 3729,
+      "triangles": 7466
+    },
+    {
+      "name": "VH_M_superior_vena_cava",
+      "meshName": "VH_M_superior_vena_cava",
+      "vertices": 5636,
+      "triangles": 11222
+    },
+    {
+      "name": "VH_M_inferior_vena_cava_b",
+      "meshName": "VH_M_inferior_vena_cava_b",
+      "vertices": 5613,
+      "triangles": 11122
+    },
+    {
+      "name": "VH_M_inferior_vena_cava_a",
+      "meshName": "VH_M_inferior_vena_cava_a",
+      "vertices": 2960,
+      "triangles": 5880
+    }
+  ],
+  "materials": [
+    "heart_mat",
+    "artery_mat",
+    "vein_mat"
+  ],
+  "showcaseAsset": {
+    "sha256": "5ca211d7ced50856a70cdd0df58e38e1ba3091b2007676d62b5f393ba5629ab7",
+    "byteLength": 7555476,
+    "meshCount": 1,
+    "totalVertices": 12013,
+    "totalTriangles": 22562,
+    "meshNames": [
+      "hart:ZBrush_defualt_group_Heart Tex_0"
+    ]
+  }
+}

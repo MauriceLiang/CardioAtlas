@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any
 
 from app.contracts import KnowledgeChunk, StatementRecord
-from app.course_manifest import load_course_manifest
 from app.curated import CuratedSourceDocument, chunk_id_for, load_curated_documents
 from app.graph import PROJECT_ROOT, load_seed_data
 from scripts.validate_corpus import build_curated_report
@@ -67,20 +66,11 @@ def _candidate_records(
     document: CuratedSourceDocument,
     source: Any,
     statements: dict[str, StatementRecord],
-    manifest: dict[str, Any],
 ) -> tuple[list[dict[str, Any]], list[str]]:
     records: list[dict[str, Any]] = []
     errors: list[str] = []
-    if document.sourceId not in set(manifest["sourceIds"]):
-        errors.append(f"{document.sourceId} 不在课程 manifest 的 sourceIds 中")
     for section in document.sections:
         section_errors: list[str] = []
-        missing = set(section.statementIds) - set(manifest["statementIds"])
-        if missing:
-            section_errors.append(f"{document.sourceId}/{section.sectionKey} 的 Statement 不在课程 manifest：{sorted(missing)}")
-        missing = set(section.entityIds) - set(manifest["entityIds"])
-        if missing:
-            section_errors.append(f"{document.sourceId}/{section.sectionKey} 的 Entity 不在课程 manifest：{sorted(missing)}")
         section_statements = []
         for statement_id in section.statementIds:
             statement = statements.get(statement_id)
@@ -110,7 +100,7 @@ def _candidate_records(
                 "url": str(source.url),
                 "textZh": "\n".join(statement.textZh for statement in group),
                 "entityIds": list(section.entityIds),
-                "reviewStatus": "draft",
+                "reviewStatus": "approved",
                 "licenseNote": document.licenseNote,
                 "checkedAt": document.checkedAt.isoformat(),
                 "revision": document.revision,
@@ -136,7 +126,6 @@ def build_plan(project_root: Path = PROJECT_ROOT) -> IngestPlan:
 
     documents = load_curated_documents(project_root)
     seed = load_seed_data(project_root / "data" / "seeds")
-    manifest = load_course_manifest(project_root)
     _, existing = _read_chunk_lines(project_root / "data" / "knowledge_chunks.jsonl")
     sources = {item.id: item for item in seed["sources"]}
     statements = {item.id: item for item in seed["statements"]}
@@ -149,7 +138,7 @@ def build_plan(project_root: Path = PROJECT_ROOT) -> IngestPlan:
         if source is None:
             errors.append(f"{document.sourceId} 未登记来源")
             continue
-        records, candidate_errors = _candidate_records(document, source, statements, manifest)
+        records, candidate_errors = _candidate_records(document, source, statements)
         errors.extend(candidate_errors)
         if records:
             candidates.extend(records)
@@ -192,7 +181,6 @@ def _atomic_write(path: Path, text: str) -> None:
 def apply_plan(project_root: Path, plan: IngestPlan) -> dict[str, Any]:
     chunk_path = project_root / "data" / "knowledge_chunks.jsonl"
     registry_path = project_root / "data" / "registries" / "canonical_ids.json"
-    manifest_path = project_root / "data" / "demo" / "course_content_manifest.json"
 
     lines, existing = _read_chunk_lines(chunk_path)
     new_ids = [item["chunkId"] for item in plan.new_records]
@@ -201,7 +189,6 @@ def apply_plan(project_root: Path, plan: IngestPlan) -> dict[str, Any]:
             "writtenChunkIds": [],
             "knowledgeChunkCount": len(existing),
             "registryChunkCount": len(json.loads(registry_path.read_text(encoding="utf-8")).get("chunkIds", [])),
-            "manifestChunkCount": len(json.loads(manifest_path.read_text(encoding="utf-8")).get("chunkIds", [])),
         }
     appended = [
         json.dumps(item, ensure_ascii=False, separators=(",", ":"))
@@ -214,21 +201,16 @@ def apply_plan(project_root: Path, plan: IngestPlan) -> dict[str, Any]:
     registry["chunkIds"] = registry_chunk_ids
     _atomic_write(registry_path, json.dumps(registry, ensure_ascii=False, indent=2) + "\n")
 
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    manifest["chunkIds"] = sorted(set(manifest.get("chunkIds", [])) | set(new_ids))
-    _atomic_write(manifest_path, json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
-
     return {
         "writtenChunkIds": new_ids,
         "knowledgeChunkCount": len(existing) + len(new_ids),
         "registryChunkCount": len(registry_chunk_ids),
-        "manifestChunkCount": len(manifest["chunkIds"]),
     }
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="从 data/corpus 增量生成知识 chunk；默认只预览，不写入")
-    parser.add_argument("--write", action="store_true", help="实际写入 chunk、registry 和课程 manifest")
+    parser = argparse.ArgumentParser(description="从正式语料增量生成知识 chunk；默认只预览，不写入")
+    parser.add_argument("--write", action="store_true", help="实际写入 chunk 和 canonical ID registry")
     parser.add_argument("--output", type=Path, help="可选：将报告写入指定路径")
     args = parser.parse_args()
 
@@ -242,7 +224,6 @@ def main() -> int:
         "unchangedChunkIds": plan.unchanged,
         "conflicts": plan.conflicts,
         "errors": plan.errors,
-        "reviewStatusMutationAllowed": False,
     }
     if args.write and plan.ok:
         report["applied"] = apply_plan(PROJECT_ROOT, plan)

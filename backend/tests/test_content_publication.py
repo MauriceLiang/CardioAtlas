@@ -32,9 +32,9 @@ class ContentPublicationTests(unittest.TestCase):
                     "reviewStatus": "approved", "revision": "1",
                 },
                 {
-                    "id": "anatomy.pending", "kind": "anatomy", "zhName": "Pending anatomy",
+                    "id": "anatomy.pending", "kind": "anatomy", "zhName": "Deprecated anatomy",
                     "sourceIds": ["source.fixture"], "renderMode": "mesh",
-                    "reviewStatus": "draft", "revision": "0.1",
+                    "reviewStatus": "deprecated", "revision": "0.1",
                 },
             ]
             (root / "data" / "seeds" / "entities.jsonl").write_text(
@@ -54,7 +54,7 @@ class ContentPublicationTests(unittest.TestCase):
             write_json(mesh_map, {"mappings": [
                 {
                     "entityId": "anatomy.fixture", "meshNames": ["VH_M_fixture"],
-                    "renderMode": "mesh", "reviewStatus": "draft",
+                    "renderMode": "mesh", "reviewStatus": "deprecated",
                 },
                 {
                     "entityId": "anatomy.pending", "meshNames": ["VH_M_pending"],

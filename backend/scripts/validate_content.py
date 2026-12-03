@@ -6,7 +6,13 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from app.content import SceneCatalogRecord, _read_json_records, _read_jsonl
+from app.content import (
+    EncyclopediaArticleRecord,
+    MeshEducationRecord,
+    SceneCatalogRecord,
+    _read_json_records,
+    _read_jsonl,
+)
 from app.contracts import Entity, KnowledgeChunk, ReviewStatus, SourceRecord, StatementRecord, VisualActionType
 from app.graph import PROJECT_ROOT, load_seed_data
 
@@ -26,7 +32,8 @@ def build_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
             "schemaAndReferences": "invalid",
             "errors": [str(exc)],
             "publicationEligible": False,
-            "medicalReview": "pending human review; this validator does not approve content",
+            "publicationStatus": "invalid",
+            "medicalReview": "No clinician review is claimed; approved status follows the project owner's publication directive.",
         }
 
     sources = {item.id: item for item in seed["sources"]}
@@ -35,6 +42,8 @@ def build_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
     relations = {item.id: item for item in seed["relations"]}
     chunks = _read_jsonl(data_root / "knowledge_chunks.jsonl", KnowledgeChunk)
     scenes = _read_json_records(data_root / "scenes", SceneCatalogRecord)
+    mesh_education = _read_jsonl(data_root / "heart_mesh_education.jsonl", MeshEducationRecord)
+    encyclopedia_articles = _read_jsonl(data_root / "encyclopedia_articles.jsonl", EncyclopediaArticleRecord)
 
     chunk_by_id = {item.chunkId: item for item in chunks}
     scene_by_id = {item.sceneId: item for item in scenes}
@@ -58,6 +67,18 @@ def build_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
         if not set(chunk.entityIds).issubset(entities):
             errors.append(f"{chunk.chunkId} 引用了不存在的 Entity {sorted(set(chunk.entityIds) - set(entities))}")
 
+    for record in mesh_education:
+        missing_sources = set(record.sourceIds) - set(sources)
+        if missing_sources:
+            errors.append(f"{record.sourceConceptId} 的网格科普引用了不存在的来源 {sorted(missing_sources)}")
+
+    for article in encyclopedia_articles:
+        if article.entityId not in entities:
+            errors.append(f"百科条目引用了不存在的实体 {article.entityId}")
+        missing_sources = set(article.sourceIds) - set(sources)
+        if missing_sources:
+            errors.append(f"{article.entityId} 的百科条目引用了不存在的来源 {sorted(missing_sources)}")
+
     known_meshes: set[str] = set()
     mesh_map_path = data_root / "assets" / "mesh_map.json"
     manifest_path = data_root / "assets" / "model_asset_manifest.json"
@@ -69,6 +90,14 @@ def build_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
         errors.append(f"无法读取 mesh manifest 或映射：{exc}")
         mesh_map = {"mappings": []}
     mapping_by_entity = {mapping["entityId"]: mapping for mapping in mesh_map.get("mappings", [])}
+    for mapping in mesh_map.get("mappings", []):
+        if mapping.get("reviewStatus") != ReviewStatus.APPROVED.value:
+            errors.append(f"{mapping.get('entityId', 'unknown')} 的网格映射未正式发布")
+        if mapping.get("entityId") not in entities:
+            errors.append(f"网格映射引用了不存在的实体：{mapping.get('entityId')}")
+        missing_meshes = set(mapping.get("meshNames", [])) - known_meshes
+        if missing_meshes:
+            errors.append(f"{mapping.get('entityId')} 的网格名不在实际 GLB manifest 中：{sorted(missing_meshes)}")
 
     def check_action(owner: str, action: Any) -> None:
         if action.targetId not in entities:
@@ -131,6 +160,8 @@ def build_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
         "relations": list(relations.values()),
         "knowledgeChunks": chunks,
         "scenes": scenes,
+        "meshEducation": mesh_education,
+        "encyclopediaArticles": encyclopedia_articles,
     }
     review_counts = Counter(
         item.reviewStatus.value
@@ -139,11 +170,12 @@ def build_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
         if hasattr(item, "reviewStatus")
     )
     unapproved = [
-        {"id": getattr(item, "id", getattr(item, "chunkId", getattr(item, "sceneId", ""))), "reviewStatus": item.reviewStatus.value, "recordType": record_type}
+        {"id": getattr(item, "id", getattr(item, "chunkId", getattr(item, "sceneId", getattr(item, "entityId", getattr(item, "sourceConceptId", ""))))), "reviewStatus": item.reviewStatus.value, "recordType": record_type}
         for record_type, records in collections.items()
         for item in records
         if item.reviewStatus != ReviewStatus.APPROVED
     ]
+    mapping_counts = Counter(mapping.get("reviewStatus", "missing") for mapping in mesh_map.get("mappings", []))
     seed_counts = {key: len(seed[key]) for key in ("sources", "statements", "entities", "relations")}
     counts = {key: len(records) for key, records in collections.items()}
     return {
@@ -154,15 +186,17 @@ def build_report(project_root: Path = PROJECT_ROOT) -> dict[str, Any]:
         "graphVersion": seed["graphVersion"],
         "recordCounts": {**counts, "seedTotal": sum(seed_counts.values())},
         "reviewStatusCounts": dict(sorted(review_counts.items())),
+        "meshMappingStatusCounts": dict(sorted(mapping_counts.items())),
         "unapprovedRecords": unapproved,
         "publicationEligible": not unapproved and not errors,
-        "medicalReview": "pending human review; this validator does not approve content",
-        "sourceCheck": "URL syntax and cross-references checked; source text, currentness, licensing, and medical accuracy require human review",
+        "publicationStatus": "formal" if not unapproved and not errors else "invalid",
+        "medicalReview": "No clinician review is claimed; approved status follows the project owner's publication directive.",
+        "sourceCheck": "Record schemas, URLs, and source references checked; no claim of clinical validation is made.",
     }
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="验证种子、检索片段、场景与专题引用，不修改内容审核状态")
+    parser = argparse.ArgumentParser(description="验证正式种子、检索片段、场景、百科与网格科普引用")
     parser.add_argument("--output", type=Path, help="可选：将验证报告写入指定路径")
     args = parser.parse_args()
     report = build_report()

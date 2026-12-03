@@ -26,7 +26,7 @@ class RetrievalIndexTests(unittest.TestCase):
                 "\n".join(
                     [
                         json.dumps({"id": "source.reviewed", "title": "资料", "url": "https://example.org/reviewed", "licenseNote": "原创摘要", "checkedAt": "2026-11-15", "reviewStatus": "approved", "revision": "1"}),
-                        json.dumps({"id": "source.pending", "title": "待审资料", "url": "https://example.org/pending", "licenseNote": "待核", "checkedAt": "2026-11-15", "reviewStatus": "draft", "revision": "0.1"}),
+                        json.dumps({"id": "source.pending", "title": "待审资料", "url": "https://example.org/pending", "licenseNote": "待核", "checkedAt": "2026-11-15", "reviewStatus": "deprecated", "revision": "0.1"}),
                     ]
                 ),
                 encoding="utf-8",
@@ -35,7 +35,7 @@ class RetrievalIndexTests(unittest.TestCase):
                 "\n".join(
                     [
                         json.dumps({"id": "statement.reviewed_fact", "textZh": "冠状动脉为心肌提供血液。", "sourceIds": ["source.reviewed"], "checkedAt": "2026-11-15", "reviewStatus": "approved", "revision": "1"}),
-                        json.dumps({"id": "statement.pending_fact", "textZh": "待审核事实。", "sourceIds": ["source.reviewed"], "checkedAt": "2026-11-15", "reviewStatus": "draft", "revision": "0.1"}),
+                        json.dumps({"id": "statement.pending_fact", "textZh": "待审核事实。", "sourceIds": ["source.reviewed"], "checkedAt": "2026-11-15", "reviewStatus": "deprecated", "revision": "0.1"}),
                     ]
                 ),
                 encoding="utf-8",
@@ -49,9 +49,9 @@ class RetrievalIndexTests(unittest.TestCase):
                 "\n".join(
                     [
                         json.dumps({"chunkId": "chunk.approved", "sourceId": "source.reviewed", "statementIds": ["statement.reviewed_fact"], "title": "冠状动脉供血", "url": "https://example.org/reviewed", "textZh": "冠状动脉为心肌提供血液。", "entityIds": ["anatomy.heart"], "reviewStatus": "approved", "licenseNote": "原创摘要", "checkedAt": "2026-11-15", "revision": "1"}),
-                        json.dumps({"chunkId": "chunk.draft", "sourceId": "source.reviewed", "statementIds": ["statement.reviewed_fact"], "title": "待审片段", "url": "https://example.org/reviewed", "textZh": "冠状动脉片段尚待审核。", "entityIds": ["anatomy.heart"], "reviewStatus": "draft", "licenseNote": "待审", "checkedAt": "2026-11-15", "revision": "0.1"}),
+                        json.dumps({"chunkId": "chunk.deprecated", "sourceId": "source.reviewed", "statementIds": ["statement.reviewed_fact"], "title": "待审片段", "url": "https://example.org/reviewed", "textZh": "冠状动脉片段尚待审核。", "entityIds": ["anatomy.heart"], "reviewStatus": "deprecated", "licenseNote": "待审", "checkedAt": "2026-11-15", "revision": "0.1"}),
                         json.dumps({"chunkId": "chunk.unapproved_source", "sourceId": "source.pending", "statementIds": ["statement.pending_fact"], "title": "未审核来源", "url": "https://example.org/pending", "textZh": "冠状动脉片段来源尚未审核。", "entityIds": ["anatomy.heart"], "reviewStatus": "approved", "licenseNote": "待审", "checkedAt": "2026-11-15", "revision": "0.1"}),
-                        json.dumps({"chunkId": "chunk.draft_fact", "sourceId": "source.reviewed", "statementIds": ["statement.pending_fact"], "title": "引用待审核事实", "url": "https://example.org/reviewed", "textZh": "引用待审核事实的片段。", "entityIds": ["anatomy.heart"], "reviewStatus": "approved", "licenseNote": "待审", "checkedAt": "2026-11-15", "revision": "1"}),
+                        json.dumps({"chunkId": "chunk.deprecated_fact", "sourceId": "source.reviewed", "statementIds": ["statement.pending_fact"], "title": "引用待审核事实", "url": "https://example.org/reviewed", "textZh": "引用待审核事实的片段。", "entityIds": ["anatomy.heart"], "reviewStatus": "approved", "licenseNote": "待审", "checkedAt": "2026-11-15", "revision": "1"}),
                     ]
                 ),
                 encoding="utf-8",
@@ -86,7 +86,7 @@ class RetrievalIndexTests(unittest.TestCase):
             )
             entities = [
                 {"id": "anatomy.heart", "kind": "anatomy", "zhName": "心脏", "sourceIds": ["source.reviewed"], "renderMode": "none", "reviewStatus": "approved", "revision": "1"},
-                {"id": "anatomy.left_coronary_artery", "kind": "anatomy", "zhName": "左冠状动脉", "sourceIds": ["source.reviewed"], "renderMode": "none", "reviewStatus": "draft", "revision": "0.1"},
+                {"id": "anatomy.left_coronary_artery", "kind": "anatomy", "zhName": "左冠状动脉", "sourceIds": ["source.reviewed"], "renderMode": "none", "reviewStatus": "deprecated", "revision": "0.1"},
             ]
             (root / "entities.jsonl").write_text("\n".join(json.dumps(entity) for entity in entities), encoding="utf-8")
             records = [
@@ -154,8 +154,8 @@ class ReviewedContentCatalogTests(unittest.TestCase):
                 }],
             }
             (scenes / "demo.json").write_text(json.dumps(scene), encoding="utf-8")
-            draft_scene = {**scene, "sceneId": "scene.draft", "reviewStatus": "draft"}
-            (scenes / "draft.json").write_text(json.dumps(draft_scene), encoding="utf-8")
+            deprecated_scene = {**scene, "sceneId": "scene.deprecated", "reviewStatus": "deprecated"}
+            (scenes / "deprecated.json").write_text(json.dumps(deprecated_scene), encoding="utf-8")
             orphan_scene = {**scene, "sceneId": "scene.orphan", "sourceIds": ["source.missing"]}
             (scenes / "orphan.json").write_text(json.dumps(orphan_scene), encoding="utf-8")
 
@@ -164,13 +164,13 @@ class ReviewedContentCatalogTests(unittest.TestCase):
             with patch("app.main.ContentCatalog", return_value=catalog):
                 with TestClient(app) as client:
                     api_scene = client.get("/api/v1/visual/scenes/scene.demo")
-                    api_draft = client.get("/api/v1/visual/scenes/scene.draft")
+                    api_deprecated = client.get("/api/v1/visual/scenes/scene.deprecated")
                     api_orphan = client.get("/api/v1/visual/scenes/scene.orphan")
 
         self.assertEqual(public_scene["sceneId"], "scene.demo")
         self.assertEqual(api_scene.json()["data"]["sceneId"], "scene.demo")
-        self.assertEqual(api_draft.status_code, 404)
-        self.assertEqual(api_draft.json()["error"]["code"], "CONTENT_NOT_APPROVED")
+        self.assertEqual(api_deprecated.status_code, 404)
+        self.assertEqual(api_deprecated.json()["error"]["code"], "CONTENT_NOT_APPROVED")
         self.assertEqual(api_orphan.status_code, 404)
         self.assertEqual(api_orphan.json()["error"]["code"], "CONTENT_NOT_APPROVED")
 
@@ -220,10 +220,11 @@ class SafetyGateTests(unittest.TestCase):
         self.assertEqual(classify_question("I have chest pain").intent, SafetyIntent.PERSONAL_MEDICAL)
 
     def test_assistant_blocks_personal_and_urgent_queries_without_citations(self):
-        with TestClient(app) as client:
-            urgent = client.post("/api/v1/assistant/explain", json={"question": "我现在胸痛、喘不过气"})
-            personal = client.post("/api/v1/assistant/explain", json={"question": "我是否得了冠心病？"})
-            empty_evidence = client.post("/api/v1/assistant/explain", json={"question": "冠状动脉如何供血？"})
+        with patch.dict("os.environ", {"VECTOR_SEARCH_ENABLED": "false", "LLM_ENABLED": "false"}):
+            with TestClient(app) as client:
+                urgent = client.post("/api/v1/assistant/explain", json={"question": "我现在胸痛、喘不过气"})
+                personal = client.post("/api/v1/assistant/explain", json={"question": "我是否得了冠心病？"})
+                education = client.post("/api/v1/assistant/explain", json={"question": "冠状动脉如何供血？"})
 
         self.assertEqual(urgent.status_code, 200)
         self.assertEqual(urgent.json()["data"]["status"], "blocked")
@@ -233,10 +234,12 @@ class SafetyGateTests(unittest.TestCase):
         self.assertEqual(urgent.json()["data"]["queryMode"], "unavailable")
         self.assertEqual(personal.json()["data"]["status"], "blocked")
         self.assertIn("不会发送给大模型", personal.json()["data"]["safetyNotice"])
-        self.assertEqual(empty_evidence.json()["data"]["status"], "insufficient_evidence")
-        self.assertEqual(empty_evidence.json()["data"]["citations"], [])
-        self.assertEqual(empty_evidence.json()["data"]["evidence"], [])
-        self.assertEqual(empty_evidence.json()["data"]["queryMode"], "lexical_only")
+        self.assertEqual(education.status_code, 200)
+        self.assertEqual(education.json()["data"]["status"], "degraded")
+        self.assertEqual(education.json()["data"]["answerMode"], "excerpt")
+        self.assertTrue(education.json()["data"]["citations"])
+        self.assertTrue(education.json()["data"]["evidence"])
+        self.assertEqual(education.json()["data"]["queryMode"], "lexical_only")
 
     def test_retrieval_rejects_personal_medical_query_and_blank_query(self):
         with TestClient(app) as client:
@@ -248,12 +251,14 @@ class SafetyGateTests(unittest.TestCase):
         self.assertEqual(blank.status_code, 422)
         self.assertEqual(blank.json()["error"]["code"], "INVALID_INPUT")
 
-    def test_retrieval_api_reports_actual_empty_lexical_index(self):
-        with TestClient(app) as client:
-            response = client.post("/api/v1/retrieval/search", json={"query": "冠状动脉如何供血？"})
+    def test_retrieval_api_returns_formal_knowledge_chunks(self):
+        with patch.dict("os.environ", {"VECTOR_SEARCH_ENABLED": "false", "LLM_ENABLED": "false"}):
+            with TestClient(app) as client:
+                response = client.post("/api/v1/retrieval/search", json={"query": "冠状动脉如何供血？"})
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["data"]["items"], [])
+        self.assertTrue(response.json()["data"]["items"])
+        self.assertTrue(response.json()["data"]["items"][0]["statementIds"])
         self.assertEqual(response.json()["data"]["queryMode"], "lexical_only")
         self.assertTrue(response.json()["data"]["indexVersion"].startswith("fts5-"))
 

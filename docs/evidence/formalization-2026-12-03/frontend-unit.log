@@ -1,0 +1,42 @@
+
+> cardioatlas-frontend@1.3.0 test:unit
+> node --test tests/unit/*.test.mjs
+
+✔ sessions are grouped by their local update day and empty groups are omitted (12.889584ms)
+✔ evidence selection is scoped to the active conversation (0.085583ms)
+✔ stream callbacks only mutate the exact active turn (0.076875ms)
+✔ preset scenarios cover normal, LAD and RCA with partial and complete blockage (0.935833ms)
+✔ hasBlockage and route assignment follow the selected scenario (0.112167ms)
+✔ comparison renders both passes, single view renders only the blocked pass (0.297125ms)
+✔ partial narrowing slows, thins and dims only affected routes (0.224792ms)
+✔ complete occlusion keeps upstream particles and dims the route further (0.072542ms)
+✔ comparison applies to arterial supply and myocardial microcirculation only (0.341917ms)
+✔ lesion anchor samples a real route point and tangent (0.214583ms)
+✔ second LAD route projects the same lesion to its nearest point (0.642042ms)
+✔ node radius stays finite and within the fixed visual range (0.775417ms)
+✔ degree counts unique neighbours and parallel edges produce one spring (11.150958ms)
+✔ links touching a degree-one node are marked as leaf links (0.213333ms)
+✔ initial layout is deterministic and keeps the center at the origin (0.270708ms)
+✔ incremental updates preserve positions and velocities of surviving nodes (0.360708ms)
+✔ invalid graph data is reported without inventing nodes or relations (0.085667ms)
+✔ simulation objects do not mutate the API edge objects or evidence (0.77375ms)
+✔ fixed forces converge with finite, non-overlapping positions (26.466292ms)
+✔ drag constraints are applied and released without resetting the node position (0.183958ms)
+✔ query gate makes replaced responses stale (0.150667ms)
+✔ matches only allowlisted symptom terms and preserves their mention order (1.061666ms)
+✔ does not match a negated symptom or non-symptom entities (0.129375ms)
+✔ urgent current descriptions are handled locally and negated/history descriptions are not (0.679ms)
+✔ only non-empty approved mesh mappings become 3D destinations (0.811208ms)
+✔ visual action links require approved entities and matching visual destinations (0.168042ms)
+✔ a mechanism link opens the coronary flow comparison when its scene is allowed (0.075917ms)
+✔ workspace navigation exposes five unique destinations in the specified order (0.849958ms)
+✔ flow route accepts only a phase belonging to the selected manifest mode (0.130791ms)
+✔ legacy paths preserve only supported state and point to the new workspaces (0.143083ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 181.934375

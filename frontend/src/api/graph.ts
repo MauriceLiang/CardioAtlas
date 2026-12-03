@@ -9,21 +9,21 @@ export interface Entity {
   sourceIds: string[]
   renderMode: 'mesh' | 'diagram' | 'none'
   visualSceneId?: string
-  reviewStatus: 'approved' | 'draft'
+  reviewStatus: 'approved' | 'deprecated'
   revision?: string
   aliases?: string[]
 }
 
-export interface CourseEducationSection {
+export interface EncyclopediaArticleSection {
   heading: string
   paragraphs: string[]
 }
 
-export interface CourseEducation {
+export interface EncyclopediaArticle {
   revision: string
   checkedAt: string
   sourceIds: string[]
-  sections: CourseEducationSection[]
+  sections: EncyclopediaArticleSection[]
 }
 
 export interface Source {
@@ -173,7 +173,7 @@ export function listEntities(options: {
 }
 
 export function getEntity(id: string, signal?: AbortSignal) {
-  return get<{ entity: Entity; sourceIds: string[]; visual: Record<string, unknown>; courseEducation?: CourseEducation | null }>(
+  return get<{ entity: Entity; sourceIds: string[]; visual: Record<string, unknown>; encyclopediaArticle?: EncyclopediaArticle | null }>(
     `/catalog/entities/${encodeURIComponent(id)}`,
     signal,
   )

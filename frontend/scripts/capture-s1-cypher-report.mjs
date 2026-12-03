@@ -17,8 +17,10 @@ const errors = []
 page.on('pageerror', (error) => errors.push(error.message))
 await page.goto(pathToFileURL(reportPath).href, { waitUntil: 'load' })
 await page.getByRole('heading', { name: 'Neo4j 实际查询结果' }).waitFor()
-assert.equal(await page.locator('tbody tr').count(), 6)
-assert.equal(await page.locator('.draft').count(), 6)
+const renderedRelationRows = await page.locator('tbody tr').count()
+const approvedStatusesRendered = await page.locator('.approved').count()
+assert.ok(renderedRelationRows > 0)
+assert.equal(approvedStatusesRendered, renderedRelationRows)
 await page.getByText('rel.chd_may_present_with_chest_discomfort', { exact: false }).waitFor()
 await page.getByText('source.nhlbi_chd_symptoms', { exact: false }).first().waitFor()
 assert.deepEqual(errors, [])
@@ -28,8 +30,8 @@ const result = {
   timestamp: new Date().toISOString(),
   evidenceHtml: 'docs/evidence/s1-cypher-report.html',
   screenshot: 'docs/evidence/s1-neo4j-cypher.png',
-  renderedRelationRows: 6,
-  draftStatusesRendered: 6,
+  renderedRelationRows,
+  approvedStatusesRendered,
   pageErrors: errors,
 }
 await writeFile(resolve(projectRoot, 'docs/evidence/s1-cypher-screenshot-results.json'), `${JSON.stringify(result, null, 2)}\n`)
