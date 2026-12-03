@@ -1745,6 +1745,12 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .flow-compare-labels { position: absolute; inset: auto 12px 12px; z-index: 2; display: flex; justify-content: space-between; pointer-events: none; }
   .flow-compare-labels span { padding: 5px 10px; border: 1px solid var(--ca-line-strong); border-radius: 999px; color: var(--ca-ink); background: rgb(13 17 24 / 80%); font-size: 11px; font-weight: 650; letter-spacing: .02em; backdrop-filter: blur(6px); }
   .flow-compare-labels span:last-child { border-color: rgb(239 90 70 / 58%); color: #ffb4a7; }
+  .flow-lesion-key { position: absolute; top: 12px; left: 12px; z-index: 5; display: flex; align-items: center; gap: 9px; width: max-content; max-width: min(340px, calc(100% - 24px)); padding: 8px 11px; border: 1px solid rgb(255 209 102 / 82%); border-radius: var(--radius-card); color: var(--ca-ink); background: rgb(17 21 28 / 94%); box-shadow: 0 8px 22px rgb(0 0 0 / 28%); pointer-events: none; }
+  .flow-lesion-key.is-comparing { left: calc(50% + 10px); max-width: calc(50% - 22px); }
+  .flow-lesion-key-marker { display: block; width: 18px; height: 18px; flex: 0 0 18px; border: 3px solid #ffd166; border-radius: 50%; background: #a63828; box-shadow: 0 0 0 3px rgb(255 209 102 / 18%), 0 0 12px rgb(255 187 82 / 42%); }
+  .flow-lesion-key-copy { display: grid; min-width: 0; gap: 2px; line-height: 1.35; }
+  .flow-lesion-key-copy strong { color: var(--ca-ink); font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .flow-lesion-key-copy small { color: #f2cd87; font-size: 10px; line-height: 1.4; }
   .flow-compare-divider { position: absolute; top: 0; bottom: 0; left: 50%; z-index: 1; width: 1px; background: linear-gradient(180deg, transparent, rgb(145 160 182 / 45%) 12%, rgb(145 160 182 / 45%) 88%, transparent); pointer-events: none; }
   .flow-compare-badge { position: absolute; left: 12px; bottom: 12px; z-index: 2; padding: 6px 10px; border: 1px solid rgb(239 90 70 / 55%); border-radius: 8px; color: #ffc0b4; background: rgb(30 16 16 / 84%); font-size: 11px; backdrop-filter: blur(6px); }
   .coronary-compare-panel { display: grid; gap: 12px; padding: 15px; border: 1px solid var(--ca-line-strong); border-radius: var(--radius-panel); background: var(--ca-surface-2); }
@@ -2170,6 +2176,11 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .flow-compare-toggle { min-height: 34px; font-size: 10px; }
   .flow-compare-labels { inset: auto 8px 8px; }
   .flow-compare-labels span { padding: 4px 8px; font-size: 10px; }
+  .flow-lesion-key { top: 8px; left: 8px; gap: 6px; padding: 6px 8px; }
+  .flow-lesion-key.is-comparing { left: calc(50% + 6px); max-width: calc(50% - 14px); }
+  .flow-lesion-key-marker { width: 15px; height: 15px; flex-basis: 15px; border-width: 2px; }
+  .flow-lesion-key-copy strong { font-size: 10px; }
+  .flow-lesion-key-copy small { font-size: 9px; }
   .flow-compare-badge { left: 8px; bottom: 8px; font-size: 10px; }
   .coronary-compare-columns { grid-template-columns: minmax(0, 1fr); }
 }

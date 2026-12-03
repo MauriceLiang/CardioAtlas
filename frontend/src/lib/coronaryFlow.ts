@@ -40,8 +40,8 @@ export const COMPARABLE_PHASE_IDS = [
 ] as const
 
 export const OBSTRUCTED_FLOW_PARTICLE_RATIO = 0.4
-export const OBSTRUCTED_FLOW_OPACITY = 0.55
-export const OCCLUDED_FLOW_OPACITY = 0.42
+export const OBSTRUCTED_FLOW_OPACITY = 0.38
+export const OCCLUDED_FLOW_OPACITY = 0.18
 export const PARTIAL_FLOW_SPEED_FACTOR = 0.45
 export const OCCLUDED_UPSTREAM_SPEED_FACTOR = 0.7
 
@@ -180,7 +180,7 @@ export function flowColorFactor(
   degree: BlockageDegree | null,
 ): number {
   if (pass !== 'obstructed' || !affectedRoute || !degree) return 1
-  return degree === 'complete' ? 0.48 : 0.62
+  return degree === 'complete' ? 0.22 : 0.44
 }
 
 export function visibleParticleCount(

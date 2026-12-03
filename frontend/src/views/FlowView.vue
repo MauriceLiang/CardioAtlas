@@ -159,6 +159,18 @@ function resetFlow() {
             @asset-error="onAssetError"
             @flow-progress="flowTimeSeconds = $event"
           />
+          <div
+            v-if="canvasScenario !== 'normal'"
+            class="flow-lesion-key"
+            :class="{ 'is-comparing': canvasCompare }"
+            role="status"
+          >
+            <span class="flow-lesion-key-marker" aria-hidden="true"></span>
+            <span class="flow-lesion-key-copy">
+              <strong>{{ scenario.branch === 'lad' ? '左前降支' : '右冠状动脉' }}{{ scenario.degree === 'complete' ? '闭塞点' : '狭窄处' }}</strong>
+              <small>{{ scenario.degree === 'complete' ? '金色到闭塞点 · 灰色下游，粒子止于此处' : '金色到狭窄处 · 灰色下游表示血流减少' }}</small>
+            </span>
+          </div>
           <div v-if="canvasCompare" class="flow-compare-labels" aria-hidden="true">
             <span>正常血流</span>
             <span>{{ scenario.label }}</span>

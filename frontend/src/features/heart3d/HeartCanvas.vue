@@ -266,12 +266,16 @@ function updateCanvasAriaLabel() {
     : props.mode === 'showcase'
       ? '写实心脏外观模型，可拖动旋转和滚轮缩放；细部定位请切换到 HRA 结构参考模式'
       : '3D 解剖参考模型，可拖动旋转、滚轮缩放并点击网格'
+  const affectedLocation = activeScenario.branch === 'lad' ? '左前降支' : '右冠状动脉'
+  const lesionDescription = activeScenario.degree === 'complete'
+    ? `金色路径止于${affectedLocation}示意闭塞点，灰色下游路径中血流粒子止于此处`
+    : `金色路径止于${affectedLocation}示意狭窄处，灰色下游路径表示血流减少`
   renderer.domElement.setAttribute(
     'aria-label',
     props.flowDemo && props.coronaryCompare && hasBlockage(activeScenario)
-      ? `${base}；左半幅为正常血流，右半幅为${activeScenario.label}`
+      ? `${base}；左半幅为正常血流，右半幅为${activeScenario.label}；${lesionDescription}`
       : props.flowDemo && hasBlockage(activeScenario)
-        ? `${base}；当前显示${activeScenario.label}`
+        ? `${base}；当前显示${activeScenario.label}；${lesionDescription}`
         : base,
   )
 }
@@ -280,12 +284,13 @@ function applyFlowPass(pass: CoronaryFlowPass) {
   if (!props.flowDemo) return
   for (const visual of activeFlowRoutes) {
     const affected = isAffectedRoute(visual.route.routeId, activeScenario)
+    const completeObstruction = pass === 'obstructed' && affected && activeScenario.degree === 'complete'
     const factor = flowOpacityFactor(pass, affected, activeScenario.degree)
     const colorFactor = flowColorFactor(pass, affected, activeScenario.degree)
     visual.materials.tube.opacity = (visual.materials.tube.userData.baseOpacity as number) * factor
-    visual.materials.glow.opacity = (visual.materials.glow.userData.baseOpacity as number) * factor
-    visual.materials.particle.opacity = (visual.materials.particle.userData.baseOpacity as number) * factor
-    visual.materials.halo.opacity = (visual.materials.halo.userData.baseOpacity as number) * factor
+    visual.materials.glow.opacity = (visual.materials.glow.userData.baseOpacity as number) * (completeObstruction ? 0.08 : factor)
+    visual.materials.particle.opacity = (visual.materials.particle.userData.baseOpacity as number) * (completeObstruction ? 0.98 : factor)
+    visual.materials.halo.opacity = (visual.materials.halo.userData.baseOpacity as number) * (completeObstruction ? 0.62 : factor)
     for (const material of [visual.materials.tube, visual.materials.glow, visual.materials.halo]) {
       const baseColor = material.userData.baseColor as THREE.Color | undefined
       if (baseColor) material.color.copy(baseColor).multiplyScalar(colorFactor)
@@ -442,7 +447,7 @@ function animate(now: number) {  if (!renderer || !scene || !camera || disposed)
   }
   controls?.update()
   if (lesionGlowMaterial) {
-    lesionGlowMaterial.opacity = motionPreference?.matches ? 0.24 : 0.16 + 0.1 * (0.5 + 0.5 * Math.sin(now / 420))
+    lesionGlowMaterial.opacity = motionPreference?.matches ? 0.24 : 0.18 + 0.08 * (0.5 + 0.5 * Math.sin(now / 520))
   }
   updateFlowAnimation(now)
   renderFrame()
@@ -585,14 +590,9 @@ function syncLesionMarker() {
   group.position.set(...anchor.point)
   group.visible = false
 
-  const ringGeometry = new THREE.TorusGeometry(
-    complete ? 0.0072 : 0.0062,
-    complete ? 0.0022 : 0.0018,
-    8,
-    28,
-  )
+  const ringGeometry = new THREE.TorusGeometry(complete ? 0.0095 : 0.0078, complete ? 0.0028 : 0.0024, 8, 32)
   const ringMaterial = new THREE.MeshBasicMaterial({
-    color: complete ? '#d63d2e' : '#ef5a46',
+    color: '#ffd166',
     transparent: true,
     opacity: 0.96,
     depthTest: false,
@@ -606,11 +606,11 @@ function syncLesionMarker() {
     new THREE.Vector3(...anchor.tangent),
   )
 
-  const glowGeometry = new THREE.SphereGeometry(complete ? 0.014 : 0.012, 12, 10)
+  const glowGeometry = new THREE.SphereGeometry(complete ? 0.014 : 0.011, 12, 10)
   const glowMaterial = new THREE.MeshBasicMaterial({
-    color: '#ff8a76',
+    color: '#ffbb52',
     transparent: true,
-    opacity: 0.2,
+    opacity: 0.24,
     depthTest: false,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
@@ -619,9 +619,9 @@ function syncLesionMarker() {
   const glow = new THREE.Mesh(glowGeometry, glowMaterial)
   glow.renderOrder = 11
 
-  const plaqueGeometry = new THREE.SphereGeometry(complete ? 0.0038 : 0.0028, 10, 8)
+  const plaqueGeometry = new THREE.SphereGeometry(complete ? 0.0038 : 0.0032, 10, 8)
   const plaqueMaterial = new THREE.MeshBasicMaterial({
-    color: '#b8543f',
+    color: complete ? '#ff8350' : '#a94832',
     transparent: true,
     opacity: 0.92,
     depthTest: false,
@@ -633,7 +633,7 @@ function syncLesionMarker() {
 
   group.add(ring, glow, plaque)
   if (complete) {
-    const clotGeometry = new THREE.SphereGeometry(0.0022, 10, 8)
+    const clotGeometry = new THREE.SphereGeometry(0.0034, 10, 8)
     const clotMaterial = new THREE.MeshBasicMaterial({
       color: '#6e241d',
       transparent: true,
@@ -647,6 +647,98 @@ function syncLesionMarker() {
     group.add(clot)
     ownedGeometries.add(clotGeometry)
     ownedMaterials.add(clotMaterial)
+
+    for (let index = 1; index <= 3; index += 1) {
+      const upstreamOffset = -0.010 * index
+      const position = new THREE.Vector3(
+        anchor.tangent[0] * upstreamOffset,
+        anchor.tangent[1] * upstreamOffset,
+        anchor.tangent[2] * upstreamOffset,
+      )
+      const particleGeometry = new THREE.SphereGeometry(0.0023, 10, 8)
+      const particleMaterial = new THREE.MeshBasicMaterial({
+        color: '#fff6d8',
+        transparent: true,
+        opacity: 0.98,
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false,
+      })
+      const particle = new THREE.Mesh(particleGeometry, particleMaterial)
+      particle.position.copy(position)
+      particle.renderOrder = 15
+      group.add(particle)
+      ownedGeometries.add(particleGeometry)
+      ownedMaterials.add(particleMaterial)
+    }
+
+  }
+
+  for (const routeId of activeScenario.routeIds) {
+    const route = arterialPhase?.routes.find((item) => item.routeId === routeId)
+    const fraction = activeLesionFractions.get(routeId)
+    if (!route || fraction === undefined || fraction <= 0) continue
+    const cursor = fraction * (route.points.length - 1)
+    const before = Math.floor(cursor)
+    const after = Math.min(before + 1, route.points.length - 1)
+    const t = cursor - before
+    const points = route.points.slice(0, before + 1).map((point) => new THREE.Vector3(
+      point[0] - anchor.point[0],
+      point[1] - anchor.point[1],
+      point[2] - anchor.point[2],
+    ))
+    const from = route.points[before]
+    const to = route.points[after]
+    const endpoint = new THREE.Vector3(
+      from[0] + (to[0] - from[0]) * t - anchor.point[0],
+      from[1] + (to[1] - from[1]) * t - anchor.point[1],
+      from[2] + (to[2] - from[2]) * t - anchor.point[2],
+    )
+    if (!points.length || points[points.length - 1].distanceToSquared(endpoint) > 1e-10) points.push(endpoint)
+    if (points.length < 2) continue
+    const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal')
+    const highlightGeometry = new THREE.TubeGeometry(curve, Math.max(12, Math.min(128, (points.length - 1) * 6)), FLOW_TUBE_RADIUS * 1.3, 8, false)
+    const highlightMaterial = new THREE.MeshBasicMaterial({
+      color: complete ? '#ffad57' : '#ffd166',
+      transparent: true,
+      opacity: 0.9,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    })
+    const highlight = new THREE.Mesh(highlightGeometry, highlightMaterial)
+    highlight.name = `flow reaches coronary lesion · ${routeId}`
+    highlight.renderOrder = 14
+    group.add(highlight)
+    ownedGeometries.add(highlightGeometry)
+    ownedMaterials.add(highlightMaterial)
+
+    const downstreamPoints = [
+      endpoint,
+      ...route.points.slice(after).map((point) => new THREE.Vector3(
+        point[0] - anchor.point[0],
+        point[1] - anchor.point[1],
+        point[2] - anchor.point[2],
+      )),
+    ]
+    if (downstreamPoints.length >= 2) {
+      const downstreamCurve = new THREE.CatmullRomCurve3(downstreamPoints, false, 'centripetal')
+      const downstreamGeometry = new THREE.TubeGeometry(downstreamCurve, Math.max(12, Math.min(128, (downstreamPoints.length - 1) * 6)), FLOW_TUBE_RADIUS * 1.15, 8, false)
+      const downstreamMaterial = new THREE.MeshBasicMaterial({
+        color: complete ? '#657387' : '#939aa6',
+        transparent: true,
+        opacity: complete ? 0.9 : 0.86,
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false,
+      })
+      const downstream = new THREE.Mesh(downstreamGeometry, downstreamMaterial)
+      downstream.name = `reduced downstream flow · ${routeId}`
+      downstream.renderOrder = 13
+      group.add(downstream)
+      ownedGeometries.add(downstreamGeometry)
+      ownedMaterials.add(downstreamMaterial)
+    }
   }
 
   modelRoot.add(group)
