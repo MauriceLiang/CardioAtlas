@@ -1301,7 +1301,7 @@ onBeforeUnmount(() => {
 .chat-workspace[data-sidebar="collapsed"] .chat-sidebar { padding: 0; overflow: hidden; border: 0; }
 .chat-workspace[data-sidebar="collapsed"] .chat-sidebar > * { visibility: hidden; }
 
-.chat-main { display: grid; grid-column: 2; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+.chat-main { display: grid; grid-column: 2; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; background: radial-gradient(ellipse at 50% 25%, rgb(82 147 171 / 7%), transparent 48%), var(--chat-bg); }
 .chat-topbar { min-height: 54px; gap: 8px; }
 .sidebar-toggle { width: 34px; min-height: 34px; color: var(--ca-ink-2); }
 .sidebar-toggle svg { width: 17px; height: 17px; }
@@ -1313,7 +1313,7 @@ onBeforeUnmount(() => {
 .chat-message-scroll { position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .chat-loading-state { display: grid; min-height: 60%; place-items: center; color: var(--chat-muted); font-size: .875rem; }
 .chat-empty-state { display: flex; min-height: 100%; flex-direction: column; align-items: flex-start; justify-content: center; padding-block: 28px; }
-.chat-empty-mark { display: grid; width: 40px; height: 40px; margin-bottom: 18px; place-items: center; border-radius: var(--radius-card); color: var(--chat-link); background: var(--ca-accent-surface); }
+.chat-empty-mark { display: grid; width: 40px; height: 40px; margin-bottom: 18px; place-items: center; border-radius: var(--radius-card); color: var(--chat-link); background: var(--ca-accent-surface); box-shadow: 0 0 22px rgb(118 217 235 / 10%); }
 .chat-empty-mark svg { width: 21px; height: 21px; }
 .chat-empty-state h2 { margin: 0 0 6px; color: var(--chat-ink); font-size: 1.375rem; font-weight: 650; line-height: 1.35; }
 .chat-empty-state > p { margin: 0 0 19px; color: var(--ca-ink-2); font-size: .875rem; line-height: 1.65; }
@@ -1395,15 +1395,15 @@ onBeforeUnmount(() => {
 .composer-mode-row button:hover:not(:disabled) { background: var(--ca-surface-hover); }
 .composer-mode-row button:disabled { opacity: .55; cursor: not-allowed; }
 .chat-composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; padding: 5px 6px 5px 13px; border: 1px solid var(--ca-line-strong); border-radius: var(--radius-panel); background: var(--chat-chrome); transition: border-color 120ms ease, box-shadow 120ms ease; }
-.chat-composer:focus-within { border-color: var(--ca-focus); box-shadow: 0 0 0 2px rgb(176 191 255 / 13%); }
+.chat-composer:focus-within { border-color: var(--ca-focus); box-shadow: 0 0 0 2px rgb(118 217 235 / 13%); }
 .chat-workspace .chat-composer textarea { display: block; width: 100%; min-height: 42px; max-height: min(24dvh, 12rem); padding: 8px 0; appearance: none; border: 0; border-radius: 0; outline: 0; box-shadow: none; color: var(--chat-ink); background: transparent; font: inherit; font-size: .9375rem; line-height: 1.55; overflow-y: auto; overflow-wrap: anywhere; resize: none; }
 .chat-composer textarea::placeholder { color: var(--chat-muted); }
 .chat-composer textarea:focus-visible { outline: none; }
 .composer-actions { display: flex; align-items: center; gap: 5px; padding-bottom: 2px; }
 .composer-count { color: var(--chat-muted); font-size: .6875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .composer-send, .composer-stop { width: 38px; min-height: 38px; border-radius: var(--radius-control); }
-.composer-send { color: white; background: var(--ca-accent); }
-.icon-button.composer-send:hover:not(:disabled) { color: white; background: var(--ca-accent-hover); }
+.composer-send { color: #121820; background: var(--ca-accent); }
+.icon-button.composer-send:hover:not(:disabled) { color: #121820; background: var(--ca-accent-hover); }
 .composer-send:disabled, .composer-stop:disabled { color: var(--chat-muted); background: var(--chat-raised); cursor: not-allowed; }
 .composer-stop { color: var(--chat-ink); background: var(--chat-raised); }
 .composer-stop svg { width: 14px; height: 14px; fill: currentColor; }
