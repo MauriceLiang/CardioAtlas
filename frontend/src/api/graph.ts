@@ -150,7 +150,10 @@ async function get<T>(path: string, signal?: AbortSignal): Promise<Envelope<T>> 
   const response = await fetch(`/api/v1${path}`, { signal })
   const body = await response.json()
   if (!response.ok) {
-    throw new Error(body?.error?.message || '知识服务暂不可用')
+    const error = new Error(body?.error?.message || '知识服务暂不可用') as Error & { status?: number; code?: string }
+    error.status = response.status
+    error.code = body?.error?.code
+    throw error
   }
   return body as Envelope<T>
 }

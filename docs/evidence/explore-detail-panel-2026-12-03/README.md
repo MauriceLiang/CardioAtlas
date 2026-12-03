@@ -19,6 +19,16 @@
 
 原 760px 布局把页面固定为三行、详情栏高度约 246px，且 `overflow: visible` 导致较长内容被父容器裁掉、无法滚动。现详情栏在 ≤760px 时内部纵向滚动（`overflow-y: auto`），资料来源可到达。
 
+## 正式模式
+
+按要求关闭课程演示模式后，正式 API 仅发布 `approved` 内容；当前 `heart_mesh_education.jsonl` 全部为 `draft`，因此 `/api/v1/visual/mesh-education` 返回 `404 CONTENT_NOT_APPROVED`。
+
+- 详情栏显示「该结构的介绍尚未发布；正式模式只显示已审核内容。」，不再显示无效的「重试」。
+- 网络错误或 `500` 等暂时性故障仍显示「暂时无法加载」与「重试」。
+- 「参与的血流演示」来自本地清单，不受内容审核门禁影响。
+
+运行时验证：正式模式下选择三尖瓣，可见上述未发布提示且重试按钮数量为 0；拦截接口返回 `500 INTERNAL_ERROR` 时，提示恢复为「暂时无法加载」且重试按钮出现。
+
 ## 运行时验证
 
 | 检查 | 结果 |
@@ -44,6 +54,7 @@
 - `tricuspid-1024.png`：1024×768。
 - `tricuspid-mobile.png`、`tricuspid-mobile-scrolled.png`：390×844，滚动前后。
 - `flow-phase.png`：点击「右心流出 · 肺动脉分流」后的血流演示。
+- `formal-mode-panel.png`：关闭课程演示模式后，介绍尚未发布且不提供重试。
 
 ## 限制
 

@@ -48,6 +48,10 @@ const selectedFlowPhases = computed(() => {
 const meshEducation = ref<Awaited<ReturnType<typeof getMeshEducation>>['data'] | null>(null)
 const meshEducationLoading = ref(false)
 const meshEducationError = ref('')
+const meshEducationErrorCode = ref('')
+const meshEducationRetryable = computed(() =>
+  meshEducationErrorCode.value !== 'CONTENT_NOT_APPROVED' && meshEducationErrorCode.value !== 'NOT_FOUND',
+)
 let educationController: AbortController | null = null
 let educationGeneration = 0
 
@@ -58,6 +62,7 @@ async function loadMeshEducation(sourceConceptId = selectedStructure.value?.sour
   const generation = ++educationGeneration
   meshEducation.value = null
   meshEducationError.value = ''
+  meshEducationErrorCode.value = ''
   if (!sourceConceptId) {
     meshEducationLoading.value = false
     return
@@ -67,9 +72,15 @@ async function loadMeshEducation(sourceConceptId = selectedStructure.value?.sour
   try {
     const response = await getMeshEducation(sourceConceptId, controller.signal)
     if (generation === educationGeneration) meshEducation.value = response.data
-  } catch {
+  } catch (error) {
     if (generation === educationGeneration && !controller.signal.aborted) {
-      meshEducationError.value = '该结构的介绍暂时无法加载，请重试。'
+      const code = error instanceof Error && 'code' in error ? String(error.code || '') : ''
+      meshEducationErrorCode.value = code
+      meshEducationError.value = code === 'CONTENT_NOT_APPROVED'
+        ? '该结构的介绍尚未发布；正式模式只显示已审核内容。'
+        : code === 'NOT_FOUND'
+          ? '该结构没有可供展示的介绍。'
+          : '该结构的介绍暂时无法加载，请重试。'
     }
   } finally {
     if (generation === educationGeneration) meshEducationLoading.value = false
@@ -326,7 +337,7 @@ function isolateSelectedMesh() {
             <p v-if="meshEducationLoading" class="detail-status">正在加载该结构的介绍…</p>
             <p v-else-if="meshEducationError" class="detail-status" role="alert">
               {{ meshEducationError }}
-              <button class="text-action" type="button" @click="loadMeshEducation()">重试</button>
+              <button v-if="meshEducationRetryable" class="text-action" type="button" @click="loadMeshEducation()">重试</button>
             </p>
             <template v-else-if="meshEducation">
               <p data-testid="mesh-education-text">{{ meshEducation.textZh }}</p>
