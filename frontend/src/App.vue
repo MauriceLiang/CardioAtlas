@@ -9,8 +9,8 @@ const route = useRoute()
 <template>
   <div class="app-shell">
     <header class="site-header">
-      <RouterLink class="brand" to="/" aria-label="心脉图谱 首页">
-        <strong>心脉图谱</strong>
+      <RouterLink class="brand" to="/" aria-label="冠心病专病智能宣教平台 首页">
+        <strong>冠心病专病智能宣教平台</strong>
       </RouterLink>
 
       <nav class="main-nav" aria-label="主导航">
