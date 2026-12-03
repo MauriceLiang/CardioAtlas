@@ -5,7 +5,7 @@ import HeartCanvas from '../features/heart3d/HeartCanvas.vue'
 import { createInitialMeshVisibility } from '../features/heart3d/modelViewConfig'
 import { getMeshEducation, getVisualManifest } from '../api/graph'
 import modelManifest from '../../../data/assets/model_asset_manifest.json'
-import { exploreFlight, exploreFlightLanded, markExploreCanvasSettled, setExploreTarget } from '../lib/exploreFlight'
+import { exploreCanvasSettled, exploreFlight, exploreFlightLanded, markExploreCanvasSettled, setExploreTarget } from '../lib/exploreFlight'
 
 const route = useRoute()
 const router = useRouter()
@@ -18,6 +18,7 @@ const approvedEntityIds = computed(() => new Set(approvedEntityByMesh.value.valu
 const entityId = computed(() => requestedEntityId.value && approvedEntityIds.value.has(requestedEntityId.value) ? requestedEntityId.value : null)
 const entering = ref(Boolean(exploreFlight.value))
 const flightLanded = ref(false)
+const handoffReady = computed(() => entering.value && flightLanded.value && exploreCanvasSettled.value)
 const filterText = ref('')
 const internalView = ref(false)
 const fallbackNotice = ref('')
@@ -196,7 +197,7 @@ function isolateSelectedMesh() {
 </script>
 
 <template>
-  <section class="explore-view" :class="{ 'is-entering': entering, 'is-landed': flightLanded }">
+  <section class="explore-view" :class="{ 'is-entering': entering, 'is-landed': flightLanded, 'is-handoff-ready': handoffReady }">
     <div class="explore-layout">
       <aside class="structure-tree" aria-label="解剖结构浏览">
         <div class="structure-tree-head">

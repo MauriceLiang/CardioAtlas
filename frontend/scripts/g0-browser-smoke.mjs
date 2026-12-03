@@ -47,8 +47,13 @@ page.on('console', (message) => {
 
 const startedAt = Date.now()
 await page.goto(baseUrl, { waitUntil: 'domcontentloaded' })
-await page.getByRole('heading', { name: /看见结构/ }).waitFor({ state: 'visible', timeout: 15000 })
-await page.locator('.home-showcase-heading').waitFor({ state: 'visible', timeout: 10000 })
+await page.getByRole('heading', { name: /探索心脏[\s\S]*认识冠心病/ }).waitFor({ state: 'visible', timeout: 15000 })
+await page.locator('.home-heart-stage').waitFor({ state: 'visible', timeout: 10000 })
+const homeCardStyle = await page.locator('.home-showcase').evaluate((element) => {
+  const style = getComputedStyle(element)
+  return { border: style.borderTopWidth, radius: style.borderTopLeftRadius, background: style.backgroundColor, shadow: style.boxShadow }
+})
+assert.deepEqual(homeCardStyle, { border: '0px', radius: '0px', background: 'rgba(0, 0, 0, 0)', shadow: 'none' }, '首页模型不应有卡片边框、圆角、底色或投影')
 await page.waitForFunction(
   () => document.querySelector('.home-showcase [data-testid="asset-loading"]')?.getAttribute('data-state') === 'ready',
   null,

@@ -1,0 +1,511 @@
+{
+  "result": "PASS",
+  "baseUrl": "http://127.0.0.1:5174",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "checks": {
+    "home": {
+      "heading": "探索心脏，\n认识冠心病。",
+      "hint": "拖动旋转 · 滚轮缩放",
+      "creditCount": 0,
+      "disclaimer": "医学教育用途，不作为临床诊断依据。",
+      "card": {
+        "border": "0px",
+        "radius": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      "stage": {
+        "x": 616.3125,
+        "y": 114,
+        "width": 751.6875,
+        "height": 710.21875
+      },
+      "canvas": {
+        "x": 616.3125,
+        "y": 114,
+        "width": 752,
+        "height": 710
+      },
+      "stageBackground": "rgba(0, 0, 0, 0)",
+      "hostBackground": "rgba(0, 0, 0, 0)",
+      "headingBar": false
+    },
+    "drag": {
+      "before": [
+        0,
+        0.20699999999999966,
+        3.795
+      ],
+      "after": [
+        -1.5846361602911836,
+        0.872263017350047,
+        3.34259771256743
+      ]
+    },
+    "atClick": {
+      "source": {
+        "x": 616.3125,
+        "y": 114,
+        "width": 751.6875,
+        "height": 710.21875
+      },
+      "route": "/",
+      "frame": {
+        "x": 616.3125,
+        "y": 114,
+        "width": 751.6875,
+        "height": 710.21875
+      },
+      "inline": {
+        "x": 616.312,
+        "y": 114,
+        "width": 751.688,
+        "height": 710.219
+      }
+    },
+    "snapshot": {
+      "srcLength": 36703,
+      "width": 752,
+      "height": 710,
+      "corners": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "final": {
+      "route": "/explore",
+      "overlayCount": 0,
+      "canvasOpacity": 1
+    },
+    "slowLoad": {
+      "waiting": {
+        "overlayCount": 1,
+        "frame": {
+          "x": 296,
+          "y": 145,
+          "width": 763,
+          "height": 755
+        },
+        "canvasOpacity": 0,
+        "viewClass": "explore-view is-entering is-landed"
+      },
+      "final": {
+        "overlayCount": 0,
+        "canvasOpacity": 1
+      }
+    },
+    "mobile": {
+      "home": {
+        "touchHint": "inline",
+        "pointerHint": "none",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "explore": {
+        "overlayCount": 0,
+        "viewClass": "explore-view",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    },
+    "reducedMotion": {
+      "overlayCount": 0,
+      "viewClass": "explore-view"
+    },
+    "backNavigation": {
+      "route": "/",
+      "overlayCount": 0
+    },
+    "resizeDuringFlight": {
+      "overlayCount": 0,
+      "viewClass": "explore-view",
+      "scrollWidth": 1200,
+      "innerWidth": 1200
+    },
+    "handoffTimeout": {
+      "overlayCount": 0,
+      "viewClass": "explore-view",
+      "assetState": "loading"
+    }
+  },
+  "samples": [
+    {
+      "ms": 102,
+      "route": "/explore",
+      "frame": {
+        "x": 465.5,
+        "y": 128.59375,
+        "width": 757,
+        "height": 731.296875
+      },
+      "frameOpacity": 1,
+      "canvasOpacity": 0,
+      "viewClass": "explore-view is-entering",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 204,
+      "route": "/explore",
+      "frame": {
+        "x": 402.609375,
+        "y": 134.671875,
+        "width": 759.234375,
+        "height": 740.09375
+      },
+      "frameOpacity": 1,
+      "canvasOpacity": 0,
+      "viewClass": "explore-view is-entering",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 307,
+      "route": "/explore",
+      "frame": {
+        "x": 354.9375,
+        "y": 139.28125,
+        "width": 760.90625,
+        "height": 746.75
+      },
+      "frameOpacity": 1,
+      "canvasOpacity": 0,
+      "viewClass": "explore-view is-entering",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 412,
+      "route": "/explore",
+      "frame": {
+        "x": 329.390625,
+        "y": 141.765625,
+        "width": 761.8125,
+        "height": 750.328125
+      },
+      "frameOpacity": 1,
+      "canvasOpacity": 0,
+      "viewClass": "explore-view is-entering",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 517,
+      "route": "/explore",
+      "frame": {
+        "x": 313.078125,
+        "y": 143.34375,
+        "width": 762.390625,
+        "height": 752.609375
+      },
+      "frameOpacity": 1,
+      "canvasOpacity": 0,
+      "viewClass": "explore-view is-entering",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 623,
+      "route": "/explore",
+      "frame": {
+        "x": 302.015625,
+        "y": 144.40625,
+        "width": 762.78125,
+        "height": 754.15625
+      },
+      "frameOpacity": 1,
+      "canvasOpacity": 0,
+      "viewClass": "explore-view is-entering",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 730,
+      "route": "/explore",
+      "frame": {
+        "x": 297.359375,
+        "y": 144.859375,
+        "width": 762.9375,
+        "height": 754.796875
+      },
+      "frameOpacity": 1,
+      "canvasOpacity": 0,
+      "viewClass": "explore-view is-entering",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 833,
+      "route": "/explore",
+      "frame": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": 1,
+      "canvasOpacity": 0,
+      "viewClass": "explore-view is-entering is-landed is-handoff-ready",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 936,
+      "route": "/explore",
+      "frame": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": 0.893229,
+      "canvasOpacity": 0.126294,
+      "viewClass": "explore-view is-entering is-landed is-handoff-ready",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1039,
+      "route": "/explore",
+      "frame": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": 0.495358,
+      "canvasOpacity": 0.564998,
+      "viewClass": "explore-view is-entering is-landed is-handoff-ready",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1142,
+      "route": "/explore",
+      "frame": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": 0.214141,
+      "canvasOpacity": 0.83563,
+      "viewClass": "explore-view is-entering is-landed is-handoff-ready",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1246,
+      "route": "/explore",
+      "frame": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": 0.0867806,
+      "canvasOpacity": 0.946877,
+      "viewClass": "explore-view is-entering is-landed is-handoff-ready",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1350,
+      "route": "/explore",
+      "frame": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": 0.022726,
+      "canvasOpacity": 0.993441,
+      "viewClass": "explore-view is-entering is-landed is-handoff-ready",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1453,
+      "route": "/explore",
+      "frame": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": 0.000566942,
+      "canvasOpacity": 1,
+      "viewClass": "explore-view is-entering is-landed is-handoff-ready",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1556,
+      "route": "/explore",
+      "frame": null,
+      "frameOpacity": null,
+      "canvasOpacity": 1,
+      "viewClass": "explore-view",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1660,
+      "route": "/explore",
+      "frame": null,
+      "frameOpacity": null,
+      "canvasOpacity": 1,
+      "viewClass": "explore-view",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1763,
+      "route": "/explore",
+      "frame": null,
+      "frameOpacity": null,
+      "canvasOpacity": 1,
+      "viewClass": "explore-view",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1867,
+      "route": "/explore",
+      "frame": null,
+      "frameOpacity": null,
+      "canvasOpacity": 1,
+      "viewClass": "explore-view",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1971,
+      "route": "/explore",
+      "frame": null,
+      "frameOpacity": null,
+      "canvasOpacity": 1,
+      "viewClass": "explore-view",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 2078,
+      "route": "/explore",
+      "frame": null,
+      "frameOpacity": null,
+      "canvasOpacity": 1,
+      "viewClass": "explore-view",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "startedAt": "2026-12-03T03:39:22.107Z",
+  "finishedAt": "2026-12-03T03:39:47.784Z"
+}

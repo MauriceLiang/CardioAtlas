@@ -423,10 +423,11 @@ function renderFrame() {
 }
 
 function captureFrame(): string | null {
-  if (!renderer || !scene || !camera) return null
+  if (state.value !== 'ready' || !renderer || !scene || !camera) return null
   try {
     renderFrame()
-    return renderer.domElement.toDataURL('image/webp', 0.9)
+    const frame = renderer.domElement.toDataURL('image/webp', 0.9)
+    return frame.startsWith('data:image/webp;') || frame.startsWith('data:image/png;') ? frame : null
   } catch {
     return null
   }
@@ -910,31 +911,38 @@ async function init() {
   const asset = currentAsset()
   const { displayRadius, distance } = currentViewMetrics()
   const isDisplayModel = props.mode !== 'reference'
+  const transparentShowcase = props.mode === 'showcase'
 
   try {
     scene = new THREE.Scene()
-    scene.background = new THREE.Color('#0a0d13')
+    scene.background = transparentShowcase ? null : new THREE.Color('#0a0d13')
     camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100)
     camera.position.set(0, 0, distance)
 
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' })
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: transparentShowcase, powerPreference: 'high-performance' })
+    if (transparentShowcase) renderer.setClearColor(0x000000, 0)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.setSize(host.value.clientWidth, host.value.clientHeight)
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = isDisplayModel ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping
-    renderer.toneMappingExposure = 1
+    renderer.toneMappingExposure = isDisplayModel ? 1.04 : 1
     renderer.domElement.tabIndex = 0
     updateCanvasAriaLabel()
     renderer.domElement.dataset.testid = 'heart-canvas'
     host.value.appendChild(renderer.domElement)
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x6f7680, isDisplayModel ? 1.35 : 2))
-    const keyLight = new THREE.DirectionalLight(0xffffff, isDisplayModel ? 1.2 : 2.2)
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x6f7680, isDisplayModel ? 1.55 : 2))
+    const keyLight = new THREE.DirectionalLight(0xffffff, isDisplayModel ? 1.3 : 2.2)
     keyLight.position.set(2.5, 3.5, 4)
     scene.add(keyLight)
-    const fillLight = new THREE.DirectionalLight(0xffffff, isDisplayModel ? 0.55 : 1.1)
-    fillLight.position.set(-3, 1, -2)
+    const fillLight = new THREE.DirectionalLight(0xffffff, isDisplayModel ? 0.85 : 1.1)
+    fillLight.position.set(-3, 0.5, 3)
     scene.add(fillLight)
+    if (isDisplayModel) {
+      const rimLight = new THREE.DirectionalLight(0xffe6df, 0.3)
+      rimLight.position.set(-1.5, 1.5, -4)
+      scene.add(rimLight)
+    }
 
     controls = new OrbitControls(camera, renderer.domElement)
     motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')

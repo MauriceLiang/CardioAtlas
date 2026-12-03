@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { exploreCanvasSettled, exploreFlight, exploreTarget, finishExploreFlight, markExploreFlightLanded } from '../lib/exploreFlight'
 
 const route = useRoute()
 const frameEl = ref<HTMLImageElement | null>(null)
+const TARGET_TIMEOUT_MS = 4000
+const HANDOFF_TIMEOUT_MS = 8000
+let generation = 0
 let moveAnimation: Animation | null = null
 let fadeAnimation: Animation | null = null
 let safetyTimer: number | null = null
+let handoffTimer: number | null = null
 let waitingForCanvas = false
 let destroyed = false
 
@@ -18,27 +22,47 @@ function clearSafety() {
   }
 }
 
-function runFade() {
+function clearHandoff() {
+  if (handoffTimer !== null) {
+    clearTimeout(handoffTimer)
+    handoffTimer = null
+  }
+}
+
+function resetFlightWork() {
+  clearSafety()
+  clearHandoff()
   waitingForCanvas = false
+  moveAnimation?.cancel()
+  moveAnimation = null
+  fadeAnimation?.cancel()
+  fadeAnimation = null
+}
+
+function runFade(token: number) {
+  if (destroyed || token !== generation || !exploreFlight.value) return
+  waitingForCanvas = false
+  clearHandoff()
   const element = frameEl.value
-  if (!element || destroyed) return
+  if (!element || fadeAnimation) return
   fadeAnimation = element.animate(
     [{ opacity: 1 }, { opacity: 0 }],
     { duration: 620, easing: 'ease', fill: 'forwards' },
   )
   fadeAnimation.finished
-    .then(() => { if (!destroyed) finishExploreFlight() })
+    .then(() => {
+      if (!destroyed && token === generation) finishExploreFlight()
+    })
     .catch(() => {})
 }
 
-async function runMove(target: { x: number; y: number; width: number; height: number }) {
+async function runMove(target: { x: number; y: number; width: number; height: number }, token: number) {
   await nextTick()
   const element = frameEl.value
   const state = exploreFlight.value
-  if (!element || !state || destroyed) return
+  if (!element || !state || destroyed || token !== generation) return
   const from = state.rect
-  moveAnimation?.cancel()
-  moveAnimation = element.animate(
+  const animation = element.animate(
     [
       {
         left: `${from.x}px`,
@@ -59,38 +83,50 @@ async function runMove(target: { x: number; y: number; width: number; height: nu
     ],
     { duration: 900, easing: 'cubic-bezier(.22, .61, .36, 1)', fill: 'forwards' },
   )
-  await moveAnimation.finished.catch(() => {})
-  if (destroyed || !exploreFlight.value) return
+  moveAnimation = animation
+  await animation.finished.catch(() => {})
+  if (destroyed || token !== generation || !exploreFlight.value) return
   markExploreFlightLanded()
-  if (exploreCanvasSettled.value) runFade()
-  else waitingForCanvas = true
+  if (exploreCanvasSettled.value) {
+    runFade(token)
+    return
+  }
+  waitingForCanvas = true
+  handoffTimer = window.setTimeout(() => {
+    if (token === generation) finishExploreFlight()
+  }, HANDOFF_TIMEOUT_MS)
 }
 
 watch(exploreTarget, (target) => {
-  if (target) void runMove(target)
+  if (target) void runMove(target, generation)
 })
 
 watch(exploreCanvasSettled, (settled) => {
-  if (settled && waitingForCanvas) runFade()
+  if (settled && waitingForCanvas) runFade(generation)
 })
 
 watch(exploreFlight, (state) => {
-  clearSafety()
+  generation += 1
+  resetFlightWork()
   if (!state) return
   safetyTimer = window.setTimeout(() => {
     if (!exploreTarget.value) finishExploreFlight()
-  }, 4000)
+  }, TARGET_TIMEOUT_MS)
 })
 
 watch(() => route.path, (path) => {
   if (exploreFlight.value && path !== '/explore') finishExploreFlight()
 })
 
+function handleResize() {
+  if (exploreFlight.value) finishExploreFlight()
+}
+
+onMounted(() => window.addEventListener('resize', handleResize))
 onBeforeUnmount(() => {
   destroyed = true
-  clearSafety()
-  moveAnimation?.cancel()
-  fadeAnimation?.cancel()
+  window.removeEventListener('resize', handleResize)
+  resetFlightWork()
 })
 </script>
 
