@@ -1,0 +1,333 @@
+{
+  "result": "PASS",
+  "baseUrl": "http://127.0.0.1:5174",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "source": {
+    "x": 636,
+    "y": 187,
+    "width": 746,
+    "height": 685
+  },
+  "samples": [
+    {
+      "ms": 206,
+      "route": "/explore",
+      "frame": {
+        "x": 584,
+        "y": 181,
+        "width": 748,
+        "height": 696
+      },
+      "frameOpacity": "1.00",
+      "canvasOpacity": "0.00",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 310,
+      "route": "/explore",
+      "frame": {
+        "x": 476,
+        "y": 167,
+        "width": 754,
+        "height": 718
+      },
+      "frameOpacity": "1.00",
+      "canvasOpacity": "0.00",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 412,
+      "route": "/explore",
+      "frame": {
+        "x": 409,
+        "y": 159,
+        "width": 757,
+        "height": 732
+      },
+      "frameOpacity": "1.00",
+      "canvasOpacity": "0.00",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 516,
+      "route": "/explore",
+      "frame": {
+        "x": 364,
+        "y": 153,
+        "width": 760,
+        "height": 741
+      },
+      "frameOpacity": "1.00",
+      "canvasOpacity": "0.00",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 619,
+      "route": "/explore",
+      "frame": {
+        "x": 335,
+        "y": 150,
+        "width": 761,
+        "height": 747
+      },
+      "frameOpacity": "1.00",
+      "canvasOpacity": "0.00",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 723,
+      "route": "/explore",
+      "frame": {
+        "x": 316,
+        "y": 148,
+        "width": 762,
+        "height": 751
+      },
+      "frameOpacity": "1.00",
+      "canvasOpacity": "0.00",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 826,
+      "route": "/explore",
+      "frame": {
+        "x": 304,
+        "y": 146,
+        "width": 763,
+        "height": 753
+      },
+      "frameOpacity": "1.00",
+      "canvasOpacity": "0.00",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 929,
+      "route": "/explore",
+      "frame": {
+        "x": 298,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": "1.00",
+      "canvasOpacity": "0.00",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1032,
+      "route": "/explore",
+      "frame": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": "1.00",
+      "canvasOpacity": "0.00",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1135,
+      "route": "/explore",
+      "frame": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": "0.93",
+      "canvasOpacity": "0.08",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1238,
+      "route": "/explore",
+      "frame": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": "0.61",
+      "canvasOpacity": "0.45",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1346,
+      "route": "/explore",
+      "frame": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": "0.28",
+      "canvasOpacity": "0.78",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1450,
+      "route": "/explore",
+      "frame": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": "0.12",
+      "canvasOpacity": "0.92",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1554,
+      "route": "/explore",
+      "frame": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": "0.04",
+      "canvasOpacity": "0.98",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1661,
+      "route": "/explore",
+      "frame": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      },
+      "frameOpacity": "0.00",
+      "canvasOpacity": "1.00",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    },
+    {
+      "ms": 1765,
+      "route": "/explore",
+      "frame": null,
+      "frameOpacity": null,
+      "canvasOpacity": "1.00",
+      "target": {
+        "x": 296,
+        "y": 145,
+        "width": 763,
+        "height": 755
+      }
+    }
+  ],
+  "final": {
+    "route": "/explore",
+    "overlayCount": 0,
+    "hasModeSwitch": 0,
+    "structureRows": 51,
+    "canvasOpacity": "1"
+  },
+  "mobile": {
+    "overlayCount": 0,
+    "exploreClass": "explore-view",
+    "scrollWidth": 390,
+    "innerWidth": 390
+  },
+  "reducedMotion": {
+    "overlayCount": 0,
+    "exploreClass": "explore-view"
+  },
+  "consoleErrors": [],
+  "atClick": {
+    "route": "/",
+    "homePresent": true,
+    "homeStage": {
+      "x": 636,
+      "y": 187,
+      "width": 746,
+      "height": 685
+    },
+    "overlay": {
+      "x": 636,
+      "y": 187,
+      "width": 746,
+      "height": 685
+    }
+  }
+}

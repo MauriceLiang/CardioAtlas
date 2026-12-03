@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { getHealth } from './api/health'
 import { workspaceNavigation } from './lib/workspaceRoutes.mjs'
+import ExploreFlightOverlay from './components/ExploreFlightOverlay.vue'
 
 const route = useRoute()
 const courseDemo = ref(false)
@@ -46,5 +47,7 @@ onMounted(async () => {
     <main class="main-content">
       <RouterView />
     </main>
+
+    <ExploreFlightOverlay />
   </div>
 </template>

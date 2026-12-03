@@ -422,8 +422,17 @@ function renderFrame() {
   renderer.render(scene, camera)
 }
 
-function animate(now: number) {
-  if (!renderer || !scene || !camera || disposed) return
+function captureFrame(): string | null {
+  if (!renderer || !scene || !camera) return null
+  try {
+    renderFrame()
+    return renderer.domElement.toDataURL('image/webp', 0.9)
+  } catch {
+    return null
+  }
+}
+
+function animate(now: number) {  if (!renderer || !scene || !camera || disposed) return
   animationFrame = requestAnimationFrame(animate)
   // Some headless GPU/software renderers update matchMedia.matches before they
   // dispatch its change event. Keep the actual controls state in sync.
@@ -1246,6 +1255,7 @@ defineExpose({
   retry: init,
   reset,
   setView,
+  captureFrame,
   clearSelection: () => assignSelection(null),
   selectEntity: (id: string) => focusEntity(id),
   selectMesh: (name: string) => {

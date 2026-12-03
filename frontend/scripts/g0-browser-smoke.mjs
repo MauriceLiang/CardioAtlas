@@ -58,7 +58,6 @@ const homeModelReadyMs = Date.now() - startedAt
 await page.screenshot({ path: resolve(screenshotDir, 'g0-home.png'), fullPage: true })
 await page.getByRole('link', { name: /开始探索/ }).click()
 await page.waitForURL('**/explore', { timeout: 10000 })
-await page.locator('.model-mode-switch').getByRole('button', { name: /细部定位/ }).click()
 await page.waitForFunction(
   () => document.querySelector('[data-model-mode="reference"][data-testid="asset-loading"]')?.getAttribute('data-state') === 'ready',
   null,
