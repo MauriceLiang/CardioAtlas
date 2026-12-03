@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""一键启动 CardioAtlas 的 FastAPI 与 Vite；复用已运行的本机 Neo4j。"""
+"""初始化正式数据，并启动 CardioAtlas 的 FastAPI 与 Vite。"""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ class StartupError(RuntimeError):
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="一键启动 CardioAtlas 前后端，并连接已运行的本机 Neo4j。"
+        description="校验并导入正式数据后，一键启动 CardioAtlas 前后端。"
     )
     parser.add_argument(
         "--no-browser",
@@ -161,6 +161,31 @@ def install_dependencies() -> None:
     if not vite.is_file():
         print("正在安装前端依赖……", flush=True)
         subprocess.run(["npm", "ci", "--no-audit", "--no-fund"], cwd=FRONTEND_DIR, check=True)
+
+
+def initialize_project_data(child_env: dict[str, str]) -> None:
+    """Validate and idempotently load the complete checked-in dataset before serving."""
+    steps = (
+        ("验证语料来源链", "validate_corpus"),
+        ("验证正式内容及引用", "validate_content"),
+        ("验证三维资产", "verify_asset"),
+        ("预检图谱种子", "seed_graph", "--dry-run"),
+        ("迁移 Neo4j 数据结构", "migrate"),
+        ("导入正式图谱数据", "seed_graph"),
+        ("核验图谱完整性", "assert_consistency"),
+        ("构建医学知识检索索引", "build_index"),
+    )
+    for step in steps:
+        label, module, *arguments = step
+        command = ["uv", "run", "--locked", "python", "-m", f"scripts.{module}", *arguments]
+        print(f"启动前正在{label}……", flush=True)
+        try:
+            subprocess.run(command, cwd=BACKEND_DIR, env=child_env, check=True)
+        except subprocess.CalledProcessError as exc:
+            raise StartupError(
+                f"{label}失败（退出码 {exc.returncode}）。请检查本机 Neo4j 是否运行，"
+                "以及仓库根目录 .env 中的 Neo4j 配置。"
+            ) from exc
 
 
 def start_process(
@@ -309,6 +334,8 @@ def main() -> int:
             return 0
         check_ports()
         install_dependencies()
+        initialize_project_data(child_env)
+        print("正式资料已完整校验并导入，正在启动平台……", flush=True)
 
         log_dir = Path(tempfile.mkdtemp(prefix="cardioatlas-platform-"))
         backend_log = log_dir / "backend.log"
