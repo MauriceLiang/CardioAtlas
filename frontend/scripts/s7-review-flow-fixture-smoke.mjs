@@ -158,7 +158,7 @@ try {
   await page.locator('.graph-relation-rail').getByRole('link', { name: '在 3D 中定位' }).click()
   await page.waitForURL((url) => url.pathname === '/explore' && url.searchParams.get('entityId') === artery.id)
   await page.locator('[data-model-mode="reference"][data-testid="asset-loading"][data-state="ready"]').waitFor({ timeout: 30000 })
-  await page.waitForFunction((entityId) => document.querySelector('[data-testid="selected-entity"]')?.getAttribute('data-entity-id') === entityId, artery.id)
+  await page.waitForFunction((entityId) => document.querySelector('.detail-card')?.getAttribute('data-selected-entity-id') === entityId, artery.id)
   assert.equal(await page.locator('[data-testid="selected-mesh"]').innerText(), '左冠状动脉')
 
   const screenshot = resolve(screenshotDir, 's7-review-flow-fixture.png')

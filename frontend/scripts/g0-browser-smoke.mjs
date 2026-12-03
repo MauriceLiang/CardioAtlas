@@ -99,8 +99,7 @@ async function clickCoronary(item) {
     item.displayName,
     { timeout: 15000 },
   )
-  assert.equal(await page.locator('[data-testid="selected-entity"]').count(), 0, '草稿网格映射不能显示为已审核实体')
-  assert.match(await page.locator('.unmapped-label').innerText(), /尚未关联已审知识实体/)
+  assert.equal(await page.locator('.detail-card[data-selected-entity-id]').count(), 0, '草稿网格映射不能显示为已审核实体')
 }
 
 for (const item of coronaryMeshes) {

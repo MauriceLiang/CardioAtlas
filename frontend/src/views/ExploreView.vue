@@ -5,6 +5,7 @@ import HeartCanvas from '../features/heart3d/HeartCanvas.vue'
 import { createInitialMeshVisibility } from '../features/heart3d/modelViewConfig'
 import { getMeshEducation, getVisualManifest } from '../api/graph'
 import modelManifest from '../../../data/assets/model_asset_manifest.json'
+import flowManifest from '../../../data/assets/hra_heart_flow_manifest.json'
 import { exploreCanvasSettled, exploreFlight, exploreFlightLanded, markExploreCanvasSettled, setExploreTarget } from '../lib/exploreFlight'
 
 const route = useRoute()
@@ -38,6 +39,12 @@ const filteredStructures = computed(() => {
 const selectedStructure = computed(() =>
   modelManifest.asset.meshes.find((item) => item.name === selected.value?.meshName) || null,
 )
+const flowPhases = flowManifest.routes.phases
+const selectedFlowPhases = computed(() => {
+  const meshName = selected.value?.meshName
+  if (!meshName) return []
+  return flowPhases.filter((phase) => phase.routes.some((route) => route.meshNames.includes(meshName)))
+})
 const meshEducation = ref<Awaited<ReturnType<typeof getMeshEducation>>['data'] | null>(null)
 const meshEducationLoading = ref(false)
 const meshEducationError = ref('')
@@ -307,50 +314,54 @@ function isolateSelectedMesh() {
         </div>
       </section>
 
-      <aside class="detail-card" aria-label="选中结构详情">
+      <aside class="detail-card" aria-label="选中结构详情" :data-selected-entity-id="selected?.entityId || undefined">
         <template v-if="selected">
-          <h2 data-testid="selected-mesh">{{ selectedStructure?.displayNameZh || selected.meshName }}</h2>
-          <dl v-if="selectedStructure" class="selected-structure-details">
-            <div>
-              <dt>HRA 源名称</dt>
-              <dd>{{ selectedStructure.sourceLabel }}</dd>
-            </div>
-            <div>
-              <dt>概念编号</dt>
-              <dd>{{ selectedStructure.sourceConceptId }}</dd>
-            </div>
-          </dl>
-          <p v-if="selected.entityId" class="entity-id" data-testid="selected-entity" :data-entity-id="selected.entityId">
-            已关联知识实体：{{ selected.entityId }}
-          </p>
-          <p v-else class="unmapped-label">
-            此模型结构尚未关联已审知识实体；下方介绍与 3D 网格分开展示。
-          </p>
-          <section class="mesh-education-content" aria-labelledby="mesh-education-heading" aria-live="polite">
-            <h3 id="mesh-education-heading">{{ meshEducation?.title || '医学知识' }}</h3>
-            <p v-if="meshEducationLoading" class="mesh-education-status">正在加载该结构的介绍…</p>
-            <p v-else-if="meshEducationError" class="mesh-education-status" role="alert">
+          <div class="detail-head">
+            <h2 data-testid="selected-mesh">{{ selectedStructure?.displayNameZh || selected.meshName }}</h2>
+            <button class="detail-clear" type="button" @click="clearSelection">清除选择</button>
+          </div>
+
+          <section class="detail-section detail-education" aria-labelledby="detail-education-heading" aria-live="polite">
+            <h3 id="detail-education-heading" class="detail-section-label">解剖与作用</h3>
+            <p v-if="meshEducationLoading" class="detail-status">正在加载该结构的介绍…</p>
+            <p v-else-if="meshEducationError" class="detail-status" role="alert">
               {{ meshEducationError }}
               <button class="text-action" type="button" @click="loadMeshEducation()">重试</button>
             </p>
             <template v-else-if="meshEducation">
               <p data-testid="mesh-education-text">{{ meshEducation.textZh }}</p>
-              <p class="mesh-education-disclaimer">{{ meshEducation.disclaimer }}</p>
-              <p class="mesh-education-sources">资料来源：
-                <a
-                  v-for="source in meshEducation.sources"
-                  :key="source.id"
-                  :href="source.url"
-                  target="_blank"
-                  rel="noreferrer"
-                >{{ source.title }}</a>
-              </p>
             </template>
-            <p v-else class="mesh-education-status">当前结构没有可显示的介绍。</p>
+            <p v-else class="detail-status">当前结构没有可显示的介绍。</p>
           </section>
-          <button class="text-button clear-selection" type="button" @click="clearSelection">清除选择</button>
+
+          <section v-if="selectedFlowPhases.length" class="detail-section" aria-labelledby="detail-flow-heading">
+            <h3 id="detail-flow-heading" class="detail-section-label">参与的血流演示</h3>
+            <ul class="detail-flow-list">
+              <li v-for="phase in selectedFlowPhases" :key="phase.phaseId">
+                <RouterLink :to="{ path: '/flow', query: { mode: phase.mode, phase: phase.phaseId } }">
+                  <span>{{ phase.title }}</span>
+                  <small>{{ phase.mode === 'coronary' ? '冠脉模式' : '全心循环' }}</small>
+                  <span class="detail-flow-arrow" aria-hidden="true">→</span>
+                </RouterLink>
+              </li>
+            </ul>
+          </section>
+
+          <section v-if="meshEducation" class="detail-section detail-boundary" aria-labelledby="detail-boundary-heading">
+            <h3 id="detail-boundary-heading" class="detail-section-label">学习边界</h3>
+            <p>{{ meshEducation.disclaimer }}</p>
+          </section>
+
+          <section v-if="meshEducation?.sources.length" class="detail-section" aria-labelledby="detail-sources-heading">
+            <h3 id="detail-sources-heading" class="detail-section-label">资料来源</h3>
+            <ul class="detail-source-list">
+              <li v-for="source in meshEducation.sources" :key="source.id">
+                <a :href="source.url" target="_blank" rel="noreferrer">{{ source.title }}</a>
+              </li>
+            </ul>
+          </section>
         </template>
-        <p v-else class="empty-selection">选择一个心脏结构，查看对应的解剖介绍。</p>
+        <p v-else class="empty-selection">选择一个心脏结构，查看解剖说明、相关血流演示与资料来源。</p>
       </aside>
     </div>
   </section>
