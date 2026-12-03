@@ -181,7 +181,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
 }
 .catalog-search-field input:focus, .catalog-filters select:focus, .graph-input-group > label > input:focus { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .primary-button, .secondary-button {
-  min-height: 40px; padding: 0 14px; border: 1px solid #285b56; border-radius: 6px; background: #285b56;
+  min-height: 36px; padding: 0 14px; border: 1px solid #285b56; border-radius: 6px; background: #285b56;
   color: #fff; cursor: pointer; font-size: 12px; font-weight: 650; white-space: nowrap;
 }
 .secondary-button { color: #285b56; background: white; }
@@ -606,10 +606,10 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .home-copy h1 { margin: 0; font-size: clamp(48px, 5vw, 72px); line-height: 1.13; font-weight: 700; }
   .home-copy .lead { max-width: 32em; margin: 20px 0 0; font-size: 16px; line-height: 1.75; }
   .home-actions { justify-content: flex-start; gap: 10px; margin-top: 27px; }
-  .home-actions .primary-link { min-height: 48px; padding: 0 20px; border: 0; border-radius: 8px; background: #e2e8f0; color: #141820; box-shadow: none; font-size: 14px; }
+  .home-actions .primary-link { min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: #e2e8f0; color: #141820; box-shadow: none; font-size: 14px; }
   .home-actions .primary-link:hover { background: #fff; }
   .home-actions .primary-link span { margin-left: 5px; font-size: 16px; }
-  .home-actions .secondary-link { min-height: 48px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ca-ink-2); font-size: 14px; }
+  .home-actions .secondary-link { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ca-ink-2); font-size: 14px; }
   .home-actions .secondary-link:hover { color: var(--ca-ink); background: transparent; text-decoration: underline; }
   .home-showcase {
     position: relative;
@@ -718,7 +718,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
     --el-button-hover-border-color: var(--ca-accent-line);
     --el-button-active-bg-color: var(--ca-line);
     --el-button-active-border-color: var(--ca-accent);
-    min-height: 36px;
+    min-height: 34px;
     border-radius: var(--radius-control);
     font-size: 11px;
   }
@@ -1232,7 +1232,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .graph-select-popper .el-select-dropdown__list { padding: 4px; }
   .graph-select-popper .el-select-dropdown__item { min-height: 36px; height: auto; padding: 8px 12px; border-radius: 7px; line-height: 1.4; }
   .graph-select-popper .el-select-dropdown__item.is-selected { color: #b0bfff; }
-  .graph-input-stacked .primary-button, .graph-input-stacked .secondary-button { min-height: 38px; justify-self: stretch; border-radius: 8px; font-size: 11px; }
+  .graph-input-stacked .primary-button, .graph-input-stacked .secondary-button { min-height: 36px; justify-self: stretch; border-radius: 8px; font-size: 11px; }
   .graph-path-context { margin: -3px 0 10px; color: var(--ca-ink-3); font-size: 10px; line-height: 1.5; }
   .graph-search-panel .field-note { margin-top: 13px; color: var(--ca-ink-2); font-size: 10px; line-height: 1.65; }
   .graph-rail-stats { margin-top: 18px; padding: 14px 0; border-top: 1px solid var(--ca-line); border-bottom: 1px solid var(--ca-line); }
@@ -1485,7 +1485,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .viewer-toolbar-main { align-items: center; justify-content: flex-start; flex-direction: row; flex-wrap: wrap; gap: 8px; }
   .toolbar-title { flex: 1 0 100%; }
   .toolbar-actions { width: auto; justify-content: flex-end; flex-wrap: wrap; margin-left: auto; }
-  .toolbar-actions .el-button { min-height: 40px; font-size: 12px; }
+  .toolbar-actions .el-button { min-height: 36px; font-size: 12px; }
   .heart-transition-stage { min-height: 420px; }
   .heart-transition-layer, .heart-transition-layer > .heart-canvas-wrap, .heart-canvas-wrap, .heart-canvas-host { min-height: 0; height: 100%; }
   .structure-tree { order: 2; grid-column: 1; grid-row: auto; height: auto; min-height: 0; max-height: none; border-right: 0; border-bottom: 1px solid var(--ca-line); }
@@ -1630,19 +1630,19 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
     margin: 0;
     padding: 0 2px 0 0;
     align-content: start;
-    grid-auto-rows: 64px;
-    gap: 10px;
+    grid-auto-rows: 56px;
+    gap: 8px;
     list-style: none;
     overflow: auto;
   }
   .flow-navigation .flow-phase-nav li { width: 100%; min-width: 0; }
   .flow-navigation .flow-phase-nav button {
     width: 100%;
-    height: 64px;
-    min-height: 64px;
+    height: 56px;
+    min-height: 56px;
     grid-template-columns: 34px minmax(0, 1fr);
-    gap: 10px;
-    padding: 8px 12px;
+    gap: 8px;
+    padding: 6px 10px;
     border-radius: var(--radius-card);
     border-color: var(--ca-line-strong);
     color: var(--ca-ink-2);
@@ -1729,10 +1729,10 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .flow-details .flow-time-label { color: var(--ca-ink); font-size: 18px; line-height: 1.35; }
   .flow-details .flow-cycle-track { height: 7px; }
   .flow-details .flow-demo-controls { display: flex; }
-  .flow-details .flow-demo-controls button { min-height: 40px; padding-inline: 13px; font-size: 12px; }
+  .flow-details .flow-demo-controls button { min-height: 36px; padding-inline: 13px; font-size: 12px; }
   .flow-details .flow-speed-controls { flex-wrap: wrap; }
   .flow-details .flow-speed-controls { font-size: 12px; }
-  .flow-details .flow-speed-controls button { min-height: 40px; }
+  .flow-details .flow-speed-controls button { min-height: 36px; }
   .flow-details .flow-source { gap: 5px 9px; font-size: 12px; line-height: 1.7; }
   .flow-details .flow-source { overflow-wrap: anywhere; }
   .flow-scenario-picker { display: flex; gap: 3px; max-width: 100%; padding: 2px; overflow-x: auto; border: 1px solid var(--ca-line-strong); border-radius: 8px; background: var(--ca-surface-2); scrollbar-width: none; }
@@ -1804,7 +1804,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .app-shell:has(.chat-workspace) .main-nav { grid-area: nav; }
   .app-shell:has(.chat-workspace) .main-nav .workspace-nav-link { padding-inline: 7px; }
   .atlas-workspace-intro h1 { margin-bottom: 3px; font-size: 24px; }
-  .atlas-section-link { min-height: 40px; padding: 0 2px; font-size: 12px; }
+  .atlas-section-link { min-height: 36px; padding: 0 2px; font-size: 12px; }
   .atlas-workspace-content .atlas-view,
   .atlas-workspace-content .education-page { padding: 18px 16px 32px; }
 }
