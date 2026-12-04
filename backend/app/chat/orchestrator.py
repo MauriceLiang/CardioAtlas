@@ -91,6 +91,13 @@ def answer_early(classification: ChatClassification) -> dict[str, Any] | None:
             intent,
             safety_notice="一般知识会话保存在本机数据库，可以删除；请勿输入个人健康或身份信息。",
         )
+    if intent == ChatIntent.OUT_OF_SCOPE:
+        return _empty_result(
+            "这个平台专注于冠心病健康宣教，不能评估这类症状或判断个人原因。你可以改问冠心病相关的结构、血流、症状术语或检查知识。若症状突然出现、明显严重、持续加重或伴意识异常，请立即联系所在地急救服务，不要等待在线判断；其他担忧请咨询医疗专业人员。",
+            intent,
+            status="insufficient_evidence",
+            safety_notice="平台范围仅限冠心病健康知识学习，不提供其他症状评估、个人诊断或治疗建议。",
+        )
     if intent == ChatIntent.UNCLEAR and classification.needs_clarification:
         return _empty_result("你想了解哪个结构、疾病、症状术语或检查？请补充一个具体主题。", intent)
     return None
@@ -373,11 +380,14 @@ def retrieve_evidence(
     related_ids = list(dict.fromkeys(entity_id for item in evidence for entity_id in item.get("entityIds", [])))
     graph, graph_evidence, graph_context, graph_related_ids = (None, [], "", [])
     if not personal:
-        graph, graph_evidence, graph_context, graph_related_ids = _graph_evidence(
-            retrieval_service,
-            graph_repository,
-            related_ids,
-        )
+        try:
+            graph, graph_evidence, graph_context, graph_related_ids = _graph_evidence(
+                retrieval_service,
+                graph_repository,
+                related_ids,
+            )
+        except Exception as exc:
+            logger.warning("optional graph evidence unavailable; keeping retrieval evidence: %s", type(exc).__name__)
     evidence_ids = {item["chunkId"] for item in evidence}
     for item in graph_evidence:
         if item["chunkId"] not in evidence_ids:

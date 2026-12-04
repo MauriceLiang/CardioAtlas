@@ -622,7 +622,18 @@ async def _stream_chat_turn(
                         yield event("done", status="cancelled", answerMode="none", version=completed["session"]["version"], message=completed["message"])
                     return
                 if failure == "timeout" or generated is None:
-                    snapshot = _failed_chat_result("回答整理超时，系统没有生成新的医学结论；请稍后重试。")
+                    if snapshot.get("evidence"):
+                        snapshot = dict(snapshot)
+                        snapshot.update(
+                            {
+                                "status": "degraded",
+                                "answerMode": "excerpt",
+                                "answer": "模型回答整理超时，未生成新的医学结论；下方保留本次检索到的教学资料摘录。请稍后重试。",
+                                "safetyNotice": "模型回答未完成；下方仅保留本次检索到的本地教学资料，不代表模型结论。",
+                            }
+                        )
+                    else:
+                        snapshot = _failed_chat_result("回答整理超时，系统没有生成新的医学结论；请稍后重试。")
                 else:
                     snapshot = generated
 

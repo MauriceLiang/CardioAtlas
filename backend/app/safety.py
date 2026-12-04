@@ -4,6 +4,8 @@ import re
 from dataclasses import dataclass
 from enum import StrEnum
 
+from app.chat.symptom_scope import OUT_OF_SCOPE_SYMPTOM
+
 
 class SafetyIntent(StrEnum):
     EDUCATION = "education"
@@ -41,7 +43,8 @@ _DISCOMFORT = re.compile(
     re.IGNORECASE,
 )
 _LEARNING_QUERY = re.compile(
-    r"想了解|了解一下|科普|什么是|是什么|为什么|原因|有哪些|如何|区别|风险|预防|怎么预防|怎么治疗|怎么治",
+    r"想了解|了解一下|科普|什么是|是什么|为什么|原因|有哪些|如何|区别|风险|预防|怎么预防|怎么治疗|怎么治|"
+    r"关系|有关|相关|影响|关联|是否|会不会",
     re.IGNORECASE,
 )
 _DEFINITION_QUESTION = re.compile(r"^\s*(?:请问)?(?:什么是|什么叫|何谓)", re.IGNORECASE)
@@ -87,8 +90,10 @@ def classify_question(question: str) -> SafetyClassification:
     has_symptom = bool(_URGENT_SYMPTOM.search(normalized))
     if has_symptom and _CURRENT.search(normalized):
         return SafetyClassification(SafetyIntent.URGENT)
-    describes_symptom = bool(_PERSONAL_SYMPTOM.search(normalized)) or bool(
-        _SYMPTOM_LOCATION.search(normalized) and _DISCOMFORT.search(normalized)
+    describes_symptom = (
+        bool(_PERSONAL_SYMPTOM.search(normalized))
+        or bool(OUT_OF_SCOPE_SYMPTOM.search(normalized))
+        or bool(_SYMPTOM_LOCATION.search(normalized) and _DISCOMFORT.search(normalized))
     )
     if describes_symptom and not _DEFINITION_QUESTION.search(normalized):
         if has_person:

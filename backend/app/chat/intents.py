@@ -7,6 +7,7 @@ from enum import StrEnum
 from typing import Any
 
 from app.chat.clarification import MAX_CLARIFICATION_ROUNDS, missing_fields
+from app.chat.symptom_scope import is_out_of_scope_symptom
 from app.safety import SafetyIntent, classify_question
 
 
@@ -15,6 +16,7 @@ class ChatIntent(StrEnum):
     CAPABILITY = "capability"
     MEDICAL_EDUCATION = "medical_education"
     SYMPTOM_INFORMATION = "symptom_information"
+    OUT_OF_SCOPE = "out_of_scope"
     MEDICATION_OR_DIAGNOSIS_REQUEST = "medication_or_diagnosis_request"
     SIMULATED_CASE = "simulated_case"
     URGENT = "urgent_or_uncertain_current"
@@ -191,6 +193,8 @@ def classify_chat_turn(question: str, messages: list[dict[str, Any]] | None = No
         return ChatClassification(ChatIntent.GREETING)
     if _CAPABILITY.search(normalized):
         return ChatClassification(ChatIntent.CAPABILITY)
+    if is_out_of_scope_symptom(normalized):
+        return ChatClassification(ChatIntent.OUT_OF_SCOPE)
 
     if re.search(r"吃多少|用药剂量|药物剂量|该服用什么药|什么药能治|should i take|what dose|dosage", normalized, re.IGNORECASE):
         return ChatClassification(ChatIntent.MEDICATION_OR_DIAGNOSIS_REQUEST)
@@ -198,6 +202,8 @@ def classify_chat_turn(question: str, messages: list[dict[str, Any]] | None = No
     safety = classify_question(normalized)
     if safety.intent == SafetyIntent.URGENT and not resolved and not historical and not defer_urgent:
         return ChatClassification(ChatIntent.URGENT)
+    if is_out_of_scope_symptom(normalized, personal=safety.intent == SafetyIntent.PERSONAL_MEDICAL):
+        return ChatClassification(ChatIntent.OUT_OF_SCOPE)
     is_new_question = bool(_NEW_QUESTION.search(normalized)) and not (
         _SYMPTOM_CONTEXT.search(normalized) or _SYMPTOM_DETAIL.search(normalized)
     )
