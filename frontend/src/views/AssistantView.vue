@@ -1053,10 +1053,10 @@ onBeforeUnmount(() => {
 
         <ol v-else class="chat-message-list chat-reading-column" aria-label="对话记录">
           <li v-for="message in messages" :key="message.id" class="chat-message" :class="[`message-${message.role}`, `message-${message.status}`]" :data-message-id="message.id">
-            <article class="message-body" :aria-label="message.role === 'user' ? '你的问题' : '心脉图谱 回答'">
+            <article class="message-body" :aria-label="message.role === 'user' ? '你的问题' : '冠心病专病智能宣教平台助手 回答'">
               <header v-if="message.role === 'assistant'" class="message-header">
                 <HeartPulse aria-hidden="true" />
-                <strong>心脉图谱</strong>
+                <strong>冠心病专病智能宣教平台助手</strong>
                 <span v-if="message.status === 'pending'" class="answer-status">{{ activeTurn?.sessionId === activeSession?.id ? loadingStage : '正在处理回答' }}</span>
                 <span v-else-if="message.status === 'cancelled'" class="answer-status">已停止</span>
                 <span v-else-if="message.snapshot?.answerMode === 'clarification'" class="answer-status">需要补充信息</span>

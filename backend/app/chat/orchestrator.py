@@ -81,13 +81,13 @@ def answer_early(classification: ChatClassification) -> dict[str, Any] | None:
         return _empty_result(URGENT_ANSWER, intent, status="blocked", answer_mode="blocked", safety_notice="急症提示，不是诊断或分诊。")
     if intent == ChatIntent.GREETING:
         return _empty_result(
-            "你好！我可以基于当前可用的心血管教学资料解释结构、血流、常见症状术语和检查用途，也可以结合本轮对话回答追问。你想从什么主题开始？",
+            "你好！我是冠心病专病智能宣教平台助手，可以基于当前可用的冠心病教学资料解释心脏结构、冠状动脉血流、相关症状术语和检查用途，也可以结合本轮对话回答追问。你想从什么主题开始？",
             intent,
             safety_notice="普通问候无需检索。不要输入姓名、联系方式、病历或检查报告。",
         )
     if intent == ChatIntent.CAPABILITY:
         return _empty_result(
-            "我可以检索已发布的教学资料，给出带来源的概念解释，并在图谱服务可用时显示真实关系。系统不作个人确诊、风险评分、处方或治疗决策。",
+            "我是冠心病专病智能宣教平台助手，可以检索已发布的冠心病教学资料，提供带来源的知识解释，并在图谱服务可用时展示有来源支持的关系。我不作个人确诊、分诊、风险评分、处方或治疗决策。",
             intent,
             safety_notice="一般知识会话保存在本机数据库，可以删除；请勿输入个人健康或身份信息。",
         )
