@@ -142,8 +142,7 @@ const scenarioBlockage = computed(() => hasBlockage(scenario.value))
 
     <div v-if="hasAnimatedRoutes" class="flow-demo-current" aria-live="polite">
       <h3>{{ playing ? (usesReferenceFlow ? '粒子沿相邻模型内路径前进（位置参考）' : '粒子沿各条标示路径前进') : '动画已暂停' }}</h3>
-      <p class="flow-ready-status">{{ ready ? '路径已叠加到当前 HRA 模型' : '正在载入 HRA 模型与路径' }}</p>
-      <p class="flow-time-label">动画时间 {{ timeSeconds.toFixed(1) }} / {{ flowManifest.routes.animationDurationSeconds.toFixed(1) }} 秒</p>
+      <p v-if="!ready" class="flow-ready-status">正在载入 HRA 模型与路径</p>
       <p>本动画只表达方向，不代表流量比例、速度或心动周期。</p>
       <div
         class="flow-cycle-track"

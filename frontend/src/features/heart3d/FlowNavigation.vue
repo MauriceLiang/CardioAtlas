@@ -20,7 +20,6 @@ const modeOptions: { value: FlowMode; label: string }[] = [
   <aside class="flow-navigation" aria-label="血流演示步骤">
     <header class="flow-navigation-heading">
       <h1>血流演示</h1>
-      <p>以冠脉阻塞情形对比为主；正常循环作为背景，帮助理解冠脉血的来源与回流。</p>
     </header>
 
     <section class="flow-navigation-group" aria-labelledby="flow-mode-heading">
@@ -51,7 +50,5 @@ const modeOptions: { value: FlowMode; label: string }[] = [
         </li>
       </ol>
     </nav>
-
-    <p class="flow-navigation-note" role="note">正常循环背景全部使用模型内路径；心肌微循环为模型外环节，画布以相邻路径作位置参考。</p>
   </aside>
 </template>

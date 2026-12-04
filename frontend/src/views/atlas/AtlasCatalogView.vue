@@ -422,7 +422,6 @@ onBeforeUnmount(() => {
           </form>
           <div class="catalog-summary-row">
             <p class="result-count"><strong>{{ total }}</strong> 个条目</p>
-            <p class="catalog-purpose-note" role="note">一般知识教育 · 非自测或诊断</p>
             <button v-if="submittedQuery || kind" class="catalog-clear-filters" type="button" @click="clearFilters">清除筛选</button>
           </div>
         </div>
@@ -540,7 +539,6 @@ onBeforeUnmount(() => {
           <strong>{{ error ? '目录暂不可用' : '没有可显示的详情' }}</strong>
           <p v-if="error">确认知识服务后重试。</p>
           <button v-if="error" class="text-action" type="button" @click="loadEntities">重试</button>
-          <p v-else-if="!loading">选择一条知识，查看说明、关联和来源。</p>
         </div>
       </aside>
     </div>

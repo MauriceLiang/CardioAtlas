@@ -107,8 +107,10 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   pointer-events: none;
   background: transparent;
   box-shadow: none;
-  will-change: left, top, width, height, border-radius, opacity;
+  transform-origin: top left;
+  will-change: transform, opacity;
 }
+.explore-flight-replacement { z-index: 91; opacity: 0; }
 .explore-view.is-entering .structure-tree,
 .explore-view.is-entering .detail-card,
 .explore-view.is-entering .viewer-toolbar {
@@ -120,6 +122,20 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
+.home-view.is-returning:not(.is-model-swapped) .home-copy,
+.home-view.is-returning:not(.is-model-swapped) .home-model-disclaimer {
+  opacity: 0;
+}
+.home-view.is-returning.is-model-swapped .home-copy,
+.home-view.is-returning.is-model-swapped .home-model-disclaimer {
+  animation: explore-chrome-in 640ms cubic-bezier(.22, .61, .36, 1) 90ms both;
+}
+.home-view.is-returning.is-model-swapped .home-model-disclaimer { animation-delay: 180ms; }
+.home-view.is-returning .home-heart-stage {
+  opacity: 0;
+  transition: opacity 560ms ease;
+}
+.home-view.is-returning.is-handoff-ready .home-heart-stage { opacity: 1; }
 .heart-canvas-host canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 .heart-canvas-host canvas:active { cursor: grabbing; }
 .heart-canvas-host[data-state="ready"] { background: #f4f6f7; }
@@ -226,7 +242,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
 .graph-search-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; padding: 16px; }
 .graph-input-group { display: flex; align-items: end; gap: 9px; min-width: 0; }
 .graph-input-group label { flex: 1; }
-.field-note { grid-column: 1 / -1; margin: 0; color: #7a8388; font-size: 11px; line-height: 1.6; }
 .graph-error { margin: 13px 0; }
 .graph-workspace { position: relative; min-height: 430px; margin-top: 14px; overflow: hidden; }
 .cytoscape-canvas { position: absolute; inset: 0; min-height: 430px; }
@@ -239,7 +254,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
 .edge-detail dl { display: grid; grid-template-columns: 70px 1fr; gap: 5px 8px; margin: 10px 0 0; font-size: 11px; }
 .edge-detail dt { color: #7a8388; }
 .edge-detail dd { margin: 0; }
-.graph-version { margin: 9px 0 0; color: #7a8388; font-size: 11px; text-align: right; }
 .education-page { display: grid; gap: 16px; }
 .education-page .page-heading { align-items: center; }
 .education-panel, .education-notice { background: white; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
@@ -425,7 +439,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .graph-search-panel { grid-template-columns: 1fr; }
   .graph-input-group { align-items: stretch; flex-direction: column; }
   .graph-input-group button { align-self: flex-start; }
-  .field-note { grid-column: auto; }
   .graph-counts { gap: 10px; }
   .atlas-heading { align-items: flex-start; flex-direction: column; }
   .education-page .page-heading { align-items: flex-start; flex-direction: column; }
@@ -632,10 +645,8 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .home-heart-stage .heart-canvas-host[data-state="ready"] { height: 100%; min-height: 0; background: transparent; }
   .home-heart-stage .canvas-overlay { background: transparent; }
   .home-heart-stage .heart-canvas-host canvas { cursor: grab; }
-  .home-model-hint, .home-model-disclaimer { margin: 0; text-align: center; line-height: 1.6; }
-  .home-model-hint { padding-top: 10px; color: var(--ca-ink-2); font-size: 12px; }
-  .home-model-disclaimer { padding-top: 2px; color: var(--ca-ink-3); font-size: 11px; opacity: .8; }
-  .home-hint-touch { display: none; }
+  .home-model-disclaimer { margin: 0; text-align: center; line-height: 1.6; }
+  .home-model-disclaimer { padding-top: 2px; color: var(--ca-ink-2); font-size: 12px; }
   /* Three-column anatomical workspace */
   .explore-view { min-height: calc(100svh - var(--app-header-offset)); padding: 0; }
   .explore-layout {
@@ -932,7 +943,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .catalog-summary-row { min-height: 22px; display: flex; align-items: center; gap: 8px; min-width: 0; }
   .catalog-panel .result-count { flex: 0 0 auto; display: flex; align-items: baseline; gap: 4px; margin: 0; color: var(--ca-ink-2); font-size: 11px; }
   .catalog-panel .result-count strong { color: var(--ca-ink); font-size: 12px; font-variant-numeric: tabular-nums; }
-  .catalog-purpose-note { min-width: 0; margin: 0; color: var(--ca-ink-3); font-size: 10px; line-height: 1.4; }
   .catalog-clear-filters { margin-left: auto; padding: 2px 0; border: 0; color: var(--ca-accent-soft); background: transparent; font-size: 10px; white-space: nowrap; cursor: pointer; }
   .atlas-catalog-view .inline-error { flex: 0 0 auto; margin: 0; }
   .atlas-catalog-view .entity-list { flex: 1 1 0; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--ca-line-strong) transparent; scrollbar-width: thin; }
@@ -1071,7 +1081,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .graph-counts { color: var(--ca-ink-3); }
   .graph-counts strong { color: var(--ca-ink-soft); }
   .graph-search-panel { padding: 16px; }
-  .field-note, .graph-version { color: var(--ca-ink-3); }
   .graph-workspace { min-height: 460px; border-radius: var(--radius-panel); background: var(--ca-bg-2); }
   .cytoscape-canvas { min-height: 460px; }
   .graph-empty { color: var(--ca-ink-2); background: var(--ca-bg-2); }
@@ -1203,7 +1212,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .graph-relation-rail { border-left: 1px solid var(--ca-line); }
   .graph-rail-heading h1 { margin: 0; font-size: 23px; }
   .graph-rail-heading h2 { margin: 0; font-size: 18px; }
-  .graph-rail-heading > p:last-child { margin: 7px 0 0; color: var(--ca-ink-2); font-size: 12px; line-height: 1.6; }
   .relation-rail-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .relation-rail-heading .text-action { flex: 0 0 auto; color: var(--ca-accent-soft); font-size: 11px; }
   .graph-query-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 16px; padding: 3px; border: 1px solid var(--ca-line); border-radius: var(--radius-control); background: var(--ca-bg-2); }
@@ -1237,7 +1245,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .graph-select-popper .el-select-dropdown__item.is-selected { color: var(--ca-accent-soft); }
   .graph-input-stacked .primary-button, .graph-input-stacked .secondary-button { min-height: 36px; justify-self: stretch; border-radius: 8px; font-size: 11px; }
   .graph-path-context { margin: -3px 0 10px; color: var(--ca-ink-3); font-size: 10px; line-height: 1.5; }
-  .graph-search-panel .field-note { margin-top: 13px; color: var(--ca-ink-2); font-size: 10px; line-height: 1.65; }
   .graph-rail-stats { margin-top: 18px; padding: 14px 0; border-top: 1px solid var(--ca-line); border-bottom: 1px solid var(--ca-line); }
   .graph-rail-stats .graph-section-label { margin-bottom: 11px; }
   .graph-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -1435,7 +1442,7 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .graph-section-label, .graph-input-stacked label { font-size: 12px; }
   .graph-input-stacked label input, .graph-input-stacked label select { font-size: 12px; }
   .graph-input-stacked .primary-button, .graph-input-stacked .secondary-button { font-size: 12px; }
-  .graph-search-panel .field-note, .graph-rail-note, .graph-network-footer { font-size: 11px; }
+  .graph-rail-note, .graph-network-footer { font-size: 11px; }
   .graph-rail-stats > div, .graph-network-heading span, .graph-result-counts span { font-size: 11px; }
   .graph-empty p { font-size: 12px; }
   .assistant-context-card p, .assistant-suggestions button, .assistant-boundary p, .assistant-evidence-list p { font-size: 12px; }
@@ -1472,8 +1479,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .home-actions .primary-link, .home-actions .secondary-link { min-height: 44px; padding: 0 14px; font-size: 12px; }
   .home-showcase { width: min(700px, 100%); margin: 0 auto; min-height: 260px; }
   .home-heart-stage { min-height: 0; }
-  .home-hint-pointer { display: none; }
-  .home-hint-touch { display: inline; }
   .page-lead { font-size: 14px; }
   .education-list span, .education-list small { font-size: 12px; }
   .structure-pick span { font-size: 13px; }
@@ -1503,7 +1508,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .graph-search-panel { grid-template-columns: 1fr; }
   .graph-input-group { align-items: stretch; flex-direction: column; }
   .graph-input-group button { align-self: flex-start; }
-  .field-note { grid-column: auto; }
   .graph-counts { width: 100%; justify-content: space-between; }
   .graph-workspace, .cytoscape-canvas { min-height: 360px; }
   .graph-view { grid-template-columns: 1fr; grid-template-rows: auto; overflow: visible; }
@@ -1626,8 +1630,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
     background: linear-gradient(145deg, rgb(220 222 225 / 2%), transparent 42%), var(--ca-surface);
   }
   .flow-navigation-heading h1 { margin: 0; font-size: 23px; letter-spacing: -.03em; }
-  .flow-navigation-heading p,
-  .flow-navigation-note { margin: 6px 0 0; color: var(--ca-ink-2); font-size: 12px; line-height: 1.65; }
   .flow-navigation-group { display: grid; gap: 8px; min-width: 0; }
   .flow-navigation-group h2 { margin: 0; color: var(--ca-ink-2); font-size: 12px; font-weight: 650; }
   .flow-navigation .flow-phase-navigation { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
@@ -1734,7 +1736,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .flow-details .flow-demo-current { gap: 8px; padding: 13px 0; border-block: 1px solid var(--ca-line); }
   .flow-details .flow-demo-current h3 { color: var(--ca-ink); font-size: 16px; line-height: 1.4; }
   .flow-details .flow-ready-status { color: var(--ca-ink-2); font-size: 12px; }
-  .flow-details .flow-time-label { color: var(--ca-ink); font-size: 18px; line-height: 1.35; }
   .flow-details .flow-cycle-track { height: 7px; }
   .flow-details .flow-demo-controls { display: flex; }
   .flow-details .flow-demo-controls button { min-height: 36px; padding-inline: 13px; font-size: 12px; }
@@ -1986,8 +1987,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
     .home-actions .primary-link, .home-actions .secondary-link { min-height: 44px; padding: 0 14px; font-size: 12px; }
     .home-showcase { min-height: 260px; }
     .home-heart-stage { min-height: 0; }
-    .home-hint-pointer { display: none; }
-    .home-hint-touch { display: inline; }
 
     .explore-layout {
       grid-template-columns: minmax(0, 1fr);
@@ -2053,7 +2052,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
     .atlas-catalog-view .catalog-kind-field { grid-column: 2; }
     .atlas-catalog-view .catalog-search-field { min-height: 36px; }
     .atlas-catalog-view .catalog-summary-row { gap: 7px; }
-    .atlas-catalog-view .catalog-purpose-note { font-size: 9px; }
     .atlas-catalog-view .entity-list .entity-row { min-height: 40px; padding: 6px 7px; }
     .atlas-catalog-view .catalog-back-button {
       min-height: 34px;
@@ -2084,7 +2082,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
     .main-content:has(.graph-view) > .graph-view { flex: 0 0 auto; align-self: flex-start; }
     .graph-filter-rail { order: 0; grid-column: 1; grid-row: 1; height: auto; align-self: start; padding: 12px 14px 14px; border-right: 0; border-top: 0; border-bottom: 1px solid var(--ca-line); }
     .graph-filter-rail .graph-rail-heading h1 { font-size: 20px; }
-    .graph-filter-rail .graph-rail-heading > p:last-child { margin-top: 4px; font-size: 11px; line-height: 1.5; }
     .graph-filter-rail .graph-query-mode { margin-bottom: 10px; }
     .graph-filter-rail .graph-search-panel { margin-top: 12px; }
     .graph-filter-rail .graph-query-heading { margin-bottom: 6px; }
@@ -2123,7 +2120,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
     border-bottom: 1px solid var(--ca-line);
   }
   .flow-navigation-heading h1 { margin-bottom: 4px; font-size: 18px; }
-  .flow-navigation-heading p { display: none; }
   .flow-navigation-group { gap: 4px; }
   .flow-navigation-group h2 { font-size: 11px; }
   .flow-navigation .flow-phase-nav {
@@ -2174,7 +2170,6 @@ h2 { margin-bottom: 8px; font-size: 18px; font-weight: 650; }
   .flow-details .flow-route-list li strong,
   .flow-details .flow-demo-current > p,
   .flow-details .flow-demo-boundary { font-size: 12px; }
-  .flow-details .flow-time-label { font-size: 16px; }
   .flow-details .flow-demo-controls button,
   .flow-details .flow-speed-controls button { min-height: 36px; }
   .flow-details .flow-source { font-size: 11px; }

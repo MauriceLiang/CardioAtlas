@@ -275,7 +275,7 @@ async function loadOverview() {
 async function loadNeighborhood() {
   const entityId = startId.value.trim()
   if (!entityId) {
-    error.value = '请输入图谱实体 ID。请勿输入个人健康信息。'
+    error.value = '请先选择一个中心实体。'
     return
   }
   queryMode.value = 'neighborhood'
@@ -310,7 +310,7 @@ async function findPath() {
   const fromId = startId.value.trim()
   const toId = targetId.value.trim()
   if (!fromId || !toId) {
-    error.value = '请输入起点和终点实体 ID。请勿输入个人健康信息。'
+    error.value = '请先选择起点和终点实体。'
     return
   }
   queryMode.value = 'path'
@@ -424,7 +424,6 @@ onBeforeUnmount(() => {
     <aside class="graph-filter-rail" aria-label="图谱查询条件">
       <header class="graph-rail-heading">
         <h1>知识图谱</h1>
-        <p>查看当前模式允许查询的结构与来源关系。</p>
       </header>
 
       <section class="graph-search-panel" aria-label="关系查询">
@@ -449,6 +448,7 @@ onBeforeUnmount(() => {
                 clearable
                 :filter-method="filterStartOptions"
                 popper-class="graph-select-popper"
+                :offset="4"
                 @change="handleStartChange"
                 @visible-change="handleStartVisible"
               >
@@ -476,6 +476,7 @@ onBeforeUnmount(() => {
                 clearable
                 :filter-method="filterStartOptions"
                 popper-class="graph-select-popper"
+                :offset="4"
                 @change="handlePathStartChange"
                 @visible-change="handleStartVisible"
               >
@@ -493,6 +494,7 @@ onBeforeUnmount(() => {
                 clearable
                 :filter-method="filterTargetOptions"
                 popper-class="graph-select-popper"
+                :offset="4"
                 @change="resetTargetSearch"
                 @visible-change="handleTargetVisible"
               >
@@ -503,7 +505,6 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <p class="field-note">仅可选择当前模式提供的知识实体。请勿输入个人健康描述、病历或正在发生的症状。</p>
       </section>
 
       <p v-if="error" class="inline-error graph-error" role="alert">
@@ -515,7 +516,7 @@ onBeforeUnmount(() => {
       <header class="graph-network-heading">
         <div>
           <h2>{{ committedMode === 'path' ? '有向关系路径' : committedMode === 'overview' ? '完整知识图谱' : renderResult?.nodes.length ? `${graphNodeLabel(startId)}关系网络` : '关系网络' }}</h2>
-          <span>{{ loading ? (renderResult ? '正在查询，显示上一次结果…' : '正在查询…') : renderResult?.graphVersion ? `数据版本 ${renderResult.graphVersion}` : '仅显示当前模式可查询的关系' }}</span>
+          <span v-if="loading">{{ renderResult ? '正在查询，显示上一次结果…' : '正在查询…' }}</span>
         </div>
         <div v-if="renderResult" class="graph-result-counts">
           <span><strong>{{ renderResult.nodes.length }}</strong> 个节点</span>
@@ -536,7 +537,6 @@ onBeforeUnmount(() => {
         <div v-if="(renderResult?.nodes.length ?? 0) === 0" class="graph-empty" data-testid="graph-empty">
           <strong>{{ loading ? '正在读取图谱关系…' : committedMode === 'overview' ? '当前没有可展示的图谱关系' : committedMode ? '当前查询没有可展示的关系' : '选择中心实体查看关系' }}</strong>
           <p v-if="stats">当前可查询数据包含 {{ stats.entityCount }} 个实体、{{ stats.relationCount }} 条关系。</p>
-          <p v-else>正在读取实际图谱统计；连接失败时不会回退到预绘制的示例数据。</p>
         </div>
       </section>
       <details v-if="visibleNodes.length || visibleEdges.length" class="graph-accessible-index">
@@ -633,7 +633,7 @@ onBeforeUnmount(() => {
           <div><dt>来源</dt><dd>{{ selectedEdge.sourceIds.join('、') }}</dd></div>
         </dl>
         <SourceList :source-ids="selectedEdge.sourceIds" label="查看关系来源" />
-        <p class="graph-relation-note">关系方向和语义可通过来源条目追踪；结构相邻不表示血液会直接流过。</p>
+        <p class="graph-relation-note">结构相邻不表示必然因果或血液会直接流过。</p>
       </template>
       <template v-else>
         <section class="graph-overview" aria-label="当前网络概览">
@@ -642,7 +642,6 @@ onBeforeUnmount(() => {
             <div><dt>节点</dt><dd>{{ visibleNodes.length }}</dd></div>
             <div><dt>关系</dt><dd>{{ visibleEdges.length }}</dd></div>
           </dl>
-          <p>点击画布中的节点或连线，查看实体、关系方向与可追溯来源。</p>
         </section>
 
         <section v-if="kindCounts.length" class="graph-legend-section" aria-label="节点类型">

@@ -86,7 +86,6 @@ onBeforeUnmount(restore)
       >
         <header class="graph-drawer-header">
           <div>
-            <p class="graph-drawer-eyebrow">知识关系</p>
             <h2 id="graph-drawer-title">{{ entity?.zhName || '关系图谱' }}</h2>
           </div>
           <button ref="closeButton" class="graph-drawer-close" type="button" aria-label="关闭图谱" @click="emit('close')">
@@ -100,9 +99,8 @@ onBeforeUnmount(restore)
             {{ error }} <button class="text-action" type="button" @click="emit('retry')">重试</button>
           </p>
           <template v-else-if="graph && entity">
-            <p class="graph-drawer-counts">{{ graph.nodes.length }} 个实体 · {{ graph.edges.length }} 条关系</p>
+            <p class="graph-drawer-counts">直接关联 · {{ graph.nodes.length }} 个实体 · {{ graph.edges.length }} 条关系</p>
             <ChatSubgraph :graph="graph" :relation-label="relationLabel" link-to="atlas" />
-            <p class="graph-drawer-note">这里只显示当前条目的一跳直接关联；点击实体可回到知识目录继续阅读。</p>
           </template>
           <p v-else class="graph-drawer-state">当前条目没有可展示的直接关联。</p>
         </div>
@@ -143,7 +141,6 @@ onBeforeUnmount(restore)
   padding: 20px 22px 16px;
   border-bottom: 1px solid var(--ca-line);
 }
-.graph-drawer-eyebrow { margin: 0 0 5px; color: var(--ca-accent-soft); font-size: 11px; letter-spacing: .08em; }
 .graph-drawer-header h2 { margin: 0; color: var(--ca-ink); font-size: 22px; line-height: 1.25; }
 .graph-drawer-close {
   width: 34px;
@@ -163,7 +160,6 @@ onBeforeUnmount(restore)
 .graph-drawer-counts { margin: 0 0 12px; color: var(--ca-ink-3); font-size: 11px; }
 .graph-drawer-state { margin: 0; color: var(--ca-ink-2); font-size: 13px; line-height: 1.7; }
 .graph-drawer-error { color: #e4b4ad; }
-.graph-drawer-note { margin: 14px 0 0; color: var(--ca-ink-3); font-size: 11px; line-height: 1.65; }
 .graph-drawer-footer {
   display: flex;
   align-items: center;

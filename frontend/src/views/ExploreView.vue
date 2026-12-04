@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import HeartCanvas from '../features/heart3d/HeartCanvas.vue'
 import { createInitialMeshVisibility } from '../features/heart3d/modelViewConfig'
 import { getMeshEducation, getVisualManifest } from '../api/graph'
 import modelManifest from '../../../data/assets/model_asset_manifest.json'
 import flowManifest from '../../../data/assets/hra_heart_flow_manifest.json'
-import { exploreCanvasSettled, exploreFlight, exploreFlightLanded, markExploreCanvasSettled, setExploreTarget } from '../lib/exploreFlight'
+import {
+  exploreCanvasSettled,
+  exploreFlight,
+  exploreFlightLanded,
+  markExploreCanvasSettled,
+  setExploreTarget,
+  startExploreFlight,
+} from '../lib/exploreFlight'
 
 const route = useRoute()
 const router = useRouter()
@@ -54,6 +61,37 @@ const meshEducationRetryable = computed(() =>
 )
 let educationController: AbortController | null = null
 let educationGeneration = 0
+
+onBeforeRouteLeave(async (to) => {
+  if (
+    to.path !== '/' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    window.matchMedia('(max-width: 760px)').matches ||
+    exploreFlight.value
+  ) return
+
+  const rect = stage.value?.getBoundingClientRect()
+  const frame = await viewer.value?.captureFrame()
+  if (
+    !frame || !rect ||
+    rect.width <= 0 || rect.height <= 0 ||
+    rect.bottom <= 0 || rect.top >= window.innerHeight ||
+    rect.right <= 0 || rect.left >= window.innerWidth
+  ) return
+
+  startExploreFlight({
+    frame,
+    rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+    radius: '0px',
+    direction: 'explore-to-home',
+  })
+  const image = new Image()
+  image.src = frame
+  await Promise.race([
+    image.decode().catch(() => {}),
+    new Promise((resolve) => { window.setTimeout(resolve, 60) }),
+  ])
+})
 
 async function loadMeshEducation(sourceConceptId = selectedStructure.value?.sourceConceptId) {
   educationController?.abort()
@@ -220,7 +258,7 @@ function isolateSelectedMesh() {
       <aside class="structure-tree" aria-label="解剖结构浏览">
         <div class="structure-tree-head">
           <h1>解剖结构</h1>
-          <span>HRA 源模型 · {{ structures.length }} 个源结构</span>
+          <span>HRA 源模型</span>
         </div>
 
         <div class="structure-explorer">
@@ -273,10 +311,6 @@ function isolateSelectedMesh() {
       <section class="viewer-card" aria-label="心脏解剖参考模型">
         <div class="viewer-toolbar">
           <div class="viewer-toolbar-main">
-            <div class="toolbar-title">
-              <span class="status-dot" aria-hidden="true"></span>
-              <span>拖动旋转 · 滚轮缩放</span>
-            </div>
             <div class="toolbar-actions">
               <el-button
                 size="small"

@@ -427,14 +427,18 @@ function renderFrame() {
   renderer.render(scene, camera)
 }
 
-function captureFrame(): string | null {
-  if (state.value !== 'ready' || !renderer || !scene || !camera) return null
+function captureFrame(): Promise<string | null> {
+  if (state.value !== 'ready' || !renderer || !scene || !camera) return Promise.resolve(null)
   try {
     renderFrame()
-    const frame = renderer.domElement.toDataURL('image/webp', 0.9)
-    return frame.startsWith('data:image/webp;') || frame.startsWith('data:image/png;') ? frame : null
+    const canvas = renderer.domElement
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        resolve(blob ? URL.createObjectURL(blob) : null)
+      }, 'image/webp', 0.88)
+    })
   } catch {
-    return null
+    return Promise.resolve(null)
   }
 }
 

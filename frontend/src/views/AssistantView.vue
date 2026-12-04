@@ -1023,7 +1023,6 @@ onBeforeUnmount(() => {
           {{ sessionsExpanded ? '收起对话' : '显示更多对话' }}
         </button>
       </nav>
-      <p class="sidebar-retention">对话保存在本机，可随时删除</p>
     </aside>
 
     <section class="chat-main" aria-labelledby="chat-title" :inert="sidebarOpen || (overlayDetails && Boolean(activeSelection && panelMessage))">
@@ -1043,7 +1042,6 @@ onBeforeUnmount(() => {
         <section v-else-if="isEmpty" class="chat-empty-state chat-reading-column" aria-labelledby="chat-empty-title">
           <span class="chat-empty-mark" aria-hidden="true"><HeartPulse /></span>
           <h2 id="chat-empty-title">今天想了解什么心脏知识？</h2>
-          <p>基于已收录的医学知识回答，并提供可核对的来源与相关知识关系。</p>
           <ul class="chat-suggestions" aria-label="建议问题">
             <li v-for="suggestion in suggestedQuestions" :key="suggestion">
               <button type="button" @click="useSuggestion(suggestion)">{{ suggestion }} <ArrowDown aria-hidden="true" /></button>
@@ -1116,7 +1114,7 @@ onBeforeUnmount(() => {
           </p>
           <p id="chat-boundary" class="chat-boundary-note">仅供学习，不提供个人诊断、分诊或治疗建议；疑似急症请联系当地急救服务。</p>
           <p v-if="localInputNotice" class="chat-error-banner" role="alert">{{ localInputNotice }}</p>
-          <p id="chat-privacy-brief" class="chat-privacy-brief">可以描述症状，系统会先追问再给出相关知识；请勿输入姓名、联系方式、病历或检查报告。对话保存在本机，可随时删除；问题及资料可能发送给已配置的模型服务。</p>
+          <p id="chat-privacy-brief" class="chat-privacy-brief">可描述症状；请勿输入姓名、联系方式、病历或检查报告。本机以匿名标识保存对话，可随时删除；启用模型服务时，去标识后的问题可能发送至该服务。</p>
           <form class="chat-composer" aria-label="提问" @submit.prevent="submitComposer()">
             <label class="sr-only" for="chat-question">输入问题</label>
             <textarea
@@ -1137,10 +1135,6 @@ onBeforeUnmount(() => {
               <button v-else class="icon-button composer-send" type="submit" aria-label="发送" title="发送" :disabled="!composerText.trim() || initializing || !activeSession"><ArrowUp aria-hidden="true" /></button>
             </div>
           </form>
-          <details class="chat-privacy-details">
-            <summary>使用与隐私说明</summary>
-            <p>对话保存在本机数据库，可在左侧删除。可以描述症状；请勿输入姓名、联系方式、病历或检查报告。此浏览器使用匿名标识访问对话。</p>
-          </details>
         </div>
       </footer>
     </section>
@@ -1190,7 +1184,6 @@ onBeforeUnmount(() => {
           </details>
         </template>
         <template v-else-if="selectedTab === 'graph'">
-          <p v-if="selectedGraphView?.graphVersion" class="detail-note graph-version">图谱版本 {{ selectedGraphView.graphVersion }}</p>
           <ChatSubgraph v-if="selectedGraphView?.edges.length" :graph="selectedGraphView" :relation-label="relationLabel" />
           <template v-else>
             <p class="detail-note">本轮未返回可展示的图谱关系。</p>
@@ -1200,7 +1193,6 @@ onBeforeUnmount(() => {
           </template>
         </template>
         <template v-else>
-          <p class="detail-note">仅显示本轮回答中通过白名单校验的真实可视化入口。</p>
           <ul class="graph-entities">
             <li v-for="(action, index) in selectedVisualLinks" :key="`${action.label}-${index}`"><RouterLink :to="action.to">{{ action.label }}</RouterLink></li>
           </ul>
@@ -1294,7 +1286,6 @@ onBeforeUnmount(() => {
 .sidebar-empty { margin: 6px 9px; color: var(--chat-muted); font-size: .8125rem; }
 .session-more { justify-self: start; min-height: 34px; padding: 4px 8px; border: 0; border-radius: 5px; color: var(--chat-link); background: transparent; font-size: .75rem; cursor: pointer; }
 .session-more:hover { background: var(--ca-surface-hover); }
-.sidebar-retention { margin: auto 6px 0; padding-top: 12px; color: var(--chat-muted); font-size: .6875rem; line-height: 1.5; }
 .chat-workspace[data-sidebar="collapsed"] { --chat-sidebar-width: 0px; }
 .chat-workspace[data-sidebar="collapsed"] .chat-sidebar { padding: 0; overflow: hidden; border: 0; }
 .chat-workspace[data-sidebar="collapsed"] .chat-sidebar > * { visibility: hidden; }
@@ -1314,7 +1305,6 @@ onBeforeUnmount(() => {
 .chat-empty-mark { display: grid; width: 40px; height: 40px; margin-bottom: 18px; place-items: center; border-radius: var(--radius-card); color: var(--chat-link); background: var(--ca-accent-surface); box-shadow: 0 0 18px rgb(210 212 215 / 5%); }
 .chat-empty-mark svg { width: 21px; height: 21px; }
 .chat-empty-state h2 { margin: 0 0 6px; color: var(--chat-ink); font-size: 1.375rem; font-weight: 650; line-height: 1.35; }
-.chat-empty-state > p { margin: 0 0 19px; color: var(--ca-ink-2); font-size: .875rem; line-height: 1.65; }
 .chat-suggestions { display: flex; flex-wrap: wrap; gap: 5px 10px; max-width: 100%; padding: 0; margin: 0; list-style: none; }
 .chat-suggestions li { min-width: 0; }
 .chat-suggestions button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 5px 7px; border: 0; border-radius: 5px; color: var(--chat-link); background: transparent; font-size: .75rem; text-align: left; cursor: pointer; }
@@ -1384,7 +1374,7 @@ onBeforeUnmount(() => {
 .scroll-latest svg { width: 14px; height: 14px; }
 
 .chat-compose-area { padding: 8px 0 max(16px, env(safe-area-inset-bottom)); background: var(--chat-bg); }
-.chat-boundary-note, .chat-privacy-brief { margin: 0 0 3px; color: var(--chat-muted); font-size: .6875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.chat-boundary-note, .chat-privacy-brief { margin: 0 0 3px; color: var(--chat-muted); font-size: .75rem; line-height: 1.5; overflow-wrap: anywhere; }
 .chat-boundary-note { color: var(--ca-ink-2); }
 .chat-privacy-brief { margin-bottom: 8px; }
 .composer-mode-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 27px; }
@@ -1405,9 +1395,6 @@ onBeforeUnmount(() => {
 .composer-send:disabled, .composer-stop:disabled { color: var(--chat-muted); background: var(--chat-raised); cursor: not-allowed; }
 .composer-stop { color: var(--chat-ink); background: var(--chat-raised); }
 .composer-stop svg { width: 14px; height: 14px; fill: currentColor; }
-.chat-privacy-details { margin-top: 5px; color: var(--chat-muted); font-size: .6875rem; line-height: 1.5; }
-.chat-privacy-details summary { width: fit-content; min-height: 24px; padding-top: 2px; cursor: pointer; }
-.chat-privacy-details p { margin: 0 0 2px; }
 .chat-error-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 9px; padding: 7px 9px; border-radius: 6px; color: #ffe1dc; background: #33212a; font-size: .8125rem; line-height: 1.5; overflow-wrap: anywhere; }
 .chat-error-banner .icon-button { color: inherit; }
 .retry-connect { min-height: 34px; flex: none; padding: 4px 9px; border: 1px solid currentColor; border-radius: 5px; color: inherit; background: transparent; cursor: pointer; }
@@ -1441,7 +1428,6 @@ onBeforeUnmount(() => {
 .graph-entities { display: grid; gap: 4px; margin-top: 6px; }
 .graph-entities a { display: inline-flex; min-height: 36px; align-items: center; padding: 4px 6px; border-radius: 5px; overflow-wrap: anywhere; }
 .graph-entities a:hover { background: var(--ca-surface-hover); }
-.graph-version { margin-bottom: 8px; }
 .chat-backdrop { position: absolute; z-index: 3; inset: 0; background: rgb(3 7 13 / 58%); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
@@ -1469,7 +1455,7 @@ onBeforeUnmount(() => {
   .message-user { max-width: 86%; }
   .message-content { font-size: .9375rem; line-height: 1.72; }
   .chat-compose-area { padding-block: 6px max(8px, env(safe-area-inset-bottom)); }
-  .chat-boundary-note, .chat-privacy-brief, .chat-privacy-details { font-size: .6875rem; }
+  .chat-boundary-note, .chat-privacy-brief { font-size: .75rem; }
   .chat-workspace .chat-composer textarea { min-height: 44px; font-size: 1rem; }
   .composer-send, .composer-stop { width: 44px; min-height: 44px; }
   .knowledge-trigger { min-height: 40px; }
