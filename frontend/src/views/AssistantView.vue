@@ -542,10 +542,9 @@ async function submitQuestion(retry?: { user: ChatMessage; assistant: ChatMessag
   stopping.value = false
   loadingStage.value = '正在理解问题'
   statusAnnouncement.value = '正在处理问题'
-  let isGenerating = false
   let displayVersion = 0
   let displayQueue: Promise<void> = Promise.resolve()
-  const appendGeneratedText = (text: string) => {
+  const appendProgressiveText = (text: string) => {
     const version = displayVersion
     displayQueue = displayQueue.then(async () => {
       const characters = Array.from(text)
@@ -553,7 +552,7 @@ async function submitQuestion(retry?: { user: ChatMessage; assistant: ChatMessag
         if (version !== displayVersion || !isCurrentTurn(activeTurn.value, turn)) return
         assistantMessage.content += characters.slice(index, index + 2).join('')
         void scrollToBottom()
-        if (index + 2 < characters.length) await new Promise((resolve) => window.setTimeout(resolve, 25))
+        if (index + 2 < characters.length) await new Promise((resolve) => window.setTimeout(resolve, 45))
       }
     })
   }
@@ -574,7 +573,6 @@ async function submitQuestion(retry?: { user: ChatMessage; assistant: ChatMessag
         },
         onStage: (stage) => {
           if (!isCurrentTurn(activeTurn.value, turn)) return
-          isGenerating = stage === 'generating' || (isGenerating && stage === 'validating')
           loadingStage.value = stageLabel(stage)
           statusAnnouncement.value = loadingStage.value
         },
@@ -582,15 +580,15 @@ async function submitQuestion(retry?: { user: ChatMessage; assistant: ChatMessag
           if (!isCurrentTurn(activeTurn.value, turn)) return
           displayVersion++
           displayQueue = Promise.resolve()
-          isGenerating = false
           assistantMessage.content = ''
         },
         onDelta: (text) => {
           if (!isCurrentTurn(activeTurn.value, turn)) return
-          if (isGenerating) appendGeneratedText(text)
-          else {
+          if (assistantMessage.snapshot?.answerMode === 'blocked') {
             assistantMessage.content += text
             void scrollToBottom()
+          } else {
+            appendProgressiveText(text)
           }
         },
         onEvidence: (snapshot) => {
