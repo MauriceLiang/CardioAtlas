@@ -167,7 +167,7 @@ assert.equal(finalStats.geometries, 41)
 assert.equal(finalStats.triangles, 265695)
 await page.screenshot({ path: resolve(screenshotDir, 'g0-heart-explorer.png'), fullPage: true })
 
-await page.getByRole('link', { name: '心脉图谱 首页', exact: true }).click()
+await page.getByRole('link', { name: '冠心病专病知识智能服务平台 首页', exact: true }).click()
 await page.waitForURL(baseUrl + '/', { timeout: 10000 })
 await page.waitForFunction(() => document.querySelector('.heart-transition-stage') === null)
 await page.getByRole('link', { name: /开始探索/ }).click()

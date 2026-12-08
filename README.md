@@ -1,12 +1,12 @@
 <div align="center">
 
-# 面向冠心病健康宣教与医患沟通的可视化智能辅助平台
+# 冠心病专病知识智能服务平台
 
-**CardioAtlas（心脉图谱）** 是本项目的简称与产品标识。
+**CardioAtlas** 是本项目的英文代号与产品标识。
 
 **探索心脏，认识冠心病。**
 
-冠心病交互式医学可视化与知识图谱智能问答系统
+三维医学可视化 · 知识图谱 · 检索增强生成
 
 *An interactive atlas of cardiac anatomy, coronary circulation and evidence-grounded medical knowledge.*
 
