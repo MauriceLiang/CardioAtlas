@@ -19,7 +19,7 @@
 
 [项目介绍](#项目介绍) · [界面预览](#界面预览) · [系统架构](#系统架构) · [快速开始](#快速开始) · [质量验证](#质量验证) · [来源与署名](#来源与署名)
 
-<img src="docs/evidence/home-immersive-2026-12-03/screenshots/home.png" alt="CardioAtlas 沉浸式首页" width="100%">
+<img src="docs/evidence/readme-preview-2026-12-08/home.webp" alt="CardioAtlas 首页：探索心脏，认识冠心病" width="100%">
 
 <sub>交互式医学教育项目 · 本地运行 · 非临床诊断系统</sub>
 
@@ -47,43 +47,38 @@ CardioAtlas 将心脏三维解剖、冠状动脉血流、医学知识图谱与�
 
 ## 界面预览
 
-以下图片均来自仓库实际浏览器运行证据，而非设计稿。截图记录的日期可能不同，最新首页与完整图谱使用 2026-12-03、2026-12-02 的对应记录。
+以下截图展示本地页面（浏览器地址栏显示 `127.0.0.1`），用于界面预览，不代表本次提交重新执行了浏览器验收。截图来源与归档说明见[截图记录](docs/evidence/readme-preview-2026-12-08/README.md)。
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/evidence/home-immersive-2026-12-03/screenshots/explore.png" alt="三维心脏解剖探索" width="100%">
+      <img src="docs/evidence/readme-preview-2026-12-08/explore.webp" alt="三维心脏解剖探索" width="100%">
       <br><strong>三维解剖探索</strong>
       <br><sub>独立网格选择与医学结构定位</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/evidence/graph-overview-2026-12-02/regression/ui-journey/06-whole-heart-flow-in-3d.png" alt="三维心脏血流演示" width="100%">
+      <img src="docs/evidence/readme-preview-2026-12-08/flow.webp" alt="冠脉血流路径与狭窄原理对比演示" width="100%">
       <br><strong>血流演示</strong>
-      <br><sub>全心循环与冠脉路径分阶段展示</sub>
+      <br><sub>冠脉路径与狭窄情形的原理示意</sub>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="docs/evidence/graph-overview-2026-12-02/regression/ui-journey/04-atlas.png" alt="医学百科知识目录" width="100%">
+      <img src="docs/evidence/readme-preview-2026-12-08/encyclopedia.webp" alt="医学百科知识目录与条目详情" width="100%">
       <br><strong>医学百科</strong>
       <br><sub>结构化知识条目与症状关联</sub>
     </td>
     <td align="center">
-      <img src="docs/evidence/graph-connectivity-2026-12-02/full-graph.png" alt="完整医学知识图谱" width="100%">
+      <img src="docs/evidence/readme-preview-2026-12-08/graph.webp" alt="医学知识图谱与关系概览" width="100%">
       <br><strong>知识图谱</strong>
       <br><sub>完整网络与交互式关系探索</sub>
     </td>
   </tr>
   <tr>
-    <td align="center">
-      <img src="docs/evidence/final-product-2026-12-01/browser/qa-acceptance/desktop-answer.png" alt="智能问答对话" width="100%">
+    <td colspan="2" align="center">
+      <img src="docs/evidence/readme-preview-2026-12-08/assistant.webp" alt="智能问答页面与固定示例问题" width="100%">
       <br><strong>智能问答</strong>
-      <br><sub>有证据的多轮医学知识解释</sub>
-    </td>
-    <td align="center">
-      <img src="docs/evidence/final-product-2026-12-01/browser/qa-acceptance/desktop-evidence.png" alt="智能问答证据面板" width="100%">
-      <br><strong>证据追溯</strong>
-      <br><sub>回答、知识片段与原始来源关联</sub>
+      <br><sub>固定示例问题与学习边界提示</sub>
     </td>
   </tr>
 </table>
